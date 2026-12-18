@@ -25,7 +25,8 @@ import org.openmrs.module.training.model.Course;
 public interface TrainingAnalyticsService extends OpenmrsService {
 	
 	/**
-	 * @return enrollment and completion counts, statistics for each exercise, and a feedback summary
+	 * @return enrollment and completion counts, how many students started and completed each module and
+	 *         how they did on each exercise, and a feedback summary
 	 */
 	@Authorized(VIEW_ANALYTICS)
 	Map<String, Object> getCourseAnalytics(Course course);

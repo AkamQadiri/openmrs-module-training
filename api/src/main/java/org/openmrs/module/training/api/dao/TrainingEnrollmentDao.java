@@ -58,5 +58,10 @@ public interface TrainingEnrollmentDao {
 	
 	List<ModuleProgress> getModuleProgressByEnrollment(CourseEnrollment enrollment);
 	
+	/**
+	 * @return the progress that is not voided, of the enrollments in the course that are not voided
+	 */
+	List<ModuleProgress> getModuleProgressInCourse(Course course);
+	
 	ModuleProgress saveModuleProgress(ModuleProgress moduleProgress);
 }

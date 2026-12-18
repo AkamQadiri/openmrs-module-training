@@ -74,11 +74,9 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course, Exercise exercise) {
-		return getSession()
-		        .createQuery("from ExerciseAttempt a where a.voided = false and a.exercise = :exercise"
-		                + " and a.enrollment.course = :course order by a.startedAt desc, a.attemptNumber desc")
-		        .setParameter("exercise", exercise).setParameter("course", course).list();
+	public List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course) {
+		return getSession().createQuery("from ExerciseAttempt a where a.voided = false and a.enrollment.voided = false"
+		        + " and a.enrollment.course = :course").setParameter("course", course).list();
 	}
 	
 	@Override

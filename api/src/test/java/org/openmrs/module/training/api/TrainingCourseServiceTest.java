@@ -29,6 +29,8 @@ import org.openmrs.api.context.Context;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseDescription;
 import org.openmrs.module.training.model.CourseFeedback;
+import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.CourseName;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
@@ -188,5 +190,24 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	public void retireCourse_shouldRejectAReasonLongerThanItsColumn() {
 		Course course = service.getCourseByUuid(COURSE);
 		assertThrows(ValidationException.class, () -> service.retireCourse(course, StringUtils.repeat("x", 256)));
+	}
+	
+	@Test
+	public void saveCourseModule_shouldRejectAnExerciseTheCourseAlreadyHas() {
+		CourseModule module = new CourseModule();
+		module.setCourse(service.getCourseByUuid(COURSE));
+		module.setModuleType(CourseModuleType.EXERCISE);
+		module.setExercise(
+		    Context.getService(TrainingExerciseService.class).getExerciseByUuid("e0000000-0000-0000-0000-000000000001"));
+		module.setSortWeight(5);
+		assertThrows(ValidationException.class, () -> service.saveCourseModule(module));
+	}
+	
+	@Test
+	public void saveCourseModule_shouldLetAModuleKeepItsExercise() {
+		CourseModule module = service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		module.setSortWeight(5);
+		service.saveCourseModule(module);
+		service.voidCourseModule(module, "Removed");
 	}
 }

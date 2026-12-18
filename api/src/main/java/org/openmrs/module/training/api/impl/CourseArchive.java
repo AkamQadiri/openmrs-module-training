@@ -304,9 +304,9 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * Requires each uuid to be new to the server and to be used once in the file. A lesson or exercise
-	 * that several modules share, as an export writes it, is the same object each time it appears, so
-	 * it may repeat.
+	 * Requires each uuid to be new to the server and to be used once in the file. A lesson that several
+	 * modules share, as an export writes it, is the same object each time it appears, so it may repeat.
+	 * An exercise may not, because a course can hold each exercise once.
 	 */
 	private static void requireUnusedUuids(JsonNode course) {
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
@@ -318,7 +318,7 @@ final class CourseArchive {
 				requireUnused(module.get("lesson"), true, seen,
 				    Context.getService(TrainingLessonService.class)::getLessonByUuid);
 			} else {
-				requireUnused(module.get("exercise"), true, seen,
+				requireUnused(module.get("exercise"), false, seen,
 				    Context.getService(TrainingExerciseService.class)::getExerciseByUuid);
 			}
 		}
@@ -359,9 +359,8 @@ final class CourseArchive {
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
 		courseService.saveCourse(course);
 		
-		// A lesson or exercise may be in more than one module of the course.
+		// A lesson may be in more than one module of the course.
 		Map<String, Lesson> lessons = new HashMap<>();
-		Map<String, Exercise> exercises = new HashMap<>();
 		int sortWeight = 0;
 		for (JsonNode moduleNode : node.get("modules")) {
 			CourseModule module = new CourseModule();
@@ -377,8 +376,7 @@ final class CourseArchive {
 			} else {
 				JsonNode exerciseNode = moduleNode.get("exercise");
 				module.setModuleType(CourseModuleType.EXERCISE);
-				module.setExercise(
-				    exercises.computeIfAbsent(exerciseNode.get("uuid").asText(), uuid -> saveExercise(exerciseNode)));
+				module.setExercise(saveExercise(exerciseNode));
 			}
 			courseService.saveCourseModule(module);
 		}

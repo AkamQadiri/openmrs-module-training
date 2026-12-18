@@ -175,6 +175,13 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		assertThrows(TrainingRuleException.class,
 		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(otherLesson))));
 		
+		ObjectNode repeatedExercise = (ObjectNode) MAPPER.readTree(withNewUuids(MAPPER.writeValueAsBytes(course)));
+		ObjectNode exerciseRepeat = repeatedExercise.get("modules").get(1).deepCopy();
+		exerciseRepeat.put("uuid", UUID.randomUUID().toString());
+		((ArrayNode) repeatedExercise.get("modules")).add(exerciseRepeat);
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(repeatedExercise))));
+		
 		ObjectNode sameModule = (ObjectNode) MAPPER.readTree(withNewUuids(MAPPER.writeValueAsBytes(course)));
 		((ArrayNode) sameModule.get("modules")).add(sameModule.get("modules").get(0).deepCopy());
 		assertThrows(TrainingRuleException.class,

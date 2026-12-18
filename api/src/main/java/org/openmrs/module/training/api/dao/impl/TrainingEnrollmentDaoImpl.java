@@ -100,6 +100,13 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	}
 	
 	@Override
+	@SuppressWarnings("unchecked")
+	public List<ModuleProgress> getModuleProgressInCourse(Course course) {
+		return getSession().createQuery("from ModuleProgress p where p.voided = false and p.enrollment.voided = false"
+		        + " and p.enrollment.course = :course").setParameter("course", course).list();
+	}
+	
+	@Override
 	public ModuleProgress saveModuleProgress(ModuleProgress moduleProgress) {
 		getSession().saveOrUpdate(moduleProgress);
 		return moduleProgress;

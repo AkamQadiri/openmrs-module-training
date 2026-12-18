@@ -10,6 +10,8 @@
 package org.openmrs.module.training.api.validator;
 
 import org.openmrs.annotation.Handler;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.validator.ValidateUtil;
@@ -58,6 +60,16 @@ public class CourseModuleValidator implements Validator {
 					errors.rejectValue("lesson", "training.courseModule.lesson.shouldBeNull");
 				}
 			}
+		}
+		
+		// Attempts and progress find an exercise's module by the exercise, so a course can hold each exercise once.
+		// Validation runs without flushing, so a module voided in this transaction is voided only in memory.
+		if (!Boolean.TRUE.equals(module.getVoided()) && module.getExercise() != null && module.getCourse() != null
+		        && module.getCourse().getId() != null
+		        && Context.getService(TrainingCourseService.class).getCourseModulesByCourse(module.getCourse()).stream()
+		                .anyMatch(other -> !other.equals(module) && !Boolean.TRUE.equals(other.getVoided())
+		                        && module.getExercise().equals(other.getExercise()))) {
+			errors.rejectValue("exercise", "training.courseModule.exercise.alreadyInCourse");
 		}
 		
 		if (module.getSortWeight() != null && module.getSortWeight() < 0) {

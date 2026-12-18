@@ -64,7 +64,7 @@ The module's endpoints are under `/ws/rest/v1/training/`. Resources follow the u
 | `enrollment/{uuid}/progress` | GET, POST | Progress through the course. Posting `{"courseModule": "<uuid>"}` records that the student opened the module; adding `"completed": true` completes it. Either needs the required modules before it to be completed. The enrollment's `progressPercentage` counts the completed required modules, or all modules if none is required, and `completedAt` is set once they are all completed. |
 | `enrollment/{uuid}/attempt` | GET, POST | Exercise attempts. Posting `{"exercise": "<uuid>"}` starts an attempt; posting `{"response": {...}}` to `attempt/{uuid}` submits the answer and returns the graded attempt with any `evaluationErrors`. A missing or blank response is rejected. |
 | `enrollment/{uuid}/feedback` | GET, POST | The student's ratings of a completed course: `clarityRating`, `difficultyRating`, `usefulnessRating` and `overallRating` from 1 to 5, and an optional `comment`. |
-| `analytics/course/{uuid}` | GET | Enrollment and completion counts, statistics for each exercise, and a feedback summary. |
+| `analytics/course/{uuid}` | GET | Enrollment and completion counts, how many students started and completed each module and how they did on each exercise, and a feedback summary. |
 | `analytics/user/{uuid}` | GET | A user's course counts and progress. Users can read their own; reading another user's needs the View Training Analytics privilege. |
 | `media` | POST | Uploads a lesson media file as the multipart field `file` and returns its uuid, which image and video blocks reference as `properties.uuid`. |
 | `media/{uuid}` | GET, DELETE | Describes or deletes an uploaded media file. |
