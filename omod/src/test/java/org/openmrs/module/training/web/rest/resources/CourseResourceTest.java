@@ -29,6 +29,7 @@ import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.springframework.mock.web.MockMultipartFile;
 
 public class CourseResourceTest extends BaseTrainingResourceTest {
@@ -175,5 +176,10 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 		finally {
 			Locale.setDefault(defaultLocale);
 		}
+	}
+	
+	@Test
+	public void modules_shouldNotFindTheModulesOfACourseThatDoesNotExist() {
+		assertThrows(ObjectNotFoundException.class, () -> get("course/missing/module"));
 	}
 }

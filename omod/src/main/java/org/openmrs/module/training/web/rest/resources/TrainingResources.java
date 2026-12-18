@@ -19,6 +19,7 @@ import org.openmrs.messagesource.MessageSourceService;
 import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.springframework.validation.Errors;
 
 /**
@@ -41,6 +42,18 @@ public final class TrainingResources {
 		if (StringUtils.containsAny(propertyName, '.', '[', '(')) {
 			throw new ConversionException(propertyName + " is not a property of this resource");
 		}
+	}
+	
+	/**
+	 * REST lists a subresource with a null parent when the parent's uuid is not found.
+	 * 
+	 * @throws ObjectNotFoundException if the parent is null
+	 */
+	static <P> P requireParent(P parent) {
+		if (parent == null) {
+			throw new ObjectNotFoundException();
+		}
+		return parent;
 	}
 	
 	/**

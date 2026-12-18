@@ -22,6 +22,7 @@ import org.openmrs.api.context.Context;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 
 public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	
@@ -150,5 +151,12 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	public void createFeedback_shouldRejectFeedbackOnACourseThatIsNotCompletedAsABadRequest() {
 		assertThrows(IllegalRequestException.class, () -> post("enrollment/" + ENROLLMENT + "/feedback",
 		    "{\"clarityRating\":5,\"difficultyRating\":3,\"usefulnessRating\":4,\"overallRating\":4}"));
+	}
+	
+	@Test
+	public void subresources_shouldNotFindTheRecordsOfAnEnrollmentThatDoesNotExist() {
+		for (String subresource : new String[] { "progress", "attempt", "feedback" }) {
+			assertThrows(ObjectNotFoundException.class, () -> get("enrollment/missing/" + subresource));
+		}
 	}
 }

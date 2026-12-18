@@ -122,7 +122,7 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	
 	@Override
 	public PageableResult doGetAll(CourseEnrollment parent, RequestContext context) {
-		return new NeedsPaging<>(getService().getExerciseAttempts(parent, null), context);
+		return new NeedsPaging<>(getService().getExerciseAttempts(TrainingResources.requireParent(parent), null), context);
 	}
 	
 	@Override

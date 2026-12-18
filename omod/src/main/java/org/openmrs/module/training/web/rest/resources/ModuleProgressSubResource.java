@@ -96,7 +96,7 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 	
 	@Override
 	public PageableResult doGetAll(CourseEnrollment parent, RequestContext context) {
-		return new NeedsPaging<>(getService().getModuleProgress(parent), context);
+		return new NeedsPaging<>(getService().getModuleProgress(TrainingResources.requireParent(parent)), context);
 	}
 	
 	@Override

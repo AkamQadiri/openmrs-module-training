@@ -85,7 +85,7 @@ public class CourseFeedbackSubResource extends DelegatingSubResource<CourseFeedb
 	
 	@Override
 	public PageableResult doGetAll(CourseEnrollment parent, RequestContext context) {
-		CourseFeedback feedback = getService().getCourseFeedbackByEnrollment(parent);
+		CourseFeedback feedback = getService().getCourseFeedbackByEnrollment(TrainingResources.requireParent(parent));
 		return new NeedsPaging<>(feedback != null ? Collections.singletonList(feedback) : Collections.emptyList(), context);
 	}
 	

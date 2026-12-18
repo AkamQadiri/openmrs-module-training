@@ -84,7 +84,7 @@ public class CourseModuleSubResource extends DelegatingSubResource<CourseModule,
 	
 	@Override
 	public PageableResult doGetAll(Course parent, RequestContext context) {
-		return new NeedsPaging<>(getService().getCourseModulesByCourse(parent), context);
+		return new NeedsPaging<>(getService().getCourseModulesByCourse(TrainingResources.requireParent(parent)), context);
 	}
 	
 	@Override
