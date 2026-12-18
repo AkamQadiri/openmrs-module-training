@@ -21,6 +21,7 @@ import org.openmrs.Concept;
 import org.openmrs.ConceptDescription;
 import org.openmrs.ConceptName;
 import org.openmrs.ConceptNumeric;
+import org.openmrs.Form;
 import org.openmrs.User;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.ConceptService;
@@ -217,6 +218,22 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		Exercise exercise = exercise(ExerciseType.FORM_CREATION, "{\"requirements\":{}}", null);
 		assertFalse(isCorrect(exercise, "{}"));
 		assertFalse(isCorrect(exercise, "{\"formUuid\":\"no-such-form\"}"));
+	}
+	
+	@Test
+	public void evaluateResponse_shouldRequireAFormToLackWhatARequirementLeavesEmpty() {
+		Form form = new Form();
+		form.setName("Vitals - " + Context.getAuthenticatedUser().getUsername());
+		form.setVersion("1.0");
+		form.setEncounterType(Context.getEncounterService().getEncounterType(1));
+		form = Context.getFormService().saveForm(form);
+		Exercise exercise = exercise(ExerciseType.FORM_CREATION,
+		    "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},\"version\":\"1.0\",\"encounterType\":\"\"}}", null);
+		
+		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
+		    "{\"formUuid\":\"" + form.getUuid() + "\"}");
+		
+		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
 	}
 	
 	private Concept saveConcept(String fullySpecifiedName, User creator) {

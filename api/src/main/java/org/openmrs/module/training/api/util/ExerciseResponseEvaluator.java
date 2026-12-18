@@ -590,7 +590,7 @@ public final class ExerciseResponseEvaluator {
 			return;
 		}
 		
-		JsonNode requirements = content.path("requirements");
+		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
 		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		
 		validateFormBasicProperties(result, form, requirements, userLocales);
@@ -630,7 +630,7 @@ public final class ExerciseResponseEvaluator {
 		if (requirements.has("encounterType")) {
 			String required = requirements.get("encounterType").asText();
 			String actual = form.getEncounterType() != null ? form.getEncounterType().getName() : null;
-			if (!required.isEmpty() && !required.equals(actual)) {
+			if (!required.equals(actual)) {
 				result.addError("training.form.error.encounterTypeMismatch", actual, required);
 			}
 		} else if (form.getEncounterType() != null) {
@@ -766,7 +766,7 @@ public final class ExerciseResponseEvaluator {
 		if (requiredSection.has("isExpanded")) {
 			String required = requiredSection.path("isExpanded").asText();
 			String actual = actualSection.path("isExpanded").asText();
-			if (!required.isEmpty() && !required.equals(actual)) {
+			if (!required.equals(actual)) {
 				result.addError("training.form.error.isExpandedMismatch", actual, required);
 			}
 		} else {
@@ -831,7 +831,7 @@ public final class ExerciseResponseEvaluator {
 		if (requiredQuestion.has("type")) {
 			String required = requiredQuestion.path("type").asText();
 			String actual = actualQuestion.path("type").asText();
-			if (!required.isEmpty() && !required.equals(actual)) {
+			if (!required.equals(actual)) {
 				result.addError("training.form.error.questionTypeMismatch", actual, required);
 			}
 		}
@@ -856,7 +856,7 @@ public final class ExerciseResponseEvaluator {
 			if (requiredConcept.has("id")) {
 				String requiredId = requiredConcept.path("id").asText();
 				String actualId = actualOptions.path("concept").asText();
-				if (!requiredId.isEmpty() && !requiredId.equals(actualId)) {
+				if (!requiredId.equals(actualId)) {
 					String requiredName = "";
 					String actualName = "";
 					
@@ -895,7 +895,7 @@ public final class ExerciseResponseEvaluator {
 		String actual = actualOptions.path(option).asText();
 		if (requiredOptions.has(option)) {
 			String required = requiredOptions.path(option).asText();
-			if (!required.isEmpty() && !required.equals(actual)) {
+			if (!required.equals(actual)) {
 				result.addError(messageKey + "Mismatch", actual, required);
 			}
 		} else if (!actual.isEmpty() && !actual.equals(defaultValue)) {
@@ -916,8 +916,8 @@ public final class ExerciseResponseEvaluator {
 	}
 	
 	/**
-	 * Copies concept requirements without their empty texts, lists and objects. A requirement left
-	 * empty means the same as one left out: the concept must not have it.
+	 * Copies concept or form requirements without their empty texts, lists and objects. A requirement
+	 * left empty means the same as one left out: the concept or form must not have it.
 	 */
 	private static JsonNode withoutEmptyValues(JsonNode node) {
 		if (node.isObject()) {
