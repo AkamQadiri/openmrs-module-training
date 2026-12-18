@@ -58,7 +58,9 @@ public interface TrainingMediaService extends OpenmrsService {
 	/**
 	 * Opens the stored file of the media. The caller closes the stream.
 	 * 
-	 * @throws IOException if the file cannot be read, such as when it was removed from the disk
+	 * @throws java.nio.file.NoSuchFileException if the file is missing, such as when the database was
+	 *             restored without the application data directory
+	 * @throws IOException if the file cannot be read
 	 */
 	@Authorized(GET_COURSES)
 	InputStream getTrainingMediaContent(TrainingMedia media) throws IOException;

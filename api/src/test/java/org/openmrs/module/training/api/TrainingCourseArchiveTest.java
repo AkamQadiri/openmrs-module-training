@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
 
@@ -22,6 +23,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -38,6 +41,7 @@ import java.util.zip.ZipOutputStream;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openmrs.api.APIException;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.util.TrainingMediaConstants;
@@ -52,6 +56,7 @@ import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonName;
 import org.openmrs.module.training.model.TrainingMedia;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.openmrs.util.OpenmrsUtil;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -128,6 +133,17 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		
 		assertEquals(Collections.singletonList("course.json"), new ArrayList<>(entries.keySet()));
 		assertEquals(0, MAPPER.readTree(entries.get("course.json")).get("media").size());
+	}
+	
+	@Test
+	public void exportCourse_shouldNameMediaWhoseFileIsMissing() throws IOException {
+		TrainingMedia media = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png");
+		Course course = createCourse(media.getUuid());
+		Files.delete(Paths.get(OpenmrsUtil.getApplicationDataDirectory(), "training", "media", media.getUuid()));
+		
+		APIException exception = assertThrows(APIException.class, () -> export(course));
+		
+		assertTrue(exception.getMessage().contains("chart.png"), exception.getMessage());
 	}
 	
 	@Test

@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
@@ -23,6 +25,7 @@ import org.openmrs.module.training.api.util.TrainingMediaConstants;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
+import org.openmrs.util.OpenmrsUtil;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -40,11 +43,54 @@ public class TrainingMediaControllerTest extends BaseTrainingResourceTest {
 		MockHttpServletResponse response = download("media/" + uploaded.get("uuid"));
 		
 		assertArrayEquals(PNG, response.getContentAsByteArray());
+		assertEquals(200, response.getStatus());
+		assertEquals("bytes", response.getHeader("Accept-Ranges"));
 		assertEquals("image/png", response.getContentType());
 		assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
 		assertEquals("sandbox", response.getHeader("Content-Security-Policy"));
 		assertTrue(response.getHeader("Content-Disposition").startsWith("inline;"));
 		assertTrue(response.getHeader("Content-Disposition").contains("UTF-8''chart%201.png"));
+	}
+	
+	@Test
+	public void download_shouldServeTheRequestedRange() throws Exception {
+		String uuid = upload("media", new MockMultipartFile("file", "clip.mp4", "video/mp4", PNG)).get("uuid");
+		
+		MockHttpServletResponse response = download("media/" + uuid, "bytes=2-4");
+		
+		assertEquals(206, response.getStatus());
+		assertEquals("bytes 2-4/7", response.getHeader("Content-Range"));
+		assertEquals(3, response.getContentLength());
+		assertArrayEquals(new byte[] { 'N', 'G', 1 }, response.getContentAsByteArray());
+	}
+	
+	@Test
+	public void download_shouldRefuseARangeThatStartsAfterTheEnd() throws Exception {
+		String uuid = upload("media", new MockMultipartFile("file", "clip.mp4", "video/mp4", PNG)).get("uuid");
+		
+		MockHttpServletResponse response = download("media/" + uuid, "bytes=7-");
+		
+		assertEquals(416, response.getStatus());
+		assertEquals("bytes */7", response.getHeader("Content-Range"));
+		assertEquals(0, response.getContentAsByteArray().length);
+	}
+	
+	@Test
+	public void download_shouldServeTheWholeFileForARangeInAnotherUnit() throws Exception {
+		String uuid = upload("media", new MockMultipartFile("file", "clip.mp4", "video/mp4", PNG)).get("uuid");
+		
+		MockHttpServletResponse response = download("media/" + uuid, "items=0-1");
+		
+		assertEquals(200, response.getStatus());
+		assertArrayEquals(PNG, response.getContentAsByteArray());
+	}
+	
+	@Test
+	public void download_shouldAnswerNotFoundWhenTheFileIsMissing() throws Exception {
+		String uuid = upload("media", new MockMultipartFile("file", "chart.png", "image/png", PNG)).get("uuid");
+		Files.delete(Paths.get(OpenmrsUtil.getApplicationDataDirectory(), "training", "media", uuid));
+		
+		assertThrows(ObjectNotFoundException.class, () -> download("media/" + uuid));
 	}
 	
 	@Test

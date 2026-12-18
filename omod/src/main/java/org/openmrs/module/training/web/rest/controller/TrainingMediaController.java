@@ -12,6 +12,10 @@ package org.openmrs.module.training.web.rest.controller;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.NoSuchFileException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -27,11 +31,15 @@ import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpRange;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -46,6 +54,8 @@ import org.springframework.web.multipart.MultipartFile;
 @Controller
 @RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/media")
 public class TrainingMediaController extends BaseRestController {
+	
+	private static final Logger log = LoggerFactory.getLogger(TrainingMediaController.class);
 	
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseBody
@@ -68,19 +78,41 @@ public class TrainingMediaController extends BaseRestController {
 		        .add("size", media.getFileSize()).add("contentType", media.getContentType());
 	}
 	
+	/**
+	 * Serves the file, or the one range of it that the request asks for. Safari plays video only from a
+	 * server that answers range requests, and other browsers need them to seek.
+	 */
 	@RequestMapping(value = "/{uuid}", method = RequestMethod.GET)
-	public void download(@PathVariable("uuid") String uuid, HttpServletResponse response) throws IOException {
+	public void download(@PathVariable("uuid") String uuid,
+	        @RequestHeader(value = HttpHeaders.RANGE, required = false) String range, HttpServletResponse response)
+	        throws IOException {
 		TrainingMedia media = getMedia(uuid);
-		try (InputStream content = getMediaService().getTrainingMediaContent(media)) {
+		try (InputStream content = openContent(media)) {
+			long size = media.getFileSize();
+			List<HttpRange> ranges = parseRanges(range);
+			// Several ranges at once are rare, and the whole file is a valid answer to them.
+			boolean partial = ranges.size() == 1;
+			long start = partial ? ranges.get(0).getRangeStart(size) : 0;
+			long end = partial ? ranges.get(0).getRangeEnd(size) : size - 1;
+			if (partial && start > end) {
+				response.setStatus(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE.value());
+				response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + size);
+				return;
+			}
+			if (partial) {
+				response.setStatus(HttpStatus.PARTIAL_CONTENT.value());
+				response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + size);
+			}
+			response.setHeader(HttpHeaders.ACCEPT_RANGES, "bytes");
 			response.setContentType(media.getContentType());
-			response.setContentLengthLong(media.getFileSize());
+			response.setContentLengthLong(end - start + 1);
 			response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.builder("inline")
 			        .filename(media.getFilename(), StandardCharsets.UTF_8).build().toString());
 			// The browser keeps to the stored type, so a file uploaded as an image is never run as a page.
 			response.setHeader("X-Content-Type-Options", "nosniff");
 			// A type that can hold script, such as SVG or HTML if an administrator allows it, cannot run it.
 			response.setHeader("Content-Security-Policy", "sandbox");
-			IOUtils.copy(content, response.getOutputStream());
+			IOUtils.copyLarge(content, response.getOutputStream(), start, end - start + 1);
 		}
 	}
 	
@@ -99,6 +131,33 @@ public class TrainingMediaController extends BaseRestController {
 			throw new ObjectNotFoundException();
 		}
 		return media;
+	}
+	
+	/**
+	 * @return the ranges of the Range header, or none without one or if it is not in bytes or
+	 *         malformed, which HTTP says to ignore
+	 */
+	private static List<HttpRange> parseRanges(String range) {
+		try {
+			return HttpRange.parseRanges(range);
+		}
+		catch (IllegalArgumentException e) {
+			return Collections.emptyList();
+		}
+	}
+	
+	/**
+	 * @throws ObjectNotFoundException if the file is missing from the application data directory
+	 */
+	private InputStream openContent(TrainingMedia media) throws IOException {
+		try {
+			return getMediaService().getTrainingMediaContent(media);
+		}
+		catch (NoSuchFileException e) {
+			log.warn(Context.getMessageSourceService().getMessage("training.media.fileMissing",
+			    new Object[] { media.getFilename(), media.getUuid() }, Locale.ENGLISH));
+			throw new ObjectNotFoundException();
+		}
 	}
 	
 	private TrainingMediaService getMediaService() {

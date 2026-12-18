@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLConnection;
+import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,6 +36,7 @@ import java.util.zip.ZipOutputStream;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseOpenmrsData;
+import org.openmrs.api.APIException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingExerciseService;
@@ -156,6 +158,9 @@ final class CourseArchive {
 			zip.putNextEntry(new ZipEntry(MEDIA_FOLDER + file.getUuid()));
 			try (InputStream content = mediaService.getTrainingMediaContent(file)) {
 				IOUtils.copy(content, zip);
+			}
+			catch (NoSuchFileException e) {
+				throw new APIException("training.media.fileMissing", new Object[] { file.getFilename(), file.getUuid() }, e);
 			}
 			zip.closeEntry();
 		}

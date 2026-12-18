@@ -73,6 +73,12 @@ abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensitiveTes
 		return respond(new MockHttpServletRequest("GET", "/rest/v1/training/" + path));
 	}
 	
+	MockHttpServletResponse download(String path, String range) throws Exception {
+		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/rest/v1/training/" + path);
+		request.addHeader("Range", range);
+		return respond(request);
+	}
+	
 	private SimpleObject handle(MockHttpServletRequest request) throws Exception {
 		String body = respond(request).getContentAsString();
 		return body.isEmpty() ? null : new ObjectMapper().readValue(body, SimpleObject.class);
