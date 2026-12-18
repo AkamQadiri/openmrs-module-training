@@ -47,7 +47,7 @@ public class TrainingMediaController extends BaseRestController {
 			uuid = getMediaService().uploadMedia(file.getBytes(), file.getOriginalFilename(), file.getContentType());
 		}
 		catch (TrainingRuleException e) {
-			throw new IllegalRequestException(e.getMessage(), e);
+			throw new IllegalRequestException(e.getMessage());
 		}
 		return new SimpleObject().add("uuid", uuid).add("filename", file.getOriginalFilename()).add("size", file.getSize())
 		        .add("contentType", file.getContentType());

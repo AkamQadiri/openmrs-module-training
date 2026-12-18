@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/course-archive.schema.json",
+  "title": "Course Archive Schema",
+  "description": "Schema for course.json, the course in an exported course archive. Lesson and exercise contents are checked against their own schemas when they are saved.",
+  "type": "object",
+  "required": ["formatVersion", "uuid", "name", "modules"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "uuid": { "$ref": "#/definitions/uuid" },
+    "name": { "$ref": "#/definitions/localizedText" },
+    "description": { "$ref": "#/definitions/localizedText" },
+    "estimatedMinutes": { "$ref": "#/definitions/minutes" },
+    "modules": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/module" }
+    },
+    "media": {
+      "type": "array",
+      "description": "Files the lessons refer to by uuid. Each is stored in the archive as media/<uuid>.",
+      "items": {
+        "type": "object",
+        "required": ["uuid", "filename"],
+        "additionalProperties": false,
+        "properties": {
+          "uuid": { "$ref": "#/definitions/uuid" },
+          "filename": { "type": "string", "pattern": "^[^/\\\\|:*?\"<>\\u0000-\\u001f]{1,255}$" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,38}$"
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "localizedText": {
+      "type": "object",
+      "description": "Text by locale, such as {\"en\": \"...\", \"fr\": \"...\"}.",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z]{2,3}(_[A-Z]{2})?$": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "module": {
+      "type": "object",
+      "required": ["uuid", "required"],
+      "additionalProperties": false,
+      "properties": {
+        "uuid": { "$ref": "#/definitions/uuid" },
+        "required": { "type": "boolean" },
+        "lesson": { "$ref": "#/definitions/lesson" },
+        "exercise": { "$ref": "#/definitions/exercise" }
+      },
+      "oneOf": [{ "required": ["lesson"] }, { "required": ["exercise"] }]
+    },
+    "lesson": {
+      "type": "object",
+      "required": ["uuid", "name", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "uuid": { "$ref": "#/definitions/uuid" },
+        "name": { "$ref": "#/definitions/localizedText" },
+        "description": { "$ref": "#/definitions/localizedText" },
+        "estimatedMinutes": { "$ref": "#/definitions/minutes" },
+        "content": { "type": "array" }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "required": ["uuid", "name", "exerciseType", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "uuid": { "$ref": "#/definitions/uuid" },
+        "name": { "$ref": "#/definitions/localizedText" },
+        "exerciseType": {
+          "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE", "FILL_IN_BLANK", "MATCHING", "ORDERING", "CONCEPT_CREATION", "FORM_CREATION"]
+        },
+        "content": { "type": "object" },
+        "validation": { "type": "object" },
+        "feedback": { "type": "object" },
+        "allowRetry": { "type": "boolean" }
+      }
+    }
+  }
+}

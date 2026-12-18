@@ -69,7 +69,16 @@ abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensitiveTes
 		return handle(request);
 	}
 	
+	MockHttpServletResponse download(String path) throws Exception {
+		return respond(new MockHttpServletRequest("GET", "/rest/v1/training/" + path));
+	}
+	
 	private SimpleObject handle(MockHttpServletRequest request) throws Exception {
+		String body = respond(request).getContentAsString();
+		return body.isEmpty() ? null : new ObjectMapper().readValue(body, SimpleObject.class);
+	}
+	
+	private MockHttpServletResponse respond(MockHttpServletRequest request) throws Exception {
 		if (request.getRequestURI().contains("?")) {
 			String[] parts = request.getRequestURI().split("\\?", 2);
 			request.setRequestURI(parts[0]);
@@ -80,8 +89,7 @@ abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensitiveTes
 		}
 		MockHttpServletResponse response = new MockHttpServletResponse();
 		handlerAdapter.handle(request, response, getHandler(request).getHandler());
-		String body = response.getContentAsString();
-		return body.isEmpty() ? null : new ObjectMapper().readValue(body, SimpleObject.class);
+		return response;
 	}
 	
 	private HandlerExecutionChain getHandler(HttpServletRequest request) throws Exception {

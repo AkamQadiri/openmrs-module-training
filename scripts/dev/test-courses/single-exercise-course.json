@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "uuid": "95e349db-c833-478c-b9fe-ebe015fc9710",
+  "name": {
+    "en": "Single Exercise Course",
+    "fr": "Cours à exercice unique"
+  },
+  "description": {
+    "en": "Tests single exercise course rendering and exercise submission flow.",
+    "fr": "Teste le rendu de cours à exercice unique et le flux de soumission d'exercice."
+  },
+  "estimatedMinutes": 15,
+  "modules": [
+    {
+      "uuid": "86e37a8d-56f0-4845-b712-b3d1022d4185",
+      "required": true,
+      "exercise": {
+        "uuid": "8805454b-2525-4c52-8f20-56fce34542a4",
+        "name": {
+          "en": "OpenMRS Software Type",
+          "fr": "Type de logiciel OpenMRS"
+        },
+        "exerciseType": "TRUE_FALSE",
+        "content": {
+          "statement": {
+            "en": "OpenMRS is a proprietary closed-source software.",
+            "fr": "OpenMRS est un logiciel propriétaire à source fermée."
+          }
+        },
+        "validation": {
+          "correctAnswer": false
+        },
+        "feedback": {
+          "correct": {
+            "en": "Correct! OpenMRS is open-source software.",
+            "fr": "Correct ! OpenMRS est un logiciel open-source."
+          },
+          "incorrect": {
+            "en": "Incorrect. OpenMRS is actually open-source and collaborative.",
+            "fr": "Incorrect. OpenMRS est en fait open-source et collaboratif."
+          }
+        },
+        "allowRetry": true
+      }
+    }
+  ]
+}

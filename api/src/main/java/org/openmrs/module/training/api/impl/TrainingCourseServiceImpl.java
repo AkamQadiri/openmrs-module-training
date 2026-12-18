@@ -9,6 +9,9 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 
 import org.openmrs.api.context.Context;
@@ -18,6 +21,7 @@ import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
+import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
@@ -35,12 +39,18 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	
 	private TrainingEnrollmentDao enrollmentDao;
 	
+	private TrainingJsonSchemaValidator jsonSchemaValidator;
+	
 	public void setDao(TrainingCourseDao dao) {
 		this.dao = dao;
 	}
 	
 	public void setEnrollmentDao(TrainingEnrollmentDao enrollmentDao) {
 		this.enrollmentDao = enrollmentDao;
+	}
+	
+	public void setJsonSchemaValidator(TrainingJsonSchemaValidator jsonSchemaValidator) {
+		this.jsonSchemaValidator = jsonSchemaValidator;
 	}
 	
 	@Override
@@ -86,6 +96,24 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	public Course retireCourse(Course course, String reason) {
 		ValidateUtil.validate(course);
 		return dao.saveCourse(course);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public void exportCourse(Course course, OutputStream out) throws IOException {
+		CourseArchive.write(course, dao.getCourseModulesByCourse(course), out);
+	}
+	
+	@Override
+	public Course importCourse(InputStream in) {
+		try {
+			return CourseArchive.read(in, jsonSchemaValidator);
+		}
+		catch (IOException e) {
+			// Mostly a ZIP file that is broken or not a ZIP file at all.
+			throw new TrainingRuleException("training.course.archive.invalid",
+			        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+		}
 	}
 	
 	@Override

@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.api.util;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -31,6 +32,9 @@ import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Grades a student's response to an exercise. Quiz responses are compared with the exercise's
@@ -217,7 +221,7 @@ public final class ExerciseResponseEvaluator {
 			return;
 		}
 		
-		JsonNode requirements = content.path("requirements");
+		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
 		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		
 		validateConceptBasicProperties(result, concept, requirements);
@@ -259,7 +263,7 @@ public final class ExerciseResponseEvaluator {
 		if (requirements.has("version")) {
 			String required = requirements.get("version").asText();
 			String actual = concept.getVersion();
-			if (!required.isEmpty() && actual != null && !required.equals(actual)) {
+			if (!required.equals(actual)) {
 				result.addError("training.concept.error.versionMismatch", actual, required);
 			}
 		} else if (concept.getVersion() != null && !concept.getVersion().isEmpty()) {
@@ -429,7 +433,7 @@ public final class ExerciseResponseEvaluator {
 				        || numericConcept.getLowAbsolute() != null || numericConcept.getLowCritical() != null
 				        || numericConcept.getLowNormal() != null
 				        || (numericConcept.getUnits() != null && !numericConcept.getUnits().isEmpty())
-				        || numericConcept.getAllowDecimal() != null || numericConcept.getDisplayPrecision() != null;
+				        || allowsDecimals(numericConcept) || numericConcept.getDisplayPrecision() != null;
 				
 				if (hasAnyNumericProperty) {
 					result.addError("training.concept.error.unexpectedNumericPropertiesFound");
@@ -462,12 +466,12 @@ public final class ExerciseResponseEvaluator {
 		}
 		
 		if (numericCriteria.has("allowDecimal")) {
-			Boolean required = numericCriteria.get("allowDecimal").asBoolean();
-			Boolean actual = numericConcept.getAllowDecimal();
-			if (!required.equals(actual)) {
+			boolean required = numericCriteria.get("allowDecimal").asBoolean();
+			boolean actual = allowsDecimals(numericConcept);
+			if (required != actual) {
 				result.addError("training.concept.error.allowDecimalMismatch", actual, required);
 			}
-		} else if (numericConcept.getAllowDecimal() != null) {
+		} else if (allowsDecimals(numericConcept)) {
 			result.addError("training.concept.error.allowDecimalShouldBeEmpty");
 		}
 		
@@ -480,6 +484,14 @@ public final class ExerciseResponseEvaluator {
 		} else if (numericConcept.getDisplayPrecision() != null) {
 			result.addError("training.concept.error.displayPrecisionShouldBeEmpty");
 		}
+	}
+	
+	/**
+	 * Core gives a numeric concept false for allowing decimals unless it is set, so false is the empty
+	 * value.
+	 */
+	private static boolean allowsDecimals(ConceptNumeric numericConcept) {
+		return Boolean.TRUE.equals(numericConcept.getAllowDecimal());
 	}
 	
 	private static void validateNumericProperty(EvaluationResult result, JsonNode criteria, String propertyName,
@@ -523,15 +535,20 @@ public final class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateConceptMappings(EvaluationResult result, Concept concept, JsonNode requirements) {
-		if (!requirements.has("mappings")) {
+		// A mapping without a source or code is as empty as one left out, even when its relationship is set.
+		List<JsonNode> requiredMappings = new ArrayList<>();
+		for (JsonNode mappingNode : requirements.path("mappings")) {
+			if (mappingNode.has("source") && mappingNode.has("code")) {
+				requiredMappings.add(mappingNode);
+			}
+		}
+		if (requiredMappings.isEmpty()) {
 			if (!concept.getConceptMappings().isEmpty()) {
 				result.addError("training.concept.error.unexpectedMappingsFound");
 			}
 			
 			return;
 		}
-		
-		JsonNode requiredMappings = requirements.get("mappings");
 		
 		for (JsonNode mappingNode : requiredMappings) {
 			String relationship = mappingNode.path("relationship").asText();
@@ -896,6 +913,39 @@ public final class ExerciseResponseEvaluator {
 		        || (!max.isEmpty() && !max.equals(MAX_DEFAULT))) {
 			result.addError("training.form.error.unexpectedQuestionOptionsFound");
 		}
+	}
+	
+	/**
+	 * Copies concept requirements without their empty texts, lists and objects. A requirement left
+	 * empty means the same as one left out: the concept must not have it.
+	 */
+	private static JsonNode withoutEmptyValues(JsonNode node) {
+		if (node.isObject()) {
+			ObjectNode copy = JsonNodeFactory.instance.objectNode();
+			node.fieldNames().forEachRemaining(field -> {
+				JsonNode value = withoutEmptyValues(node.get(field));
+				if (!isEmpty(value)) {
+					copy.set(field, value);
+				}
+			});
+			return copy;
+		}
+		if (node.isArray()) {
+			ArrayNode copy = JsonNodeFactory.instance.arrayNode();
+			for (JsonNode element : node) {
+				JsonNode value = withoutEmptyValues(element);
+				if (!isEmpty(value)) {
+					copy.add(value);
+				}
+			}
+			return copy;
+		}
+		return node;
+	}
+	
+	private static boolean isEmpty(JsonNode node) {
+		return node.isNull() || (node.isTextual() && node.asText().trim().isEmpty())
+		        || (node.isContainerNode() && node.size() == 0);
 	}
 	
 	/**

@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseOpenmrsData;
@@ -29,6 +30,11 @@ import org.openmrs.util.LocaleUtility;
 final class LocalizedTexts {
 	
 	private static final String REMOVED_REASON = "Removed through the REST API";
+	
+	/**
+	 * The locales a course archive can hold, so that every course can be exported and imported again.
+	 */
+	private static final Pattern LOCALE = Pattern.compile("^[a-z]{2,3}(_[A-Z]{2})?$");
 	
 	private LocalizedTexts() {
 	}
@@ -61,7 +67,12 @@ final class LocalizedTexts {
 		}
 		Map<Locale, String> texts = new TreeMap<>((a, b) -> a.toString().compareTo(b.toString()));
 		for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-			Locale textLocale = LocaleUtility.fromSpecification(String.valueOf(entry.getKey()));
+			String key = String.valueOf(entry.getKey());
+			if (!LOCALE.matcher(key).matches()) {
+				throw new ConversionException(
+				        "Invalid locale " + key + ": use a language with an optional region, such as en or pt_BR");
+			}
+			Locale textLocale = LocaleUtility.fromSpecification(key);
 			if (textLocale == null || !(entry.getValue() == null || entry.getValue() instanceof String)) {
 				throw new ConversionException("Invalid text for locale " + entry.getKey());
 			}

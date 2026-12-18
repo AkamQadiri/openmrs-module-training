@@ -1,0 +1,160 @@
+{
+  "formatVersion": 1,
+  "uuid": "19959fb4-7673-42d7-b789-6844b333e8c2",
+  "name": {
+    "en": "Mixed Content Course",
+    "fr": "Cours de contenu mixte"
+  },
+  "description": {
+    "en": "Tests course rendering with mixed content: one lesson followed by one exercise.",
+    "fr": "Teste le rendu de cours avec contenu mixte : une leçon suivie d'un exercice."
+  },
+  "estimatedMinutes": 60,
+  "modules": [
+    {
+      "uuid": "9a31f4b4-de62-4313-908c-900403c3e3d1",
+      "required": true,
+      "lesson": {
+        "uuid": "05ed104d-c545-47b8-a67e-e974da24fc03",
+        "name": {
+          "en": "Introduction to OpenMRS",
+          "fr": "Introduction à OpenMRS"
+        },
+        "description": {
+          "en": "Tests rendering of basic content blocks: heading (level 1), paragraph, heading (level 2), unordered list, and info alert.",
+          "fr": "Teste le rendu des blocs de contenu de base : titre (niveau 1), paragraphe, titre (niveau 2), liste non ordonnée et alerte info."
+        },
+        "estimatedMinutes": 30,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Introduction to OpenMRS",
+              "fr": "Introduction à OpenMRS"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "OpenMRS is a collaborative open-source project to develop software to support the delivery of health care in developing countries.",
+              "fr": "OpenMRS est un projet collaboratif open-source visant à développer des logiciels pour soutenir la prestation de soins de santé dans les pays en développement."
+            }
+          },
+          {
+            "type": "heading",
+            "content": {
+              "en": "Core Concepts",
+              "fr": "Concepts fondamentaux"
+            },
+            "properties": {
+              "level": 2
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Patient Management",
+                "fr": "Gestion des patients"
+              },
+              {
+                "en": "Visit Recording",
+                "fr": "Enregistrement des visites"
+              },
+              {
+                "en": "Concept Dictionary",
+                "fr": "Dictionnaire de concepts"
+              },
+              {
+                "en": "Form Entry",
+                "fr": "Saisie de formulaires"
+              }
+            ],
+            "properties": {
+              "ordered": false
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Remember: Always save your work frequently to prevent data loss.",
+              "fr": "Rappel : Enregistrez toujours votre travail fréquemment pour éviter la perte de données."
+            },
+            "properties": {
+              "variant": "info"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "42044057-c682-49b5-aac1-7bb398a5151c",
+      "required": true,
+      "exercise": {
+        "uuid": "8eed177b-79b9-4700-a281-45e622b966ba",
+        "name": {
+          "en": "OpenMRS Acronym Quiz",
+          "fr": "Quiz sur l'acronyme OpenMRS"
+        },
+        "exerciseType": "MULTIPLE_CHOICE",
+        "content": {
+          "question": {
+            "en": "What does OpenMRS stand for?",
+            "fr": "Que signifie OpenMRS ?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Open Medical Record System",
+                "fr": "Système d'enregistrement médical ouvert"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Open Medical Registration Software",
+                "fr": "Logiciel d'inscription médicale ouvert"
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "Online Medical Resource System",
+                "fr": "Système de ressources médicales en ligne"
+              }
+            },
+            {
+              "id": "d",
+              "text": {
+                "en": "Operational Medical Records Software",
+                "fr": "Logiciel de dossiers médicaux opérationnels"
+              }
+            }
+          ],
+          "hint": {
+            "en": "Think about medical records management.",
+            "fr": "Pensez à la gestion des dossiers médicaux."
+          }
+        },
+        "validation": {
+          "correctAnswer": "a"
+        },
+        "feedback": {
+          "correct": {
+            "en": "Excellent! OpenMRS stands for Open Medical Record System.",
+            "fr": "Excellent ! OpenMRS signifie Open Medical Record System."
+          },
+          "incorrect": {
+            "en": "Not quite. Review the introduction lesson for the correct answer.",
+            "fr": "Pas tout à fait. Consultez la leçon d'introduction pour la bonne réponse."
+          }
+        },
+        "allowRetry": true
+      }
+    }
+  ]
+}

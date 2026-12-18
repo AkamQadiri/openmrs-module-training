@@ -11,6 +11,7 @@ An OpenMRS module for building and running training courses with lessons and pra
 - **Progress Tracking**: Monitor learner enrollment, module completion, and performance
 - **Multi-language Support**: Localized courses, lessons and exercises
 - **Media Support**: Upload and reference images, videos, PDFs, and audio files
+- **Course Archives**: Export a course with its media files and import it on another server
 - **REST API**: Endpoints for all training resources
 - **Automated Assessment**: Quiz answers are graded against the correct answer, and practical exercises against the concept or form the student created
 
@@ -67,6 +68,8 @@ The module's endpoints are under `/ws/rest/v1/training/`. Resources follow the u
 | `analytics/user/{uuid}` | GET | A user's course counts and progress. Users can read their own; reading another user's needs the View Training Analytics privilege. |
 | `media` | POST | Uploads a lesson media file as the multipart field `file` and returns its uuid, which image and video blocks reference as `properties.uuid`. |
 | `media/{uuid}` | GET, DELETE | Describes or deletes an uploaded media file. |
+| `coursearchive` | POST | Imports a course archive, or a `course.json` on its own, sent as the multipart field `file`, and returns the new course's uuid and name. Needs the Manage Training Courses privilege. See [Course Archives](#course-archives). |
+| `coursearchive/{uuid}` | GET | Downloads the course as a course archive. Needs the Manage Training Courses privilege. |
 
 ### Example Usage
 
@@ -112,25 +115,29 @@ When the module starts, it creates three roles if they do not exist yet. Their u
 
 Media files are stored as complex obs of the Training Media concept, which the module creates when it starts. A lesson links to an uploaded file through the REST module's `/ws/rest/v1/obs/{uuid}/value` endpoint, which serves the file to users with the Get Observations privilege.
 
+## Course Archives
+
+A manager can export a course from its page and import one from the course catalog. The archive is a ZIP file with the course, its modules, lessons and exercises in `course.json`, followed by each media file the lessons show as `media/<uuid>`. A `course.json` on its own can be imported too, for a course without media files. An imported course is an unpublished draft. It keeps the uuids from the archive, so importing the same course twice is refused; its media files are stored again under new uuids. `api/src/main/resources/schemas/course-archive.schema.json` defines the format of `course.json`. A lesson or exercise that two courses share can therefore come to another server with only one of them; the other course's archive is refused until it gets its own copy with new uuids.
+
 ## Development Scripts
 
-`scripts/dev` holds MySQL scripts for development databases. Run them after the module has started once, so that its tables exist:
+`scripts/dev` holds sample courses and scripts for development servers.
 
-```bash
-mysql -u openmrs -p openmrs < scripts/dev/test-data.sql
-```
-
-- `test-data.sql`: Five small courses that together use every lesson block and exercise type
-- `courses/*.sql`: Three full courses: an introduction to OpenMRS, concept dictionary management, and form design
+- `courses/*.json`: Three full courses: an introduction to OpenMRS, concept dictionary management, and form design
+- `test-courses/*.json`: Five small courses that together use every lesson block and exercise type
+- `import-courses.sh`: Imports course files and publishes each course
 - `truncate-user-data.sql`: Deletes enrollments, progress, attempts and feedback
 - `truncate.sql`: Deletes all of the module's data
 - `uninstall.sql`: Drops the module's tables and removes its roles, privileges, global properties, media concept and Liquibase history
 
-The content scripts generate new uuids on every run, so running one twice creates a second copy of its courses. Run each once, or run `truncate.sql` before loading them again. The content is created by the user with id 1, which is the admin user in a standard installation.
+To load the sample courses into a running server:
 
-## Future Features
+```bash
+OPENMRS_URL=http://localhost:8080/openmrs OPENMRS_USER=admin OPENMRS_PASSWORD=... \
+  scripts/dev/import-courses.sh scripts/dev/courses/*.json scripts/dev/test-courses/*.json
+```
 
-- Modular export/import of course material for reuse across institutions
+Run the SQL scripts with MySQL, for example `mysql -u openmrs -p openmrs < scripts/dev/truncate.sql`.
 
 ## License
 

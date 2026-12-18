@@ -1,0 +1,550 @@
+{
+  "formatVersion": 1,
+  "uuid": "0241c0d9-78a9-4bac-8625-ed1b93693c72",
+  "name": {
+    "en": "Multiple Exercises Course",
+    "fr": "Cours à exercices multiples"
+  },
+  "description": {
+    "en": "Tests exercise progression and rendering. Covers all exercise types: multiple choice, true/false, fill-in-blank, matching, ordering, concept creation, and form creation.",
+    "fr": "Teste la progression et le rendu d'exercices. Couvre tous les types d'exercices : choix multiples, vrai/faux, texte à trous, association, ordonnancement, création de concept et création de formulaire."
+  },
+  "estimatedMinutes": 75,
+  "modules": [
+    {
+      "uuid": "ed4b2a76-717a-423c-a1b9-6ad399129917",
+      "required": true,
+      "exercise": {
+        "uuid": "6b966927-f532-4b2a-833f-83b6acf018e5",
+        "name": {
+          "en": "OpenMRS Acronym Quiz",
+          "fr": "Quiz sur l'acronyme OpenMRS"
+        },
+        "exerciseType": "MULTIPLE_CHOICE",
+        "content": {
+          "question": {
+            "en": "What does OpenMRS stand for?",
+            "fr": "Que signifie OpenMRS ?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Open Medical Record System",
+                "fr": "Système d'enregistrement médical ouvert"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Open Medical Registration Software",
+                "fr": "Logiciel d'inscription médicale ouvert"
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "Online Medical Resource System",
+                "fr": "Système de ressources médicales en ligne"
+              }
+            },
+            {
+              "id": "d",
+              "text": {
+                "en": "Operational Medical Records Software",
+                "fr": "Logiciel de dossiers médicaux opérationnels"
+              }
+            }
+          ],
+          "hint": {
+            "en": "Think about medical records management.",
+            "fr": "Pensez à la gestion des dossiers médicaux."
+          }
+        },
+        "validation": {
+          "correctAnswer": "a"
+        },
+        "feedback": {
+          "correct": {
+            "en": "Excellent! OpenMRS stands for Open Medical Record System.",
+            "fr": "Excellent ! OpenMRS signifie Open Medical Record System."
+          },
+          "incorrect": {
+            "en": "Not quite. Review the introduction lesson for the correct answer.",
+            "fr": "Pas tout à fait. Consultez la leçon d'introduction pour la bonne réponse."
+          }
+        },
+        "allowRetry": true
+      }
+    },
+    {
+      "uuid": "7289a627-8fe3-48a8-aa57-4343e0119d59",
+      "required": true,
+      "exercise": {
+        "uuid": "cbb86a44-d038-4d05-b7df-3573243b507e",
+        "name": {
+          "en": "OpenMRS Software Type",
+          "fr": "Type de logiciel OpenMRS"
+        },
+        "exerciseType": "TRUE_FALSE",
+        "content": {
+          "statement": {
+            "en": "OpenMRS is a proprietary closed-source software.",
+            "fr": "OpenMRS est un logiciel propriétaire à source fermée."
+          }
+        },
+        "validation": {
+          "correctAnswer": false
+        },
+        "feedback": {
+          "correct": {
+            "en": "Correct! OpenMRS is open-source software.",
+            "fr": "Correct ! OpenMRS est un logiciel open-source."
+          },
+          "incorrect": {
+            "en": "Incorrect. OpenMRS is actually open-source and collaborative.",
+            "fr": "Incorrect. OpenMRS est en fait open-source et collaboratif."
+          }
+        },
+        "allowRetry": true
+      }
+    },
+    {
+      "uuid": "f67a6e47-a05c-40e6-af4f-ef1a98f21460",
+      "required": true,
+      "exercise": {
+        "uuid": "09664b7f-562f-45bf-ba00-360f27bfdaf8",
+        "name": {
+          "en": "Concept Dictionary Knowledge",
+          "fr": "Connaissance du dictionnaire de concepts"
+        },
+        "exerciseType": "FILL_IN_BLANK",
+        "content": {
+          "text": {
+            "en": "The {1} is the central repository for medical terminology in OpenMRS. It contains {2} that represent clinical or administrative data. Each concept can have multiple {3} in different languages.",
+            "fr": "Le {1} est le référentiel central de la terminologie médicale dans OpenMRS. Il contient des {2} qui représentent des données cliniques ou administratives. Chaque concept peut avoir plusieurs {3} dans différentes langues."
+          },
+          "options": [
+            {
+              "en": "Concept Dictionary",
+              "fr": "Dictionnaire de concepts"
+            },
+            {
+              "en": "concepts",
+              "fr": "concepts"
+            },
+            {
+              "en": "names",
+              "fr": "noms"
+            },
+            {
+              "en": "database",
+              "fr": "base de données"
+            },
+            {
+              "en": "forms",
+              "fr": "formulaires"
+            },
+            {
+              "en": "patients",
+              "fr": "patients"
+            }
+          ]
+        },
+        "validation": {
+          "correctAnswers": {
+            "1": "Concept Dictionary",
+            "2": "concepts",
+            "3": "names"
+          }
+        },
+        "feedback": {
+          "correct": {
+            "en": "Perfect! You understand the Concept Dictionary structure.",
+            "fr": "Parfait ! Vous comprenez la structure du Dictionnaire de concepts."
+          },
+          "incorrect": {
+            "en": "Review the core concepts section about the Concept Dictionary.",
+            "fr": "Révisez la section sur les concepts fondamentaux du Dictionnaire de concepts."
+          }
+        },
+        "allowRetry": true
+      }
+    },
+    {
+      "uuid": "967487f0-dc47-40df-b954-de82fa6005f3",
+      "required": true,
+      "exercise": {
+        "uuid": "191d503c-9e32-4759-90e4-eddd38dee2e3",
+        "name": {
+          "en": "Component Matching",
+          "fr": "Association de composants"
+        },
+        "exerciseType": "MATCHING",
+        "content": {
+          "instructions": {
+            "en": "Match each OpenMRS component with its primary function.",
+            "fr": "Associez chaque composant OpenMRS à sa fonction principale."
+          },
+          "leftItems": [
+            {
+              "id": "1",
+              "text": {
+                "en": "Patient Management"
+              }
+            },
+            {
+              "id": "2",
+              "text": {
+                "en": "Concept Dictionary"
+              }
+            },
+            {
+              "id": "3",
+              "text": {
+                "en": "Form Entry"
+              }
+            },
+            {
+              "id": "4",
+              "text": {
+                "en": "Visit Management"
+              }
+            }
+          ],
+          "rightItems": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Record clinical observations",
+                "fr": "Enregistrer les observations cliniques"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Track patient encounters",
+                "fr": "Suivre les rencontres des patients"
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "Manage patient demographics",
+                "fr": "Gérer les données démographiques des patients"
+              }
+            },
+            {
+              "id": "d",
+              "text": {
+                "en": "Define medical terminology",
+                "fr": "Définir la terminologie médicale"
+              }
+            }
+          ]
+        },
+        "validation": {
+          "correctMatches": {
+            "1": "c",
+            "2": "d",
+            "3": "a",
+            "4": "b"
+          }
+        },
+        "feedback": {
+          "correct": {
+            "en": "Excellent! You understand the core components of OpenMRS.",
+            "fr": "Excellent ! Vous comprenez les composants principaux d'OpenMRS."
+          },
+          "incorrect": {
+            "en": "Review the core concepts section to understand each component better.",
+            "fr": "Révisez la section sur les concepts fondamentaux pour mieux comprendre chaque composant."
+          }
+        },
+        "allowRetry": true
+      }
+    },
+    {
+      "uuid": "5c6959d0-15da-418a-a1d1-f4e3d1b48acb",
+      "required": true,
+      "exercise": {
+        "uuid": "adf6c232-330d-4f06-8a14-62aea24cc29f",
+        "name": {
+          "en": "Installation Steps Order",
+          "fr": "Ordre des étapes d'installation"
+        },
+        "exerciseType": "ORDERING",
+        "content": {
+          "instructions": {
+            "en": "Arrange the following steps in the correct order for setting up a new OpenMRS installation:",
+            "fr": "Classez les étapes suivantes dans le bon ordre pour configurer une nouvelle installation OpenMRS :"
+          },
+          "items": [
+            {
+              "id": "1",
+              "text": {
+                "en": "Install required dependencies",
+                "fr": "Installer les dépendances requises"
+              }
+            },
+            {
+              "id": "2",
+              "text": {
+                "en": "Download OpenMRS",
+                "fr": "Télécharger OpenMRS"
+              }
+            },
+            {
+              "id": "3",
+              "text": {
+                "en": "Configure database connection",
+                "fr": "Configurer la connexion à la base de données"
+              }
+            },
+            {
+              "id": "4",
+              "text": {
+                "en": "Run initial setup wizard",
+                "fr": "Exécuter l'assistant de configuration initiale"
+              }
+            },
+            {
+              "id": "5",
+              "text": {
+                "en": "Create admin user",
+                "fr": "Créer un utilisateur administrateur"
+              }
+            },
+            {
+              "id": "6",
+              "text": {
+                "en": "Configure global properties",
+                "fr": "Configurer les propriétés globales"
+              }
+            }
+          ]
+        },
+        "validation": {
+          "correctOrder": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "feedback": {
+          "correct": {
+            "en": "Perfect! You know the correct installation sequence.",
+            "fr": "Parfait ! Vous connaissez la séquence d'installation correcte."
+          },
+          "incorrect": {
+            "en": "Review the system configuration lesson for the proper installation order.",
+            "fr": "Révisez la leçon de configuration du système pour l'ordre d'installation approprié."
+          }
+        },
+        "allowRetry": true
+      }
+    },
+    {
+      "uuid": "4efc418b-1cfc-4d46-b4d5-dc524b0d8d4a",
+      "required": true,
+      "exercise": {
+        "uuid": "18dbdbb5-db7c-468c-b9b6-0ecf2e7f8bef",
+        "name": {
+          "en": "Blood Pressure Concept Creation",
+          "fr": "Création du concept de pression artérielle"
+        },
+        "exerciseType": "CONCEPT_CREATION",
+        "content": {
+          "instructions": {
+            "en": "Create a concept for Blood Pressure measurement according to the specifications below.",
+            "fr": "Créez un concept pour la mesure de la pression artérielle selon les spécifications ci-dessous."
+          },
+          "requirements": {
+            "name": {
+              "primary": {
+                "en": "Blood Pressure",
+                "fr": "Pression artérielle"
+              },
+              "synonyms": [
+                {
+                  "en": "BP",
+                  "fr": "TA"
+                },
+                {
+                  "en": "Arterial Pressure",
+                  "fr": "Pression artérielle"
+                }
+              ],
+              "shortName": {
+                "en": "BP",
+                "fr": "TA"
+              }
+            },
+            "description": {
+              "en": "Measurement of blood pressure including systolic and diastolic values",
+              "fr": "Mesure de la pression artérielle incluant les valeurs systolique et diastolique"
+            },
+            "class": "Finding",
+            "datatype": "N/A",
+            "isSet": true,
+            "setMembers": [
+              {
+                "conceptName": {
+                  "en": "Systolic Blood Pressure",
+                  "fr": "Pression artérielle systolique"
+                }
+              },
+              {
+                "conceptName": {
+                  "en": "Diastolic Blood Pressure",
+                  "fr": "Pression artérielle diastolique"
+                }
+              }
+            ]
+          }
+        },
+        "validation": {},
+        "feedback": {
+          "correct": {
+            "en": "Excellent work! Your Blood Pressure concept is correctly configured.",
+            "fr": "Excellent travail ! Votre concept de pression artérielle est correctement configuré."
+          }
+        },
+        "allowRetry": true
+      }
+    },
+    {
+      "uuid": "fac1584c-e1c4-4034-bb75-19e30cd7c516",
+      "required": true,
+      "exercise": {
+        "uuid": "f5627d96-af92-420f-873d-24dc891d9b08",
+        "name": {
+          "en": "Vital Signs Form Creation",
+          "fr": "Création du formulaire de signes vitaux"
+        },
+        "exerciseType": "FORM_CREATION",
+        "content": {
+          "instructions": {
+            "en": "Create a Vital Signs form according to the specifications below. The form should capture basic vital sign measurements.",
+            "fr": "Créez un formulaire de signes vitaux selon les spécifications ci-dessous. Le formulaire doit capturer les mesures de base des signes vitaux."
+          },
+          "requirements": {
+            "name": {
+              "en": "Vital Signs Form",
+              "fr": "Formulaire de signes vitaux"
+            },
+            "description": {
+              "en": "A comprehensive form for recording vital signs measurements",
+              "fr": "Un formulaire complet pour enregistrer les mesures des signes vitaux"
+            },
+            "version": "1.0",
+            "encounterType": "Vitals",
+            "published": false,
+            "pages": [
+              {
+                "label": {
+                  "en": "Vital Signs",
+                  "fr": "Signes vitaux"
+                },
+                "sections": [
+                  {
+                    "label": {
+                      "en": "Basic Measurements",
+                      "fr": "Mesures de base"
+                    },
+                    "isExpanded": true,
+                    "questions": [
+                      {
+                        "id": {
+                          "en": "weight",
+                          "fr": "poids"
+                        },
+                        "label": {
+                          "en": "Weight (kg)",
+                          "fr": "Poids (kg)"
+                        },
+                        "required": true,
+                        "type": "obs",
+                        "questionOptions": {
+                          "rendering": "number",
+                          "concept": {
+                            "id": "5089AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                            "name": {
+                              "en": "Weight (kg)",
+                              "fr": "Poids (kg)"
+                            }
+                          },
+                          "min": "0",
+                          "max": "500"
+                        }
+                      },
+                      {
+                        "id": {
+                          "en": "height",
+                          "fr": "taille"
+                        },
+                        "label": {
+                          "en": "Height (cm)",
+                          "fr": "Taille (cm)"
+                        },
+                        "required": true,
+                        "type": "obs",
+                        "questionOptions": {
+                          "rendering": "number",
+                          "concept": {
+                            "id": "5090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                            "name": {
+                              "en": "Height (cm)",
+                              "fr": "Taille (cm)"
+                            }
+                          },
+                          "min": "0",
+                          "max": "300"
+                        }
+                      },
+                      {
+                        "id": {
+                          "en": "temperature",
+                          "fr": "température"
+                        },
+                        "label": {
+                          "en": "Temperature (°C)",
+                          "fr": "Température (°C)"
+                        },
+                        "required": true,
+                        "type": "obs",
+                        "questionOptions": {
+                          "rendering": "number",
+                          "concept": {
+                            "id": "5088AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                            "name": {
+                              "en": "Temperature (C)",
+                              "fr": "Température (C)"
+                            }
+                          },
+                          "min": "30",
+                          "max": "45"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "validation": {},
+        "feedback": {
+          "correct": {
+            "en": "Perfect! Your Vital Signs form is correctly structured with all required fields.",
+            "fr": "Parfait ! Votre formulaire de signes vitaux est correctement structuré avec tous les champs requis."
+          }
+        },
+        "allowRetry": true
+      }
+    }
+  ]
+}

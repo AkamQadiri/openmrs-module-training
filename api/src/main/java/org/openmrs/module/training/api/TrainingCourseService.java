@@ -14,6 +14,9 @@ import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MA
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 
 import org.openmrs.annotation.Authorized;
@@ -72,6 +75,27 @@ public interface TrainingCourseService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	Course retireCourse(Course course, String reason);
+	
+	/**
+	 * Writes the course to a course archive: a ZIP file with the course, its modules, lessons and
+	 * exercises in course.json, followed by each media file its lessons show as media/&lt;uuid&gt;.
+	 */
+	@Authorized(MANAGE_COURSES)
+	void exportCourse(Course course, OutputStream out) throws IOException;
+	
+	/**
+	 * Creates the course in a course archive, or in a course.json on its own when the course has no
+	 * media files, as an unpublished draft. The course, its modules, lessons and exercises keep their
+	 * uuids; the media files are stored again under new ones.
+	 *
+	 * @return the new course
+	 * @throws TrainingRuleException if the file is not a course archive or cannot be read, a uuid in it
+	 *             is already used here, or a media file is missing, too large or of a type that is not
+	 *             allowed
+	 * @throws org.openmrs.api.ValidationException if the course, or something in it, is invalid
+	 */
+	@Authorized(MANAGE_COURSES)
+	Course importCourse(InputStream in);
 	
 	/**
 	 * @return the course module with the given uuid, or null if there is none

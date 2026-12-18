@@ -1,0 +1,494 @@
+{
+  "formatVersion": 1,
+  "uuid": "040b2bfc-4b09-4d7d-be97-af5f1e2bcf8a",
+  "name": {
+    "en": "Multiple Lessons Course",
+    "fr": "Cours à leçons multiples"
+  },
+  "description": {
+    "en": "Tests course navigation with multiple lessons. Covers all lesson content block types: heading, paragraph, list, alert, image, video, and table.",
+    "fr": "Teste la navigation de cours avec plusieurs leçons. Couvre tous les types de blocs de contenu : titre, paragraphe, liste, alerte, image, vidéo et tableau."
+  },
+  "estimatedMinutes": 90,
+  "modules": [
+    {
+      "uuid": "1a9c166b-ff91-4ea7-9954-c06bbf0c1d64",
+      "required": true,
+      "lesson": {
+        "uuid": "cb9f68c5-e7d7-4c21-a04f-d0c7f75f47a6",
+        "name": {
+          "en": "Introduction to OpenMRS",
+          "fr": "Introduction à OpenMRS"
+        },
+        "description": {
+          "en": "Tests rendering of basic content blocks: heading (level 1), paragraph, heading (level 2), unordered list, and info alert.",
+          "fr": "Teste le rendu des blocs de contenu de base : titre (niveau 1), paragraphe, titre (niveau 2), liste non ordonnée et alerte info."
+        },
+        "estimatedMinutes": 30,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Introduction to OpenMRS",
+              "fr": "Introduction à OpenMRS"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "OpenMRS is a collaborative open-source project to develop software to support the delivery of health care in developing countries.",
+              "fr": "OpenMRS est un projet collaboratif open-source visant à développer des logiciels pour soutenir la prestation de soins de santé dans les pays en développement."
+            }
+          },
+          {
+            "type": "heading",
+            "content": {
+              "en": "Core Concepts",
+              "fr": "Concepts fondamentaux"
+            },
+            "properties": {
+              "level": 2
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Patient Management",
+                "fr": "Gestion des patients"
+              },
+              {
+                "en": "Visit Recording",
+                "fr": "Enregistrement des visites"
+              },
+              {
+                "en": "Concept Dictionary",
+                "fr": "Dictionnaire de concepts"
+              },
+              {
+                "en": "Form Entry",
+                "fr": "Saisie de formulaires"
+              }
+            ],
+            "properties": {
+              "ordered": false
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Remember: Always save your work frequently to prevent data loss.",
+              "fr": "Rappel : Enregistrez toujours votre travail fréquemment pour éviter la perte de données."
+            },
+            "properties": {
+              "variant": "info"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "c1aad706-9e6d-4754-af80-308a9f8363c3",
+      "required": true,
+      "lesson": {
+        "uuid": "58e4094a-a286-4250-9493-683aad840e1f",
+        "name": {
+          "en": "System Configuration",
+          "fr": "Configuration du système"
+        },
+        "description": {
+          "en": "Tests rendering of heading (level 1), paragraph, ordered list, and warning alert.",
+          "fr": "Teste le rendu de titre (niveau 1), paragraphe, liste ordonnée et alerte d'avertissement."
+        },
+        "estimatedMinutes": 20,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "System Configuration",
+              "fr": "Configuration du système"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "Proper system configuration is essential for optimal performance.",
+              "fr": "Une configuration système appropriée est essentielle pour des performances optimales."
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Configure global properties",
+                "fr": "Configurer les propriétés globales"
+              },
+              {
+                "en": "Set up user roles and privileges",
+                "fr": "Configurer les rôles et privilèges utilisateur"
+              },
+              {
+                "en": "Define locations",
+                "fr": "Définir les emplacements"
+              }
+            ],
+            "properties": {
+              "ordered": true
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Warning: Incorrect configuration may affect system behavior.",
+              "fr": "Avertissement : Une configuration incorrecte peut affecter le comportement du système."
+            },
+            "properties": {
+              "variant": "warning"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "5b996b3f-d20c-400a-a178-95e97ccecee0",
+      "required": true,
+      "lesson": {
+        "uuid": "46ee31d3-53a2-4acb-8720-f80175f4020e",
+        "name": {
+          "en": "Working with Visual Content",
+          "fr": "Travailler avec du contenu visuel"
+        },
+        "description": {
+          "en": "Tests rendering of heading, paragraph, URL-based image with caption, and success alert.",
+          "fr": "Teste le rendu de titre, paragraphe, image basée sur URL avec légende et alerte de succès."
+        },
+        "estimatedMinutes": 15,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Working with Visual Content",
+              "fr": "Travailler avec du contenu visuel"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "Visual aids help reinforce learning concepts.",
+              "fr": "Les aides visuelles aident à renforcer les concepts d'apprentissage."
+            }
+          },
+          {
+            "type": "image",
+            "properties": {
+              "url": "https://picsum.photos/800/600",
+              "alt": {
+                "en": "Sample medical diagram",
+                "fr": "Exemple de diagramme médical"
+              },
+              "caption": {
+                "en": "Figure 1: Medical workflow diagram",
+                "fr": "Figure 1 : Diagramme de flux de travail médical"
+              }
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "Images can illustrate complex processes clearly.",
+              "fr": "Les images peuvent illustrer clairement des processus complexes."
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Success: Visual learning improves retention by up to 65%.",
+              "fr": "Succès : L'apprentissage visuel améliore la rétention jusqu'à 65 %."
+            },
+            "properties": {
+              "variant": "success"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "0592c1ca-5472-4dec-ab7c-616718445f60",
+      "required": true,
+      "lesson": {
+        "uuid": "f28d8f87-f0d4-49ff-b2cb-baf1b213875d",
+        "name": {
+          "en": "Multimedia Learning Resources",
+          "fr": "Ressources d'apprentissage multimédia"
+        },
+        "description": {
+          "en": "Tests rendering of heading (level 1), paragraph, URL-based video with caption, heading (level 2), and unordered list.",
+          "fr": "Teste le rendu de titre (niveau 1), paragraphe, vidéo basée sur URL avec légende, titre (niveau 2) et liste non ordonnée."
+        },
+        "estimatedMinutes": 25,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Multimedia Learning Resources",
+              "fr": "Ressources d'apprentissage multimédia"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "Video tutorials provide step-by-step guidance.",
+              "fr": "Les tutoriels vidéo fournissent des conseils étape par étape."
+            }
+          },
+          {
+            "type": "video",
+            "properties": {
+              "url": "https://cdn-useast1.kapwing.com/static/templates/rick-roll-video-meme-template-video-1da252ec.mp4",
+              "caption": {
+                "en": "Tutorial: Basic Navigation",
+                "fr": "Tutoriel : Navigation de base"
+              }
+            }
+          },
+          {
+            "type": "heading",
+            "content": {
+              "en": "Key Takeaways",
+              "fr": "Points clés à retenir"
+            },
+            "properties": {
+              "level": 2
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Videos demonstrate real-world scenarios",
+                "fr": "Les vidéos démontrent des scénarios réels"
+              },
+              {
+                "en": "Pause and replay as needed",
+                "fr": "Mettez en pause et rejouez au besoin"
+              },
+              {
+                "en": "Practice along with the tutorial",
+                "fr": "Pratiquez en suivant le tutoriel"
+              }
+            ],
+            "properties": {
+              "ordered": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "78d3c4ac-50c3-4aa3-a231-da0b0692f5cd",
+      "required": true,
+      "lesson": {
+        "uuid": "6d4362c5-9380-46c2-ba22-a4b1cd9d3fff",
+        "name": {
+          "en": "Understanding Data Structures",
+          "fr": "Comprendre les structures de données"
+        },
+        "description": {
+          "en": "Tests rendering of heading, paragraph, table with headers and multiple rows, and info alert.",
+          "fr": "Teste le rendu de titre, paragraphe, tableau avec en-têtes et plusieurs lignes, et alerte info."
+        },
+        "estimatedMinutes": 20,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Understanding Data Structures",
+              "fr": "Comprendre les structures de données"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "Tables help organize and compare information systematically.",
+              "fr": "Les tableaux aident à organiser et comparer les informations de manière systématique."
+            }
+          },
+          {
+            "type": "table",
+            "properties": {
+              "headers": [
+                {
+                  "en": "Feature",
+                  "fr": "Fonctionnalité"
+                },
+                {
+                  "en": "Community",
+                  "fr": "Communauté"
+                },
+                {
+                  "en": "Enterprise",
+                  "fr": "Entreprise"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "Basic Features",
+                    "fr": "Fonctionnalités de base"
+                  },
+                  {
+                    "en": "Included",
+                    "fr": "Inclus"
+                  },
+                  {
+                    "en": "Included",
+                    "fr": "Inclus"
+                  }
+                ],
+                [
+                  {
+                    "en": "Advanced Reporting",
+                    "fr": "Rapports avancés"
+                  },
+                  {
+                    "en": "Limited",
+                    "fr": "Limité"
+                  },
+                  {
+                    "en": "Full Access",
+                    "fr": "Accès complet"
+                  }
+                ],
+                [
+                  {
+                    "en": "Support",
+                    "fr": "Support"
+                  },
+                  {
+                    "en": "Community",
+                    "fr": "Communauté"
+                  },
+                  {
+                    "en": "24/7 Professional",
+                    "fr": "24/7 Professionnel"
+                  }
+                ]
+              ],
+              "caption": {
+                "en": "Table 1: Comparison of OpenMRS editions",
+                "fr": "Tableau 1 : Comparaison des éditions OpenMRS"
+              }
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Note: Choose the edition that best fits your needs.",
+              "fr": "Note : Choisissez l'édition qui correspond le mieux à vos besoins."
+            },
+            "properties": {
+              "variant": "info"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uuid": "1be00faa-5dd8-45c0-ac5c-fc8cef68f19b",
+      "required": true,
+      "lesson": {
+        "uuid": "8433e038-da6c-4e2c-ac20-3b65367538fb",
+        "name": {
+          "en": "Advanced Implementation",
+          "fr": "Mise en œuvre avancée"
+        },
+        "description": {
+          "en": "Tests rendering of heading (level 1), paragraph, heading (level 2), ordered list, error alert, and additional paragraph.",
+          "fr": "Teste le rendu de titre (niveau 1), paragraphe, titre (niveau 2), liste ordonnée, alerte d'erreur et paragraphe supplémentaire."
+        },
+        "estimatedMinutes": 30,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Advanced Implementation",
+              "fr": "Mise en œuvre avancée"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "This lesson covers advanced topics for experienced users.",
+              "fr": "Cette leçon couvre des sujets avancés pour les utilisateurs expérimentés."
+            }
+          },
+          {
+            "type": "heading",
+            "content": {
+              "en": "Prerequisites",
+              "fr": "Prérequis"
+            },
+            "properties": {
+              "level": 2
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Complete all basic courses",
+                "fr": "Terminer tous les cours de base"
+              },
+              {
+                "en": "Understand core concepts",
+                "fr": "Comprendre les concepts fondamentaux"
+              },
+              {
+                "en": "Have practical experience",
+                "fr": "Avoir une expérience pratique"
+              }
+            ],
+            "properties": {
+              "ordered": true
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Error: Do not proceed without meeting prerequisites.",
+              "fr": "Erreur : Ne pas continuer sans remplir les prérequis."
+            },
+            "properties": {
+              "variant": "error"
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "Advanced features require careful planning and testing.",
+              "fr": "Les fonctionnalités avancées nécessitent une planification et des tests minutieux."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -89,6 +89,14 @@ public class TrainingJsonSchemaValidator {
 		}
 	}
 	
+	/**
+	 * @throws ValidationException if the course.json of a course archive does not match the course
+	 *             archive schema
+	 */
+	public void validateCourseArchive(JsonNode archive) throws ValidationException {
+		validateNode(archive, "/schemas/course-archive.schema.json");
+	}
+	
 	private void validateJson(String jsonString, String schemaPath) throws ValidationException {
 		JsonNode jsonNode;
 		try {
@@ -101,7 +109,10 @@ public class TrainingJsonSchemaValidator {
 			throw new ValidationException(Context.getMessageSourceService().getMessage("training.json.validationFailed",
 			    new Object[] { "/: no JSON" }, Context.getLocale()));
 		}
-		
+		validateNode(jsonNode, schemaPath);
+	}
+	
+	private void validateNode(JsonNode jsonNode, String schemaPath) throws ValidationException {
 		Validator.Result result = validatorFactory.validate(loadSchema(schemaPath), jsonNode);
 		if (!result.isValid()) {
 			String errorDetails = result.getErrors().stream()

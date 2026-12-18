@@ -18,7 +18,9 @@ import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.Concept;
+import org.openmrs.ConceptDescription;
 import org.openmrs.ConceptName;
+import org.openmrs.ConceptNumeric;
 import org.openmrs.User;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.ConceptService;
@@ -158,6 +160,56 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		assertFalse(result.isCorrect());
 		assertEquals(3, result.getErrors().size(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldRequireAConceptToLackWhatARequirementLeavesEmpty() {
+		Concept concept = saveConcept("Weight - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.setVersion("2.0");
+		concept.addDescription(new ConceptDescription("Body weight", Locale.ENGLISH));
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"},\"synonyms\":[]},\"version\":\"\","
+		            + "\"description\":{\"en\":\"\"},\"mappings\":[]}}",
+		    null);
+		
+		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
+		    "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		// The version and the description, since the empty synonyms and mappings match a concept that has none.
+		assertEquals(2, result.getErrors().size(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldRejectAConceptWithoutTheRequiredVersion() {
+		Concept concept = saveConcept("Weight - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}},\"version\":\"1.0\"}}", null);
+		
+		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}"));
+	}
+	
+	@Test
+	public void evaluateResponse_shouldAcceptANumericConceptWithoutNumericPropertiesOrAnUnfinishedMapping() {
+		ConceptService conceptService = Context.getConceptService();
+		ConceptNumeric concept = new ConceptNumeric();
+		ConceptName name = new ConceptName("Weight - " + Context.getAuthenticatedUser().getUsername(), Locale.ENGLISH);
+		name.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
+		concept.addName(name);
+		concept.setConceptClass(conceptService.getConceptClassByName("Test"));
+		concept.setDatatype(conceptService.getConceptDatatypeByName("Numeric"));
+		concept = (ConceptNumeric) conceptService.saveConcept(concept);
+		// An editor's new mapping row has a relationship before the author fills in its source and code.
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}},"
+		            + "\"mappings\":[{\"relationship\":\"SAME-AS\",\"source\":\"\",\"code\":\"\"}]}}",
+		    null);
+		
+		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
+		    "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
 	}
 	
 	@Test

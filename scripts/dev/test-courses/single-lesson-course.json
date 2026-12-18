@@ -1,0 +1,94 @@
+{
+  "formatVersion": 1,
+  "uuid": "3385d065-189d-4139-86a6-b814dfb2631c",
+  "name": {
+    "en": "Single Lesson Course",
+    "fr": "Cours à leçon unique"
+  },
+  "description": {
+    "en": "Tests single lesson course rendering and basic navigation.",
+    "fr": "Teste le rendu de cours à leçon unique et la navigation de base."
+  },
+  "estimatedMinutes": 30,
+  "modules": [
+    {
+      "uuid": "98f1f4cd-58b8-47cc-97d9-633fd144662d",
+      "required": true,
+      "lesson": {
+        "uuid": "d9c8c286-7a6c-498d-bc4d-ce0234336551",
+        "name": {
+          "en": "Introduction to OpenMRS",
+          "fr": "Introduction à OpenMRS"
+        },
+        "description": {
+          "en": "Tests rendering of basic content blocks: heading (level 1), paragraph, heading (level 2), unordered list, and info alert.",
+          "fr": "Teste le rendu des blocs de contenu de base : titre (niveau 1), paragraphe, titre (niveau 2), liste non ordonnée et alerte info."
+        },
+        "estimatedMinutes": 30,
+        "content": [
+          {
+            "type": "heading",
+            "content": {
+              "en": "Introduction to OpenMRS",
+              "fr": "Introduction à OpenMRS"
+            },
+            "properties": {
+              "level": 1
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "OpenMRS is a collaborative open-source project to develop software to support the delivery of health care in developing countries.",
+              "fr": "OpenMRS est un projet collaboratif open-source visant à développer des logiciels pour soutenir la prestation de soins de santé dans les pays en développement."
+            }
+          },
+          {
+            "type": "heading",
+            "content": {
+              "en": "Core Concepts",
+              "fr": "Concepts fondamentaux"
+            },
+            "properties": {
+              "level": 2
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Patient Management",
+                "fr": "Gestion des patients"
+              },
+              {
+                "en": "Visit Recording",
+                "fr": "Enregistrement des visites"
+              },
+              {
+                "en": "Concept Dictionary",
+                "fr": "Dictionnaire de concepts"
+              },
+              {
+                "en": "Form Entry",
+                "fr": "Saisie de formulaires"
+              }
+            ],
+            "properties": {
+              "ordered": false
+            }
+          },
+          {
+            "type": "alert",
+            "content": {
+              "en": "Remember: Always save your work frequently to prevent data loss.",
+              "fr": "Rappel : Enregistrez toujours votre travail fréquemment pour éviter la perte de données."
+            },
+            "properties": {
+              "variant": "info"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.api;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
+import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.ValidationException;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.util.TrainingMediaConstants;
+import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.model.CourseName;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseName;
+import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.module.training.model.Lesson;
+import org.openmrs.module.training.model.LessonName;
+import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.openmrs.util.OpenmrsConstants;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
+	
+	private static final byte[] IMAGE = { (byte) 0x89, 'P', 'N', 'G', 1, 2, 3 };
+	
+	private static final ObjectMapper MAPPER = new ObjectMapper();
+	
+	private TrainingCourseService courseService;
+	
+	private TrainingMediaService mediaService;
+	
+	@BeforeEach
+	public void setUp() {
+		executeDataSet(DAO_DATASET);
+		executeDataSet(SERVICE_DATASET);
+		// Relative to the application data directory: core 2.8 stores complex obs only inside it.
+		Context.getAdministrationService().setGlobalProperty(OpenmrsConstants.GLOBAL_PROPERTY_COMPLEX_OBS_DIR,
+		    "training_test_complex_obs");
+		courseService = Context.getService(TrainingCourseService.class);
+		mediaService = Context.getService(TrainingMediaService.class);
+	}
+	
+	@Test
+	public void exportCourse_shouldWriteTheCourseFirstThenTheMediaItsLessonsShow() throws IOException {
+		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		Course course = createCourse(mediaUuid);
+		
+		Map<String, byte[]> entries = export(course);
+		
+		assertEquals(Arrays.asList("course.json", "media/" + mediaUuid), new ArrayList<>(entries.keySet()));
+		assertArrayEquals(IMAGE, entries.get("media/" + mediaUuid));
+		JsonNode json = MAPPER.readTree(entries.get("course.json"));
+		assertEquals("Registering patients", json.get("name").get("en").asText());
+		assertEquals("chart.png", json.get("media").get(0).get("filename").asText());
+		JsonNode modules = json.get("modules");
+		assertEquals("Why it matters", modules.get(0).get("lesson").get("name").get("en").asText());
+		assertEquals(true, modules.get(1).get("exercise").get("validation").get("correctAnswer").asBoolean());
+		assertFalse(modules.get(1).get("required").asBoolean());
+	}
+	
+	@Test
+	public void importCourse_shouldCreateAnUnpublishedDraftThatShowsItsMediaStoredAgain() throws IOException {
+		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		entries.put("course.json", withNewUuids(entries.get("course.json")));
+		
+		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)));
+		
+		assertEquals("Registering patients", imported.getName());
+		assertFalse(imported.getPublished());
+		List<CourseModule> modules = courseService.getCourseModulesByCourse(imported);
+		assertEquals(Arrays.asList(CourseModuleType.LESSON, CourseModuleType.EXERCISE),
+		    modules.stream().map(CourseModule::getModuleType).collect(Collectors.toList()));
+		assertFalse(modules.get(1).getRequired());
+		assertEquals("{\"correctAnswer\":true}", modules.get(1).getExercise().getValidation());
+		String newMediaUuid = MAPPER.readTree(modules.get(0).getLesson().getContent()).get(0).get("properties").get("uuid")
+		        .asText();
+		assertNotEquals(mediaUuid, newMediaUuid);
+		assertNotNull(mediaService.getMediaInfo(newMediaUuid));
+	}
+	
+	@Test
+	public void importCourse_shouldRejectACourseThatWasImportedBefore() throws IOException {
+		byte[] archive = zip(export(createCourse(null)));
+		
+		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+	}
+	
+	@Test
+	public void importCourse_shouldRejectAnArchiveWithoutAMediaFileThatALessonShows() throws IOException {
+		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		entries.put("course.json", withNewUuids(entries.get("course.json")));
+		entries.remove("media/" + mediaUuid);
+		byte[] archive = zip(entries);
+		
+		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+	}
+	
+	@Test
+	public void importCourse_shouldAcceptCourseJsonOnItsOwnForACourseWithoutMedia() throws IOException {
+		byte[] courseJson = withNewUuids(export(createCourse(null)).get("course.json"));
+		
+		Course imported = courseService.importCourse(new ByteArrayInputStream(courseJson));
+		
+		assertEquals(2, courseService.getCourseModulesByCourse(imported).size());
+	}
+	
+	@Test
+	public void importCourse_shouldRejectAFileThatIsNotACourseArchive() {
+		byte[] text = "Not a course".getBytes(StandardCharsets.UTF_8);
+		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(text)));
+		
+		byte[] brokenZip = { 'P', 'K', 3, 4, 0, 0 };
+		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(brokenZip)));
+		
+		byte[] otherJson = "{\"formatVersion\": 2}".getBytes(StandardCharsets.UTF_8);
+		assertThrows(ValidationException.class, () -> courseService.importCourse(new ByteArrayInputStream(otherJson)));
+	}
+	
+	@Test
+	public void importCourse_shouldAcceptALessonThatTwoModulesShareButNoOtherRepeatedUuid() throws IOException {
+		ObjectNode course = (ObjectNode) MAPPER.readTree(withNewUuids(export(createCourse(null)).get("course.json")));
+		ArrayNode modules = (ArrayNode) course.get("modules");
+		ObjectNode repeat = modules.get(0).deepCopy();
+		repeat.put("uuid", UUID.randomUUID().toString());
+		modules.add(repeat);
+		
+		Course imported = courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(course)));
+		
+		List<CourseModule> importedModules = courseService.getCourseModulesByCourse(imported);
+		assertEquals(importedModules.get(0).getLesson(), importedModules.get(2).getLesson());
+		
+		ObjectNode otherLesson = (ObjectNode) MAPPER.readTree(withNewUuids(MAPPER.writeValueAsBytes(course)));
+		ObjectNode changedRepeat = (ObjectNode) otherLesson.get("modules").get(2);
+		((ObjectNode) changedRepeat.get("lesson")).put("estimatedMinutes", 9);
+		changedRepeat.put("uuid", UUID.randomUUID().toString());
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(otherLesson))));
+		
+		ObjectNode sameModule = (ObjectNode) MAPPER.readTree(withNewUuids(MAPPER.writeValueAsBytes(course)));
+		((ArrayNode) sameModule.get("modules")).add(sameModule.get("modules").get(0).deepCopy());
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(sameModule))));
+	}
+	
+	@Test
+	public void importCourse_shouldRejectMediaLargerTogetherThanTwentyOfTheLargestFiles() throws IOException {
+		Context.getAdministrationService().setGlobalProperty(TrainingMediaConstants.GP_MAX_FILE_SIZE,
+		    String.valueOf(IMAGE.length));
+		Map<String, byte[]> entries = export(createCourse(null));
+		ObjectNode course = (ObjectNode) MAPPER.readTree(withNewUuids(entries.get("course.json")));
+		ArrayNode media = course.putArray("media");
+		Map<String, byte[]> files = new LinkedHashMap<>();
+		for (int i = 0; i < 21; i++) {
+			String uuid = UUID.randomUUID().toString();
+			media.addObject().put("uuid", uuid).put("filename", "chart" + i + ".png");
+			files.put("media/" + uuid, IMAGE);
+		}
+		entries.put("course.json", MAPPER.writeValueAsBytes(course));
+		entries.putAll(files);
+		byte[] archive = zip(entries);
+		
+		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+	}
+	
+	@Test
+	public void importCourse_shouldRejectAMediaFilenameThatHoldsAPath() throws IOException {
+		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		String courseJson = new String(withNewUuids(entries.get("course.json")), StandardCharsets.UTF_8);
+		entries.put("course.json",
+		    courseJson.replace("\"chart.png\"", "\"../../chart.png\"").getBytes(StandardCharsets.UTF_8));
+		byte[] archive = zip(entries);
+		
+		assertThrows(ValidationException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+	}
+	
+	/**
+	 * Creates a course with a lesson, which shows the media if one is given, and an optional exercise.
+	 */
+	private Course createCourse(String mediaUuid) {
+		Lesson lesson = new Lesson();
+		LessonName lessonName = new LessonName();
+		lessonName.setLesson(lesson);
+		lessonName.setLocale(Locale.ENGLISH);
+		lessonName.setName("Why it matters");
+		lesson.getNames().add(lessonName);
+		lesson.setContent(mediaUuid == null ? "[{\"type\":\"paragraph\",\"content\":{\"en\":\"Text\"}}]"
+		        : "[{\"type\":\"image\",\"properties\":{\"uuid\":\"" + mediaUuid + "\",\"alt\":{\"en\":\"Chart\"}}}]");
+		Context.getService(TrainingLessonService.class).saveLesson(lesson);
+		
+		Exercise exercise = new Exercise();
+		ExerciseName exerciseName = new ExerciseName();
+		exerciseName.setExercise(exercise);
+		exerciseName.setLocale(Locale.ENGLISH);
+		exerciseName.setName("Check");
+		exercise.getNames().add(exerciseName);
+		exercise.setExerciseType(ExerciseType.TRUE_FALSE);
+		exercise.setContent("{\"statement\":{\"en\":\"OpenMRS is open source.\"}}");
+		exercise.setValidation("{\"correctAnswer\":true}");
+		Context.getService(TrainingExerciseService.class).saveExercise(exercise);
+		
+		Course course = new Course();
+		CourseName courseName = new CourseName();
+		courseName.setCourse(course);
+		courseName.setLocale(Locale.ENGLISH);
+		courseName.setName("Registering patients");
+		course.getNames().add(courseName);
+		courseService.saveCourse(course);
+		courseService.saveCourseModule(module(course, 0, lesson, null, true));
+		courseService.saveCourseModule(module(course, 1, null, exercise, false));
+		return course;
+	}
+	
+	private static CourseModule module(Course course, int sortWeight, Lesson lesson, Exercise exercise, boolean required) {
+		CourseModule module = new CourseModule();
+		module.setCourse(course);
+		module.setSortWeight(sortWeight);
+		module.setLesson(lesson);
+		module.setExercise(exercise);
+		module.setModuleType(lesson != null ? CourseModuleType.LESSON : CourseModuleType.EXERCISE);
+		module.setRequired(required);
+		return module;
+	}
+	
+	private Map<String, byte[]> export(Course course) throws IOException {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		courseService.exportCourse(course, out);
+		Map<String, byte[]> entries = new LinkedHashMap<>();
+		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(out.toByteArray()))) {
+			ZipEntry entry;
+			while ((entry = zip.getNextEntry()) != null) {
+				ByteArrayOutputStream data = new ByteArrayOutputStream();
+				byte[] buffer = new byte[8192];
+				int count;
+				while ((count = zip.read(buffer)) != -1) {
+					data.write(buffer, 0, count);
+				}
+				entries.put(entry.getName(), data.toByteArray());
+			}
+		}
+		return entries;
+	}
+	
+	private static byte[] zip(Map<String, byte[]> entries) throws IOException {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(out)) {
+			for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
+				zip.putNextEntry(new ZipEntry(entry.getKey()));
+				zip.write(entry.getValue());
+				zip.closeEntry();
+			}
+		}
+		return out.toByteArray();
+	}
+	
+	/**
+	 * Gives the course, its modules, lessons and exercises new uuids, as if they came from another
+	 * server. The media keep theirs: an import stores them under new ones anyway.
+	 */
+	private static byte[] withNewUuids(byte[] courseJson) throws IOException {
+		String json = new String(courseJson, StandardCharsets.UTF_8);
+		JsonNode course = MAPPER.readTree(json);
+		List<String> uuids = new ArrayList<>();
+		uuids.add(course.get("uuid").asText());
+		for (JsonNode module : course.get("modules")) {
+			uuids.add(module.get("uuid").asText());
+			uuids.add(module.path(module.has("lesson") ? "lesson" : "exercise").get("uuid").asText());
+		}
+		for (String uuid : uuids) {
+			json = json.replace(uuid, UUID.randomUUID().toString());
+		}
+		return json.getBytes(StandardCharsets.UTF_8);
+	}
+}

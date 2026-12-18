@@ -83,6 +83,14 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void create_shouldRejectANameInALocaleThatAnArchiveCannotHold() {
+		for (String locale : new String[] { "es_419", "zh_Hans", "pt-BR", "sr_RS_Latn" }) {
+			assertThrows(ConversionException.class, () -> post("course", "{\"names\":{\"" + locale + "\":\"Forms\"}}"),
+			    locale);
+		}
+	}
+	
+	@Test
 	public void getModule_shouldRejectPropertyPathsButKeepNestedRepresentationsChecked() {
 		Context.becomeUser(STUDENT);
 		String module = "course/" + COURSE + "/module/m0000000-0000-0000-0000-000000000004";

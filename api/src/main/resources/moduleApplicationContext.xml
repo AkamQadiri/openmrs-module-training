@@ -48,6 +48,7 @@
             <bean class="org.openmrs.module.training.api.impl.TrainingCourseServiceImpl">
                 <property name="dao" ref="trainingCourseDao" />
                 <property name="enrollmentDao" ref="trainingEnrollmentDao" />
+                <property name="jsonSchemaValidator" ref="trainingJsonSchemaValidator" />
             </bean>
         </property>
         <property name="preInterceptors" ref="serviceInterceptors" />

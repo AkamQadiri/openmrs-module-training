@@ -24,7 +24,7 @@ import org.springframework.validation.Errors;
 /**
  * Checks and error translations that all training resources share.
  */
-final class TrainingResources {
+public final class TrainingResources {
 	
 	private TrainingResources() {
 	}
@@ -52,7 +52,7 @@ final class TrainingResources {
 	 * messages. The bad request does not keep the exception as its cause, because REST would append the
 	 * cause's message, which starts with a dump of the object, to the response.
 	 */
-	static <T> T asBadRequest(Supplier<T> call) {
+	public static <T> T asBadRequest(Supplier<T> call) {
 		try {
 			return call.get();
 		}
