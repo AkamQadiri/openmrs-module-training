@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,141 +9,129 @@
  */
 package org.openmrs.module.training.api.validator;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.StringUtils;
 import org.openmrs.api.APIException;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.ExerciseType;
 import org.springframework.stereotype.Component;
+
 import com.fasterxml.jackson.databind.JsonNode;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
 
-import java.io.InputStream;
-import java.util.Set;
+import dev.harrel.jsonschema.FormatEvaluatorFactory;
+import dev.harrel.jsonschema.Validator;
+import dev.harrel.jsonschema.ValidatorFactory;
+import dev.harrel.jsonschema.providers.JacksonNode;
 
+/**
+ * Checks the JSON that lessons, exercises and attempts store against the schemas in
+ * {@code src/main/resources/schemas}.
+ */
 @Component
 public class TrainingJsonSchemaValidator {
 	
-	private final JsonSchemaFactory schemaFactory;
+	// The schemas declare their draft with "$schema". Format checks are on so that "format": "uri" is enforced.
+	private final ValidatorFactory validatorFactory = new ValidatorFactory().withJsonNodeFactory(new JacksonNode.Factory())
+	        .withEvaluatorFactory(new FormatEvaluatorFactory());
 	
-	public TrainingJsonSchemaValidator() {
-		schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V7);
-	}
-	
+	/**
+	 * @throws ValidationException if the content is not JSON or does not match the lesson content
+	 *             schema
+	 */
 	public void validateLessonContent(String content) throws ValidationException {
 		validateJson(content, "/schemas/lesson-content.schema.json");
 	}
 	
+	/**
+	 * @throws ValidationException if the content is not JSON or does not match the content schema of
+	 *             the exercise type
+	 */
 	public void validateExerciseContent(String content, ExerciseType exerciseType) throws ValidationException {
-		String schemaPath = getExerciseContentSchemaPath(exerciseType);
-		validateJson(content, schemaPath);
+		validateJson(content, exerciseSchemaPath("content", exerciseType));
 	}
 	
-	public void validateExerciseValidation(String validation) throws ValidationException {
-		validateJson(validation, "/schemas/exercise-validation.schema.json");
+	/**
+	 * @param exerciseType a type that is graded by validation
+	 * @throws ValidationException if the correct answer is not JSON or does not match the validation
+	 *             schema of the exercise type
+	 */
+	public void validateExerciseValidation(String validation, ExerciseType exerciseType) throws ValidationException {
+		validateJson(validation, exerciseSchemaPath("validation", exerciseType));
 	}
 	
+	/**
+	 * Accepts blank feedback, which means the exercise has none.
+	 * 
+	 * @throws ValidationException if the feedback is not JSON or does not match the exercise feedback
+	 *             schema
+	 */
 	public void validateExerciseFeedback(String feedback) throws ValidationException {
-		if (feedback != null && !feedback.trim().isEmpty()) {
+		if (StringUtils.isNotBlank(feedback)) {
 			validateJson(feedback, "/schemas/exercise-feedback.schema.json");
 		}
 	}
 	
+	/**
+	 * Accepts a blank response, which an attempt in progress has.
+	 * 
+	 * @throws ValidationException if the response is not JSON or does not match the response schema of
+	 *             the exercise type
+	 */
 	public void validateExerciseAttemptResponse(String response, ExerciseType exerciseType) throws ValidationException {
-		if (response != null && !response.trim().isEmpty()) {
-			String schemaPath = getExerciseAttemptResponseSchemaPath(exerciseType);
-			validateJson(response, schemaPath);
+		if (StringUtils.isNotBlank(response)) {
+			validateJson(response, exerciseSchemaPath("attempt-response", exerciseType));
 		}
 	}
 	
 	private void validateJson(String jsonString, String schemaPath) throws ValidationException {
+		JsonNode jsonNode;
 		try {
-			JsonNode jsonNode = TrainingJsonUtil.parseJsonNode(jsonString);
-			JsonSchema schema = loadSchema(schemaPath);
-			
-			Set<ValidationMessage> errors = schema.validate(jsonNode);
-			
-			if (!errors.isEmpty()) {
-				StringBuilder errorDetails = new StringBuilder();
-				for (ValidationMessage error : errors) {
-					if (errorDetails.length() > 0) {
-						errorDetails.append("; ");
-					}
-					errorDetails.append(error.getMessage());
-				}
-				
-				throw new ValidationException(Context.getMessageSourceService().getMessage("training.json.validation.failed",
-				    new Object[] { errorDetails.toString() }, Context.getLocale()));
-			}
+			jsonNode = TrainingJsonUtil.parseJsonNode(jsonString);
 		}
 		catch (APIException e) {
-			throw e;
+			throw new ValidationException(e.getMessage(), e);
 		}
-		catch (Exception e) {
-			throw new ValidationException(Context.getMessageSourceService().getMessage("training.json.validation.error",
-			    new Object[] { e.getMessage() }, Context.getLocale()), e);
+		if (jsonNode == null) {
+			throw new ValidationException(Context.getMessageSourceService().getMessage("training.json.validationFailed",
+			    new Object[] { "/: no JSON" }, Context.getLocale()));
+		}
+		
+		Validator.Result result = validatorFactory.validate(loadSchema(schemaPath), jsonNode);
+		if (!result.isValid()) {
+			String errorDetails = result.getErrors().stream()
+			        .map(error -> (error.getInstanceLocation().isEmpty() ? "/" : error.getInstanceLocation()) + ": "
+			                + error.getError())
+			        .distinct().collect(Collectors.joining("; "));
+			throw new ValidationException(Context.getMessageSourceService().getMessage("training.json.validationFailed",
+			    new Object[] { errorDetails }, Context.getLocale()));
 		}
 	}
 	
-	private JsonSchema loadSchema(String schemaPath) throws APIException {
+	private JsonNode loadSchema(String schemaPath) {
 		try (InputStream schemaStream = getClass().getResourceAsStream(schemaPath)) {
 			if (schemaStream == null) {
-				throw new APIException(Context.getMessageSourceService().getMessage("training.json.schema.notfound",
-				    new Object[] { schemaPath }, Context.getLocale()));
+				throw new APIException("training.json.schema.notFound", new Object[] { schemaPath });
 			}
-			JsonNode schemaNode = TrainingJsonUtil.parseJsonNode(schemaStream);
-			return schemaFactory.getSchema(schemaNode);
+			return TrainingJsonUtil.parseJsonNode(schemaStream);
 		}
-		catch (Exception e) {
-			throw new APIException(Context.getMessageSourceService().getMessage("training.json.schema.load.failed",
-			    new Object[] { schemaPath, e.getMessage() }, Context.getLocale()), e);
+		catch (IOException e) {
+			throw new APIException("training.json.schema.loadFailed", new Object[] { schemaPath, e.getMessage() }, e);
 		}
 	}
 	
-	private String getExerciseContentSchemaPath(ExerciseType exerciseType) {
-		switch (exerciseType) {
-			case MULTIPLE_CHOICE:
-				return "/schemas/exercise-content-multiple-choice.schema.json";
-			case TRUE_FALSE:
-				return "/schemas/exercise-content-true-false.schema.json";
-			case FILL_IN_BLANK:
-				return "/schemas/exercise-content-fill-blank.schema.json";
-			case MATCHING:
-				return "/schemas/exercise-content-matching.schema.json";
-			case ORDERING:
-				return "/schemas/exercise-content-ordering.schema.json";
-			case CONCEPT_CREATION:
-				return "/schemas/exercise-content-concept-creation.schema.json";
-			case FORM_CREATION:
-				return "/schemas/exercise-content-form-creation.schema.json";
-			default:
-				throw new APIException(Context.getMessageSourceService().getMessage("training.exercise.type.unknown",
-				    new Object[] { exerciseType }, Context.getLocale()));
-		}
-	}
-	
-	private String getExerciseAttemptResponseSchemaPath(ExerciseType exerciseType) {
-		switch (exerciseType) {
-			case MULTIPLE_CHOICE:
-				return "/schemas/exercise-attempt-response-multiple-choice.schema.json";
-			case TRUE_FALSE:
-				return "/schemas/exercise-attempt-response-true-false.schema.json";
-			case FILL_IN_BLANK:
-				return "/schemas/exercise-attempt-response-fill-blank.schema.json";
-			case MATCHING:
-				return "/schemas/exercise-attempt-response-matching.schema.json";
-			case ORDERING:
-				return "/schemas/exercise-attempt-response-ordering.schema.json";
-			case CONCEPT_CREATION:
-				return "/schemas/exercise-attempt-response-concept-creation.schema.json";
-			case FORM_CREATION:
-				return "/schemas/exercise-attempt-response-form-creation.schema.json";
-			default:
-				throw new APIException(Context.getMessageSourceService().getMessage("training.exercise.type.unknown",
-				    new Object[] { exerciseType }, Context.getLocale()));
-		}
+	/**
+	 * @param kind what the schema describes, such as {@code content}
+	 * @return the path of the schema named after the exercise type, such as
+	 *         {@code exercise-content-fill-in-blank.schema.json} for {@code FILL_IN_BLANK}
+	 */
+	private static String exerciseSchemaPath(String kind, ExerciseType exerciseType) {
+		return "/schemas/exercise-" + kind + "-" + exerciseType.name().toLowerCase(Locale.ROOT).replace('_', '-')
+		        + ".schema.json";
 	}
 }

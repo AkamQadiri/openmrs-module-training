@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,11 +9,23 @@
  */
 package org.openmrs.module.training.api.util;
 
-public class TrainingPrivilegeConstants {
+/**
+ * Names of the privileges this module declares in config.xml.
+ */
+public final class TrainingPrivilegeConstants {
 	
-	public static final String PARTICIPATE = "Training - Participate";
+	/** Read courses, lessons, exercises and their structure. */
+	public static final String GET_COURSES = "Get Training Courses";
 	
-	public static final String MANAGE = "Training - Manage";
+	/** Create, edit, publish and retire courses, lessons and exercises, and upload media. */
+	public static final String MANAGE_COURSES = "Manage Training Courses";
 	
-	public static final String VIEW_ANALYTICS = "Training - View Analytics";
+	/** Enroll in courses, work through them, submit exercise attempts and give feedback. */
+	public static final String TAKE_COURSES = "Take Training Courses";
+	
+	/** View analytics for courses, exercises and other users' enrollments. */
+	public static final String VIEW_ANALYTICS = "View Training Analytics";
+	
+	private TrainingPrivilegeConstants() {
+	}
 }

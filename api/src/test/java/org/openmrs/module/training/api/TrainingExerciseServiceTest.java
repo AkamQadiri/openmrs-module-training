@@ -1,0 +1,181 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
+import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
+import static org.openmrs.module.training.api.TrainingCourseServiceTest.STUDENT;
+
+import java.util.Locale;
+
+import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.ValidationException;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
+import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.ExerciseAttemptStatus;
+import org.openmrs.module.training.model.ExerciseName;
+import org.openmrs.module.training.model.ExerciseSubmissionResult;
+import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+
+public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest {
+	
+	private TrainingExerciseService service;
+	
+	private static final String TRUE_FALSE_CONTENT = "{\"statement\":{\"en\":\"OpenMRS is open source.\"}}";
+	
+	private CourseEnrollment enrollment;
+	
+	@BeforeEach
+	public void setUp() {
+		executeDataSet(DAO_DATASET);
+		executeDataSet(SERVICE_DATASET);
+		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
+		service = Context.getService(TrainingExerciseService.class);
+		Context.becomeUser(STUDENT);
+		enrollment = Context.getService(TrainingEnrollmentService.class)
+		        .getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000005");
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldCompleteTheModuleOfAnExerciseWithOneTryEvenWhenWrong() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		ExerciseSubmissionResult result = service.submitExerciseAttempt(attempt, "{\"answer\":false}");
+		
+		assertFalse(result.getEvaluationResult().isCorrect());
+		assertTrue(Context.getService(TrainingEnrollmentService.class).getModuleProgress(enrollment).stream()
+		        .anyMatch(p -> singleTryExercise().equals(p.getCourseModule().getExercise()) && p.getCompleted()));
+		assertEquals(100, enrollment.getProgressPercentage());
+	}
+	
+	@Test
+	public void startExerciseAttempt_shouldRejectASecondTryWhenRetriesAreNotAllowed() {
+		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":true}");
+		assertThrows(TrainingRuleException.class, () -> service.startExerciseAttempt(enrollment, singleTryExercise()));
+	}
+	
+	@Test
+	public void startExerciseAttempt_shouldReturnTheAttemptThatIsStillInProgress() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		assertEquals(attempt, service.startExerciseAttempt(enrollment, singleTryExercise()));
+	}
+	
+	@Test
+	public void startExerciseAttempt_shouldRejectAnExerciseOutsideTheCourse() {
+		Exercise otherExercise = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000002");
+		assertThrows(TrainingRuleException.class, () -> service.startExerciseAttempt(enrollment, otherExercise));
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldRejectAResponseThatDoesNotMatchTheSchema() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		assertThrows(ValidationException.class, () -> service.submitExerciseAttempt(attempt, "{\"answer\":\"yes\"}"));
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldRejectAnAttemptThatIsAlreadyCompleted() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		service.submitExerciseAttempt(attempt, "{\"answer\":true}");
+		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, "{\"answer\":true}"));
+	}
+	
+	@Test
+	public void startExerciseAttempt_shouldNumberTheAttemptAfterVoidedOnes() {
+		Context.logout();
+		authenticate();
+		CourseEnrollment adminEnrollment = Context.getService(TrainingEnrollmentService.class)
+		        .getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		ExerciseAttempt open = service.getExerciseAttemptByUuid("a0000000-0000-0000-0000-000000000002");
+		service.submitExerciseAttempt(open, "{\"answer\":true}");
+		
+		ExerciseAttempt attempt = service.startExerciseAttempt(adminEnrollment, open.getExercise());
+		Context.flushSession();
+		
+		assertEquals(4, attempt.getAttemptNumber());
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldRejectABlankResponseWithoutGradingTheAttempt() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		
+		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, null));
+		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, "  "));
+		assertEquals(ExerciseAttemptStatus.IN_PROGRESS, attempt.getStatus());
+	}
+	
+	private Exercise singleTryExercise() {
+		return service.getExerciseByUuid("e0000000-0000-0000-0000-000000000003");
+	}
+	
+	@Test
+	public void saveExercise_shouldNotRequireGradingRulesForAConceptCreationExercise() {
+		Exercise exercise = newExercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{}}", "Create a concept");
+		assertNotNull(service.saveExercise(exercise).getId());
+	}
+	
+	@Test
+	public void saveExercise_shouldRejectAValidationThatDoesNotFitTheExerciseType() {
+		Exercise exercise = newExercise(ExerciseType.TRUE_FALSE, TRUE_FALSE_CONTENT, "OpenMRS is open source");
+		exercise.setValidation("{\"correctOrder\":[\"1\",\"2\"]}");
+		assertThrows(ValidationException.class, () -> service.saveExercise(exercise));
+		
+		exercise.setValidation("{\"correctAnswer\":\"True\"}");
+		assertThrows(ValidationException.class, () -> service.saveExercise(exercise));
+		
+		exercise.setValidation("{\"correctAnswer\":true}");
+		assertNotNull(service.saveExercise(exercise).getId());
+	}
+	
+	@Test
+	public void saveExercise_shouldRejectANameLongerThanItsColumn() {
+		Exercise exercise = newExercise(ExerciseType.TRUE_FALSE, TRUE_FALSE_CONTENT, StringUtils.repeat("x", 256));
+		exercise.setValidation("{\"correctAnswer\":true}");
+		assertThrows(ValidationException.class, () -> service.saveExercise(exercise));
+	}
+	
+	@Test
+	public void saveExercise_shouldSaveContentAndFeedbackLongerThanTheDefaultColumnLength() {
+		String longText = StringUtils.repeat("x", 5000);
+		Exercise exercise = newExercise(ExerciseType.TRUE_FALSE, "{\"statement\":{\"en\":\"" + longText + "\"}}",
+		    "OpenMRS is open source");
+		exercise.setValidation("{\"correctAnswer\":true}");
+		exercise.setFeedback("{\"correct\":{\"en\":\"" + longText + "\"},\"incorrect\":{\"en\":\"" + longText + "\"}}");
+		
+		assertNotNull(service.saveExercise(exercise).getId());
+	}
+	
+	@Test
+	public void getMaximumPropertyLength_shouldAllowAttemptResponsesLongerThanTheDefaultColumnLength() {
+		assertTrue(Context.getAdministrationService().getMaximumPropertyLength(ExerciseAttempt.class, "response") > 65535);
+	}
+	
+	private static Exercise newExercise(ExerciseType type, String content, String englishName) {
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		Exercise exercise = new Exercise();
+		exercise.setExerciseType(type);
+		exercise.setContent(content);
+		ExerciseName name = new ExerciseName();
+		name.setExercise(exercise);
+		name.setLocale(Locale.ENGLISH);
+		name.setName(englishName);
+		exercise.getNames().add(name);
+		return exercise;
+	}
+}

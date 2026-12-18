@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,22 +9,37 @@
  */
 package org.openmrs.module.training.model;
 
-import javax.persistence.*;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import org.openmrs.Auditable;
 import org.openmrs.BaseOpenmrsObject;
 import org.openmrs.Retireable;
 import org.openmrs.User;
-import org.openmrs.api.context.Context;
 
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Set;
-
+/**
+ * A training course: an ordered list of lessons and exercises, with names and descriptions in
+ * several languages. Changing a saved course increments its version.
+ */
 @Entity
 @Table(name = "training_course")
 public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
+	
+	private static final long serialVersionUID = 1L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,6 +66,7 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	private User creator;
 	
 	@Column(name = "date_created", nullable = false)
+	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateCreated;
 	
 	@ManyToOne
@@ -58,6 +74,7 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	private User changedBy;
 	
 	@Column(name = "date_changed")
+	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateChanged;
 	
 	@Column(name = "retired", nullable = false)
@@ -68,6 +85,7 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	private User retiredBy;
 	
 	@Column(name = "date_retired")
+	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateRetired;
 	
 	@Column(name = "retire_reason")
@@ -84,23 +102,7 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	}
 	
 	public String getName() {
-		Locale locale = Context.getLocale();
-		
-		// Try current locale
-		CourseName name = names.stream().filter(n -> !n.getVoided() && n.getLocale().equals(locale)).findFirst()
-		        .orElse(null);
-		
-		// Try English if null
-		if (name == null) {
-			name = names.stream().filter(n -> !n.getVoided() && n.getLocale().equals(Locale.ENGLISH)).findFirst()
-			        .orElse(null);
-		}
-		
-		// Fallback to first non-voided name
-		if (name == null && !names.isEmpty()) {
-			name = names.stream().filter(n -> !n.getVoided()).findFirst().orElse(null);
-		}
-		
+		CourseName name = LocalizedTextSelector.select(names, CourseName::getLocale);
 		return name != null ? name.getName() : null;
 	}
 	
@@ -113,23 +115,7 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	}
 	
 	public String getDescription() {
-		Locale locale = Context.getLocale();
-		
-		// Try current locale
-		CourseDescription description = descriptions.stream().filter(n -> !n.getVoided() && n.getLocale().equals(locale))
-		        .findFirst().orElse(null);
-		
-		// Try English if null
-		if (description == null) {
-			description = descriptions.stream().filter(n -> !n.getVoided() && n.getLocale().equals(Locale.ENGLISH))
-			        .findFirst().orElse(null);
-		}
-		
-		// Fallback to first non-voided description
-		if (description == null && !descriptions.isEmpty()) {
-			description = descriptions.stream().filter(n -> !n.getVoided()).findFirst().orElse(null);
-		}
-		
+		CourseDescription description = LocalizedTextSelector.select(descriptions, CourseDescription::getLocale);
 		return description != null ? description.getDescription() : null;
 	}
 	

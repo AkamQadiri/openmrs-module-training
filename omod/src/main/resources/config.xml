@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    This Source Code Form is subject to the terms of the Mozilla Public License,
+    v. 2.0. If a copy of the MPL was not distributed with this file, You can
+    obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+    the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+
+    Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+    graphic logo is a trademark of OpenMRS Inc.
+
+-->
 <module configVersion="1.2">
 
-	<!-- Base Module Properties -->
 	<id>${project.parent.artifactId}</id>
 	<name>${project.parent.name}</name>
 	<version>${project.parent.version}</version>
@@ -16,30 +26,39 @@
 	<require_version>${openmrsPlatformVersion}</require_version>
 
 	<require_modules>
-		<require_module version="2.32.0">
+		<require_module version="${webservicesRestVersion}">
 			org.openmrs.module.webservices.rest
 		</require_module>
 	</require_modules>
 
-	<!-- Required Privileges -->
 	<privilege>
-		<name>Training - Participate</name>
-		<description>Allows user to enroll in training courses, complete exercises, submit attempts,
-			and track progress</description>
+		<name>Get Training Courses</name>
+		<description>Able to view training courses, lessons and exercises</description>
 	</privilege>
 	<privilege>
-		<name>Training - Manage</name>
-		<description>Allows user to manage training module settings and content</description>
+		<name>Manage Training Courses</name>
+		<description>Able to create, edit, publish and retire training courses, lessons and exercises, and to upload
+			training media</description>
 	</privilege>
 	<privilege>
-		<name>Training - View Analytics</name>
-		<description>Allows user to view training analytics and reports</description>
+		<name>Take Training Courses</name>
+		<description>Able to enroll in training courses, work through them, submit exercise attempts and give
+			feedback</description>
+	</privilege>
+	<privilege>
+		<name>View Training Analytics</name>
+		<description>Able to view training analytics and other users' enrollments</description>
 	</privilege>
 
-	<!-- Internationalization -->
-	<messages>
-		<lang>en</lang>
-		<file>messages.properties</file>
-	</messages>
+	<globalProperty>
+		<property>training.media.maxFileSize</property>
+		<defaultValue>52428800</defaultValue>
+		<description>Largest media file, in bytes, that can be uploaded for lessons</description>
+	</globalProperty>
+	<globalProperty>
+		<property>training.media.allowedMimeTypes</property>
+		<defaultValue>image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf,audio/mpeg,audio/webm</defaultValue>
+		<description>Comma-separated MIME types of the media files that can be uploaded for lessons</description>
+	</globalProperty>
 
 </module>

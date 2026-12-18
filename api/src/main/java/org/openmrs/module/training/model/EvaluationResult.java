@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,21 +9,20 @@
  */
 package org.openmrs.module.training.model;
 
-import org.openmrs.api.context.Context;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import org.openmrs.api.context.Context;
+
+/**
+ * The grade of an exercise response, with localized messages that explain why it was wrong. A new
+ * result is correct until it is marked wrong.
+ */
 public class EvaluationResult {
 	
-	private boolean correct;
+	private boolean correct = true;
 	
-	private List<String> errors;
-	
-	public EvaluationResult(boolean correct) {
-		this.correct = correct;
-		this.errors = new ArrayList<>();
-	}
+	private final List<String> errors = new ArrayList<>();
 	
 	public boolean isCorrect() {
 		return correct;
@@ -37,21 +36,13 @@ public class EvaluationResult {
 		return errors;
 	}
 	
-	public void addError(String messageKey) {
-		String localizedMessage = Context.getMessageSourceService().getMessage(messageKey, null, messageKey,
-		    Context.getLocale());
-		this.errors.add(localizedMessage);
-		setCorrect(false);
-	}
-	
+	/**
+	 * Adds the localized message for the key and marks the result as wrong.
+	 */
 	public void addError(String messageKey, Object... args) {
 		String localizedMessage = Context.getMessageSourceService().getMessage(messageKey, args, messageKey,
 		    Context.getLocale());
 		this.errors.add(localizedMessage);
 		setCorrect(false);
-	}
-	
-	public boolean hasErrors() {
-		return !errors.isEmpty();
 	}
 }

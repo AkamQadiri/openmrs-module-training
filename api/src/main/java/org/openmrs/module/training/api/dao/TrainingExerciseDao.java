@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,15 +9,17 @@
  */
 package org.openmrs.module.training.api.dao;
 
+import java.util.List;
+
+import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 
-import java.util.List;
-
+/**
+ * Database access for exercises and exercise attempts.
+ */
 public interface TrainingExerciseDao {
-	
-	Exercise getExerciseById(Integer id);
 	
 	Exercise getExerciseByUuid(String uuid);
 	
@@ -25,10 +27,29 @@ public interface TrainingExerciseDao {
 	
 	Exercise saveExercise(Exercise exercise);
 	
-	// Exercise Attempt
+	ExerciseAttempt getExerciseAttemptByUuid(String uuid);
+	
+	/**
+	 * @param exercise the exercise, or null for all exercises
+	 * @return the enrollment's attempts that are not voided, newest first
+	 */
+	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise);
+	
+	/**
+	 * @return the attempts at the exercise by enrollments in the course that are not voided
+	 */
+	List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course, Exercise exercise);
+	
+	/**
+	 * Reloads the attempt from the database, discarding changes to it that were not written yet.
+	 */
+	void refreshExerciseAttempt(ExerciseAttempt attempt);
+	
+	/**
+	 * @return the highest attempt number among the enrollment's attempts at the exercise, voided ones
+	 *         included, or 0 if there are none
+	 */
+	int getHighestAttemptNumber(CourseEnrollment enrollment, Exercise exercise);
+	
 	ExerciseAttempt saveExerciseAttempt(ExerciseAttempt attempt);
-	
-	List<ExerciseAttempt> getExerciseAttemptsByEnrollmentAndExercise(CourseEnrollment enrollment, Exercise exercise);
-	
-	List<ExerciseAttempt> getExerciseAttemptsByExercise(Exercise exercise);
 }

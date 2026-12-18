@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -11,9 +11,16 @@ package org.openmrs.module.training.api.validator;
 
 import org.openmrs.annotation.Handler;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseDescription;
+import org.openmrs.module.training.model.CourseName;
+import org.openmrs.validator.ValidateUtil;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
+/**
+ * Validates a {@link Course}: it needs a name that is not voided, its numbers must be in range, and
+ * its texts must fit their columns.
+ */
 @Handler(supports = { Course.class }, order = 50)
 public class CourseValidator implements Validator {
 	
@@ -31,20 +38,22 @@ public class CourseValidator implements Validator {
 			return;
 		}
 		
-		// At least one name is required
-		if (course.getNames() == null || course.getNames().isEmpty()
-		        || course.getNames().stream().allMatch(n -> n.getVoided())) {
+		if (course.getNames() == null || course.getNames().stream().allMatch(CourseName::getVoided)) {
 			errors.rejectValue("names", "training.course.name.required");
 		}
 		
-		// Validate estimated minutes
 		if (course.getEstimatedMinutes() != null && course.getEstimatedMinutes() < 0) {
 			errors.rejectValue("estimatedMinutes", "training.course.estimatedMinutes.invalid");
 		}
 		
-		// Version must be positive
 		if (course.getVersion() != null && course.getVersion() < 1) {
 			errors.rejectValue("version", "training.course.version.invalid");
 		}
+		
+		LocalizedTextLengths.validate(errors, "names", course.getNames(), CourseName.class, "name", CourseName::getName,
+		    CourseName::getLocale);
+		LocalizedTextLengths.validate(errors, "descriptions", course.getDescriptions(), CourseDescription.class,
+		    "description", CourseDescription::getDescription, CourseDescription::getLocale);
+		ValidateUtil.validateFieldLengths(errors, course.getClass(), "retireReason");
 	}
 }

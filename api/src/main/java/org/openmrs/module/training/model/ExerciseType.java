@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,15 +9,33 @@
  */
 package org.openmrs.module.training.model;
 
+/**
+ * The kinds of exercise. Each has its own JSON schemas for the exercise content and for the
+ * response.
+ */
 public enum ExerciseType {
-    // Quiz types
-	MULTIPLE_CHOICE,
-	TRUE_FALSE,
-	FILL_IN_BLANK,
-	MATCHING,
-	ORDERING,
+    
+    // Quiz questions, graded against the exercise's validation
+	MULTIPLE_CHOICE(true),
+	TRUE_FALSE(true),
+	FILL_IN_BLANK(true),
+	MATCHING(true),
+	ORDERING(true),
 	
-    // Practical tasks
-	CONCEPT_CREATION,
-	FORM_CREATION,
+    // Practical tasks, graded by inspecting what the student created in OpenMRS
+	CONCEPT_CREATION(false),
+	FORM_CREATION(false);
+	
+	private final boolean gradedByValidation;
+	
+	ExerciseType(boolean gradedByValidation) {
+		this.gradedByValidation = gradedByValidation;
+	}
+	
+	/**
+	 * @return whether answers are compared with the exercise's validation, which the type then requires
+	 */
+	public boolean isGradedByValidation() {
+		return gradedByValidation;
+	}
 }

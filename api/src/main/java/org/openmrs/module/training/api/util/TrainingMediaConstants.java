@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,28 +9,26 @@
  */
 package org.openmrs.module.training.api.util;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-
-public class TrainingMediaConstants {
+/**
+ * Settings for media files, which the module stores as complex obs.
+ */
+public final class TrainingMediaConstants {
 	
-	public static final String CONCEPT_UUID = "a8a0f3a2-1350-11df-a1f1-0026b9348838";
+	public static final String CONCEPT_UUID = "f3baadcf-d39c-4446-811f-c4542832db60";
 	
-	public static final Set<String> ALLOWED_MIME_TYPES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-	    // Images
-	    "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp", "image/svg+xml",
-	    
-	    // Videos
-	    "video/mp4", "video/webm",
-	    
-	    // Documents
-	    "application/pdf",
-	    
-	    // Audio
-	    "audio/mpeg", // .mp3
-	    "audio/webm")));
+	public static final String GP_MAX_FILE_SIZE = "training.media.maxFileSize";
 	
-	public static final long MAX_FILE_SIZE = 52428800L; // 50 MB in bytes
+	public static final long DEFAULT_MAX_FILE_SIZE = 50L * 1024 * 1024;
+	
+	public static final String GP_ALLOWED_MIME_TYPES = "training.media.allowedMimeTypes";
+	
+	/**
+	 * SVG is left out because an SVG file can contain scripts, which would run when the file is opened
+	 * from the server.
+	 */
+	public static final String DEFAULT_ALLOWED_MIME_TYPES = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,"
+	        + "application/pdf,audio/mpeg,audio/webm";
+	
+	private TrainingMediaConstants() {
+	}
 }

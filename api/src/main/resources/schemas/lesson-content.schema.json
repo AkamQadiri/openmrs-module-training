@@ -182,7 +182,6 @@
             "properties": {
               "properties": {
                 "type": "object",
-                "required": ["url"],
                 "properties": {
                   "uuid": {
                     "type": "string",
@@ -197,7 +196,8 @@
                     "$ref": "#/definitions/localizedText",
                     "description": "Caption displayed below the video."
                   }
-                }
+                },
+                "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
               }
             }
           }

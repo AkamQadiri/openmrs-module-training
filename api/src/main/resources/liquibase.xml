@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
 
-<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog/1.9"
+    This Source Code Form is subject to the terms of the Mozilla Public License,
+    v. 2.0. If a copy of the MPL was not distributed with this file, You can
+    obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+    the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+
+    Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+    graphic logo is a trademark of OpenMRS Inc.
+
+-->
+
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog/1.9 http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-1.9.xsd">
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-2.0.xsd">
 
-	<!-- Courses Table -->
-	<changeSet id="training-20250517-0001" author="Akam Qadiri">
+	<changeSet id="training-20250517-0001" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_course" />
@@ -39,19 +49,18 @@
 			<column name="date_retired" type="datetime" />
 			<column name="retire_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="course_creator_fk"
+		<addForeignKeyConstraint constraintName="training_course_creator_fk"
 			baseTableName="training_course" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="course_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_changed_by_fk"
 			baseTableName="training_course" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="course_retired_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_retired_by_fk"
 			baseTableName="training_course" baseColumnNames="retired_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
 	</changeSet>
 
-	<!-- Course Names Table -->
-	<changeSet id="training-20250517-0002" author="Akam Qadiri">
+	<changeSet id="training-20250517-0002" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_course_name" />
@@ -89,26 +98,25 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="course_name_course_fk"
+		<addForeignKeyConstraint constraintName="training_course_name_course_fk"
 			baseTableName="training_course_name" baseColumnNames="course_id"
 			referencedTableName="training_course" referencedColumnNames="course_id" />
-		<addForeignKeyConstraint constraintName="course_name_creator_fk"
+		<addForeignKeyConstraint constraintName="training_course_name_creator_fk"
 			baseTableName="training_course_name" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="course_name_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_name_changed_by_fk"
 			baseTableName="training_course_name" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="course_name_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_name_voided_by_fk"
 			baseTableName="training_course_name" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_course_name" indexName="idx_course_name_locale">
+		<createIndex tableName="training_course_name" indexName="training_course_name_course_locale_idx">
 			<column name="course_id" />
 			<column name="locale" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Course Description Table -->
-	<changeSet id="training-20250517-0003" author="Akam Qadiri">
+	<changeSet id="training-20250517-0003" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_course_description" />
@@ -146,27 +154,26 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="course_description_course_fk"
+		<addForeignKeyConstraint constraintName="training_course_description_course_fk"
 			baseTableName="training_course_description" baseColumnNames="course_id"
 			referencedTableName="training_course" referencedColumnNames="course_id" />
-		<addForeignKeyConstraint constraintName="course_description_creator_fk"
+		<addForeignKeyConstraint constraintName="training_course_description_creator_fk"
 			baseTableName="training_course_description" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="course_description_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_description_changed_by_fk"
 			baseTableName="training_course_description" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="course_description_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_description_voided_by_fk"
 			baseTableName="training_course_description" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
 		<createIndex tableName="training_course_description"
-			indexName="idx_course_description_locale">
+			indexName="training_course_description_course_locale_idx">
 			<column name="course_id" />
 			<column name="locale" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Lessons Table -->
-	<changeSet id="training-20250517-0004" author="Akam Qadiri">
+	<changeSet id="training-20250517-0004" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_lesson" />
@@ -180,7 +187,7 @@
 			<column name="uuid" type="char(38)">
 				<constraints nullable="false" unique="true" />
 			</column>
-			<column name="content" type="text">
+			<column name="content" type="LONGTEXT">
 				<constraints nullable="false" />
 			</column>
 			<column name="estimated_minutes" type="int" />
@@ -199,19 +206,18 @@
 			<column name="date_retired" type="datetime" />
 			<column name="retire_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="lesson_creator_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_creator_fk"
 			baseTableName="training_lesson" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="lesson_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_changed_by_fk"
 			baseTableName="training_lesson" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="lesson_retired_by_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_retired_by_fk"
 			baseTableName="training_lesson" baseColumnNames="retired_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
 	</changeSet>
 
-	<!-- Lesson Names Table -->
-	<changeSet id="training-20250517-0005" author="Akam Qadiri">
+	<changeSet id="training-20250517-0005" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_lesson_name" />
@@ -249,26 +255,25 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="lesson_name_lesson_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_name_lesson_fk"
 			baseTableName="training_lesson_name" baseColumnNames="lesson_id"
 			referencedTableName="training_lesson" referencedColumnNames="lesson_id" />
-		<addForeignKeyConstraint constraintName="lesson_name_creator_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_name_creator_fk"
 			baseTableName="training_lesson_name" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="lesson_name_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_name_changed_by_fk"
 			baseTableName="training_lesson_name" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="lesson_name_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_name_voided_by_fk"
 			baseTableName="training_lesson_name" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_lesson_name" indexName="idx_lesson_name_locale">
+		<createIndex tableName="training_lesson_name" indexName="training_lesson_name_lesson_locale_idx">
 			<column name="lesson_id" />
 			<column name="locale" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Lesson Description Table -->
-	<changeSet id="training-20250517-0006" author="Akam Qadiri">
+	<changeSet id="training-20250517-0006" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_lesson_description" />
@@ -306,27 +311,26 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="lesson_description_lesson_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_description_lesson_fk"
 			baseTableName="training_lesson_description" baseColumnNames="lesson_id"
 			referencedTableName="training_lesson" referencedColumnNames="lesson_id" />
-		<addForeignKeyConstraint constraintName="lesson_description_creator_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_description_creator_fk"
 			baseTableName="training_lesson_description" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="lesson_description_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_description_changed_by_fk"
 			baseTableName="training_lesson_description" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="lesson_description_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_lesson_description_voided_by_fk"
 			baseTableName="training_lesson_description" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
 		<createIndex tableName="training_lesson_description"
-			indexName="idx_lesson_description_locale">
+			indexName="training_lesson_description_lesson_locale_idx">
 			<column name="lesson_id" />
 			<column name="locale" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Exercises Table -->
-	<changeSet id="training-20250517-0007" author="Akam Qadiri">
+	<changeSet id="training-20250517-0007" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_exercise" />
@@ -343,11 +347,11 @@
 			<column name="exercise_type" type="varchar(50)">
 				<constraints nullable="false" />
 			</column>
-			<column name="content" type="text">
+			<column name="content" type="LONGTEXT">
 				<constraints nullable="false" />
 			</column>
-			<column name="validation" type="text" />
-			<column name="feedback" type="text" />
+			<column name="validation" type="LONGTEXT" />
+			<column name="feedback" type="LONGTEXT" />
 			<column name="allow_retry" type="boolean" defaultValueBoolean="true">
 				<constraints nullable="false" />
 			</column>
@@ -366,19 +370,18 @@
 			<column name="date_retired" type="datetime" />
 			<column name="retire_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="exercise_creator_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_creator_fk"
 			baseTableName="training_exercise" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="exercise_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_changed_by_fk"
 			baseTableName="training_exercise" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="exercise_retired_by_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_retired_by_fk"
 			baseTableName="training_exercise" baseColumnNames="retired_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
 	</changeSet>
 
-	<!-- Exercise Names Table -->
-	<changeSet id="training-20250517-0008" author="Akam Qadiri">
+	<changeSet id="training-20250517-0008" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_exercise_name" />
@@ -416,26 +419,25 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="exercise_name_exercise_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_name_exercise_fk"
 			baseTableName="training_exercise_name" baseColumnNames="exercise_id"
 			referencedTableName="training_exercise" referencedColumnNames="exercise_id" />
-		<addForeignKeyConstraint constraintName="exercise_name_creator_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_name_creator_fk"
 			baseTableName="training_exercise_name" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="exercise_name_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_name_changed_by_fk"
 			baseTableName="training_exercise_name" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="exercise_name_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_name_voided_by_fk"
 			baseTableName="training_exercise_name" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_exercise_name" indexName="idx_exercise_name_locale">
+		<createIndex tableName="training_exercise_name" indexName="training_exercise_name_exercise_locale_idx">
 			<column name="exercise_id" />
 			<column name="locale" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Course Module Table -->
-	<changeSet id="training-20250517-0009" author="Akam Qadiri">
+	<changeSet id="training-20250517-0009" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_course_module" />
@@ -478,32 +480,31 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="module_course_fk"
+		<addForeignKeyConstraint constraintName="training_course_module_course_fk"
 			baseTableName="training_course_module" baseColumnNames="course_id"
 			referencedTableName="training_course" referencedColumnNames="course_id" />
-		<addForeignKeyConstraint constraintName="module_lesson_fk"
+		<addForeignKeyConstraint constraintName="training_course_module_lesson_fk"
 			baseTableName="training_course_module" baseColumnNames="lesson_id"
 			referencedTableName="training_lesson" referencedColumnNames="lesson_id" />
-		<addForeignKeyConstraint constraintName="module_exercise_fk"
+		<addForeignKeyConstraint constraintName="training_course_module_exercise_fk"
 			baseTableName="training_course_module" baseColumnNames="exercise_id"
 			referencedTableName="training_exercise" referencedColumnNames="exercise_id" />
-		<addForeignKeyConstraint constraintName="module_creator_fk"
+		<addForeignKeyConstraint constraintName="training_course_module_creator_fk"
 			baseTableName="training_course_module" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="module_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_module_changed_by_fk"
 			baseTableName="training_course_module" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="module_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_module_voided_by_fk"
 			baseTableName="training_course_module" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_course_module" indexName="idx_module_course_sort_weight">
+		<createIndex tableName="training_course_module" indexName="training_course_module_course_sort_weight_idx">
 			<column name="course_id" />
 			<column name="sort_weight" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Course Enrollment Table -->
-	<changeSet id="training-20250517-0010" author="Akam Qadiri">
+	<changeSet id="training-20250517-0010" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_course_enrollment" />
@@ -511,7 +512,7 @@
 		</preConditions>
 		<comment>Creating the training_course_enrollment table</comment>
 		<createTable tableName="training_course_enrollment">
-			<column name="enrollment_id" type="int" autoIncrement="true">
+			<column name="course_enrollment_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
 			</column>
 			<column name="uuid" type="char(38)">
@@ -547,32 +548,32 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="enrollment_user_fk"
+		<addForeignKeyConstraint constraintName="training_course_enrollment_user_fk"
 			baseTableName="training_course_enrollment" baseColumnNames="user_id"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="enrollment_course_fk"
+		<addForeignKeyConstraint constraintName="training_course_enrollment_course_fk"
 			baseTableName="training_course_enrollment" baseColumnNames="course_id"
 			referencedTableName="training_course" referencedColumnNames="course_id" />
-		<addForeignKeyConstraint constraintName="enrollment_last_module_fk"
+		<addForeignKeyConstraint constraintName="training_course_enrollment_last_accessed_module_fk"
 			baseTableName="training_course_enrollment" baseColumnNames="last_accessed_module_id"
 			referencedTableName="training_course_module" referencedColumnNames="course_module_id" />
-		<addForeignKeyConstraint constraintName="enrollment_creator_fk"
+		<addForeignKeyConstraint constraintName="training_course_enrollment_creator_fk"
 			baseTableName="training_course_enrollment" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="enrollment_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_enrollment_changed_by_fk"
 			baseTableName="training_course_enrollment" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="enrollment_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_enrollment_voided_by_fk"
 			baseTableName="training_course_enrollment" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_course_enrollment" indexName="idx_enrollment_user_course">
+		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_user_course_idx"
+			unique="true">
 			<column name="user_id" />
 			<column name="course_id" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Module Progress Table -->
-	<changeSet id="training-20250517-0011" author="Akam Qadiri">
+	<changeSet id="training-20250517-0011" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_module_progress" />
@@ -586,7 +587,7 @@
 			<column name="uuid" type="char(38)">
 				<constraints nullable="false" unique="true" />
 			</column>
-			<column name="enrollment_id" type="int">
+			<column name="course_enrollment_id" type="int">
 				<constraints nullable="false" />
 			</column>
 			<column name="course_module_id" type="int">
@@ -615,32 +616,30 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="module_progress_enrollment_fk"
-			baseTableName="training_module_progress" baseColumnNames="enrollment_id"
-			referencedTableName="training_course_enrollment" referencedColumnNames="enrollment_id" />
-		<addForeignKeyConstraint constraintName="module_progress_course_module_fk"
+		<addForeignKeyConstraint constraintName="training_module_progress_course_enrollment_fk"
+			baseTableName="training_module_progress" baseColumnNames="course_enrollment_id"
+			referencedTableName="training_course_enrollment" referencedColumnNames="course_enrollment_id" />
+		<addForeignKeyConstraint constraintName="training_module_progress_course_module_fk"
 			baseTableName="training_module_progress" baseColumnNames="course_module_id"
 			referencedTableName="training_course_module" referencedColumnNames="course_module_id" />
-		<addForeignKeyConstraint constraintName="module_progress_creator_fk"
+		<addForeignKeyConstraint constraintName="training_module_progress_creator_fk"
 			baseTableName="training_module_progress" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="module_progress_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_module_progress_changed_by_fk"
 			baseTableName="training_module_progress" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="module_progress_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_module_progress_voided_by_fk"
 			baseTableName="training_module_progress" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
 		<createIndex tableName="training_module_progress"
-			indexName="idx_module_progress_enrollment_module"
+			indexName="training_module_progress_course_enrollment_course_module_idx"
 			unique="true">
-			<column name="enrollment_id" />
+			<column name="course_enrollment_id" />
 			<column name="course_module_id" />
-			<column name="voided" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Exercise Attempt Table -->
-	<changeSet id="training-20250517-0012" author="Akam Qadiri">
+	<changeSet id="training-20250517-0012" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_exercise_attempt" />
@@ -654,19 +653,16 @@
 			<column name="uuid" type="char(38)">
 				<constraints nullable="false" unique="true" />
 			</column>
-			<column name="user_id" type="int">
-				<constraints nullable="false" />
-			</column>
 			<column name="exercise_id" type="int">
 				<constraints nullable="false" />
 			</column>
-			<column name="enrollment_id" type="int">
+			<column name="course_enrollment_id" type="int">
 				<constraints nullable="false" />
 			</column>
 			<column name="attempt_number" type="int">
 				<constraints nullable="false" />
 			</column>
-			<column name="response" type="text" />
+			<column name="response" type="LONGTEXT" />
 			<column name="correct" type="boolean" />
 			<column name="started_at" type="datetime">
 				<constraints nullable="false" />
@@ -691,33 +687,30 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="attempt_user_fk"
-			baseTableName="training_exercise_attempt" baseColumnNames="user_id"
-			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="attempt_exercise_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_attempt_exercise_fk"
 			baseTableName="training_exercise_attempt" baseColumnNames="exercise_id"
 			referencedTableName="training_exercise" referencedColumnNames="exercise_id" />
-		<addForeignKeyConstraint constraintName="attempt_enrollment_fk"
-			baseTableName="training_exercise_attempt" baseColumnNames="enrollment_id"
-			referencedTableName="training_course_enrollment" referencedColumnNames="enrollment_id" />
-		<addForeignKeyConstraint constraintName="attempt_creator_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_attempt_course_enrollment_fk"
+			baseTableName="training_exercise_attempt" baseColumnNames="course_enrollment_id"
+			referencedTableName="training_course_enrollment" referencedColumnNames="course_enrollment_id" />
+		<addForeignKeyConstraint constraintName="training_exercise_attempt_creator_fk"
 			baseTableName="training_exercise_attempt" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="attempt_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_attempt_changed_by_fk"
 			baseTableName="training_exercise_attempt" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="attempt_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_exercise_attempt_voided_by_fk"
 			baseTableName="training_exercise_attempt" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_exercise_attempt" indexName="idx_attempt_user_exercise">
-			<column name="user_id" />
+		<createIndex tableName="training_exercise_attempt"
+			indexName="training_exercise_attempt_enrollment_exercise_number_idx" unique="true">
+			<column name="course_enrollment_id" />
 			<column name="exercise_id" />
-			<column name="enrollment_id" />
+			<column name="attempt_number" />
 		</createIndex>
 	</changeSet>
 
-	<!-- Course Feedback Table -->
-	<changeSet id="training-20250517-0013" author="Akam Qadiri">
+	<changeSet id="training-20250517-0013" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<not>
 				<tableExists tableName="training_course_feedback" />
@@ -725,13 +718,13 @@
 		</preConditions>
 		<comment>Creating the training_course_feedback table</comment>
 		<createTable tableName="training_course_feedback">
-			<column name="feedback_id" type="int" autoIncrement="true">
+			<column name="course_feedback_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
 			</column>
 			<column name="uuid" type="char(38)">
 				<constraints nullable="false" unique="true" />
 			</column>
-			<column name="enrollment_id" type="int">
+			<column name="course_enrollment_id" type="int">
 				<constraints nullable="false" />
 			</column>
 			<column name="clarity_rating" type="int">
@@ -762,22 +755,21 @@
 			<column name="date_voided" type="datetime" />
 			<column name="void_reason" type="varchar(255)" />
 		</createTable>
-		<addForeignKeyConstraint constraintName="feedback_enrollment_fk"
-			baseTableName="training_course_feedback" baseColumnNames="enrollment_id"
-			referencedTableName="training_course_enrollment" referencedColumnNames="enrollment_id" />
-		<addForeignKeyConstraint constraintName="feedback_creator_fk"
+		<addForeignKeyConstraint constraintName="training_course_feedback_course_enrollment_fk"
+			baseTableName="training_course_feedback" baseColumnNames="course_enrollment_id"
+			referencedTableName="training_course_enrollment" referencedColumnNames="course_enrollment_id" />
+		<addForeignKeyConstraint constraintName="training_course_feedback_creator_fk"
 			baseTableName="training_course_feedback" baseColumnNames="creator"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="feedback_changed_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_feedback_changed_by_fk"
 			baseTableName="training_course_feedback" baseColumnNames="changed_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="feedback_voided_by_fk"
+		<addForeignKeyConstraint constraintName="training_course_feedback_voided_by_fk"
 			baseTableName="training_course_feedback" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_course_feedback" indexName="idx_feedback_enrollment"
+		<createIndex tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx"
 			unique="true">
-			<column name="enrollment_id" />
-			<column name="voided" />
+			<column name="course_enrollment_id" />
 		</createIndex>
 	</changeSet>
 

@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -12,10 +12,15 @@ package org.openmrs.module.training.api.validator;
 import org.openmrs.annotation.Handler;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.validator.ValidateUtil;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
 
+/**
+ * Validates a {@link CourseModule}: it needs a course, a type, a sort weight that is not negative,
+ * and exactly the lesson or the exercise that its type calls for.
+ */
 @Handler(supports = { CourseModule.class }, order = 50)
 public class CourseModuleValidator implements Validator {
 	
@@ -33,12 +38,10 @@ public class CourseModuleValidator implements Validator {
 			return;
 		}
 		
-		// Validate required fields
 		ValidationUtils.rejectIfEmpty(errors, "course", "training.courseModule.course.required");
 		ValidationUtils.rejectIfEmpty(errors, "moduleType", "training.courseModule.type.required");
 		ValidationUtils.rejectIfEmpty(errors, "sortWeight", "training.courseModule.sortWeight.required");
 		
-		// Validate module content based on type
 		if (module.getModuleType() != null) {
 			if (module.getModuleType() == CourseModuleType.LESSON) {
 				if (module.getLesson() == null) {
@@ -57,9 +60,10 @@ public class CourseModuleValidator implements Validator {
 			}
 		}
 		
-		// Validate sort weight
 		if (module.getSortWeight() != null && module.getSortWeight() < 0) {
 			errors.rejectValue("sortWeight", "training.courseModule.sortWeight.invalid");
 		}
+		
+		ValidateUtil.validateFieldLengths(errors, module.getClass(), "voidReason");
 	}
 }

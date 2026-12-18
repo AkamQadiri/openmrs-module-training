@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,50 +9,55 @@
  */
 package org.openmrs.module.training.model;
 
-import javax.persistence.*;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 
-import org.openmrs.BaseOpenmrsData;
+import org.openmrs.BaseChangeableOpenmrsData;
 
+/**
+ * A student's ratings of a completed course. An enrollment has at most one.
+ */
 @Entity
-@Table(name = "training_course_feedback")
-public class CourseFeedback extends BaseOpenmrsData {
+@Table(name = "training_course_feedback", uniqueConstraints = @UniqueConstraint(columnNames = "course_enrollment_id"))
+public class CourseFeedback extends BaseChangeableOpenmrsData {
+	
+	private static final long serialVersionUID = 1L;
 	
 	public static final int MIN_RATING = 1;
 	
 	public static final int MAX_RATING = 5;
 	
+	public static final int MAX_COMMENT_LENGTH = 5000;
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "feedback_id")
+	@Column(name = "course_feedback_id")
 	private Integer id;
 	
 	@ManyToOne
-	@JoinColumn(name = "enrollment_id", nullable = false)
+	@JoinColumn(name = "course_enrollment_id", nullable = false)
 	private CourseEnrollment enrollment;
 	
 	@Column(name = "clarity_rating", nullable = false)
-	@Min(value = MIN_RATING)
-	@Max(value = MAX_RATING)
 	private Integer clarityRating;
 	
 	@Column(name = "difficulty_rating", nullable = false)
-	@Min(value = MIN_RATING)
-	@Max(value = MAX_RATING)
 	private Integer difficultyRating;
 	
 	@Column(name = "usefulness_rating", nullable = false)
-	@Min(value = MIN_RATING)
-	@Max(value = MAX_RATING)
 	private Integer usefulnessRating;
 	
 	@Column(name = "overall_rating", nullable = false)
-	@Min(value = MIN_RATING)
-	@Max(value = MAX_RATING)
 	private Integer overallRating;
 	
-	@Column(name = "comment", columnDefinition = "TEXT")
+	@Column(name = "comment", columnDefinition = "TEXT", length = MAX_COMMENT_LENGTH)
 	private String comment;
 	
 	@Override

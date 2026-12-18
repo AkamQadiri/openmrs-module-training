@@ -1,0 +1,188 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.web.rest.resources;
+
+import java.util.Collections;
+
+import org.openmrs.User;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.TrainingEnrollmentService;
+import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.webservices.rest.web.RequestContext;
+import org.openmrs.module.webservices.rest.web.RestConstants;
+import org.openmrs.module.webservices.rest.web.annotation.PropertyGetter;
+import org.openmrs.module.webservices.rest.web.annotation.Resource;
+import org.openmrs.module.webservices.rest.web.representation.DefaultRepresentation;
+import org.openmrs.module.webservices.rest.web.representation.FullRepresentation;
+import org.openmrs.module.webservices.rest.web.representation.RefRepresentation;
+import org.openmrs.module.webservices.rest.web.representation.Representation;
+import org.openmrs.module.webservices.rest.web.resource.api.PageableResult;
+import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResource;
+import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
+import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
+import org.openmrs.module.webservices.rest.web.response.ConversionException;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+
+import io.swagger.models.Model;
+import io.swagger.models.ModelImpl;
+import io.swagger.models.properties.BooleanProperty;
+import io.swagger.models.properties.DateProperty;
+import io.swagger.models.properties.IntegerProperty;
+import io.swagger.models.properties.RefProperty;
+import io.swagger.models.properties.StringProperty;
+
+/**
+ * {@link CourseEnrollment} at {@code training/enrollment}. Creating one enrolls the authenticated
+ * user in the given course, or returns the enrollment the user already has. Search with
+ * {@code user} and {@code course} uuids; reading other users' enrollments needs the analytics
+ * privilege.
+ */
+@Resource(name = RestConstants.VERSION_1
+        + "/training/enrollment", supportedClass = CourseEnrollment.class, supportedOpenmrsVersions = { "2.6.* - 2.*" })
+public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrollment> {
+	
+	@Override
+	public CourseEnrollment getByUniqueId(String uniqueId) {
+		return getService().getCourseEnrollmentByUuid(uniqueId);
+	}
+	
+	@Override
+	public CourseEnrollment newDelegate() {
+		return new CourseEnrollment();
+	}
+	
+	@Override
+	public CourseEnrollment save(CourseEnrollment enrollment) {
+		if (enrollment.getId() != null) {
+			throw new ResourceDoesNotSupportOperationException();
+		}
+		// REST turns an unknown uuid into null.
+		if (enrollment.getCourse() == null) {
+			throw new IllegalRequestException(
+			        Context.getMessageSourceService().getMessage("training.enrollment.course.required"));
+		}
+		return TrainingResources.asBadRequest(() -> getService().enrollInCourse(enrollment.getCourse()));
+	}
+	
+	@Override
+	protected void delete(CourseEnrollment enrollment, String reason, RequestContext context) {
+		throw new ResourceDoesNotSupportOperationException();
+	}
+	
+	@Override
+	public void purge(CourseEnrollment enrollment, RequestContext context) {
+		throw new ResourceDoesNotSupportOperationException();
+	}
+	
+	@Override
+	public DelegatingResourceDescription getRepresentationDescription(Representation rep) {
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		if (rep instanceof RefRepresentation) {
+			description.addProperty("uuid");
+			description.addProperty("display");
+			description.addSelfLink();
+		} else if (rep instanceof DefaultRepresentation) {
+			addEnrollmentProperties(description);
+			description.addSelfLink();
+			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
+		} else if (rep instanceof FullRepresentation) {
+			addEnrollmentProperties(description);
+			description.addProperty("auditInfo");
+			description.addSelfLink();
+		} else {
+			return null;
+		}
+		return description;
+	}
+	
+	private static void addEnrollmentProperties(DelegatingResourceDescription description) {
+		description.addProperty("uuid");
+		description.addProperty("display");
+		description.addProperty("user", Representation.REF);
+		description.addProperty("course", Representation.REF);
+		description.addProperty("enrolledAt");
+		description.addProperty("completedAt");
+		description.addProperty("lastAccessedAt");
+		description.addProperty("progressPercentage");
+		description.addProperty("lastAccessedModule", Representation.REF);
+		description.addProperty("nextModule", Representation.REF);
+		description.addProperty("voided");
+	}
+	
+	@Override
+	public DelegatingResourceDescription getCreatableProperties() {
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		description.addRequiredProperty("course");
+		return description;
+	}
+	
+	@Override
+	public DelegatingResourceDescription getUpdatableProperties() {
+		throw new ResourceDoesNotSupportOperationException();
+	}
+	
+	@Override
+	public Object getProperty(CourseEnrollment enrollment, String propertyName) throws ConversionException {
+		TrainingResources.requireSingleProperty(propertyName);
+		return super.getProperty(enrollment, propertyName);
+	}
+	
+	@PropertyGetter("display")
+	public String getDisplay(CourseEnrollment enrollment) {
+		return enrollment.getCourse().getName();
+	}
+	
+	@PropertyGetter("nextModule")
+	public CourseModule getNextModule(CourseEnrollment enrollment) {
+		return getService().getNextIncompleteModule(enrollment);
+	}
+	
+	@Override
+	protected PageableResult doSearch(RequestContext context) {
+		String userUuid = context.getParameter("user");
+		String courseUuid = context.getParameter("course");
+		User user = userUuid != null ? Context.getUserService().getUserByUuid(userUuid) : null;
+		Course course = courseUuid != null ? Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid)
+		        : null;
+		if ((userUuid != null && user == null) || (courseUuid != null && course == null)) {
+			return new NeedsPaging<>(Collections.emptyList(), context);
+		}
+		return new NeedsPaging<>(getService().getCourseEnrollments(user, course), context);
+	}
+	
+	@Override
+	public Model getGETModel(Representation rep) {
+		ModelImpl model = (ModelImpl) super.getGETModel(rep);
+		model.property("uuid", new StringProperty()).property("display", new StringProperty());
+		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
+			model.property("user", new RefProperty("#/definitions/UserGetRef"))
+			        .property("course", new RefProperty("#/definitions/TrainingCourseGetRef"))
+			        .property("enrolledAt", new DateProperty()).property("completedAt", new DateProperty())
+			        .property("lastAccessedAt", new DateProperty()).property("progressPercentage", new IntegerProperty())
+			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModuleGetRef"))
+			        .property("nextModule", new RefProperty("#/definitions/TrainingCourseModuleGetRef"))
+			        .property("voided", new BooleanProperty());
+		}
+		return model;
+	}
+	
+	@Override
+	public Model getCREATEModel(Representation rep) {
+		return new ModelImpl().property("course", new StringProperty().example("uuid")).required("course");
+	}
+	
+	private TrainingEnrollmentService getService() {
+		return Context.getService(TrainingEnrollmentService.class);
+	}
+}

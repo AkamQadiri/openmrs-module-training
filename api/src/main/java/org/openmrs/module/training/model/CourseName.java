@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,15 +9,27 @@
  */
 package org.openmrs.module.training.model;
 
-import javax.persistence.*;
+import java.util.Locale;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
 
 import org.openmrs.BaseOpenmrsData;
 
-import java.util.Locale;
-
+/**
+ * The name of a {@link Course} in one locale.
+ */
 @Entity
 @Table(name = "training_course_name")
 public class CourseName extends BaseOpenmrsData {
+	
+	private static final long serialVersionUID = 1L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,7 +43,7 @@ public class CourseName extends BaseOpenmrsData {
 	@Column(name = "name", nullable = false)
 	private String name;
 	
-	@Column(name = "locale", nullable = false)
+	@Column(name = "locale", nullable = false, length = 20)
 	private Locale locale;
 	
 	@Override
@@ -42,6 +54,14 @@ public class CourseName extends BaseOpenmrsData {
 	@Override
 	public void setId(Integer id) {
 		this.id = id;
+	}
+	
+	public Course getCourse() {
+		return course;
+	}
+	
+	public void setCourse(Course course) {
+		this.course = course;
 	}
 	
 	public String getName() {

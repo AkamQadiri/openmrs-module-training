@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,15 +9,32 @@
  */
 package org.openmrs.module.training.model;
 
-import javax.persistence.*;
-
-import org.openmrs.BaseOpenmrsData;
-
 import java.util.Date;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import javax.persistence.UniqueConstraint;
+
+import org.openmrs.BaseChangeableOpenmrsData;
+
+/**
+ * The progress of an enrollment in one course module: when the student started it and whether they
+ * completed it.
+ */
 @Entity
-@Table(name = "training_module_progress")
-public class ModuleProgress extends BaseOpenmrsData {
+@Table(name = "training_module_progress", uniqueConstraints = @UniqueConstraint(columnNames = { "course_enrollment_id",
+        "course_module_id" }))
+public class ModuleProgress extends BaseChangeableOpenmrsData {
+	
+	private static final long serialVersionUID = 1L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +42,7 @@ public class ModuleProgress extends BaseOpenmrsData {
 	private Integer id;
 	
 	@ManyToOne
-	@JoinColumn(name = "enrollment_id", nullable = false)
+	@JoinColumn(name = "course_enrollment_id", nullable = false)
 	private CourseEnrollment enrollment;
 	
 	@ManyToOne

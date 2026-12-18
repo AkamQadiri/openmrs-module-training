@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,6 +9,15 @@
  */
 package org.openmrs.module.training.api.util;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import org.apache.commons.lang3.StringUtils;
 import org.openmrs.Concept;
 import org.openmrs.ConceptAnswer;
 import org.openmrs.ConceptNumeric;
@@ -20,63 +29,77 @@ import org.openmrs.api.context.Context;
 import org.openmrs.api.db.ClobDatatypeStorage;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
+
 import com.fasterxml.jackson.databind.JsonNode;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-
-public class ExerciseResponseEvaluator {
+/**
+ * Grades a student's response to an exercise. Quiz responses are compared with the exercise's
+ * validation; for practical tasks, the concept or form the student created is compared with the
+ * requirements in the exercise's content.
+ */
+public final class ExerciseResponseEvaluator {
 	
+	/** Values of a question's {@code min} and {@code max} options that count as not set. */
+	private static final String MIN_DEFAULT = "0";
+	
+	private static final String MAX_DEFAULT = "*";
+	
+	private ExerciseResponseEvaluator() {
+	}
+	
+	/**
+	 * Responses that are not JSON are graded wrong. Everything the student got wrong in a practical
+	 * task is reported as a localized message in the result's errors.
+	 * 
+	 * @param response the student's answer as JSON
+	 * @throws APIException if the exercise's own content or validation is not JSON
+	 */
 	public static EvaluationResult evaluateResponse(Exercise exercise, String response) {
-		EvaluationResult result = new EvaluationResult(true);
+		EvaluationResult result = new EvaluationResult();
 		
+		JsonNode responseNode;
 		try {
-			JsonNode responseNode = TrainingJsonUtil.parseJsonNode(response);
-			JsonNode contentNode = TrainingJsonUtil.parseJsonNode(exercise.getContent());
-			JsonNode validationNode = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
-			
-			if (responseNode == null) {
-				result.setCorrect(false);
-				return result;
-			}
-			
-			switch (exercise.getExerciseType()) {
-				case MULTIPLE_CHOICE:
-					evaluateMultipleChoice(result, responseNode, validationNode);
-					break;
-				case TRUE_FALSE:
-					evaluateTrueFalse(result, responseNode, validationNode);
-					break;
-				case FILL_IN_BLANK:
-					evaluateFillInBlank(result, responseNode, validationNode, contentNode);
-					break;
-				case MATCHING:
-					evaluateMatching(result, responseNode, validationNode);
-					break;
-				case ORDERING:
-					evaluateOrdering(result, responseNode, validationNode);
-					break;
-				case CONCEPT_CREATION:
-					evaluateConceptCreation(result, responseNode, contentNode);
-					break;
-				case FORM_CREATION:
-					evaluateFormCreation(result, responseNode, contentNode);
-					break;
-				default:
-					throw new APIException("Unknown exercise type: " + exercise.getExerciseType());
-			}
+			responseNode = TrainingJsonUtil.parseJsonNode(response);
 		}
-		catch (Exception e) {
+		catch (APIException e) {
 			result.addError("training.exercise.error.evaluation", e.getMessage());
+			return result;
+		}
+		if (responseNode == null) {
+			result.setCorrect(false);
+			return result;
+		}
+		
+		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(exercise.getContent());
+		JsonNode validationNode = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
+		switch (exercise.getExerciseType()) {
+			case MULTIPLE_CHOICE:
+				evaluateMultipleChoice(result, responseNode, validationNode);
+				break;
+			case TRUE_FALSE:
+				evaluateTrueFalse(result, responseNode, validationNode);
+				break;
+			case FILL_IN_BLANK:
+				evaluateFillInBlank(result, responseNode, validationNode, contentNode);
+				break;
+			case MATCHING:
+				evaluateMatching(result, responseNode, validationNode);
+				break;
+			case ORDERING:
+				evaluateOrdering(result, responseNode, validationNode);
+				break;
+			case CONCEPT_CREATION:
+				evaluateConceptCreation(result, responseNode, contentNode);
+				break;
+			case FORM_CREATION:
+				evaluateFormCreation(result, responseNode, contentNode);
+				break;
+			default:
+				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
 		}
 		
 		return result;
 	}
-	
-	// ========== Quiz Exercise Evaluators ==========
 	
 	private static void evaluateMultipleChoice(EvaluationResult result, JsonNode response, JsonNode validation) {
 		String selectedOption = response.path("selectedOption").asText();
@@ -98,7 +121,7 @@ public class ExerciseResponseEvaluator {
 			return;
 		}
 		
-		String userLocale = Context.getLocale().getLanguage();
+		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		JsonNode options = content.path("options");
 		
 		Iterator<Map.Entry<String, JsonNode>> blankEntries = correctAnswers.fields();
@@ -106,7 +129,7 @@ public class ExerciseResponseEvaluator {
 			Map.Entry<String, JsonNode> entry = blankEntries.next();
 			String blankId = entry.getKey();
 			String correctAnswer = entry.getValue().asText().trim();
-			String userAnswer = normalizeAnswer(response.path(blankId).asText("").trim(), userLocale, options);
+			String userAnswer = normalizeAnswer(response.path(blankId).asText("").trim(), userLocales, options);
 			
 			if (!userAnswer.equalsIgnoreCase(correctAnswer)) {
 				result.setCorrect(false);
@@ -115,13 +138,13 @@ public class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static String normalizeAnswer(String userAnswer, String userLocale, JsonNode options) {
-		if (userLocale.equals("en") || !options.isArray()) {
+	private static String normalizeAnswer(String userAnswer, List<String> userLocales, JsonNode options) {
+		if (!options.isArray()) {
 			return userAnswer;
 		}
 		
 		for (JsonNode option : options) {
-			String localizedText = option.path(userLocale).asText("").trim();
+			String localizedText = getLocalizedText(option, userLocales);
 			if (localizedText.equalsIgnoreCase(userAnswer)) {
 				return option.path("en").asText("").trim();
 			}
@@ -173,8 +196,6 @@ public class ExerciseResponseEvaluator {
 		}
 	}
 	
-	// ========== Concept Creation Evaluator ==========
-	
 	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content) {
 		String conceptUuid = response.path("conceptUuid").asText();
 		
@@ -197,14 +218,14 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		JsonNode requirements = content.path("requirements");
-		String userLocale = Context.getLocale().getLanguage();
+		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		
 		validateConceptBasicProperties(result, concept, requirements);
-		validateConceptNames(result, concept, requirements, userLocale);
-		validateConceptDescription(result, concept, requirements, userLocale);
-		validateConceptSetMembers(result, concept, requirements, userLocale);
+		validateConceptNames(result, concept, requirements, userLocales);
+		validateConceptDescription(result, concept, requirements, userLocales);
+		validateConceptSetMembers(result, concept, requirements, userLocales);
 		validateConceptNumericProperties(result, concept, requirements);
-		validateConceptCodedProperties(result, concept, requirements, userLocale);
+		validateConceptCodedProperties(result, concept, requirements, userLocales);
 		validateConceptMappings(result, concept, requirements);
 	}
 	
@@ -247,7 +268,7 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateConceptNames(EvaluationResult result, Concept concept, JsonNode requirements,
-	        String userLocale) {
+	        List<String> userLocales) {
 		if (!requirements.has("name")) {
 			long nonMandatoryNames = concept.getNames().stream().filter(cn -> !cn.getVoided()).filter(
 			    cn -> cn.getConceptNameType() == null || !cn.getConceptNameType().equals(ConceptNameType.FULLY_SPECIFIED))
@@ -263,7 +284,7 @@ public class ExerciseResponseEvaluator {
 		
 		if (nameNode.has("primary")) {
 			JsonNode primaryNode = nameNode.get("primary");
-			String primaryName = normalizeLocalizedText(primaryNode, userLocale);
+			String primaryName = getLocalizedText(primaryNode, userLocales);
 			
 			if (!primaryName.isEmpty()) {
 				String primaryNameWithUsername = primaryName + " - " + concept.getCreator().getUsername();
@@ -279,7 +300,7 @@ public class ExerciseResponseEvaluator {
 		
 		if (nameNode.has("synonyms")) {
 			validateConceptNameList(result, concept, nameNode.get("synonyms"), "training.concept.error.synonymNotFound",
-			    userLocale);
+			    userLocales);
 		} else {
 			long synonymCount = concept.getNames().stream().filter(cn -> !cn.getVoided()).filter(
 			    cn -> cn.getConceptNameType() == null || (!cn.getConceptNameType().equals(ConceptNameType.FULLY_SPECIFIED)
@@ -294,7 +315,7 @@ public class ExerciseResponseEvaluator {
 		
 		if (nameNode.has("searchTerms")) {
 			validateConceptNameList(result, concept, nameNode.get("searchTerms"),
-			    "training.concept.error.searchTermNotFound", userLocale);
+			    "training.concept.error.searchTermNotFound", userLocales);
 		} else {
 			long searchTermCount = concept.getNames().stream().filter(cn -> !cn.getVoided())
 			        .filter(
@@ -308,7 +329,7 @@ public class ExerciseResponseEvaluator {
 		
 		if (nameNode.has("shortName")) {
 			JsonNode shortNameNode = nameNode.get("shortName");
-			String shortName = normalizeLocalizedText(shortNameNode, userLocale);
+			String shortName = getLocalizedText(shortNameNode, userLocales);
 			
 			if (!shortName.isEmpty()) {
 				boolean found = concept.getShortNames().stream().anyMatch(cn -> cn.getName().equals(shortName));
@@ -323,13 +344,13 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateConceptNameList(EvaluationResult result, Concept concept, JsonNode nameListNode,
-	        String errorKey, String userLocale) {
+	        String errorKey, List<String> userLocales) {
 		if (!nameListNode.isArray()) {
 			return;
 		}
 		
 		for (JsonNode nameNode : nameListNode) {
-			String name = normalizeLocalizedText(nameNode, userLocale);
+			String name = getLocalizedText(nameNode, userLocales);
 			if (!name.isEmpty()) {
 				boolean found = concept.getNames().stream().anyMatch(cn -> cn.getName().equals(name));
 				
@@ -341,7 +362,7 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateConceptDescription(EvaluationResult result, Concept concept, JsonNode requirements,
-	        String userLocale) {
+	        List<String> userLocales) {
 		if (!requirements.has("description")) {
 			if (!concept.getDescriptions().isEmpty()) {
 				result.addError("training.concept.error.unexpectedDescriptionFound");
@@ -351,7 +372,7 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		JsonNode descriptionNode = requirements.get("description");
-		String description = normalizeLocalizedText(descriptionNode, userLocale);
+		String description = getLocalizedText(descriptionNode, userLocales);
 		
 		if (description.isEmpty()) {
 			return;
@@ -365,7 +386,7 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateConceptSetMembers(EvaluationResult result, Concept concept, JsonNode requirements,
-	        String userLocale) {
+	        List<String> userLocales) {
 		if (!requirements.has("setMembers")) {
 			if (concept.getSet() && !concept.getSetMembers().isEmpty()) {
 				result.addError("training.concept.error.unexpectedSetMembersFound");
@@ -383,25 +404,25 @@ public class ExerciseResponseEvaluator {
 		
 		Set<String> memberNames = new HashSet<>();
 		for (Concept member : concept.getSetMembers()) {
-			memberNames.add(member.getName().getName().toLowerCase());
+			memberNames.add(member.getName().getName().toLowerCase(Locale.ROOT));
 		}
 		
 		for (JsonNode memberNode : requiredSetMembers) {
-			String conceptName = normalizeLocalizedText(memberNode.path("conceptName"), userLocale);
+			String conceptName = getLocalizedText(memberNode.path("conceptName"), userLocales);
 			if (conceptName.isEmpty()) {
 				result.addError("training.concept.error.missingConceptNameInSetMember", conceptName);
 				continue;
 			}
 			
-			if (!memberNames.contains(conceptName.toLowerCase())) {
+			if (!memberNames.contains(conceptName.toLowerCase(Locale.ROOT))) {
 				result.addError("training.concept.error.setMemberNotFound", conceptName);
 			}
 		}
 	}
 	
 	private static void validateConceptNumericProperties(EvaluationResult result, Concept concept, JsonNode requirements) {
+		ConceptNumeric numericConcept = Context.getConceptService().getConceptNumeric(concept.getId());
 		if (!requirements.has("numericProperties")) {
-			ConceptNumeric numericConcept = Context.getConceptService().getConceptNumeric(concept.getId());
 			if (numericConcept != null) {
 				boolean hasAnyNumericProperty = numericConcept.getHiAbsolute() != null
 				        || numericConcept.getHiCritical() != null || numericConcept.getHiNormal() != null
@@ -417,14 +438,12 @@ public class ExerciseResponseEvaluator {
 			return;
 		}
 		
-		JsonNode numericCriteria = requirements.get("numericProperties");
-		ConceptNumeric numericConcept = Context.getConceptService().getConceptNumeric(concept.getId());
-		
 		if (numericConcept == null) {
 			result.addError("training.concept.error.notNumeric");
 			return;
 		}
 		
+		JsonNode numericCriteria = requirements.get("numericProperties");
 		validateNumericProperty(result, numericCriteria, "hiAbsolute", numericConcept.getHiAbsolute());
 		validateNumericProperty(result, numericCriteria, "hiCritical", numericConcept.getHiCritical());
 		validateNumericProperty(result, numericCriteria, "hiNormal", numericConcept.getHiNormal());
@@ -476,7 +495,7 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateConceptCodedProperties(EvaluationResult result, Concept concept, JsonNode requirements,
-	        String userLocale) {
+	        List<String> userLocales) {
 		if (!requirements.has("codedProperties")) {
 			if (!concept.getAnswers().isEmpty()) {
 				result.addError("training.concept.error.unexpectedAnswersFound");
@@ -490,14 +509,14 @@ public class ExerciseResponseEvaluator {
 		Collection<ConceptAnswer> answers = concept.getAnswers();
 		Set<String> answerNames = new HashSet<>();
 		for (ConceptAnswer answer : answers) {
-			answerNames.add(answer.getAnswerConcept().getName().getName().toLowerCase());
+			answerNames.add(answer.getAnswerConcept().getName().getName().toLowerCase(Locale.ROOT));
 		}
 		
 		for (JsonNode answerNode : codedCriteria) {
 			String conceptName = answerNode.path("conceptName").isTextual() ? answerNode.path("conceptName").asText()
-			        : normalizeLocalizedText(answerNode.get("conceptName"), userLocale);
+			        : getLocalizedText(answerNode.get("conceptName"), userLocales);
 			
-			if (!answerNames.contains(conceptName.toLowerCase())) {
+			if (!answerNames.contains(conceptName.toLowerCase(Locale.ROOT))) {
 				result.addError("training.concept.error.codedAnswerNotFound", conceptName);
 			}
 		}
@@ -533,8 +552,6 @@ public class ExerciseResponseEvaluator {
 		}
 	}
 	
-	// ========== Form Creation Evaluator ==========
-	
 	private static void evaluateFormCreation(EvaluationResult result, JsonNode response, JsonNode content) {
 		String formUuid = response.path("formUuid").asText();
 		
@@ -557,16 +574,16 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		JsonNode requirements = content.path("requirements");
-		String userLocale = Context.getLocale().getLanguage();
+		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		
-		validateFormBasicProperties(result, form, requirements, userLocale);
-		validateFormSchemaComprehensive(result, form, requirements, userLocale);
+		validateFormBasicProperties(result, form, requirements, userLocales);
+		validateFormSchema(result, form, requirements, userLocales);
 	}
 	
 	private static void validateFormBasicProperties(EvaluationResult result, Form form, JsonNode requirements,
-	        String userLocale) {
+	        List<String> userLocales) {
 		if (requirements.has("name")) {
-			String requiredName = normalizeLocalizedText(requirements.get("name"), userLocale) + " - "
+			String requiredName = getLocalizedText(requirements.get("name"), userLocales) + " - "
 			        + form.getCreator().getUsername();
 			String actual = form.getName();
 			if (!requiredName.equals(actual)) {
@@ -575,8 +592,8 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		if (requirements.has("description")) {
-			String requiredDescription = normalizeLocalizedText(requirements.get("description"), userLocale);
-			if (!form.getDescription().equals(requiredDescription)) {
+			String requiredDescription = getLocalizedText(requirements.get("description"), userLocales);
+			if (!requiredDescription.equals(form.getDescription())) {
 				result.addError("training.form.error.descriptionMismatch");
 			}
 		} else if (form.getDescription() != null && !form.getDescription().isEmpty()) {
@@ -614,8 +631,8 @@ public class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void validateFormSchemaComprehensive(EvaluationResult result, Form form, JsonNode requirements,
-	        String userLocale) {
+	private static void validateFormSchema(EvaluationResult result, Form form, JsonNode requirements,
+	        List<String> userLocales) {
 		FormResource formResource = Context.getFormService().getFormResource(form, "JSON schema");
 		if (formResource == null) {
 			if (!requirements.has("pages")) {
@@ -638,40 +655,49 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		if (requirements.has("pages")) {
-			validatePages(result, actualPages, requirements.get("pages"), userLocale);
+			validatePages(result, actualPages, requirements.get("pages"), userLocales);
 		} else if (actualPages.size() > 0) {
 			result.addError("training.form.error.unexpectedPagesFound");
 		}
 	}
 	
 	private static JsonNode loadFormSchema(EvaluationResult result, FormResource formResource) {
-		String valueReference = formResource.getValueReference();
-		ClobDatatypeStorage clobStorage = Context.getDatatypeService().getClobDatatypeStorageByUuid(valueReference);
-		String formSchemaJson = clobStorage.getValue();
-		JsonNode formSchema = TrainingJsonUtil.parseJsonNode(formSchemaJson);
+		ClobDatatypeStorage clobStorage = Context.getDatatypeService()
+		        .getClobDatatypeStorageByUuid(formResource.getValueReference());
+		if (clobStorage == null) {
+			result.addError("training.form.error.noJsonSchema");
+			return null;
+		}
+		
+		JsonNode formSchema;
+		try {
+			formSchema = TrainingJsonUtil.parseJsonNode(clobStorage.getValue());
+		}
+		catch (APIException e) {
+			formSchema = null;
+		}
 		if (formSchema == null) {
 			result.addError("training.form.error.invalidJsonFormat");
 		}
-		
 		return formSchema;
 	}
 	
 	private static void validatePages(EvaluationResult result, JsonNode actualPages, JsonNode requiredPages,
-	        String userLocale) {
+	        List<String> userLocales) {
 		for (JsonNode requiredPage : requiredPages) {
-			String pageLabel = normalizeLocalizedText(requiredPage.get("label"), userLocale);
+			String pageLabel = getLocalizedText(requiredPage.get("label"), userLocales);
 			if (pageLabel.isEmpty()) {
 				continue;
 			}
 			
-			JsonNode actualPage = findNodeByLabel(actualPages, pageLabel);
+			JsonNode actualPage = findNode(actualPages, "label", pageLabel);
 			if (actualPage == null) {
 				result.addError("training.form.error.pageNotFound", pageLabel);
 				continue;
 			}
 			
 			if (requiredPage.has("sections")) {
-				validateSections(result, actualPage, requiredPage.get("sections"), pageLabel, userLocale);
+				validateSections(result, actualPage, requiredPage.get("sections"), pageLabel, userLocales);
 			} else {
 				JsonNode actualSections = actualPage.path("sections");
 				if (actualSections.isArray() && actualSections.size() > 0) {
@@ -682,7 +708,7 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateSections(EvaluationResult result, JsonNode actualPage, JsonNode requiredSections,
-	        String pageLabel, String userLocale) {
+	        String pageLabel, List<String> userLocales) {
 		if (!requiredSections.isArray()) {
 			return;
 		}
@@ -694,12 +720,12 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		for (JsonNode requiredSection : requiredSections) {
-			String sectionLabel = normalizeLocalizedText(requiredSection.get("label"), userLocale);
+			String sectionLabel = getLocalizedText(requiredSection.get("label"), userLocales);
 			if (sectionLabel.isEmpty()) {
 				continue;
 			}
 			
-			JsonNode actualSection = findNodeByLabel(actualSections, sectionLabel);
+			JsonNode actualSection = findNode(actualSections, "label", sectionLabel);
 			if (actualSection == null) {
 				result.addError("training.form.error.sectionNotFound", sectionLabel);
 				continue;
@@ -708,7 +734,7 @@ public class ExerciseResponseEvaluator {
 			validateSectionProperties(result, actualSection, requiredSection);
 			
 			if (requiredSection.has("questions")) {
-				validateQuestions(result, actualSection, requiredSection.get("questions"), sectionLabel, userLocale);
+				validateQuestions(result, actualSection, requiredSection.get("questions"), sectionLabel, userLocales);
 			} else {
 				JsonNode actualQuestions = actualSection.path("questions");
 				if (actualQuestions.isArray() && actualQuestions.size() > 0) {
@@ -735,7 +761,7 @@ public class ExerciseResponseEvaluator {
 	}
 	
 	private static void validateQuestions(EvaluationResult result, JsonNode actualSection, JsonNode requiredQuestions,
-	        String sectionLabel, String userLocale) {
+	        String sectionLabel, List<String> userLocales) {
 		if (!requiredQuestions.isArray()) {
 			return;
 		}
@@ -747,26 +773,25 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		for (JsonNode requiredQuestion : requiredQuestions) {
-			String questionId = normalizeLocalizedText(requiredQuestion.get("id"), userLocale);
+			String questionId = getLocalizedText(requiredQuestion.get("id"), userLocales);
 			if (questionId.isEmpty()) {
 				continue;
 			}
 			
-			JsonNode actualQuestion = findNodeById(actualQuestions, questionId);
+			JsonNode actualQuestion = findNode(actualQuestions, "id", questionId);
 			if (actualQuestion == null) {
 				result.addError("training.form.error.questionNotFound", questionId);
 				continue;
 			}
 			
-			validateQuestionProperties(result, actualQuestion, requiredQuestion, questionId, userLocale);
+			validateQuestionProperties(result, actualQuestion, requiredQuestion, userLocales);
 		}
 	}
 	
 	private static void validateQuestionProperties(EvaluationResult result, JsonNode actualQuestion,
-	        JsonNode requiredQuestion, String questionId, String userLocale) {
-		
+	        JsonNode requiredQuestion, List<String> userLocales) {
 		if (requiredQuestion.has("label")) {
-			String required = normalizeLocalizedText(requiredQuestion.get("label"), userLocale);
+			String required = getLocalizedText(requiredQuestion.get("label"), userLocales);
 			String actual = actualQuestion.path("label").asText();
 			if (!required.isEmpty() && !required.equals(actual)) {
 				result.addError("training.form.error.questionLabelMismatch", actual, required);
@@ -795,7 +820,7 @@ public class ExerciseResponseEvaluator {
 		}
 		
 		if (requiredQuestion.has("questionOptions")) {
-			validateQuestionOptions(result, actualQuestion, requiredQuestion.get("questionOptions"), questionId);
+			validateQuestionOptions(result, actualQuestion, requiredQuestion.get("questionOptions"));
 		} else {
 			JsonNode actualOptions = actualQuestion.path("questionOptions");
 			if (!actualOptions.isMissingNode()) {
@@ -804,23 +829,9 @@ public class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void validateQuestionOptions(EvaluationResult result, JsonNode actualQuestion, JsonNode requiredOptions,
-	        String questionId) {
-		
+	private static void validateQuestionOptions(EvaluationResult result, JsonNode actualQuestion, JsonNode requiredOptions) {
 		JsonNode actualOptions = actualQuestion.path("questionOptions");
-		
-		if (requiredOptions.has("rendering")) {
-			String required = requiredOptions.path("rendering").asText();
-			String actual = actualOptions.path("rendering").asText();
-			if (!required.isEmpty() && !required.equals(actual)) {
-				result.addError("training.form.error.questionRenderingMismatch", actual, required);
-			}
-		} else {
-			String actual = actualOptions.path("rendering").asText();
-			if (!actual.isEmpty()) {
-				result.addError("training.form.error.questionRenderingShouldBeEmpty", actual);
-			}
-		}
+		validateQuestionOption(result, actualOptions, requiredOptions, "rendering", "");
 		
 		if (requiredOptions.has("concept")) {
 			JsonNode requiredConcept = requiredOptions.get("concept");
@@ -853,30 +864,25 @@ public class ExerciseResponseEvaluator {
 			}
 		}
 		
-		if (requiredOptions.has("min")) {
-			String required = requiredOptions.path("min").asText();
-			String actual = actualOptions.path("min").asText();
+		validateQuestionOption(result, actualOptions, requiredOptions, "min", MIN_DEFAULT);
+		validateQuestionOption(result, actualOptions, requiredOptions, "max", MAX_DEFAULT);
+	}
+	
+	/**
+	 * Checks an option the requirements give, or that the form leaves the option empty or at its
+	 * default value when they don't.
+	 */
+	private static void validateQuestionOption(EvaluationResult result, JsonNode actualOptions, JsonNode requiredOptions,
+	        String option, String defaultValue) {
+		String messageKey = "training.form.error.question" + StringUtils.capitalize(option);
+		String actual = actualOptions.path(option).asText();
+		if (requiredOptions.has(option)) {
+			String required = requiredOptions.path(option).asText();
 			if (!required.isEmpty() && !required.equals(actual)) {
-				result.addError("training.form.error.questionMinMismatch", actual, required);
+				result.addError(messageKey + "Mismatch", actual, required);
 			}
-		} else {
-			String actual = actualOptions.path("min").asText();
-			if (!actual.isEmpty() && !actual.equals("0")) {
-				result.addError("training.form.error.questionMinShouldBeEmpty", actual);
-			}
-		}
-		
-		if (requiredOptions.has("max")) {
-			String required = requiredOptions.path("max").asText();
-			String actual = actualOptions.path("max").asText();
-			if (!required.isEmpty() && !required.equals(actual)) {
-				result.addError("training.form.error.questionMaxMismatch", actual, required);
-			}
-		} else {
-			String actual = actualOptions.path("max").asText();
-			if (!actual.isEmpty() && !actual.equals("*")) {
-				result.addError("training.form.error.questionMaxShouldBeEmpty", actual);
-			}
+		} else if (!actual.isEmpty() && !actual.equals(defaultValue)) {
+			result.addError(messageKey + "ShouldBeEmpty", actual);
 		}
 	}
 	
@@ -886,42 +892,33 @@ public class ExerciseResponseEvaluator {
 		String min = actualOptions.path("min").asText();
 		String max = actualOptions.path("max").asText();
 		
-		if (!rendering.isEmpty() || !concept.isEmpty() || (!min.isEmpty() && !min.equals("0"))
-		        || (!max.isEmpty() && !max.equals("*"))) {
+		if (!rendering.isEmpty() || !concept.isEmpty() || (!min.isEmpty() && !min.equals(MIN_DEFAULT))
+		        || (!max.isEmpty() && !max.equals(MAX_DEFAULT))) {
 			result.addError("training.form.error.unexpectedQuestionOptionsFound");
 		}
 	}
 	
-	// ========== Helper Methods ==========
-	
-	private static String normalizeLocalizedText(JsonNode localizedNode, String userLocale) {
-		if (!localizedNode.isObject()) {
+	/**
+	 * @return the text in the user's language, falling back to English, or an empty string if the node
+	 *         is missing or not localized text
+	 */
+	private static String getLocalizedText(JsonNode localizedNode, List<String> userLocales) {
+		if (localizedNode == null || !localizedNode.isObject()) {
 			return "";
 		}
 		
-		// Try user's locale first
-		String text = localizedNode.path(userLocale).asText("");
-		
-		// Fall back to English if user's locale doesn't exist
-		if (text.isEmpty()) {
-			text = localizedNode.path("en").asText("");
-		}
-		
-		return text.trim();
-	}
-	
-	private static JsonNode findNodeByLabel(JsonNode nodes, String label) {
-		for (JsonNode node : nodes) {
-			if (node.path("label").asText().equals(label)) {
-				return node;
+		for (String locale : userLocales) {
+			String text = localizedNode.path(locale).asText("");
+			if (!text.isEmpty()) {
+				return text.trim();
 			}
 		}
-		return null;
+		return "";
 	}
 	
-	private static JsonNode findNodeById(JsonNode nodes, String id) {
+	private static JsonNode findNode(JsonNode nodes, String field, String value) {
 		for (JsonNode node : nodes) {
-			if (node.path("id").asText().equals(id)) {
+			if (node.path(field).asText().equals(value)) {
 				return node;
 			}
 		}

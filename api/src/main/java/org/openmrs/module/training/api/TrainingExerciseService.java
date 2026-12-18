@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,39 +9,92 @@
  */
 package org.openmrs.module.training.api;
 
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
+
+import java.util.List;
+
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
-import org.openmrs.api.ValidationException;
-import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
 
-import java.util.List;
-
+/**
+ * Manages exercises and the attempts students make at them.
+ */
 public interface TrainingExerciseService extends OpenmrsService {
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	Exercise getExerciseById(Integer id);
-	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * @return the exercise with the given uuid, or null if there is none
+	 */
+	@Authorized(GET_COURSES)
 	Exercise getExerciseByUuid(String uuid);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * @return all exercises, oldest first
+	 */
+	@Authorized(GET_COURSES)
 	List<Exercise> getAllExercises(boolean includeRetired);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	Exercise saveExercise(Exercise exercise) throws ValidationException;
+	/**
+	 * Saves the exercise.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the exercise is invalid, such as content that does
+	 *             not match the exercise type's schema
+	 */
+	@Authorized(MANAGE_COURSES)
+	Exercise saveExercise(Exercise exercise);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	void retireExercise(Exercise exercise, String reason);
+	/**
+	 * Retires the exercise with the reason.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the reason is longer than its column
+	 */
+	@Authorized(MANAGE_COURSES)
+	Exercise retireExercise(Exercise exercise, String reason);
 	
-	// Exercise Attempt
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	ExerciseAttempt startExerciseAttempt(Exercise exercise, CourseEnrollment enrollment);
+	/**
+	 * @return the attempt with the given uuid, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	ExerciseAttempt getExerciseAttemptByUuid(String uuid);
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	ExerciseSubmissionResult submitExerciseAttempt(Exercise exercise, CourseEnrollment enrollment, String response)
-	        throws ValidationException;
+	/**
+	 * @param exercise the exercise, or null for all exercises
+	 * @return the enrollment's attempts that are not voided, newest first
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise);
+	
+	/**
+	 * Starts an attempt at an exercise in the enrollment's course. An attempt that is still in progress
+	 * is returned instead of a new one, with its start time reset if it began over an hour ago.
+	 * 
+	 * @throws TrainingRuleException if the exercise is not in the course, a required module before it
+	 *             is not completed, or the exercise does not allow retries and was already attempted
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
+	 */
+	@Authorized(TAKE_COURSES)
+	ExerciseAttempt startExerciseAttempt(CourseEnrollment enrollment, Exercise exercise);
+	
+	/**
+	 * Evaluates the response, completes the attempt and, when the attempt was correct or the exercise
+	 * allows no retries, completes the exercise's module.
+	 * 
+	 * @param response the student's answer as JSON
+	 * @throws TrainingRuleException if the response is blank or the attempt is not in progress
+	 * @throws org.openmrs.api.ValidationException if the response does not match the exercise type's
+	 *             schema
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
+	 */
+	@Authorized(TAKE_COURSES)
+	ExerciseSubmissionResult submitExerciseAttempt(ExerciseAttempt attempt, String response);
 }

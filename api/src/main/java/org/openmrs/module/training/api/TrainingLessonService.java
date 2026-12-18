@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,28 +9,46 @@
  */
 package org.openmrs.module.training.api;
 
-import org.openmrs.annotation.Authorized;
-import org.openmrs.api.OpenmrsService;
-import org.openmrs.api.ValidationException;
-import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
-import org.openmrs.module.training.model.Lesson;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
 
 import java.util.List;
 
+import org.openmrs.annotation.Authorized;
+import org.openmrs.api.OpenmrsService;
+import org.openmrs.module.training.model.Lesson;
+
+/**
+ * Manages lessons.
+ */
 public interface TrainingLessonService extends OpenmrsService {
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	Lesson getLessonById(Integer id);
-	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * @return the lesson with the given uuid, or null if there is none
+	 */
+	@Authorized(GET_COURSES)
 	Lesson getLessonByUuid(String uuid);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * @return all lessons, oldest first
+	 */
+	@Authorized(GET_COURSES)
 	List<Lesson> getAllLessons(boolean includeRetired);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	Lesson saveLesson(Lesson lesson) throws ValidationException;
+	/**
+	 * Saves the lesson.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the lesson is invalid, such as content that does
+	 *             not match the lesson content schema
+	 */
+	@Authorized(MANAGE_COURSES)
+	Lesson saveLesson(Lesson lesson);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	void retireLesson(Lesson lesson, String reason);
+	/**
+	 * Retires the lesson with the reason.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the reason is longer than its column
+	 */
+	@Authorized(MANAGE_COURSES)
+	Lesson retireLesson(Lesson lesson, String reason);
 }

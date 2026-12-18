@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,10 +9,11 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -22,12 +23,11 @@ import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
+/**
+ * Hibernate implementation of {@link TrainingCourseDao}.
+ */
 @Repository("trainingCourseDao")
-@Transactional
 public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
 	@Autowired
@@ -38,26 +38,45 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	}
 	
 	@Override
-	public Course getCourseById(Integer id) {
-		return (Course) getSession().get(Course.class, id);
-	}
-	
-	@Override
 	public Course getCourseByUuid(String uuid) {
-		Criteria criteria = getSession().createCriteria(Course.class);
-		criteria.add(Restrictions.eq("uuid", uuid));
-		return (Course) criteria.uniqueResult();
+		return (Course) getSession().createQuery("from Course where uuid = :uuid").setParameter("uuid", uuid).uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Course> getAllCourses(boolean includeRetired) {
-		Criteria criteria = getSession().createCriteria(Course.class);
-		if (!includeRetired) {
-			criteria.add(Restrictions.eq("retired", false));
+		String hql = "from Course" + (includeRetired ? "" : " where retired = false") + " order by dateCreated";
+		return getSession().createQuery(hql).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly) {
+		boolean hasQuery = StringUtils.isNotBlank(query);
+		StringBuilder hql = new StringBuilder("select distinct c from Course c");
+		List<String> conditions = new ArrayList<>();
+		
+		if (hasQuery) {
+			hql.append(" left join c.names cn left join c.descriptions cd");
+			conditions.add("((lower(cn.name) like :pattern and cn.voided = false)"
+			        + " or (lower(cd.description) like :pattern and cd.voided = false))");
 		}
-		criteria.addOrder(Order.asc("dateCreated"));
-		return criteria.list();
+		if (!includeRetired) {
+			conditions.add("c.retired = false");
+		}
+		if (publishedOnly) {
+			conditions.add("c.published = true");
+		}
+		if (!conditions.isEmpty()) {
+			hql.append(" where ").append(String.join(" and ", conditions));
+		}
+		hql.append(" order by c.dateCreated");
+		
+		if (hasQuery) {
+			return getSession().createQuery(hql.toString())
+			        .setParameter("pattern", "%" + query.toLowerCase(Locale.ROOT) + "%").list();
+		}
+		return getSession().createQuery(hql.toString()).list();
 	}
 	
 	@Override
@@ -67,90 +86,47 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	}
 	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Course> searchCourses(String query, boolean includeRetired, boolean includePublishedOnly) {
-		Criteria criteria = getSession().createCriteria(Course.class, "c");
-		
-		// Search in name and description fields
-		if (StringUtils.isNotBlank(query)) {
-			String searchPattern = "%" + query.toLowerCase() + "%";
-			
-			criteria.createAlias("c.names", "cn", Criteria.LEFT_JOIN);
-			criteria.createAlias("c.descriptions", "cd", Criteria.LEFT_JOIN);
-			
-			criteria.add(Restrictions.or(
-			    Restrictions.and(Restrictions.ilike("cn.name", searchPattern), Restrictions.eq("cn.voided", false)),
-			    Restrictions.and(Restrictions.ilike("cd.description", searchPattern), Restrictions.eq("cd.voided", false))));
-		}
-		
-		// Filter by retired status
-		if (!includeRetired) {
-			criteria.add(Restrictions.eq("c.retired", false));
-		}
-		
-		// Filter by published status if specified
-		if (includePublishedOnly) {
-			criteria.add(Restrictions.eq("c.published", includePublishedOnly));
-		}
-		
-		// Make results distinct
-		criteria.setResultTransformer(Criteria.DISTINCT_ROOT_ENTITY);
-		
-		// Order by creation date
-		criteria.addOrder(Order.asc("c.dateCreated"));
-		
-		return criteria.list();
-	}
-	
-	// Course Module
-	@Override
 	public CourseModule getCourseModuleByUuid(String uuid) {
-		Criteria criteria = getSession().createCriteria(CourseModule.class);
-		criteria.add(Restrictions.eq("uuid", uuid));
-		return (CourseModule) criteria.uniqueResult();
+		return (CourseModule) getSession().createQuery("from CourseModule where uuid = :uuid").setParameter("uuid", uuid)
+		        .uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CourseModule> getCourseModulesByCourse(Course course) {
-		Criteria criteria = getSession().createCriteria(CourseModule.class);
-		criteria.add(Restrictions.eq("course", course));
-		criteria.add(Restrictions.eq("voided", false));
-		criteria.addOrder(Order.asc("sortWeight"));
-		return criteria.list();
+		return getSession().createQuery("from CourseModule where course = :course and voided = false order by sortWeight")
+		        .setParameter("course", course).list();
 	}
 	
 	@Override
-	public CourseModule saveCourseModule(CourseModule module) {
-		getSession().saveOrUpdate(module);
-		return module;
+	public CourseModule saveCourseModule(CourseModule courseModule) {
+		getSession().saveOrUpdate(courseModule);
+		return courseModule;
 	}
 	
 	@Override
-	public void deleteCourseModule(CourseModule module) {
-		getSession().delete(module);
+	public CourseFeedback getCourseFeedbackByUuid(String uuid) {
+		return (CourseFeedback) getSession().createQuery("from CourseFeedback where uuid = :uuid").setParameter("uuid", uuid)
+		        .uniqueResult();
 	}
 	
-	// Feedback
 	@Override
 	public CourseFeedback getCourseFeedbackByEnrollment(CourseEnrollment enrollment) {
-		Criteria criteria = getSession().createCriteria(CourseFeedback.class);
-		criteria.add(Restrictions.eq("enrollment", enrollment));
-		criteria.add(Restrictions.eq("voided", false));
-		return (CourseFeedback) criteria.uniqueResult();
+		return (CourseFeedback) getSession()
+		        .createQuery("from CourseFeedback where enrollment = :enrollment and voided = false")
+		        .setParameter("enrollment", enrollment).uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CourseFeedback> getCourseFeedbacksByCourse(Course course) {
-		String hql = "SELECT f FROM CourseFeedback f " + "WHERE f.enrollment.course = :course AND f.voided = false "
-		        + "ORDER BY f.dateCreated DESC";
-		return getSession().createQuery(hql).setParameter("course", course).list();
+		return getSession().createQuery("from CourseFeedback f where f.enrollment.course = :course and f.voided = false"
+		        + " order by f.dateCreated desc").setParameter("course", course).list();
 	}
 	
 	@Override
-	public CourseFeedback saveCourseFeedback(CourseFeedback feedback) {
-		getSession().saveOrUpdate(feedback);
-		return feedback;
+	public CourseFeedback saveCourseFeedback(CourseFeedback courseFeedback) {
+		getSession().saveOrUpdate(courseFeedback);
+		return courseFeedback;
 	}
 }

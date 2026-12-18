@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,23 +9,23 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import java.util.List;
+
+import org.hibernate.Query;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
+/**
+ * Hibernate implementation of {@link TrainingExerciseDao}.
+ */
 @Repository("trainingExerciseDao")
-@Transactional
 public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Autowired
@@ -36,26 +36,16 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	}
 	
 	@Override
-	public Exercise getExerciseById(Integer id) {
-		return (Exercise) getSession().get(Exercise.class, id);
-	}
-	
-	@Override
 	public Exercise getExerciseByUuid(String uuid) {
-		Criteria criteria = getSession().createCriteria(Exercise.class);
-		criteria.add(Restrictions.eq("uuid", uuid));
-		return (Exercise) criteria.uniqueResult();
+		return (Exercise) getSession().createQuery("from Exercise where uuid = :uuid").setParameter("uuid", uuid)
+		        .uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Exercise> getAllExercises(boolean includeRetired) {
-		Criteria criteria = getSession().createCriteria(Exercise.class);
-		if (!includeRetired) {
-			criteria.add(Restrictions.eq("retired", false));
-		}
-		criteria.addOrder(Order.asc("dateCreated"));
-		return criteria.list();
+		String hql = "from Exercise" + (includeRetired ? "" : " where retired = false") + " order by dateCreated";
+		return getSession().createQuery(hql).list();
 	}
 	
 	@Override
@@ -64,32 +54,50 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 		return exercise;
 	}
 	
-	// Exercise Attempt
+	@Override
+	public ExerciseAttempt getExerciseAttemptByUuid(String uuid) {
+		return (ExerciseAttempt) getSession().createQuery("from ExerciseAttempt where uuid = :uuid")
+		        .setParameter("uuid", uuid).uniqueResult();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise) {
+		String hql = "from ExerciseAttempt where voided = false and enrollment = :enrollment"
+		        + (exercise != null ? " and exercise = :exercise" : "") + " order by startedAt desc, attemptNumber desc";
+		Query query = getSession().createQuery(hql).setParameter("enrollment", enrollment);
+		if (exercise != null) {
+			query.setParameter("exercise", exercise);
+		}
+		return query.list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course, Exercise exercise) {
+		return getSession()
+		        .createQuery("from ExerciseAttempt a where a.voided = false and a.exercise = :exercise"
+		                + " and a.enrollment.course = :course order by a.startedAt desc, a.attemptNumber desc")
+		        .setParameter("exercise", exercise).setParameter("course", course).list();
+	}
+	
+	@Override
+	public void refreshExerciseAttempt(ExerciseAttempt attempt) {
+		getSession().refresh(attempt);
+	}
+	
+	@Override
+	public int getHighestAttemptNumber(CourseEnrollment enrollment, Exercise exercise) {
+		Integer highest = (Integer) getSession()
+		        .createQuery("select max(attemptNumber) from ExerciseAttempt where enrollment = :enrollment"
+		                + " and exercise = :exercise")
+		        .setParameter("enrollment", enrollment).setParameter("exercise", exercise).uniqueResult();
+		return highest != null ? highest : 0;
+	}
+	
 	@Override
 	public ExerciseAttempt saveExerciseAttempt(ExerciseAttempt attempt) {
 		getSession().saveOrUpdate(attempt);
 		return attempt;
-	}
-	
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<ExerciseAttempt> getExerciseAttemptsByEnrollmentAndExercise(CourseEnrollment enrollment, Exercise exercise) {
-		Criteria criteria = getSession().createCriteria(ExerciseAttempt.class);
-		criteria.add(Restrictions.eq("exercise", exercise));
-		if (enrollment != null) {
-			criteria.add(Restrictions.eq("enrollment", enrollment));
-		}
-		criteria.add(Restrictions.eq("voided", false));
-		criteria.addOrder(Order.desc("attemptNumber"));
-		return criteria.list();
-	}
-	
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<ExerciseAttempt> getExerciseAttemptsByExercise(Exercise exercise) {
-		Criteria criteria = getSession().createCriteria(ExerciseAttempt.class);
-		criteria.add(Restrictions.eq("exercise", exercise));
-		criteria.add(Restrictions.eq("voided", false));
-		return criteria.list();
 	}
 }

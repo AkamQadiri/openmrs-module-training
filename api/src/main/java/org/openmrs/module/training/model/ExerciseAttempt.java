@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,16 +9,33 @@
  */
 package org.openmrs.module.training.model;
 
-import javax.persistence.*;
-
-import org.openmrs.BaseOpenmrsData;
-import org.openmrs.User;
-
 import java.util.Date;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import javax.persistence.UniqueConstraint;
+
+import org.openmrs.BaseChangeableOpenmrsData;
+
+/**
+ * A student's try at an exercise within an enrollment, with the response and its grade.
+ */
 @Entity
-@Table(name = "training_exercise_attempt")
-public class ExerciseAttempt extends BaseOpenmrsData {
+@Table(name = "training_exercise_attempt", uniqueConstraints = @UniqueConstraint(columnNames = { "course_enrollment_id",
+        "exercise_id", "attempt_number" }))
+public class ExerciseAttempt extends BaseChangeableOpenmrsData {
+	
+	private static final long serialVersionUID = 1L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,22 +43,21 @@ public class ExerciseAttempt extends BaseOpenmrsData {
 	private Integer id;
 	
 	@ManyToOne
-	@JoinColumn(name = "user_id", nullable = false)
-	private User user;
-	
-	@ManyToOne
 	@JoinColumn(name = "exercise_id", nullable = false)
 	private Exercise exercise;
 	
 	@ManyToOne
-	@JoinColumn(name = "enrollment_id", nullable = false)
+	@JoinColumn(name = "course_enrollment_id", nullable = false)
 	private CourseEnrollment enrollment;
 	
 	@Column(name = "attempt_number", nullable = false)
 	private Integer attemptNumber;
 	
-	// schema = "schemas/exercise-attempt-response-*.schema.json"
-	@Column(name = "response", columnDefinition = "TEXT")
+	/**
+	 * JSON that matches the exercise type's {@code schemas/exercise-attempt-response-*.schema.json}.
+	 */
+	// Without a length, core's save validation holds the column to 255 characters.
+	@Column(name = "response", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE)
 	private String response;
 	
 	@Column(name = "correct")
@@ -70,14 +86,6 @@ public class ExerciseAttempt extends BaseOpenmrsData {
 	@Override
 	public void setId(Integer id) {
 		this.id = id;
-	}
-	
-	public User getUser() {
-		return user;
-	}
-	
-	public void setUser(User user) {
-		this.user = user;
 	}
 	
 	public Exercise getExercise() {

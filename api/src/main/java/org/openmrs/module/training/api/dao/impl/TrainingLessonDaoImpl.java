@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,21 +9,19 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import java.util.List;
+
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingLessonDao;
 import org.openmrs.module.training.model.Lesson;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
+/**
+ * Hibernate implementation of {@link TrainingLessonDao}.
+ */
 @Repository("trainingLessonDao")
-@Transactional
 public class TrainingLessonDaoImpl implements TrainingLessonDao {
 	
 	@Autowired
@@ -34,26 +32,15 @@ public class TrainingLessonDaoImpl implements TrainingLessonDao {
 	}
 	
 	@Override
-	public Lesson getLessonById(Integer id) {
-		return (Lesson) getSession().get(Lesson.class, id);
-	}
-	
-	@Override
 	public Lesson getLessonByUuid(String uuid) {
-		Criteria criteria = getSession().createCriteria(Lesson.class);
-		criteria.add(Restrictions.eq("uuid", uuid));
-		return (Lesson) criteria.uniqueResult();
+		return (Lesson) getSession().createQuery("from Lesson where uuid = :uuid").setParameter("uuid", uuid).uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Lesson> getAllLessons(boolean includeRetired) {
-		Criteria criteria = getSession().createCriteria(Lesson.class);
-		if (!includeRetired) {
-			criteria.add(Restrictions.eq("retired", false));
-		}
-		criteria.addOrder(Order.asc("dateCreated"));
-		return criteria.list();
+		String hql = "from Lesson" + (includeRetired ? "" : " where retired = false") + " order by dateCreated";
+		return getSession().createQuery(hql).list();
 	}
 	
 	@Override

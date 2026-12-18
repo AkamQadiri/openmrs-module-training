@@ -1,0 +1,192 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.APIAuthenticationException;
+import org.openmrs.api.ValidationException;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseDescription;
+import org.openmrs.module.training.model.CourseFeedback;
+import org.openmrs.module.training.model.CourseName;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
+import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+
+import org.springframework.validation.BindException;
+import org.springframework.validation.Errors;
+
+public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
+	
+	static final String DAO_DATASET = "org/openmrs/module/training/include/TrainingDaoTestDataset.xml";
+	
+	static final String SERVICE_DATASET = "org/openmrs/module/training/include/TrainingServiceTestDataset.xml";
+	
+	/** The system id of user 502, a student in the service dataset. */
+	static final String STUDENT = "3-4";
+	
+	private static final String COURSE = "c0000000-0000-0000-0000-000000000001";
+	
+	private TrainingCourseService service;
+	
+	@BeforeEach
+	public void setUp() {
+		executeDataSet(DAO_DATASET);
+		executeDataSet(SERVICE_DATASET);
+		service = Context.getService(TrainingCourseService.class);
+	}
+	
+	@Test
+	public void getAllCourses_shouldRequireAPrivilege() {
+		Context.logout();
+		assertThrows(APIAuthenticationException.class, () -> service.getAllCourses(false));
+	}
+	
+	@Test
+	public void getAllCourses_shouldGiveStudentsOnlyThePublishedCoursesThatAreNotRetired() {
+		Context.becomeUser(STUDENT);
+		assertEquals(Arrays.asList(COURSE), uuids(service.getAllCourses(true)));
+		assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, true, false)));
+	}
+	
+	@Test
+	public void getAllCourses_shouldGiveManagersUnpublishedAndRetiredCourses() {
+		assertEquals(3, service.getAllCourses(true).size());
+		assertEquals(3, service.searchCourses("", true, false).size());
+	}
+	
+	@Test
+	public void getAllCourses_shouldGiveAnalystsUnpublishedAndRetiredCourses() {
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		try {
+			assertEquals(3, service.getAllCourses(true).size());
+			assertEquals(3, service.searchCourses("", true, false).size());
+		}
+		finally {
+			Context.removeProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		}
+	}
+	
+	private static List<String> uuids(List<Course> courses) {
+		return courses.stream().map(Course::getUuid).collect(Collectors.toList());
+	}
+	
+	@Test
+	public void saveCourse_shouldRejectANameLongerThanItsColumn() {
+		Course course = newCourse(StringUtils.repeat("x", 256), Locale.ENGLISH);
+		assertThrows(ValidationException.class, () -> service.saveCourse(course));
+	}
+	
+	@Test
+	public void saveCourse_shouldRejectALocaleLongerThanItsColumn() {
+		Course course = newCourse("Forms", new Locale(StringUtils.repeat("x", 21)));
+		assertThrows(ValidationException.class, () -> service.saveCourse(course));
+	}
+	
+	@Test
+	public void saveCourse_shouldSaveADescriptionAsLongAsItsColumnButNoLonger() {
+		Course course = newCourse("Forms", Locale.ENGLISH);
+		CourseDescription description = new CourseDescription();
+		description.setCourse(course);
+		description.setLocale(Locale.ENGLISH);
+		description.setDescription(StringUtils.repeat("x", 1024));
+		course.getDescriptions().add(description);
+		service.saveCourse(course);
+		Context.flushSession();
+		
+		description.setDescription(StringUtils.repeat("x", 1025));
+		assertThrows(ValidationException.class, () -> service.saveCourse(course));
+	}
+	
+	private static Course newCourse(String courseName, Locale locale) {
+		Course course = new Course();
+		CourseName name = new CourseName();
+		name.setCourse(course);
+		name.setLocale(locale);
+		name.setName(courseName);
+		course.getNames().add(name);
+		return course;
+	}
+	
+	@Test
+	public void saveCourse_shouldRequireTheManagePrivilege() {
+		Context.becomeUser(STUDENT);
+		Course course = service.getCourseByUuid(COURSE);
+		assertThrows(APIAuthenticationException.class, () -> service.saveCourse(course));
+	}
+	
+	@Test
+	public void saveCourse_shouldRejectARetireReasonLongerThanItsColumn() {
+		Course course = service.getCourseByUuid(COURSE);
+		course.setRetired(true);
+		course.setRetireReason(StringUtils.repeat("x", 256));
+		assertThrows(ValidationException.class, () -> service.saveCourse(course));
+	}
+	
+	@Test
+	public void saveCourseFeedback_shouldRequireACompletedEnrollment() {
+		Context.becomeUser(STUDENT);
+		CourseFeedback feedback = feedback("n0000000-0000-0000-0000-000000000005");
+		assertThrows(TrainingRuleException.class, () -> service.saveCourseFeedback(feedback));
+	}
+	
+	@Test
+	public void saveCourseFeedback_shouldRejectAnotherUsersEnrollment() {
+		Context.becomeUser(STUDENT);
+		CourseFeedback feedback = feedback("n0000000-0000-0000-0000-000000000001");
+		assertThrows(APIAuthenticationException.class, () -> service.saveCourseFeedback(feedback));
+	}
+	
+	@Test
+	public void validate_shouldAcceptAFeedbackCommentUpToItsLimitAndRejectALongerOne() {
+		CourseFeedback feedback = feedback("n0000000-0000-0000-0000-000000000005");
+		feedback.setComment(StringUtils.repeat("x", CourseFeedback.MAX_COMMENT_LENGTH));
+		Errors errors = new BindException(feedback, "feedback");
+		Context.getAdministrationService().validate(feedback, errors);
+		assertFalse(errors.hasFieldErrors("comment"));
+		
+		feedback.setComment(StringUtils.repeat("x", CourseFeedback.MAX_COMMENT_LENGTH + 1));
+		Context.getAdministrationService().validate(feedback, errors);
+		assertTrue(errors.hasFieldErrors("comment"));
+	}
+	
+	private CourseFeedback feedback(String enrollmentUuid) {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		CourseFeedback feedback = new CourseFeedback();
+		feedback.setEnrollment(
+		    Context.getService(TrainingEnrollmentService.class).getCourseEnrollmentByUuid(enrollmentUuid));
+		Context.removeProxyPrivilege(VIEW_ANALYTICS);
+		feedback.setClarityRating(5);
+		feedback.setDifficultyRating(3);
+		feedback.setUsefulnessRating(4);
+		feedback.setOverallRating(4);
+		return feedback;
+	}
+	
+	@Test
+	public void retireCourse_shouldRejectAReasonLongerThanItsColumn() {
+		Course course = service.getCourseByUuid(COURSE);
+		assertThrows(ValidationException.class, () -> service.retireCourse(course, StringUtils.repeat("x", 256)));
+	}
+}

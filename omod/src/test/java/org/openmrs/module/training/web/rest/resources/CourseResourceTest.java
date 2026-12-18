@@ -1,0 +1,171 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.web.rest.resources;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.RestUtil;
+import org.openmrs.module.webservices.rest.web.response.ConversionException;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.springframework.mock.web.MockMultipartFile;
+
+public class CourseResourceTest extends BaseTrainingResourceTest {
+	
+	private static final String COURSE = "c0000000-0000-0000-0000-000000000001";
+	
+	@Test
+	public void search_shouldReturnOnlyPublishedCoursesWhenAsked() throws Exception {
+		Context.becomeUser(STUDENT);
+		List<Map<String, Object>> results = get("course?published=true").get("results");
+		assertEquals(1, results.size());
+		assertEquals(COURSE, results.get(0).get("uuid"));
+		assertEquals("Introduction to OpenMRS", results.get(0).get("display"));
+	}
+	
+	@Test
+	public void getFull_shouldListTheCourseModulesInOrder() throws Exception {
+		List<Map<String, Object>> modules = get("course/" + COURSE + "?v=full").get("modules");
+		assertEquals(3, modules.size());
+		assertEquals("m0000000-0000-0000-0000-000000000002", modules.get(0).get("uuid"));
+		assertEquals("EXERCISE", modules.get(0).get("moduleType"));
+	}
+	
+	@Test
+	public void createModule_shouldLinkTheGivenLesson() throws Exception {
+		SimpleObject created = post("course/" + COURSE + "/module",
+		    "{\"moduleType\":\"LESSON\",\"lesson\":\"l0000000-0000-0000-0000-000000000001\",\"sortWeight\":9}");
+		
+		SimpleObject module = get("course/" + COURSE + "/module/" + created.get("uuid"));
+		Map<String, Object> lesson = module.get("lesson");
+		assertEquals("l0000000-0000-0000-0000-000000000001", lesson.get("uuid"));
+	}
+	
+	@Test
+	public void getExercise_shouldNotGiveStudentsTheAnswers() throws Exception {
+		Context.becomeUser(STUDENT);
+		assertThrows(ConversionException.class,
+		    () -> get("exercise/e0000000-0000-0000-0000-000000000003?v=custom:(uuid,validation)"));
+	}
+	
+	@Test
+	public void create_shouldSaveTheNamesAndLaterReplaceThem() throws Exception {
+		SimpleObject created = post("course", "{\"names\":{\"en\":\"Forms\"},\"estimatedMinutes\":30}");
+		assertEquals("Forms", created.get("display"));
+		
+		post("course/" + created.get("uuid"), "{\"names\":{\"en\":\"Form design\",\"fr\":\"Formulaires\"}}");
+		
+		Map<String, Object> names = get("course/" + created.get("uuid") + "?v=full").get("names");
+		assertEquals(2, names.size());
+		assertEquals("Form design", names.get("en"));
+		assertEquals("Formulaires", names.get("fr"));
+	}
+	
+	@Test
+	public void getModule_shouldRejectPropertyPathsButKeepNestedRepresentationsChecked() {
+		Context.becomeUser(STUDENT);
+		String module = "course/" + COURSE + "/module/m0000000-0000-0000-0000-000000000004";
+		assertThrows(ConversionException.class, () -> get(module + "?v=custom:(exercise.validation)"));
+		assertThrows(ConversionException.class, () -> get(module + "?v=custom:(uuid,course.creator.person.birthdate)"));
+		assertThrows(ConversionException.class, () -> get(module + "?v=custom:(uuid,exercise:(validation))"));
+	}
+	
+	@Test
+	public void getAll_shouldGiveStudentsOnlyThePublishedCoursesThatAreNotRetired() throws Exception {
+		Context.becomeUser(STUDENT);
+		List<Map<String, Object>> results = get("course?includeAll=true").get("results");
+		assertEquals(1, results.size());
+		assertEquals(COURSE, results.get(0).get("uuid"));
+	}
+	
+	@Test
+	public void delete_shouldRejectAReasonLongerThanItsColumnAsABadRequest() {
+		String reason = StringUtils.repeat("x", 256);
+		assertThrows(IllegalRequestException.class, () -> delete("course/" + COURSE + "?reason=" + reason));
+		assertThrows(IllegalRequestException.class,
+		    () -> delete("course/" + COURSE + "/module/m0000000-0000-0000-0000-000000000004?reason=" + reason));
+	}
+	
+	@Test
+	public void uploadMedia_shouldRejectATypeThatIsNotAllowedAsABadRequest() {
+		MockMultipartFile page = new MockMultipartFile("file", "page.html", "text/html", "<p>Hi</p>".getBytes());
+		assertThrows(IllegalRequestException.class, () -> upload("media", page));
+	}
+	
+	@Test
+	@SuppressWarnings("unchecked")
+	public void getCustom_shouldEmbedModulesWithTheirLessonsAndExercises() throws Exception {
+		Context.becomeUser(STUDENT);
+		SimpleObject course = get("course/" + COURSE + "?v=custom:(uuid,display,name,description,modules:(uuid,display,"
+		        + "moduleType,required,lesson:(uuid,display,name,description,estimatedMinutes),"
+		        + "exercise:(uuid,display,name,exerciseType,allowRetry)))");
+		
+		List<Map<String, Object>> modules = course.get("modules");
+		assertEquals(3, modules.size());
+		Map<String, Object> exercise = (Map<String, Object>) modules.get(0).get("exercise");
+		assertEquals("e0000000-0000-0000-0000-000000000001", exercise.get("uuid"));
+		assertEquals("TRUE_FALSE", exercise.get("exerciseType"));
+		assertFalse(exercise.containsKey("content"));
+		Map<String, Object> lesson = (Map<String, Object>) modules.get(1).get("lesson");
+		assertEquals("l0000000-0000-0000-0000-000000000001", lesson.get("uuid"));
+		assertEquals(10, lesson.get("estimatedMinutes"));
+		
+		assertThrows(ConversionException.class, () -> get("course/" + COURSE + "?v=custom:(uuid,modules.lesson)"));
+	}
+	
+	@Test
+	public void createLesson_shouldReportContentThatBreaksTheSchemaWithTheSchemaErrorAsABadRequest() {
+		IllegalRequestException e = assertThrows(IllegalRequestException.class,
+		    () -> post("lesson", "{\"names\":{\"en\":\"Empty\"},\"content\":[]}"));
+		Map<String, Object> error = RestUtil.wrapErrorResponse(e, null).get("error");
+		String message = (String) error.get("message");
+		assertTrue(message.startsWith("[Lesson content format is invalid: JSON validation failed: /: "), message);
+		assertFalse(message.contains("{0}"), message);
+		assertFalse(message.contains("hashCode"), message);
+	}
+	
+	@Test
+	public void createModule_shouldRejectAnUnknownModuleTypeAsABadRequest() {
+		assertThrows(ConversionException.class, () -> post("course/" + COURSE + "/module",
+		    "{\"moduleType\":\"QUIZ\",\"lesson\":\"l0000000-0000-0000-0000-000000000001\",\"sortWeight\":9}"));
+	}
+	
+	@Test
+	public void setTypes_shouldIgnoreCaseWhateverTheDefaultLocale() {
+		Locale defaultLocale = Locale.getDefault();
+		Locale.setDefault(new Locale("tr", "TR"));
+		try {
+			CourseModule module = new CourseModule();
+			new CourseModuleSubResource().setModuleType(module, "exercise");
+			assertEquals(CourseModuleType.EXERCISE, module.getModuleType());
+			
+			Exercise exercise = new Exercise();
+			new ExerciseResource().setExerciseType(exercise, "fill in blank");
+			assertEquals(ExerciseType.FILL_IN_BLANK, exercise.getExerciseType());
+		}
+		finally {
+			Locale.setDefault(defaultLocale);
+		}
+	}
+}

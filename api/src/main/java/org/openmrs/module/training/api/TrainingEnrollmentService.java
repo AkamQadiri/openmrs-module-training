@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,46 +9,103 @@
  */
 package org.openmrs.module.training.api;
 
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
+
+import java.util.List;
+
+import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
-import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.ModuleProgress;
 
-import java.util.List;
-
+/**
+ * Manages enrollments and each student's progress through the modules of a course. Students can
+ * change only their own enrollments, and read other users' enrollments only with the
+ * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS}
+ * privilege.
+ */
 public interface TrainingEnrollmentService extends OpenmrsService {
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
+	/**
+	 * @return the enrollment with the given uuid, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
 	CourseEnrollment getCourseEnrollmentByUuid(String uuid);
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	CourseEnrollment enrollCurrentUserInCourse(Course course);
+	/**
+	 * @param user the enrolled user, or null for all users
+	 * @param course the course, or null for all courses
+	 * @return the enrollments that are not voided, newest first
+	 * @throws org.openmrs.api.APIAuthenticationException if the user is not the caller, including null
+	 *             for all users, and the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	List<CourseEnrollment> getCourseEnrollments(User user, Course course);
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	CourseEnrollment getCurrentUserEnrollmentByCourse(Course course);
+	/**
+	 * Enrolls the authenticated user in the course.
+	 * 
+	 * @return the new enrollment, or the existing one if the user is already enrolled
+	 * @throws TrainingRuleException if the user is not enrolled yet and the course is not published or
+	 *             is retired
+	 */
+	@Authorized(TAKE_COURSES)
+	CourseEnrollment enrollInCourse(Course course);
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	List<CourseEnrollment> getCurrentUserEnrollments();
-	
-	@Authorized(TrainingPrivilegeConstants.VIEW_ANALYTICS)
-	List<CourseEnrollment> getCourseEnrollments(Course course);
-	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	void updateEnrollmentProgress(CourseEnrollment enrollment);
-	
-	// Module
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	void trackModuleAccess(CourseEnrollment enrollment, CourseModule module);
-	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	void completeModule(CourseEnrollment enrollment, CourseModule module);
-	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
+	/**
+	 * @return the first module of the course that the enrollment has not completed, or null when all
+	 *         are completed
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
 	CourseModule getNextIncompleteModule(CourseEnrollment enrollment);
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
+	/**
+	 * @return the module progress with the given uuid, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	ModuleProgress getModuleProgressByUuid(String uuid);
+	
+	/**
+	 * @return the progress of each module the enrollment has started
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
 	List<ModuleProgress> getModuleProgress(CourseEnrollment enrollment);
+	
+	/**
+	 * Records that the student opened the module and updates the enrollment's progress. Moving on from
+	 * a lesson or an optional exercise completes it.
+	 * 
+	 * @return the module's progress
+	 * @throws TrainingRuleException if the module is not in the course or a required module before it
+	 *             is not completed
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
+	 */
+	@Authorized(TAKE_COURSES)
+	ModuleProgress startModule(CourseEnrollment enrollment, CourseModule courseModule);
+	
+	/**
+	 * Marks the module as completed and updates the enrollment's progress. The progress counts the
+	 * required modules, or all modules if the course has none, and the course is completed once they
+	 * are.
+	 * 
+	 * @return the module's progress
+	 * @throws TrainingRuleException if the module is not in the course, a required module before it is
+	 *             not completed, or it is a required exercise without an attempt that was correct or
+	 *             that used up the only try
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
+	 */
+	@Authorized(TAKE_COURSES)
+	ModuleProgress completeModule(CourseEnrollment enrollment, CourseModule courseModule);
 }

@@ -1,0 +1,154 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.web.rest.resources;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.APIAuthenticationException;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.response.ConversionException;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+
+public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
+	
+	private static final String ENROLLMENT = "n0000000-0000-0000-0000-000000000005";
+	
+	@BeforeEach
+	public void becomeStudent() {
+		Context.becomeUser(STUDENT);
+	}
+	
+	@Test
+	public void create_shouldReturnTheExistingEnrollment() throws Exception {
+		SimpleObject enrollment = post("enrollment", "{\"course\":\"c0000000-0000-0000-0000-000000000001\"}");
+		assertEquals(ENROLLMENT, enrollment.get("uuid"));
+	}
+	
+	@Test
+	public void search_shouldFindTheStudentsEnrollmentInACourse() throws Exception {
+		String userUuid = Context.getAuthenticatedUser().getUuid();
+		List<Map<String, Object>> results = get(
+		    "enrollment?user=" + userUuid + "&course=c0000000-0000-0000-0000-000000000001").get("results");
+		assertEquals(1, results.size());
+		assertEquals(ENROLLMENT, results.get(0).get("uuid"));
+	}
+	
+	@Test
+	public void get_shouldRejectAnotherUsersEnrollment() {
+		assertThrows(APIAuthenticationException.class, () -> get("enrollment/n0000000-0000-0000-0000-000000000003"));
+	}
+	
+	@Test
+	public void createProgress_shouldStartTheModuleAndSetItAsNextAndLastAccessed() throws Exception {
+		SimpleObject progress = post("enrollment/" + ENROLLMENT + "/progress",
+		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000002\"}");
+		assertEquals(false, progress.get("completed"));
+		
+		SimpleObject enrollment = get("enrollment/" + ENROLLMENT);
+		Map<String, Object> lastAccessed = enrollment.get("lastAccessedModule");
+		Map<String, Object> next = enrollment.get("nextModule");
+		assertEquals("m0000000-0000-0000-0000-000000000002", lastAccessed.get("uuid"));
+		assertEquals("m0000000-0000-0000-0000-000000000002", next.get("uuid"));
+	}
+	
+	@Test
+	public void attempt_shouldBeGradedWhenTheResponseIsSubmitted() throws Exception {
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
+		SimpleObject attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}");
+		assertEquals("IN_PROGRESS", attempt.get("status"));
+		
+		SimpleObject graded = post(attemptPath + "/" + attempt.get("uuid"), "{\"response\":{\"answer\":true}}");
+		assertEquals("COMPLETED", graded.get("status"));
+		assertEquals(false, graded.get("correct"));
+		assertEquals(true, graded.get("allowRetry"));
+	}
+	
+	@Test
+	public void get_shouldRejectPropertyPathsThatReachTheAnswers() throws Exception {
+		post("enrollment/" + ENROLLMENT + "/attempt", "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}");
+		
+		assertThrows(ConversionException.class,
+		    () -> get("enrollment/" + ENROLLMENT + "/attempt?v=custom:(uuid,exercise.validation)"));
+		assertThrows(ConversionException.class,
+		    () -> get("enrollment/" + ENROLLMENT + "/progress?v=custom:(uuid,courseModule.exercise.validation)"));
+		assertThrows(ConversionException.class,
+		    () -> get("enrollment/" + ENROLLMENT + "?v=custom:(uuid,lastAccessedModule.exercise.validation)"));
+	}
+	
+	@Test
+	public void create_shouldRejectAnUnpublishedCourseAsABadRequest() {
+		assertThrows(IllegalRequestException.class,
+		    () -> post("enrollment", "{\"course\":\"c0000000-0000-0000-0000-000000000002\"}"));
+	}
+	
+	@Test
+	public void create_shouldRejectAnUnknownCourseAsABadRequest() {
+		assertThrows(IllegalRequestException.class,
+		    () -> post("enrollment", "{\"course\":\"c0000000-0000-0000-0000-00000000dead\"}"));
+	}
+	
+	@Test
+	public void createProgress_shouldRejectAModuleWhosePredecessorIsNotCompletedAsABadRequest() {
+		assertThrows(IllegalRequestException.class, () -> post("enrollment/" + ENROLLMENT + "/progress",
+		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000001\"}"));
+	}
+	
+	@Test
+	public void createProgress_shouldRejectAnUnknownModuleAsABadRequest() {
+		assertThrows(IllegalRequestException.class, () -> post("enrollment/" + ENROLLMENT + "/progress",
+		    "{\"courseModule\":\"m0000000-0000-0000-0000-00000000dead\"}"));
+	}
+	
+	@Test
+	public void createProgress_shouldStartTheModuleWhenCompletedIsNull() throws Exception {
+		SimpleObject progress = post("enrollment/" + ENROLLMENT + "/progress",
+		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000002\",\"completed\":null}");
+		assertEquals(false, progress.get("completed"));
+	}
+	
+	@Test
+	public void createAttempt_shouldRejectAnUnknownExerciseAsABadRequest() {
+		assertThrows(IllegalRequestException.class,
+		    () -> post("enrollment/" + ENROLLMENT + "/attempt", "{\"exercise\":\"e0000000-0000-0000-0000-00000000dead\"}"));
+	}
+	
+	@Test
+	public void submitAttempt_shouldRejectAMissingOrBlankResponseWithoutGradingIt() throws Exception {
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt/"
+		        + post("enrollment/" + ENROLLMENT + "/attempt", "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}")
+		                .get("uuid");
+		
+		assertThrows(IllegalRequestException.class, () -> post(attemptPath, "{}"));
+		assertThrows(IllegalRequestException.class, () -> post(attemptPath, "{\"response\":null}"));
+		assertThrows(IllegalRequestException.class, () -> post(attemptPath, "{\"response\":\"  \"}"));
+		assertEquals("IN_PROGRESS", get(attemptPath).get("status"));
+	}
+	
+	@Test
+	public void submitAttempt_shouldRejectAResponseThatDoesNotMatchTheSchemaAsABadRequest() throws Exception {
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt/"
+		        + post("enrollment/" + ENROLLMENT + "/attempt", "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}")
+		                .get("uuid");
+		assertThrows(IllegalRequestException.class, () -> post(attemptPath, "{\"response\":{\"answer\":\"yes\"}}"));
+	}
+	
+	@Test
+	public void createFeedback_shouldRejectFeedbackOnACourseThatIsNotCompletedAsABadRequest() {
+		assertThrows(IllegalRequestException.class, () -> post("enrollment/" + ENROLLMENT + "/feedback",
+		    "{\"clarityRating\":5,\"difficultyRating\":3,\"usefulnessRating\":4,\"overallRating\":4}"));
+	}
+}

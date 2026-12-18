@@ -9,17 +9,19 @@ An OpenMRS module for building and running training courses with lessons and pra
   - Quiz exercises: Multiple choice, true/false, fill-in-blank, matching, ordering
   - Practical exercises: Concept creation, form creation with automated validation
 - **Progress Tracking**: Monitor learner enrollment, module completion, and performance
-- **Multi-language Support**: Localized content for lessons and exercises
+- **Multi-language Support**: Localized courses, lessons and exercises
 - **Media Support**: Upload and reference images, videos, PDFs, and audio files
-- **REST API**: REST API covering all training resources
-- **Automated Assessment**: JSON schema-based validation for exercise submissions
+- **REST API**: Endpoints for all training resources
+- **Automated Assessment**: Quiz answers are graded against the correct answer, and practical exercises against the concept or form the student created
 
 ## Prerequisites
 
-- Java 1.8+
-- Maven 3.x+
-- OpenMRS Platform 2.7.4+
-- OpenMRS Webservices.rest Module 2.32.0+
+- Java 8+
+- Maven 3.6+
+- OpenMRS Platform 2.6.0 or a later 2.x release
+- OpenMRS Webservices.rest Module 2.44.0+
+
+The module is compiled against the oldest supported versions, core 2.6.0 and REST 2.44.0, and does not run on core 3.x.
 
 ## Building from Source
 
@@ -27,7 +29,13 @@ An OpenMRS module for building and running training courses with lessons and pra
 mvn clean package
 ```
 
-The `.omod` file will be generated in `omod/target/`.
+The `.omod` file will be generated in `omod/target/`. To run the tests against the newest supported versions:
+
+```bash
+mvn clean test -DopenmrsPlatformVersion=2.8.10 -DwebservicesRestVersion=3.6.0
+```
+
+Don't distribute an `.omod` built with these properties: it requires the versions it was built against.
 
 ## Installation
 
@@ -39,53 +47,86 @@ Alternatively, copy the `.omod` to `~/.OpenMRS/modules/` and restart OpenMRS.
 
 ## Code Formatting
 
-This module uses Spotless for code formatting:
-
-```bash
-# Apply formatting
-mvn spotless:apply
-
-# Check formatting
-mvn spotless:check
-```
-
-Run `mvn spotless:apply` before committing changes.
+Every build formats the code with the OpenMRS formatter and adds missing license headers, using the configuration from the OpenMRS module parent POM. When the `CI` environment variable is set, the build checks formatting instead and fails on unformatted code.
 
 ## REST API
 
-The module exposes REST endpoints under `/ws/rest/v1/training/`:
+The module's endpoints are under `/ws/rest/v1/training/`. Resources follow the usual OpenMRS REST conventions: `v=ref|default|full|custom:(...)`, paging with `limit` and `startIndex`, and `includeAll=true` to include retired items. Deleting a course, lesson or exercise retires it, and deleting a course module voids it. Courses, lessons and exercises have `names`, and courses and lessons `descriptions`, as objects of text by locale, such as `{"en": "Forms", "fr": "Formulaires"}`. The full representation includes them, and posting them replaces the existing ones; `name` and `description` give the text in the user's locale, else in the user's language, else in English. Custom representations take single properties and nest them as `exercise:(name)`; property paths such as `exercise.name` are rejected. A request with invalid data, or one that breaks a rule of the course, such as opening a module before the required modules before it are completed, gets 400 Bad Request with the reasons in its message.
 
-- **Courses**: `/course` - Manage training courses
-- **Modules**: `/course/{uuid}/module` - Course module sub-resources
-- **Lessons**: `/lesson` - Manage lesson content
-- **Exercises**: `/exercise` - Manage exercise content
-- **Attempts**: `/attempt` - Submit and track exercise attempts
-- **Enrollment**: Custom controllers for enrollment management
+| Path | Methods | Description |
+| --- | --- | --- |
+| `course` | GET, POST, DELETE | Courses. Search with `q` for text in a name or description and `published=true` for published courses only. Users with neither the Manage Training Courses nor the View Training Analytics privilege get only the published courses that are not retired. The full representation includes the modules. |
+| `course/{uuid}/module` | GET, POST, DELETE | The lessons and exercises of a course, in order. A module has a `moduleType` (`LESSON` or `EXERCISE`), a `sortWeight`, a `lesson` or an `exercise`, and `required`. |
+| `lesson` | GET, POST, DELETE | Lessons. `content` is a JSON array of blocks such as headings, paragraphs, lists, alerts, images, videos and tables. |
+| `exercise` | GET, POST, DELETE | Exercises. `content`, the correct answer (`validation`) and the `feedback` messages are JSON. Each graded type has its own `validation` shape, defined in `api/src/main/resources/schemas/exercise-validation-*.schema.json`; a true/false answer is a JSON boolean. Concept and form creation exercises need no `validation`, because they are graded against what the student created. `validation` and `feedback` are readable only with the Manage Training Courses privilege. |
+| `enrollment` | GET, POST | Enrollments. Posting `{"course": "<uuid>"}` enrolls the authenticated user in a published course that is not retired, or returns the enrollment the user already has. Search with `user` and `course` uuids. |
+| `enrollment/{uuid}/progress` | GET, POST | Progress through the course. Posting `{"courseModule": "<uuid>"}` records that the student opened the module; adding `"completed": true` completes it. Either needs the required modules before it to be completed. The enrollment's `progressPercentage` counts the completed required modules, or all modules if none is required, and `completedAt` is set once they are all completed. |
+| `enrollment/{uuid}/attempt` | GET, POST | Exercise attempts. Posting `{"exercise": "<uuid>"}` starts an attempt; posting `{"response": {...}}` to `attempt/{uuid}` submits the answer and returns the graded attempt with any `evaluationErrors`. A missing or blank response is rejected. |
+| `enrollment/{uuid}/feedback` | GET, POST | The student's ratings of a completed course: `clarityRating`, `difficultyRating`, `usefulnessRating` and `overallRating` from 1 to 5, and an optional `comment`. |
+| `analytics/course/{uuid}` | GET | Enrollment and completion counts, statistics for each exercise, and a feedback summary. |
+| `analytics/user/{uuid}` | GET | A user's course counts and progress. Users can read their own; reading another user's needs the View Training Analytics privilege. |
+| `media` | POST | Uploads a lesson media file as the multipart field `file` and returns its uuid, which image and video blocks reference as `properties.uuid`. |
+| `media/{uuid}` | GET, DELETE | Describes or deletes an uploaded media file. |
 
 ### Example Usage
 
 ```bash
-# Get all published courses
+# Get the published courses
 GET /ws/rest/v1/training/course?published=true
 
-# Submit exercise attempt
-POST /ws/rest/v1/training/attempt/{uuid}/submit
+# Enroll in a course
+POST /ws/rest/v1/training/enrollment
+{"course": "<course uuid>"}
+
+# Start an attempt at an exercise, then submit the answer
+POST /ws/rest/v1/training/enrollment/<enrollment uuid>/attempt
+{"exercise": "<exercise uuid>"}
+
+POST /ws/rest/v1/training/enrollment/<enrollment uuid>/attempt/<attempt uuid>
+{"response": {"answer": true}}
 ```
 
 ## Configuration
 
 ### Privileges
 
-The module defines three privileges:
+The module defines four privileges:
 
-- **Training - Participate**: Enroll in courses and submit attempts
-- **Training - Manage**: Create and manage training content
-- **Training - View Analytics**: Access training reports and analytics
+- **Get Training Courses**: View courses, lessons and exercises
+- **Manage Training Courses**: Create, edit, publish and retire courses, lessons and exercises, and upload media
+- **Take Training Courses**: Enroll in courses, work through them, submit exercise attempts and give feedback
+- **View Training Analytics**: View analytics and other users' enrollments
 
-### Media Files
+### Roles
 
-Supported formats: JPEG, PNG, GIF, WebP, SVG, MP4, WebM, PDF, MP3  
-Maximum file size: 50 MB
+When the module starts, it creates three roles if they do not exist yet. Their uuids are fixed, so that clients can assign them through the REST API.
+
+- **Training: Student** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a01`): Get Training Courses and Take Training Courses, Get People (O3 needs it to sign the user in), and the core privileges the exercises need, such as registering patients and creating concepts and forms
+- **Training: Instructor** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a02`): Manage Training Courses and the privileges to create user accounts; inherits the Student and Analyst roles
+- **Training: Analyst** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a03`): Get Training Courses, View Training Analytics and Get People
+
+### Global Properties
+
+- **training.media.maxFileSize**: Largest media file in bytes that can be uploaded. Default: 52428800 (50 MB)
+- **training.media.allowedMimeTypes**: Comma-separated MIME types that can be uploaded. Default: JPEG, PNG, GIF and WebP images, MP4 and WebM video, PDF, and MP3 and WebM audio. SVG is left out because an SVG file can contain scripts.
+
+Media files are stored as complex obs of the Training Media concept, which the module creates when it starts. A lesson links to an uploaded file through the REST module's `/ws/rest/v1/obs/{uuid}/value` endpoint, which serves the file to users with the Get Observations privilege.
+
+## Development Scripts
+
+`scripts/dev` holds MySQL scripts for development databases. Run them after the module has started once, so that its tables exist:
+
+```bash
+mysql -u openmrs -p openmrs < scripts/dev/test-data.sql
+```
+
+- `test-data.sql`: Five small courses that together use every lesson block and exercise type
+- `courses/*.sql`: Three full courses: an introduction to OpenMRS, concept dictionary management, and form design
+- `truncate-user-data.sql`: Deletes enrollments, progress, attempts and feedback
+- `truncate.sql`: Deletes all of the module's data
+- `uninstall.sql`: Drops the module's tables and removes its roles, privileges, global properties, media concept and Liquibase history
+
+The content scripts generate new uuids on every run, so running one twice creates a second copy of its courses. Run each once, or run `truncate.sql` before loading them again. The content is created by the user with id 1, which is the admin user in a standard installation.
 
 ## Future Features
 
@@ -93,7 +134,7 @@ Maximum file size: 50 MB
 
 ## License
 
-This module is licensed under the Mozilla Public License 2.0 (MPL 2.0).
+This module is licensed under the [Mozilla Public License 2.0](https://www.mozilla.org/en-US/MPL/2.0/) with the [Healthcare Disclaimer](https://openmrs.org/license) that applies to all OpenMRS code. See [LICENSE](LICENSE).
 
 ## Author
 

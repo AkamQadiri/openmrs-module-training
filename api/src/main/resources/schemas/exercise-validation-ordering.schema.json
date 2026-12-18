@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-validation-ordering.schema.json",
+  "title": "Ordering Validation",
+  "type": "object",
+  "required": ["correctOrder"],
+  "properties": {
+    "correctOrder": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$"
+      },
+      "minItems": 2,
+      "uniqueItems": true,
+      "description": "Item IDs in the correct order"
+    }
+  },
+  "additionalProperties": false
+}

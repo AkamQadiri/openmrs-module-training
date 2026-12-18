@@ -1,0 +1,117 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.api.validator;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.ValidationException;
+import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.springframework.beans.factory.annotation.Autowired;
+
+public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveTest {
+	
+	private static final String HEADING = "{\"type\":\"heading\",\"content\":{\"en\":\"Title\",\"fr\":\"Titre\"},"
+	        + "\"properties\":{\"level\":1}}";
+	
+	@Autowired
+	private TrainingJsonSchemaValidator validator;
+	
+	private static String imageBlock(String url) {
+		return "{\"type\":\"image\",\"properties\":{\"url\":\"" + url + "\",\"alt\":{\"en\":\"A picture\"}}}";
+	}
+	
+	@Test
+	public void validateLessonContent_shouldAcceptValidContent() {
+		assertDoesNotThrow(() -> validator.validateLessonContent("[" + HEADING + "]"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldRejectAHeadingWithoutALevel() {
+		assertThrows(ValidationException.class, () -> validator
+		        .validateLessonContent("[{\"type\":\"heading\",\"content\":{\"en\":\"Title\"},\"properties\":{}}]"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldRejectAnUnknownBlockType() {
+		assertThrows(ValidationException.class,
+		    () -> validator.validateLessonContent("[{\"type\":\"marquee\",\"content\":{\"en\":\"Hi\"}}]"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldCheckThatImageUrlsAreUris() {
+		assertDoesNotThrow(() -> validator.validateLessonContent("[" + imageBlock("https://example.org/a.png") + "]"));
+		assertThrows(ValidationException.class, () -> validator.validateLessonContent("[" + imageBlock("not a uri") + "]"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldRejectMalformedJson() {
+		assertThrows(ValidationException.class, () -> validator.validateLessonContent("[{"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldRejectContentThatIsOnlyWhitespace() {
+		assertThrows(ValidationException.class, () -> validator.validateLessonContent(" "));
+	}
+	
+	@Test
+	public void validateExerciseContent_shouldUseTheSchemaForTheExerciseType() {
+		String trueFalse = "{\"statement\":{\"en\":\"OpenMRS is open source.\"}}";
+		assertDoesNotThrow(() -> validator.validateExerciseContent(trueFalse, ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseContent(trueFalse, ExerciseType.MULTIPLE_CHOICE));
+	}
+	
+	@Test
+	public void validateExerciseContent_shouldRequireEnglishInLocalizedText() {
+		assertThrows(ValidationException.class, () -> validator
+		        .validateExerciseContent("{\"statement\":{\"fr\":\"OpenMRS est libre.\"}}", ExerciseType.TRUE_FALSE));
+	}
+	
+	@Test
+	public void validateExerciseValidation_shouldUseTheSchemaForTheExerciseType() {
+		assertDoesNotThrow(
+		    () -> validator.validateExerciseValidation("{\"correctAnswer\":\"b\"}", ExerciseType.MULTIPLE_CHOICE));
+		assertDoesNotThrow(() -> validator.validateExerciseValidation("{\"correctAnswer\":true}", ExerciseType.TRUE_FALSE));
+		assertDoesNotThrow(
+		    () -> validator.validateExerciseValidation("{\"correctOrder\":[\"2\",\"1\"]}", ExerciseType.ORDERING));
+		
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseValidation("{\"correctOrder\":[\"2\",\"1\"]}", ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseValidation("{\"correctAnswer\":\"True\"}", ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseValidation("{\"correctAnswer\":true}", ExerciseType.MULTIPLE_CHOICE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseValidation("{}", ExerciseType.MULTIPLE_CHOICE));
+	}
+	
+	@Test
+	public void validateExerciseFeedback_shouldAcceptLocalizedMessagesForCorrectAndIncorrectAnswers() {
+		assertDoesNotThrow(() -> validator
+		        .validateExerciseFeedback("{\"correct\":{\"en\":\"Well done\"},\"incorrect\":{\"en\":\"Try again\"}}"));
+		assertThrows(ValidationException.class, () -> validator.validateExerciseFeedback("{\"correct\":\"Well done\"}"));
+	}
+	
+	@Test
+	public void validateExerciseAttemptResponse_shouldValidateAgainstTheExerciseType() {
+		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse("{\"answer\":true}", ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseAttemptResponse("{\"answer\":\"yes\"}", ExerciseType.TRUE_FALSE));
+	}
+	
+	@Test
+	public void validateExerciseAttemptResponse_shouldSkipAnEmptyResponse() {
+		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse(null, ExerciseType.TRUE_FALSE));
+		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse(" ", ExerciseType.TRUE_FALSE));
+	}
+}

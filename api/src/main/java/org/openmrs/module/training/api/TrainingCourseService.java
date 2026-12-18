@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,57 +9,124 @@
  */
 package org.openmrs.module.training.api;
 
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
+
+import java.util.List;
+
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
-import org.openmrs.api.ValidationException;
-import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
 
-import java.util.List;
-
+/**
+ * Manages courses, the modules that make up a course, and the feedback students give on a course.
+ */
 public interface TrainingCourseService extends OpenmrsService {
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * @return the course with the given uuid, or null if there is none
+	 */
+	@Authorized(GET_COURSES)
 	Course getCourseByUuid(String uuid);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * Users with neither the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#MANAGE_COURSES} nor the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS} privilege
+	 * get only the published courses that are not retired.
+	 * 
+	 * @return all courses, oldest first
+	 */
+	@Authorized(GET_COURSES)
 	List<Course> getAllCourses(boolean includeRetired);
 	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	List<Course> getPublishedCourses();
-	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	Course saveCourse(Course course) throws ValidationException;
-	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	void retireCourse(Course course, String reason);
-	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	void publishCourse(Course course);
-	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	void unpublishCourse(Course course);
-	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
+	/**
+	 * Finds courses whose name or description contains the query, ignoring case. Users with neither the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#MANAGE_COURSES} nor the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS} privilege
+	 * find only the published courses that are not retired.
+	 * 
+	 * @param query the text to look for; blank matches every course
+	 * @return the matching courses, oldest first
+	 */
+	@Authorized(GET_COURSES)
 	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly);
 	
-	// Course Module
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * Saves the course and increments its version when it already exists.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the course is invalid, such as having no name
+	 */
+	@Authorized(MANAGE_COURSES)
+	Course saveCourse(Course course);
+	
+	/**
+	 * Retires the course with the reason. Students no longer see a retired course or enroll in it.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the reason is longer than its column
+	 */
+	@Authorized(MANAGE_COURSES)
+	Course retireCourse(Course course, String reason);
+	
+	/**
+	 * @return the course module with the given uuid, or null if there is none
+	 */
+	@Authorized(GET_COURSES)
 	CourseModule getCourseModuleByUuid(String uuid);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
+	/**
+	 * @return the course's modules that are not voided, in course order
+	 */
+	@Authorized(GET_COURSES)
 	List<CourseModule> getCourseModulesByCourse(Course course);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	CourseModule saveCourseModule(CourseModule module) throws ValidationException;
+	/**
+	 * Saves the course module.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the module is invalid, such as a lesson module
+	 *             without a lesson
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseModule saveCourseModule(CourseModule courseModule);
 	
-	@Authorized(TrainingPrivilegeConstants.MANAGE)
-	void removeCourseModule(CourseModule module);
+	/**
+	 * Voids the course module with the reason, which removes it from the course.
+	 * 
+	 * @throws org.openmrs.api.ValidationException if the reason is longer than its column
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseModule voidCourseModule(CourseModule courseModule, String reason);
 	
-	// Feedback
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	CourseFeedback submitCourseFeedback(CourseEnrollment enrollment, CourseFeedback feedback) throws ValidationException;
+	/**
+	 * @return the feedback with the given uuid, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the feedback is on another user's
+	 *             enrollment and the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	CourseFeedback getCourseFeedbackByUuid(String uuid);
+	
+	/**
+	 * @return the feedback given for the enrollment, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	CourseFeedback getCourseFeedbackByEnrollment(CourseEnrollment enrollment);
+	
+	/**
+	 * Saves feedback on a completed course. A student can give feedback once per enrollment, and only
+	 * on their own enrollment.
+	 * 
+	 * @throws TrainingRuleException if the course is not completed or the feedback was already given
+	 * @throws org.openmrs.api.ValidationException if a rating is out of range or the comment is too
+	 *             long
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
+	 */
+	@Authorized(TAKE_COURSES)
+	CourseFeedback saveCourseFeedback(CourseFeedback courseFeedback);
 }

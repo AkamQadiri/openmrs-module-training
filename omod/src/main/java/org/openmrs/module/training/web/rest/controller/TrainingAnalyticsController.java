@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,7 +9,7 @@
  */
 package org.openmrs.module.training.web.rest.controller;
 
-import javax.servlet.http.HttpServletRequest;
+import java.util.Map;
 
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
@@ -17,71 +17,54 @@ import org.openmrs.module.training.api.TrainingAnalyticsService;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RestConstants;
+import org.openmrs.module.webservices.rest.web.representation.Representation;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
+import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.Map;
-
+/**
+ * Serves the computed statistics of {@link TrainingAnalyticsService}, which are not stored objects
+ * and so have no resource.
+ */
 @Controller
 @RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/analytics")
-public class TrainingAnalyticsController {
+public class TrainingAnalyticsController extends BaseRestController {
 	
 	@RequestMapping(value = "/course/{uuid}", method = RequestMethod.GET)
 	@ResponseBody
-	public SimpleObject getCourseAnalytics(@PathVariable("uuid") String courseUuid, HttpServletRequest request) {
-		Course course = getCourseService().getCourseByUuid(courseUuid);
-		
+	public SimpleObject getCourseAnalytics(@PathVariable("uuid") String courseUuid) {
+		Course course = Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid);
 		if (course == null) {
-			throw new ObjectNotFoundException(Context.getMessageSourceService().getMessage("training.course.notfound",
-			    new Object[] { courseUuid }, Context.getLocale()));
+			throw new ObjectNotFoundException();
 		}
-		
-		Map<String, Object> analytics = getAnalyticsService().getCourseAnalytics(course);
-		SimpleObject result = new SimpleObject();
-		result.putAll(analytics);
-		return result;
+		return toSimpleObject(getAnalyticsService().getCourseAnalytics(course));
 	}
 	
-	@RequestMapping(value = "/user", method = RequestMethod.GET)
+	@RequestMapping(value = "/user/{uuid}", method = RequestMethod.GET)
 	@ResponseBody
-	public SimpleObject getCurrentUserAnalytics(HttpServletRequest request) {
-		Map<String, Object> analytics = getAnalyticsService().getCurrentUserAnalytics();
-		SimpleObject result = new SimpleObject();
-		result.putAll(analytics);
-		return result;
-	}
-	
-	@RequestMapping(value = "/user/{username}", method = RequestMethod.GET)
-	@ResponseBody
-	public SimpleObject getUserAnalytics(@PathVariable("username") String username, HttpServletRequest request) {
-		User user = Context.getUserService().getUserByUsername(username);
+	public SimpleObject getUserAnalytics(@PathVariable("uuid") String userUuid) {
+		User user = Context.getUserService().getUserByUuid(userUuid);
 		if (user == null) {
-			throw new ObjectNotFoundException(Context.getMessageSourceService().getMessage("training.user.notfound",
-			    new Object[] { username }, Context.getLocale()));
+			throw new ObjectNotFoundException();
 		}
-		
-		Map<String, Object> analytics = getAnalyticsService().getUserAnalytics(user);
-		SimpleObject result = new SimpleObject();
-		result.putAll(analytics);
-		
-		SimpleObject userObj = new SimpleObject();
-		userObj.put("uuid", user.getUuid());
-		userObj.put("display", user.getDisplayString());
-		result.put("user", userObj);
-		
-		return result;
+		SimpleObject analytics = toSimpleObject(getAnalyticsService().getUserAnalytics(user));
+		analytics.add("user", ConversionUtil.convertToRepresentation(user, Representation.REF));
+		return analytics;
+	}
+	
+	private static SimpleObject toSimpleObject(Map<String, Object> map) {
+		SimpleObject object = new SimpleObject();
+		object.putAll(map);
+		return object;
 	}
 	
 	private TrainingAnalyticsService getAnalyticsService() {
 		return Context.getService(TrainingAnalyticsService.class);
-	}
-	
-	private TrainingCourseService getCourseService() {
-		return Context.getService(TrainingCourseService.class);
 	}
 }

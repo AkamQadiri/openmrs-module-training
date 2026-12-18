@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,9 +9,11 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import java.util.List;
+
+import org.hibernate.LockMode;
+import org.hibernate.LockOptions;
+import org.hibernate.Query;
 import org.openmrs.User;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
@@ -22,12 +24,11 @@ import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.ModuleProgress;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
+/**
+ * Hibernate implementation of {@link TrainingEnrollmentDao}.
+ */
 @Repository("trainingEnrollmentDao")
-@Transactional
 public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Autowired
@@ -39,38 +40,23 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	public CourseEnrollment getCourseEnrollmentByUuid(String uuid) {
-		Criteria criteria = getSession().createCriteria(CourseEnrollment.class);
-		criteria.add(Restrictions.eq("uuid", uuid));
-		return (CourseEnrollment) criteria.uniqueResult();
-	}
-	
-	@Override
-	public CourseEnrollment getCourseEnrollmentByUserAndCourse(User user, Course course) {
-		Criteria criteria = getSession().createCriteria(CourseEnrollment.class);
-		criteria.add(Restrictions.eq("user", user));
-		criteria.add(Restrictions.eq("course", course));
-		criteria.add(Restrictions.eq("voided", false));
-		return (CourseEnrollment) criteria.uniqueResult();
+		return (CourseEnrollment) getSession().createQuery("from CourseEnrollment where uuid = :uuid")
+		        .setParameter("uuid", uuid).uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CourseEnrollment> getCourseEnrollmentsByUser(User user) {
-		Criteria criteria = getSession().createCriteria(CourseEnrollment.class);
-		criteria.add(Restrictions.eq("user", user));
-		criteria.add(Restrictions.eq("voided", false));
-		criteria.addOrder(Order.desc("enrolledAt"));
-		return criteria.list();
-	}
-	
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<CourseEnrollment> getCourseEnrollmentsByCourse(Course course) {
-		Criteria criteria = getSession().createCriteria(CourseEnrollment.class);
-		criteria.add(Restrictions.eq("course", course));
-		criteria.add(Restrictions.eq("voided", false));
-		criteria.addOrder(Order.desc("enrolledAt"));
-		return criteria.list();
+	public List<CourseEnrollment> getCourseEnrollments(User user, Course course) {
+		String hql = "from CourseEnrollment where voided = false" + (user != null ? " and user = :user" : "")
+		        + (course != null ? " and course = :course" : "") + " order by enrolledAt desc";
+		Query query = getSession().createQuery(hql);
+		if (user != null) {
+			query.setParameter("user", user);
+		}
+		if (course != null) {
+			query.setParameter("course", course);
+		}
+		return query.list();
 	}
 	
 	@Override
@@ -79,28 +65,43 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		return enrollment;
 	}
 	
-	// Module Progress
 	@Override
-	public ModuleProgress getModuleProgress(CourseEnrollment enrollment, CourseModule module) {
-		Criteria criteria = getSession().createCriteria(ModuleProgress.class);
-		criteria.add(Restrictions.eq("enrollment", enrollment));
-		criteria.add(Restrictions.eq("courseModule", module));
-		criteria.add(Restrictions.eq("voided", false));
-		return (ModuleProgress) criteria.uniqueResult();
+	public void lockCourseEnrollment(CourseEnrollment enrollment) {
+		DbSession session = getSession();
+		// Refreshing discards changes that this transaction has not written yet.
+		session.flush();
+		session.refresh(enrollment, new LockOptions(LockMode.PESSIMISTIC_WRITE));
+	}
+	
+	@Override
+	public void lockUser(User user) {
+		getSession().get(User.class, user.getUserId(), new LockOptions(LockMode.PESSIMISTIC_WRITE));
+	}
+	
+	@Override
+	public ModuleProgress getModuleProgressByUuid(String uuid) {
+		return (ModuleProgress) getSession().createQuery("from ModuleProgress where uuid = :uuid").setParameter("uuid", uuid)
+		        .uniqueResult();
+	}
+	
+	@Override
+	public ModuleProgress getModuleProgress(CourseEnrollment enrollment, CourseModule courseModule) {
+		return (ModuleProgress) getSession()
+		        .createQuery(
+		            "from ModuleProgress where enrollment = :enrollment and courseModule = :courseModule and voided = false")
+		        .setParameter("enrollment", enrollment).setParameter("courseModule", courseModule).uniqueResult();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ModuleProgress> getModuleProgressByEnrollment(CourseEnrollment enrollment) {
-		Criteria criteria = getSession().createCriteria(ModuleProgress.class);
-		criteria.add(Restrictions.eq("enrollment", enrollment));
-		criteria.add(Restrictions.eq("voided", false));
-		return criteria.list();
+		return getSession().createQuery("from ModuleProgress where enrollment = :enrollment and voided = false")
+		        .setParameter("enrollment", enrollment).list();
 	}
 	
 	@Override
-	public ModuleProgress saveModuleProgress(ModuleProgress progress) {
-		getSession().saveOrUpdate(progress);
-		return progress;
+	public ModuleProgress saveModuleProgress(ModuleProgress moduleProgress) {
+		getSession().saveOrUpdate(moduleProgress);
+		return moduleProgress;
 	}
 }

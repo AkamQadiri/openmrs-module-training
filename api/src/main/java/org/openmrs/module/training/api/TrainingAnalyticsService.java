@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,26 +9,36 @@
  */
 package org.openmrs.module.training.api;
 
-import org.openmrs.User;
-import org.openmrs.annotation.Authorized;
-import org.openmrs.api.OpenmrsService;
-import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
-import org.openmrs.module.training.model.Course;
-import org.openmrs.module.training.model.Exercise;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
 import java.util.Map;
 
+import org.openmrs.User;
+import org.openmrs.annotation.Authorized;
+import org.openmrs.api.OpenmrsService;
+import org.openmrs.module.training.model.Course;
+
+/**
+ * Computes statistics on enrollments, exercise attempts and feedback.
+ */
 public interface TrainingAnalyticsService extends OpenmrsService {
 	
-	@Authorized(TrainingPrivilegeConstants.VIEW_ANALYTICS)
+	/**
+	 * @return enrollment and completion counts, statistics for each exercise, and a feedback summary
+	 */
+	@Authorized(VIEW_ANALYTICS)
 	Map<String, Object> getCourseAnalytics(Course course);
 	
-	@Authorized(TrainingPrivilegeConstants.VIEW_ANALYTICS)
-	Map<String, Object> getExerciseAnalytics(Exercise exercise);
-	
-	@Authorized(TrainingPrivilegeConstants.VIEW_ANALYTICS)
+	/**
+	 * Students can see their own analytics; other users' analytics need the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS}
+	 * privilege.
+	 * 
+	 * @return course counts, the overall progress and the progress in each course
+	 * @throws org.openmrs.api.APIAuthenticationException if the user is not the caller and the caller
+	 *             cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
 	Map<String, Object> getUserAnalytics(User user);
-	
-	@Authorized(TrainingPrivilegeConstants.PARTICIPATE)
-	Map<String, Object> getCurrentUserAnalytics();
 }

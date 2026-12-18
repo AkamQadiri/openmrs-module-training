@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,6 +9,9 @@
  */
 package org.openmrs.module.training.model;
 
+/**
+ * A completed {@link ExerciseAttempt} together with the evaluation of its response.
+ */
 public class ExerciseSubmissionResult {
 	
 	private final ExerciseAttempt attempt;

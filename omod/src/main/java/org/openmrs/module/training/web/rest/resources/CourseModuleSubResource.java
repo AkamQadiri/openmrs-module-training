@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.util.Locale;
+
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.Course;
@@ -16,6 +18,8 @@ import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.webservices.docs.swagger.core.property.EnumProperty;
 import org.openmrs.module.webservices.rest.web.RequestContext;
+import org.openmrs.module.webservices.rest.web.RestConstants;
+import org.openmrs.module.webservices.rest.web.annotation.PropertyGetter;
 import org.openmrs.module.webservices.rest.web.annotation.PropertySetter;
 import org.openmrs.module.webservices.rest.web.annotation.SubResource;
 import org.openmrs.module.webservices.rest.web.representation.DefaultRepresentation;
@@ -26,29 +30,26 @@ import org.openmrs.module.webservices.rest.web.resource.api.PageableResult;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingSubResource;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
-import org.openmrs.module.webservices.rest.web.response.ResponseException;
+import org.openmrs.module.webservices.rest.web.response.ConversionException;
+import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.BooleanProperty;
-import io.swagger.models.properties.DateProperty;
 import io.swagger.models.properties.IntegerProperty;
 import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 
-import java.util.List;
-
+/**
+ * {@link CourseModule} at {@code training/course/{uuid}/module}: a lesson or exercise in a course.
+ */
 @SubResource(parent = CourseResource.class, path = "module", supportedClass = CourseModule.class, supportedOpenmrsVersions = {
-        "1.11.6 - 2.*" })
+        "2.6.* - 2.*" })
 public class CourseModuleSubResource extends DelegatingSubResource<CourseModule, Course, CourseResource> {
 	
 	@Override
 	public CourseModule getByUniqueId(String uniqueId) {
-		throw new UnsupportedOperationException("Uuid lookup for course module is not supported");
-	}
-	
-	@Override
-	protected void delete(CourseModule module, String reason, RequestContext context) throws ResponseException {
-		getService().removeCourseModule(module);
+		return getService().getCourseModuleByUuid(uniqueId);
 	}
 	
 	@Override
@@ -57,128 +58,18 @@ public class CourseModuleSubResource extends DelegatingSubResource<CourseModule,
 	}
 	
 	@Override
-	public CourseModule save(CourseModule module) {
-		return getService().saveCourseModule(module);
+	public CourseModule save(CourseModule courseModule) {
+		return TrainingResources.asBadRequest(() -> getService().saveCourseModule(courseModule));
 	}
 	
 	@Override
-	public void purge(CourseModule module, RequestContext context) throws ResponseException {
-		throw new UnsupportedOperationException("Purging course module is not supported");
+	protected void delete(CourseModule courseModule, String reason, RequestContext context) {
+		TrainingResources.asBadRequest(() -> getService().voidCourseModule(courseModule, reason));
 	}
 	
 	@Override
-	public DelegatingResourceDescription getRepresentationDescription(Representation rep) {
-		DelegatingResourceDescription description = new DelegatingResourceDescription();
-		
-		if (rep instanceof RefRepresentation) {
-			description.addProperty("uuid");
-			description.addProperty("course", Representation.REF);
-			description.addProperty("moduleType");
-			description.addProperty("sortWeight");
-			description.addProperty("required");
-		} else if (rep instanceof DefaultRepresentation) {
-			description.addProperty("uuid");
-			description.addProperty("course", Representation.REF);
-			description.addProperty("moduleType");
-			description.addProperty("lesson", Representation.DEFAULT);
-			description.addProperty("exercise", Representation.DEFAULT);
-			description.addProperty("sortWeight");
-			description.addProperty("required");
-		} else if (rep instanceof FullRepresentation) {
-			description.addProperty("uuid");
-			description.addProperty("course", Representation.REF);
-			description.addProperty("moduleType");
-			description.addProperty("lesson", Representation.FULL);
-			description.addProperty("exercise", Representation.FULL);
-			description.addProperty("sortWeight");
-			description.addProperty("required");
-			description.addProperty("creator", Representation.REF);
-			description.addProperty("dateCreated");
-			description.addProperty("changedBy");
-			description.addProperty("dateChanged");
-			description.addProperty("voided");
-			description.addProperty("voidedBy");
-			description.addProperty("dateVoided");
-			description.addProperty("voidReason");
-		}
-		
-		return description;
-	}
-	
-	@Override
-	public DelegatingResourceDescription getCreatableProperties() {
-		DelegatingResourceDescription description = new DelegatingResourceDescription();
-		description.addRequiredProperty("moduleType");
-		description.addProperty("course_id");
-		description.addProperty("lesson_id");
-		description.addProperty("exercise_id");
-		description.addRequiredProperty("sortWeight");
-		description.addProperty("required");
-		return description;
-	}
-	
-	@Override
-	public DelegatingResourceDescription getUpdatableProperties() {
-		DelegatingResourceDescription description = new DelegatingResourceDescription();
-		description.addProperty("sortWeight");
-		description.addProperty("required");
-		return description;
-	}
-	
-	@Override
-	public Model getGETModel(Representation rep) {
-		ModelImpl model = new ModelImpl();
-		
-		if (rep instanceof RefRepresentation) {
-			model.property("uuid", new StringProperty())
-			        .property("course", new RefProperty("#/definitions/TrainingCourseGetRef"))
-			        .property("moduleType", new EnumProperty(CourseModuleType.class))
-			        .property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty());
-		} else if (rep instanceof DefaultRepresentation) {
-			model.property("uuid", new StringProperty())
-			        .property("course", new RefProperty("#/definitions/TrainingCourseGetRef"))
-			        .property("moduleType", new EnumProperty(CourseModuleType.class))
-			        .property("lesson", new RefProperty("#/definitions/TrainingLessonGet"))
-			        .property("exercise", new RefProperty("#/definitions/TrainingExerciseGet"))
-			        .property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty());
-		} else if (rep instanceof FullRepresentation) {
-			model.property("uuid", new StringProperty())
-			        .property("course", new RefProperty("#/definitions/TrainingCourseGetRef"))
-			        .property("moduleType", new EnumProperty(CourseModuleType.class))
-			        .property("lesson", new RefProperty("#/definitions/TrainingLessonGetFull"))
-			        .property("exercise", new RefProperty("#/definitions/TrainingExerciseGetFull"))
-			        .property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty())
-			        .property("creator", new RefProperty("#/definitions/UserGetRef"))
-			        .property("dateCreated", new DateProperty())
-			        .property("changedBy", new RefProperty("#/definitions/UserGetRef"))
-			        .property("dateChanged", new DateProperty()).property("voided", new BooleanProperty())
-			        .property("voidedBy", new RefProperty("#/definitions/UserGetRef"))
-			        .property("dateVoided", new DateProperty()).property("voidReason", new StringProperty());
-		}
-		
-		return model;
-	}
-	
-	@Override
-	public Model getCREATEModel(Representation rep) {
-		ModelImpl model = new ModelImpl();
-		
-		model.property("course_id", new StringProperty()).property("moduleType", new StringProperty())
-		        .property("lesson_id", new StringProperty()).property("exercise_id", new StringProperty())
-		        .property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty());
-		
-		model.required("moduleType").required("sortWeight");
-		
-		return model;
-	}
-	
-	@Override
-	public Model getUPDATEModel(Representation rep) {
-		ModelImpl model = new ModelImpl();
-		
-		model.property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty());
-		
-		return model;
+	public void purge(CourseModule courseModule, RequestContext context) {
+		throw new ResourceDoesNotSupportOperationException();
 	}
 	
 	@Override
@@ -192,14 +83,114 @@ public class CourseModuleSubResource extends DelegatingSubResource<CourseModule,
 	}
 	
 	@Override
-	public PageableResult doGetAll(Course parent, RequestContext context) throws ResponseException {
-		List<CourseModule> modules = getService().getCourseModulesByCourse(parent);
-		return new NeedsPaging<CourseModule>(modules, context);
+	public PageableResult doGetAll(Course parent, RequestContext context) {
+		return new NeedsPaging<>(getService().getCourseModulesByCourse(parent), context);
+	}
+	
+	@Override
+	public DelegatingResourceDescription getRepresentationDescription(Representation rep) {
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		if (rep instanceof RefRepresentation) {
+			addModuleProperties(description, Representation.REF);
+			description.addSelfLink();
+		} else if (rep instanceof DefaultRepresentation) {
+			addModuleProperties(description, Representation.REF);
+			description.addProperty("voided");
+			description.addSelfLink();
+			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
+		} else if (rep instanceof FullRepresentation) {
+			addModuleProperties(description, Representation.DEFAULT);
+			description.addProperty("course", Representation.REF);
+			description.addProperty("voided");
+			description.addProperty("auditInfo");
+			description.addSelfLink();
+		} else {
+			return null;
+		}
+		return description;
+	}
+	
+	private static void addModuleProperties(DelegatingResourceDescription description, Representation contentRep) {
+		description.addProperty("uuid");
+		description.addProperty("display");
+		description.addProperty("moduleType");
+		description.addProperty("sortWeight");
+		description.addProperty("required");
+		description.addProperty("lesson", contentRep);
+		description.addProperty("exercise", contentRep);
+	}
+	
+	@Override
+	public DelegatingResourceDescription getCreatableProperties() {
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		description.addRequiredProperty("moduleType");
+		description.addRequiredProperty("sortWeight");
+		description.addProperty("lesson");
+		description.addProperty("exercise");
+		description.addProperty("required");
+		return description;
+	}
+	
+	@Override
+	public DelegatingResourceDescription getUpdatableProperties() {
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		description.addProperty("sortWeight");
+		description.addProperty("required");
+		return description;
+	}
+	
+	@Override
+	public Object getProperty(CourseModule courseModule, String propertyName) throws ConversionException {
+		TrainingResources.requireSingleProperty(propertyName);
+		return super.getProperty(courseModule, propertyName);
+	}
+	
+	@PropertyGetter("display")
+	public String getDisplay(CourseModule courseModule) {
+		return displayOf(courseModule);
+	}
+	
+	/**
+	 * @return the name of the module's lesson or exercise
+	 */
+	static String displayOf(CourseModule courseModule) {
+		if (courseModule.getLesson() != null) {
+			return courseModule.getLesson().getName();
+		}
+		return courseModule.getExercise() != null ? courseModule.getExercise().getName() : null;
 	}
 	
 	@PropertySetter("moduleType")
-	public static void setModuleType(CourseModule module, String moduleType) {
-		module.setModuleType(Enum.valueOf(CourseModuleType.class, moduleType.toUpperCase()));
+	public void setModuleType(CourseModule courseModule, String moduleType) {
+		courseModule.setModuleType(CourseModuleType.valueOf(moduleType.toUpperCase(Locale.ROOT)));
+	}
+	
+	@Override
+	public Model getGETModel(Representation rep) {
+		ModelImpl model = (ModelImpl) super.getGETModel(rep);
+		String contentSuffix = rep instanceof FullRepresentation ? "Get" : "GetRef";
+		model.property("uuid", new StringProperty()).property("display", new StringProperty())
+		        .property("moduleType", new EnumProperty(CourseModuleType.class))
+		        .property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty())
+		        .property("lesson", new RefProperty("#/definitions/TrainingLesson" + contentSuffix))
+		        .property("exercise", new RefProperty("#/definitions/TrainingExercise" + contentSuffix));
+		if (rep instanceof FullRepresentation) {
+			model.property("course", new RefProperty("#/definitions/TrainingCourseGetRef"));
+		}
+		return model;
+	}
+	
+	@Override
+	public Model getCREATEModel(Representation rep) {
+		return new ModelImpl().property("moduleType", new EnumProperty(CourseModuleType.class))
+		        .property("sortWeight", new IntegerProperty()).property("lesson", new StringProperty().example("uuid"))
+		        .property("exercise", new StringProperty().example("uuid")).property("required", new BooleanProperty())
+		        .required("moduleType").required("sortWeight");
+	}
+	
+	@Override
+	public Model getUPDATEModel(Representation rep) {
+		return new ModelImpl().property("sortWeight", new IntegerProperty()).property("required", new BooleanProperty());
 	}
 	
 	private TrainingCourseService getService() {

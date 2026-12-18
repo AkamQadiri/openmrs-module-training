@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,166 +9,138 @@
  */
 package org.openmrs.module.training.api.impl;
 
-import org.openmrs.api.APIException;
-import org.openmrs.api.ValidationException;
+import java.util.List;
+
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
-import org.openmrs.module.training.api.validator.CourseFeedbackValidator;
-import org.openmrs.module.training.api.validator.CourseModuleValidator;
-import org.openmrs.module.training.api.validator.CourseValidator;
+import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.openmrs.validator.ValidateUtil;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.BindException;
-import org.springframework.validation.Errors;
 
-import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
-
-@Service("trainingCourseService")
+/**
+ * Default implementation of {@link TrainingCourseService}.
+ */
+@Transactional
 public class TrainingCourseServiceImpl extends BaseOpenmrsService implements TrainingCourseService {
 	
-	@Autowired
-	private TrainingCourseDao courseDAO;
+	private TrainingCourseDao dao;
 	
-	@Autowired
-	private CourseValidator courseValidator;
+	private TrainingEnrollmentDao enrollmentDao;
 	
-	@Autowired
-	private CourseModuleValidator courseModuleValidator;
+	public void setDao(TrainingCourseDao dao) {
+		this.dao = dao;
+	}
 	
-	@Autowired
-	private CourseFeedbackValidator courseFeedbackValidator;
+	public void setEnrollmentDao(TrainingEnrollmentDao enrollmentDao) {
+		this.enrollmentDao = enrollmentDao;
+	}
 	
 	@Override
 	@Transactional(readOnly = true)
 	public Course getCourseByUuid(String uuid) {
-		return courseDAO.getCourseByUuid(uuid);
+		return dao.getCourseByUuid(uuid);
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
 	public List<Course> getAllCourses(boolean includeRetired) {
-		return courseDAO.getAllCourses(includeRetired);
-	}
-	
-	@Override
-	@Transactional(readOnly = true)
-	public List<Course> getPublishedCourses() {
-		return courseDAO.getAllCourses(false).stream().filter(Course::getPublished).collect(Collectors.toList());
-	}
-	
-	@Override
-	public Course saveCourse(Course course) {
-		Errors errors = new BindException(course, "course");
-		courseValidator.validate(course, errors);
-		
-		if (errors.hasErrors()) {
-			throw new ValidationException(errors);
+		if (!seesEveryCourse()) {
+			return dao.searchCourses(null, false, true);
 		}
-		
-		// Increment version if updating
-		if (course.getId() != null) {
-			Course existing = courseDAO.getCourseById(course.getId());
-			if (existing != null) {
-				course.setVersion(existing.getVersion() + 1);
-			}
-		}
-		
-		return courseDAO.saveCourse(course);
-	}
-	
-	@Override
-	public void retireCourse(Course course, String reason) {
-		course.setRetired(true);
-		course.setRetireReason(reason);
-		course.setDateRetired(new Date());
-		courseDAO.saveCourse(course);
-	}
-	
-	@Override
-	public void publishCourse(Course course) {
-		course.setPublished(true);
-		courseDAO.saveCourse(course);
-	}
-	
-	@Override
-	public void unpublishCourse(Course course) {
-		course.setPublished(false);
-		courseDAO.saveCourse(course);
+		return dao.getAllCourses(includeRetired);
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
 	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly) {
-		return courseDAO.searchCourses(query, includeRetired, publishedOnly);
+		boolean seesEveryCourse = seesEveryCourse();
+		return dao.searchCourses(query, includeRetired && seesEveryCourse, publishedOnly || !seesEveryCourse);
 	}
 	
-	// Course Module
+	/**
+	 * Students see only courses they can take; managers and analysts also see drafts and retired
+	 * courses.
+	 */
+	private boolean seesEveryCourse() {
+		return Context.hasPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES)
+		        || Context.hasPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+	}
+	
+	@Override
+	public Course saveCourse(Course course) {
+		if (course.getId() != null) {
+			course.setVersion(course.getVersion() + 1);
+		}
+		return dao.saveCourse(course);
+	}
+	
+	@Override
+	public Course retireCourse(Course course, String reason) {
+		ValidateUtil.validate(course);
+		return dao.saveCourse(course);
+	}
+	
 	@Override
 	@Transactional(readOnly = true)
 	public CourseModule getCourseModuleByUuid(String uuid) {
-		return courseDAO.getCourseModuleByUuid(uuid);
+		return dao.getCourseModuleByUuid(uuid);
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
 	public List<CourseModule> getCourseModulesByCourse(Course course) {
-		return courseDAO.getCourseModulesByCourse(course);
+		return dao.getCourseModulesByCourse(course);
 	}
 	
 	@Override
-	public CourseModule saveCourseModule(CourseModule module) {
-		Errors errors = new BindException(module, "module");
-		courseModuleValidator.validate(module, errors);
-		
-		if (errors.hasErrors()) {
-			throw new ValidationException(errors);
+	public CourseModule saveCourseModule(CourseModule courseModule) {
+		return dao.saveCourseModule(courseModule);
+	}
+	
+	@Override
+	public CourseModule voidCourseModule(CourseModule courseModule, String reason) {
+		ValidateUtil.validate(courseModule);
+		return dao.saveCourseModule(courseModule);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public CourseFeedback getCourseFeedbackByUuid(String uuid) {
+		CourseFeedback feedback = dao.getCourseFeedbackByUuid(uuid);
+		if (feedback != null) {
+			EnrollmentAccess.requireSelfOrAnalyst(feedback.getEnrollment().getUser());
 		}
+		return feedback;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public CourseFeedback getCourseFeedbackByEnrollment(CourseEnrollment enrollment) {
+		EnrollmentAccess.requireSelfOrAnalyst(enrollment.getUser());
+		return dao.getCourseFeedbackByEnrollment(enrollment);
+	}
+	
+	@Override
+	public CourseFeedback saveCourseFeedback(CourseFeedback courseFeedback) {
+		CourseEnrollment enrollment = courseFeedback.getEnrollment();
+		EnrollmentAccess.requireOwner(enrollment);
+		enrollmentDao.lockCourseEnrollment(enrollment);
 		
-		return courseDAO.saveCourseModule(module);
-	}
-	
-	@Override
-	public void removeCourseModule(CourseModule module) {
-		module.setVoided(true);
-		module.setVoidReason("Removed from course");
-		module.setDateVoided(new Date());
-		courseDAO.saveCourseModule(module);
-	}
-	
-	// Feedback
-	@Override
-	public CourseFeedback submitCourseFeedback(CourseEnrollment enrollment, CourseFeedback feedback) {
-		// Ensure enrollment is completed
 		if (enrollment.getCompletedAt() == null) {
-			throw new APIException(
-			        Context.getMessageSourceService().getMessage("training.course.must.complete.before.feedback"));
+			throw new TrainingRuleException("training.course.mustCompleteBeforeFeedback");
 		}
-		
-		// Check if feedback already exists
-		CourseFeedback existing = courseDAO.getCourseFeedbackByEnrollment(enrollment);
-		if (existing != null && !existing.getVoided()) {
-			throw new APIException(
-			        Context.getMessageSourceService().getMessage("training.course.feedback.already.submitted"));
+		CourseFeedback existing = dao.getCourseFeedbackByEnrollment(enrollment);
+		if (existing != null && !existing.equals(courseFeedback)) {
+			throw new TrainingRuleException("training.course.feedback.alreadySubmitted");
 		}
-		
-		feedback.setEnrollment(enrollment);
-		
-		Errors errors = new BindException(feedback, "feedback");
-		courseFeedbackValidator.validate(feedback, errors);
-		
-		if (errors.hasErrors()) {
-			throw new ValidationException(errors);
-		}
-		
-		return courseDAO.saveCourseFeedback(feedback);
+		return dao.saveCourseFeedback(courseFeedback);
 	}
 }

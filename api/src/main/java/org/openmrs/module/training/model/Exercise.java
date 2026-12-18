@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,22 +9,39 @@
  */
 package org.openmrs.module.training.model;
 
-import javax.persistence.*;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import org.openmrs.Auditable;
 import org.openmrs.BaseOpenmrsObject;
 import org.openmrs.Retireable;
 import org.openmrs.User;
-import org.openmrs.api.context.Context;
 
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Set;
-
+/**
+ * A task that a student answers and the module grades: a quiz question, or creating a concept or
+ * form in OpenMRS.
+ */
 @Entity
 @Table(name = "training_exercise")
 public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable {
+	
+	private static final long serialVersionUID = 1L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,16 +55,24 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Enumerated(EnumType.STRING)
 	private ExerciseType exerciseType;
 	
-	// schema = "schemas/exercise-content-*.schema.json"
-	@Column(name = "content", columnDefinition = "TEXT", nullable = false)
+	/** JSON that matches the exercise type's {@code schemas/exercise-content-*.schema.json}. */
+	// Without a length, core's save validation holds the column to 255 characters.
+	@Column(name = "content", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE, nullable = false)
 	private String content;
 	
-	// schema = "schemas/exercise-validation.schema.json"
-	@Column(name = "validation", columnDefinition = "TEXT")
+	/**
+	 * The correct answer as JSON that matches the exercise type's
+	 * {@code schemas/exercise-validation-*.schema.json}.
+	 */
+	@Column(name = "validation", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE)
 	private String validation;
 	
-	// schema = "schemas/exercise-feedback.schema.json"
-	@Column(name = "feedback", columnDefinition = "TEXT")
+	/**
+	 * Messages shown after an attempt, as JSON that matches
+	 * {@code schemas/exercise-feedback.schema.json}: {@code {"correct": {"en": "..."}, "incorrect":
+	 * {"en": "..."}}}, each keyed by language tag.
+	 */
+	@Column(name = "feedback", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE)
 	private String feedback;
 	
 	@Column(name = "allow_retry", nullable = false)
@@ -58,6 +83,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	private User creator;
 	
 	@Column(name = "date_created", nullable = false)
+	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateCreated;
 	
 	@ManyToOne
@@ -65,6 +91,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	private User changedBy;
 	
 	@Column(name = "date_changed")
+	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateChanged;
 	
 	@Column(name = "retired", nullable = false)
@@ -75,6 +102,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	private User retiredBy;
 	
 	@Column(name = "date_retired")
+	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateRetired;
 	
 	@Column(name = "retire_reason")
@@ -91,23 +119,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	}
 	
 	public String getName() {
-		Locale locale = Context.getLocale();
-		
-		// Try current locale
-		ExerciseName name = names.stream().filter(n -> !n.getVoided() && n.getLocale().equals(locale)).findFirst()
-		        .orElse(null);
-		
-		// Try English if null
-		if (name == null) {
-			name = names.stream().filter(n -> !n.getVoided() && n.getLocale().equals(Locale.ENGLISH)).findFirst()
-			        .orElse(null);
-		}
-		
-		// Fallback to first non-voided name
-		if (name == null && !names.isEmpty()) {
-			name = names.stream().filter(n -> !n.getVoided()).findFirst().orElse(null);
-		}
-		
+		ExerciseName name = LocalizedTextSelector.select(names, ExerciseName::getLocale);
 		return name != null ? name.getName() : null;
 	}
 	

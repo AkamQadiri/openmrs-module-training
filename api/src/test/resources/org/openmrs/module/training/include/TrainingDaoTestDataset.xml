@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    This Source Code Form is subject to the terms of the Mozilla Public License,
+    v. 2.0. If a copy of the MPL was not distributed with this file, You can
+    obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+    the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+
+    Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+    graphic logo is a trademark of OpenMRS Inc.
+
+-->
+<dataset>
+	<!-- Courses: 1 published, 2 unpublished, 3 retired and published. Created in the order 2, 1, 3. -->
+	<training_course course_id="1" uuid="c0000000-0000-0000-0000-000000000001" estimated_minutes="30" version="1" published="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_course course_id="2" uuid="c0000000-0000-0000-0000-000000000002" estimated_minutes="45" version="1" published="false" creator="1" date_created="2025-01-01 00:00:00.0" retired="false"/>
+	<training_course course_id="3" uuid="c0000000-0000-0000-0000-000000000003" estimated_minutes="15" version="1" published="true" creator="1" date_created="2025-01-03 00:00:00.0" retired="true"/>
+
+	<training_course_name course_name_id="1" uuid="c1000000-0000-0000-0000-000000000001" course_id="1" name="Introduction to OpenMRS" locale="en" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+	<training_course_name course_name_id="2" uuid="c1000000-0000-0000-0000-000000000002" course_id="2" name="Concept Dictionary" locale="en" creator="1" date_created="2025-01-01 00:00:00.0" voided="false"/>
+	<training_course_name course_name_id="3" uuid="c1000000-0000-0000-0000-000000000003" course_id="2" name="Voided Pharmacy Name" locale="en" creator="1" date_created="2025-01-01 00:00:00.0" voided="true"/>
+	<training_course_name course_name_id="4" uuid="c1000000-0000-0000-0000-000000000004" course_id="3" name="Retired Introduction" locale="en" creator="1" date_created="2025-01-03 00:00:00.0" voided="false"/>
+
+	<training_course_description course_description_id="1" uuid="c2000000-0000-0000-0000-000000000001" course_id="1" description="Learn the basics of OpenMRS" locale="en" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+	<training_course_description course_description_id="2" uuid="c2000000-0000-0000-0000-000000000002" course_id="2" description="Managing concepts and their introduction" locale="en" creator="1" date_created="2025-01-01 00:00:00.0" voided="false"/>
+
+	<!-- Lessons: 1 active, 2 retired. Created in the order 2, 1. -->
+	<training_lesson lesson_id="1" uuid="l0000000-0000-0000-0000-000000000001" content="{}" estimated_minutes="10" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_lesson lesson_id="2" uuid="l0000000-0000-0000-0000-000000000002" content="{}" estimated_minutes="10" creator="1" date_created="2025-01-01 00:00:00.0" retired="true"/>
+
+	<!-- Exercises: 1 active, 2 retired. Created in the order 2, 1. -->
+	<training_exercise exercise_id="1" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_exercise exercise_id="2" uuid="e0000000-0000-0000-0000-000000000002" exercise_type="MULTIPLE_CHOICE" content="{}" allow_retry="true" creator="1" date_created="2025-01-01 00:00:00.0" retired="true"/>
+
+	<!-- Modules of course 1: stored out of sort order, one voided. -->
+	<training_course_module course_module_id="1" uuid="m0000000-0000-0000-0000-000000000001" course_id="1" lesson_id="1" exercise_id="[NULL]" module_type="LESSON" sort_weight="2" required="true" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+	<training_course_module course_module_id="2" uuid="m0000000-0000-0000-0000-000000000002" course_id="1" lesson_id="[NULL]" exercise_id="1" module_type="EXERCISE" sort_weight="1" required="true" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+	<training_course_module course_module_id="3" uuid="m0000000-0000-0000-0000-000000000003" course_id="1" lesson_id="1" exercise_id="[NULL]" module_type="LESSON" sort_weight="0" required="true" creator="1" date_created="2025-01-02 00:00:00.0" voided="true"/>
+
+	<!-- Enrollments: user 1 in courses 1 and 2, user 501 in course 1, plus a voided one of user 501 in course 2. -->
+	<training_course_enrollment course_enrollment_id="1" uuid="n0000000-0000-0000-0000-000000000001" user_id="1" course_id="1" enrolled_at="2025-02-01 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-01 00:00:00.0" voided="false"/>
+	<training_course_enrollment course_enrollment_id="2" uuid="n0000000-0000-0000-0000-000000000002" user_id="1" course_id="2" enrolled_at="2025-02-02 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-02 00:00:00.0" voided="false"/>
+	<training_course_enrollment course_enrollment_id="3" uuid="n0000000-0000-0000-0000-000000000003" user_id="501" course_id="1" enrolled_at="2025-02-03 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-03 00:00:00.0" voided="false"/>
+	<training_course_enrollment course_enrollment_id="4" uuid="n0000000-0000-0000-0000-000000000004" user_id="501" course_id="2" enrolled_at="2025-02-04 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-04 00:00:00.0" voided="true"/>
+
+	<training_module_progress module_progress_id="1" uuid="p0000000-0000-0000-0000-000000000001" course_enrollment_id="1" course_module_id="1" completed="true" started_at="2025-02-01 00:00:00.0" creator="1" date_created="2025-02-01 00:00:00.0" voided="false"/>
+	<training_module_progress module_progress_id="2" uuid="p0000000-0000-0000-0000-000000000002" course_enrollment_id="1" course_module_id="2" completed="false" started_at="2025-02-01 00:00:00.0" creator="1" date_created="2025-02-01 00:00:00.0" voided="false"/>
+	<training_module_progress module_progress_id="3" uuid="p0000000-0000-0000-0000-000000000003" course_enrollment_id="1" course_module_id="3" completed="false" started_at="2025-02-01 00:00:00.0" creator="1" date_created="2025-02-01 00:00:00.0" voided="true"/>
+
+	<training_course_feedback course_feedback_id="1" uuid="f0000000-0000-0000-0000-000000000001" course_enrollment_id="1" clarity_rating="5" difficulty_rating="3" usefulness_rating="4" overall_rating="4" creator="1" date_created="2025-03-01 00:00:00.0" voided="false"/>
+	<training_course_feedback course_feedback_id="2" uuid="f0000000-0000-0000-0000-000000000002" course_enrollment_id="3" clarity_rating="4" difficulty_rating="2" usefulness_rating="5" overall_rating="5" creator="1" date_created="2025-03-02 00:00:00.0" voided="false"/>
+	<training_course_feedback course_feedback_id="3" uuid="f0000000-0000-0000-0000-000000000003" course_enrollment_id="2" clarity_rating="1" difficulty_rating="1" usefulness_rating="1" overall_rating="1" creator="1" date_created="2025-03-03 00:00:00.0" voided="true"/>
+
+	<!-- Attempts at exercise 1: two by enrollment 1, one by enrollment 3, one voided. -->
+	<training_exercise_attempt exercise_attempt_id="1" uuid="a0000000-0000-0000-0000-000000000001" exercise_id="1" course_enrollment_id="1" attempt_number="1" status="COMPLETED" started_at="2025-02-05 00:00:00.0" creator="1" date_created="2025-02-05 00:00:00.0" voided="false"/>
+	<training_exercise_attempt exercise_attempt_id="2" uuid="a0000000-0000-0000-0000-000000000002" exercise_id="1" course_enrollment_id="1" attempt_number="2" status="IN_PROGRESS" started_at="2025-02-06 00:00:00.0" creator="1" date_created="2025-02-06 00:00:00.0" voided="false"/>
+	<training_exercise_attempt exercise_attempt_id="3" uuid="a0000000-0000-0000-0000-000000000003" exercise_id="1" course_enrollment_id="3" attempt_number="1" status="COMPLETED" started_at="2025-02-07 00:00:00.0" creator="1" date_created="2025-02-07 00:00:00.0" voided="false"/>
+	<training_exercise_attempt exercise_attempt_id="4" uuid="a0000000-0000-0000-0000-000000000004" exercise_id="1" course_enrollment_id="1" attempt_number="3" status="COMPLETED" started_at="2025-02-08 00:00:00.0" creator="1" date_created="2025-02-08 00:00:00.0" voided="true"/>
+</dataset>

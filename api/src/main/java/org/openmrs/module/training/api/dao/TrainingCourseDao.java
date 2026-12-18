@@ -1,4 +1,4 @@
-/**
+/*
  * This Source Code Form is subject to the terms of the Mozilla Public License,
  * v. 2.0. If a copy of the MPL was not distributed with this file, You can
  * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
@@ -9,38 +9,46 @@
  */
 package org.openmrs.module.training.api.dao;
 
+import java.util.List;
+
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
 
-import java.util.List;
-
+/**
+ * Database access for courses, course modules and course feedback.
+ */
 public interface TrainingCourseDao {
-	
-	Course getCourseById(Integer id);
 	
 	Course getCourseByUuid(String uuid);
 	
 	List<Course> getAllCourses(boolean includeRetired);
 	
+	/**
+	 * @param query text to find in a name or description, ignoring case; blank matches every course
+	 */
+	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly);
+	
 	Course saveCourse(Course course);
 	
-	List<Course> searchCourses(String query, boolean includeRetired, boolean includePublishedOnly);
-	
-	// Course Module
 	CourseModule getCourseModuleByUuid(String uuid);
 	
+	/**
+	 * @return the modules that are not voided, ordered by sort weight
+	 */
 	List<CourseModule> getCourseModulesByCourse(Course course);
 	
-	CourseModule saveCourseModule(CourseModule module);
+	CourseModule saveCourseModule(CourseModule courseModule);
 	
-	void deleteCourseModule(CourseModule module);
+	CourseFeedback getCourseFeedbackByUuid(String uuid);
 	
-	// Feedback
 	CourseFeedback getCourseFeedbackByEnrollment(CourseEnrollment enrollment);
 	
+	/**
+	 * @return the feedback that is not voided, newest first
+	 */
 	List<CourseFeedback> getCourseFeedbacksByCourse(Course course);
 	
-	CourseFeedback saveCourseFeedback(CourseFeedback feedback);
+	CourseFeedback saveCourseFeedback(CourseFeedback courseFeedback);
 }
