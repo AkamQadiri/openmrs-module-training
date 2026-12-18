@@ -67,7 +67,7 @@ public class TrainingEnrollmentDaoTest extends BaseModuleContextSensitiveTest {
 		CourseEnrollment enrollment = new CourseEnrollment();
 		enrollment.setUser(user(501));
 		enrollment.setCourse(courseDao.getCourseByUuid("c0000000-0000-0000-0000-000000000001"));
-		enrollment.setEnrolledAt(new Date());
+		enrollment.setDateEnrolled(new Date());
 		enrollment.setCreator(user(1));
 		enrollment.setDateCreated(new Date());
 		

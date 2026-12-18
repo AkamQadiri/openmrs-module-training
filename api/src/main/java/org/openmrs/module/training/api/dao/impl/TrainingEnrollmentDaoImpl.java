@@ -22,17 +22,17 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.ModuleProgress;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
 
 /**
  * Hibernate implementation of {@link TrainingEnrollmentDao}.
  */
-@Repository("trainingEnrollmentDao")
 public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
-	@Autowired
-	private DbSessionFactory sessionFactory;
+	private final DbSessionFactory sessionFactory;
+	
+	public TrainingEnrollmentDaoImpl(DbSessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 	
 	private DbSession getSession() {
 		return sessionFactory.getCurrentSession();
@@ -48,7 +48,7 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	@SuppressWarnings("unchecked")
 	public List<CourseEnrollment> getCourseEnrollments(User user, Course course) {
 		String hql = "from CourseEnrollment where voided = false" + (user != null ? " and user = :user" : "")
-		        + (course != null ? " and course = :course" : "") + " order by enrolledAt desc";
+		        + (course != null ? " and course = :course" : "") + " order by dateEnrolled desc";
 		Query query = getSession().createQuery(hql);
 		if (user != null) {
 			query.setParameter("user", user);
@@ -63,6 +63,11 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	public CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment) {
 		getSession().saveOrUpdate(enrollment);
 		return enrollment;
+	}
+	
+	@Override
+	public boolean hasCourseEnrollments(Course course) {
+		return count("select count(*) from CourseEnrollment where course = :course", "course", course) > 0;
 	}
 	
 	@Override
@@ -110,5 +115,16 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	public ModuleProgress saveModuleProgress(ModuleProgress moduleProgress) {
 		getSession().saveOrUpdate(moduleProgress);
 		return moduleProgress;
+	}
+	
+	@Override
+	public boolean isCourseModuleStarted(CourseModule courseModule) {
+		return count("select count(*) from ModuleProgress where courseModule = :module", "module", courseModule) > 0
+		        || count("select count(*) from CourseEnrollment where lastAccessedModule = :module", "module",
+		            courseModule) > 0;
+	}
+	
+	private long count(String hql, String parameter, Object value) {
+		return ((Number) getSession().createQuery(hql).setParameter(parameter, value).uniqueResult()).longValue();
 	}
 }

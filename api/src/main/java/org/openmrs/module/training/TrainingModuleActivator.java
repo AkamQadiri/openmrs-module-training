@@ -11,29 +11,19 @@ package org.openmrs.module.training;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Locale;
 
-import org.openmrs.ConceptClass;
-import org.openmrs.ConceptComplex;
-import org.openmrs.ConceptDatatype;
-import org.openmrs.ConceptDescription;
-import org.openmrs.ConceptName;
 import org.openmrs.Privilege;
 import org.openmrs.Role;
-import org.openmrs.api.ConceptNameType;
-import org.openmrs.api.ConceptService;
 import org.openmrs.api.UserService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.BaseModuleActivator;
-import org.openmrs.module.training.api.util.TrainingMediaConstants;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.api.util.TrainingRoleConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Creates the training roles and the concept for training media when the module starts, if they do
- * not exist yet.
+ * Creates the training roles when the module starts, if they do not exist yet.
  */
 public class TrainingModuleActivator extends BaseModuleActivator {
 	
@@ -83,7 +73,6 @@ public class TrainingModuleActivator extends BaseModuleActivator {
 		    "Can view training analytics", ANALYST_PRIVILEGES, userService);
 		ensureRoleExists(TrainingRoleConstants.INSTRUCTOR, TrainingRoleConstants.INSTRUCTOR_UUID,
 		    "Can manage training content and view analytics", INSTRUCTOR_PRIVILEGES, userService, student, analyst);
-		ensureMediaConceptExists();
 		log.info("Started the training module");
 	}
 	
@@ -114,31 +103,5 @@ public class TrainingModuleActivator extends BaseModuleActivator {
 			privilege = userService.savePrivilege(new Privilege(name, null));
 		}
 		return privilege;
-	}
-	
-	private void ensureMediaConceptExists() {
-		ConceptService conceptService = Context.getConceptService();
-		if (conceptService.getConceptByUuid(TrainingMediaConstants.CONCEPT_UUID) != null) {
-			return;
-		}
-		
-		ConceptDatatype complex = conceptService.getConceptDatatypeByUuid(ConceptDatatype.COMPLEX_UUID);
-		ConceptClass misc = conceptService.getConceptClassByUuid(ConceptClass.MISC_UUID);
-		
-		ConceptComplex concept = new ConceptComplex();
-		concept.setUuid(TrainingMediaConstants.CONCEPT_UUID);
-		concept.setDatatype(complex);
-		concept.setConceptClass(misc);
-		concept.setSet(false);
-		concept.setHandler("BinaryDataHandler");
-		
-		ConceptName name = new ConceptName("Training Media", Locale.ENGLISH);
-		name.setLocalePreferred(true);
-		name.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
-		concept.addName(name);
-		concept.addDescription(new ConceptDescription("Complex obs for training module media files", Locale.ENGLISH));
-		
-		log.info("Creating the training media concept");
-		conceptService.saveConcept(concept);
 	}
 }

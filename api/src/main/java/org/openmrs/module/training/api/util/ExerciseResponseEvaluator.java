@@ -52,28 +52,15 @@ public final class ExerciseResponseEvaluator {
 	}
 	
 	/**
-	 * Responses that are not JSON are graded wrong. Everything the student got wrong in a practical
-	 * task is reported as a localized message in the result's errors.
+	 * Everything the student got wrong in a practical task is reported as a localized message in the
+	 * result's errors. The exercise and the response must match the schemas of the exercise's type,
+	 * which their validators check before they are saved.
 	 * 
 	 * @param response the student's answer as JSON
-	 * @throws APIException if the exercise's own content or validation is not JSON
 	 */
 	public static EvaluationResult evaluateResponse(Exercise exercise, String response) {
 		EvaluationResult result = new EvaluationResult();
-		
-		JsonNode responseNode;
-		try {
-			responseNode = TrainingJsonUtil.parseJsonNode(response);
-		}
-		catch (APIException e) {
-			result.addError("training.exercise.error.evaluation", e.getMessage());
-			return result;
-		}
-		if (responseNode == null) {
-			result.setCorrect(false);
-			return result;
-		}
-		
+		JsonNode responseNode = TrainingJsonUtil.parseJsonNode(response);
 		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(exercise.getContent());
 		JsonNode validationNode = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
 		switch (exercise.getExerciseType()) {
@@ -120,11 +107,6 @@ public final class ExerciseResponseEvaluator {
 	private static void evaluateFillInBlank(EvaluationResult result, JsonNode response, JsonNode validation,
 	        JsonNode content) {
 		JsonNode correctAnswers = validation.path("correctAnswers");
-		if (!correctAnswers.isObject()) {
-			result.setCorrect(false);
-			return;
-		}
-		
 		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		JsonNode options = content.path("options");
 		
@@ -143,10 +125,6 @@ public final class ExerciseResponseEvaluator {
 	}
 	
 	private static String normalizeAnswer(String userAnswer, List<String> userLocales, JsonNode options) {
-		if (!options.isArray()) {
-			return userAnswer;
-		}
-		
 		for (JsonNode option : options) {
 			String localizedText = getLocalizedText(option, userLocales);
 			if (localizedText.equalsIgnoreCase(userAnswer)) {
@@ -159,11 +137,6 @@ public final class ExerciseResponseEvaluator {
 	
 	private static void evaluateMatching(EvaluationResult result, JsonNode response, JsonNode validation) {
 		JsonNode correctMatches = validation.path("correctMatches");
-		if (!correctMatches.isObject()) {
-			result.setCorrect(false);
-			return;
-		}
-		
 		Iterator<Map.Entry<String, JsonNode>> matches = correctMatches.fields();
 		while (matches.hasNext()) {
 			Map.Entry<String, JsonNode> match = matches.next();
@@ -181,12 +154,6 @@ public final class ExerciseResponseEvaluator {
 	private static void evaluateOrdering(EvaluationResult result, JsonNode response, JsonNode validation) {
 		JsonNode userOrder = response.path("order");
 		JsonNode correctOrder = validation.path("correctOrder");
-		
-		if (!userOrder.isArray() || !correctOrder.isArray()) {
-			result.setCorrect(false);
-			return;
-		}
-		
 		if (userOrder.size() != correctOrder.size()) {
 			result.setCorrect(false);
 			return;
@@ -202,12 +169,6 @@ public final class ExerciseResponseEvaluator {
 	
 	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content) {
 		String conceptUuid = response.path("conceptUuid").asText();
-		
-		if (conceptUuid.isEmpty()) {
-			result.addError("training.concept.error.noUuid");
-			return;
-		}
-		
 		Concept concept = Context.getConceptService().getConceptByUuid(conceptUuid);
 		if (concept == null) {
 			result.addError("training.concept.error.notFound");
@@ -349,10 +310,6 @@ public final class ExerciseResponseEvaluator {
 	
 	private static void validateConceptNameList(EvaluationResult result, Concept concept, JsonNode nameListNode,
 	        String errorKey, List<String> userLocales) {
-		if (!nameListNode.isArray()) {
-			return;
-		}
-		
 		for (JsonNode nameNode : nameListNode) {
 			String name = getLocalizedText(nameNode, userLocales);
 			if (!name.isEmpty()) {
@@ -414,7 +371,7 @@ public final class ExerciseResponseEvaluator {
 		for (JsonNode memberNode : requiredSetMembers) {
 			String conceptName = getLocalizedText(memberNode.path("conceptName"), userLocales);
 			if (conceptName.isEmpty()) {
-				result.addError("training.concept.error.missingConceptNameInSetMember", conceptName);
+				result.addError("training.concept.error.missingConceptNameInSetMember");
 				continue;
 			}
 			
@@ -525,8 +482,11 @@ public final class ExerciseResponseEvaluator {
 		}
 		
 		for (JsonNode answerNode : codedCriteria) {
-			String conceptName = answerNode.path("conceptName").isTextual() ? answerNode.path("conceptName").asText()
-			        : getLocalizedText(answerNode.get("conceptName"), userLocales);
+			String conceptName = getLocalizedText(answerNode.get("conceptName"), userLocales);
+			if (conceptName.isEmpty()) {
+				result.addError("training.concept.error.missingConceptNameInCodedAnswer");
+				continue;
+			}
 			
 			if (!answerNames.contains(conceptName.toLowerCase(Locale.ROOT))) {
 				result.addError("training.concept.error.codedAnswerNotFound", conceptName);
@@ -571,12 +531,6 @@ public final class ExerciseResponseEvaluator {
 	
 	private static void evaluateFormCreation(EvaluationResult result, JsonNode response, JsonNode content) {
 		String formUuid = response.path("formUuid").asText();
-		
-		if (formUuid.isEmpty()) {
-			result.addError("training.form.error.noUuid");
-			return;
-		}
-		
 		Form form = Context.getFormService().getFormByUuid(formUuid);
 		if (form == null) {
 			result.addError("training.form.error.notFound");
@@ -726,10 +680,6 @@ public final class ExerciseResponseEvaluator {
 	
 	private static void validateSections(EvaluationResult result, JsonNode actualPage, JsonNode requiredSections,
 	        String pageLabel, List<String> userLocales) {
-		if (!requiredSections.isArray()) {
-			return;
-		}
-		
 		JsonNode actualSections = actualPage.path("sections");
 		if (!actualSections.isArray()) {
 			result.addError("training.form.error.noSections", pageLabel);
@@ -779,10 +729,6 @@ public final class ExerciseResponseEvaluator {
 	
 	private static void validateQuestions(EvaluationResult result, JsonNode actualSection, JsonNode requiredQuestions,
 	        String sectionLabel, List<String> userLocales) {
-		if (!requiredQuestions.isArray()) {
-			return;
-		}
-		
 		JsonNode actualQuestions = actualSection.path("questions");
 		if (!actualQuestions.isArray()) {
 			result.addError("training.form.error.noQuestions", sectionLabel);

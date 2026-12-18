@@ -30,11 +30,21 @@ import dev.harrel.jsonschema.ValidatorFactory;
 import dev.harrel.jsonschema.providers.JacksonNode;
 
 /**
- * Checks the JSON that lessons, exercises and attempts store against the schemas in
- * {@code src/main/resources/schemas}.
+ * Checks the JSON that lessons, exercises and attempts store, and the course.json of course
+ * archives, against the schemas in {@code org/openmrs/module/training/schemas} on the classpath.
  */
 @Component
 public class TrainingJsonSchemaValidator {
+	
+	/**
+	 * Gets the validator bean by name. The entity validators look it up when they run instead of having
+	 * it autowired, because a scan by type at startup builds every service proxy again.
+	 */
+	public static TrainingJsonSchemaValidator get() {
+		return Context.getRegisteredComponent("trainingJsonSchemaValidator", TrainingJsonSchemaValidator.class);
+	}
+	
+	private static final String SCHEMA_FOLDER = "/org/openmrs/module/training/schemas/";
 	
 	// The schemas declare their draft with "$schema". Format checks are on so that "format": "uri" is enforced.
 	private final ValidatorFactory validatorFactory = new ValidatorFactory().withJsonNodeFactory(new JacksonNode.Factory())
@@ -45,7 +55,7 @@ public class TrainingJsonSchemaValidator {
 	 *             schema
 	 */
 	public void validateLessonContent(String content) throws ValidationException {
-		validateJson(content, "/schemas/lesson-content.schema.json");
+		validateJson(content, SCHEMA_FOLDER + "lesson-content.schema.json");
 	}
 	
 	/**
@@ -73,7 +83,7 @@ public class TrainingJsonSchemaValidator {
 	 */
 	public void validateExerciseFeedback(String feedback) throws ValidationException {
 		if (StringUtils.isNotBlank(feedback)) {
-			validateJson(feedback, "/schemas/exercise-feedback.schema.json");
+			validateJson(feedback, SCHEMA_FOLDER + "exercise-feedback.schema.json");
 		}
 	}
 	
@@ -94,7 +104,7 @@ public class TrainingJsonSchemaValidator {
 	 *             archive schema
 	 */
 	public void validateCourseArchive(JsonNode archive) throws ValidationException {
-		validateNode(archive, "/schemas/course-archive.schema.json");
+		validateNode(archive, SCHEMA_FOLDER + "course-archive.schema.json");
 	}
 	
 	private void validateJson(String jsonString, String schemaPath) throws ValidationException {
@@ -142,7 +152,7 @@ public class TrainingJsonSchemaValidator {
 	 *         {@code exercise-content-fill-in-blank.schema.json} for {@code FILL_IN_BLANK}
 	 */
 	private static String exerciseSchemaPath(String kind, ExerciseType exerciseType) {
-		return "/schemas/exercise-" + kind + "-" + exerciseType.name().toLowerCase(Locale.ROOT).replace('_', '-')
+		return SCHEMA_FOLDER + "exercise-" + kind + "-" + exerciseType.name().toLowerCase(Locale.ROOT).replace('_', '-')
 		        + ".schema.json";
 	}
 }

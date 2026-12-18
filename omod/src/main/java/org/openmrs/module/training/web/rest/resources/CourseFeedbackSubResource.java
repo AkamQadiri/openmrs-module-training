@@ -33,6 +33,7 @@ import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOp
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.IntegerProperty;
+import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 
 /**
@@ -57,9 +58,6 @@ public class CourseFeedbackSubResource extends DelegatingSubResource<CourseFeedb
 	
 	@Override
 	public CourseFeedback save(CourseFeedback feedback) {
-		if (feedback.getId() != null) {
-			throw new ResourceDoesNotSupportOperationException();
-		}
 		return TrainingResources.asBadRequest(() -> getService().saveCourseFeedback(feedback));
 	}
 	
@@ -102,7 +100,7 @@ public class CourseFeedbackSubResource extends DelegatingSubResource<CourseFeedb
 			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
 		} else if (rep instanceof FullRepresentation) {
 			addFeedbackProperties(description);
-			description.addProperty("enrollment", Representation.REF);
+			description.addProperty("enrollment", Representation.DEFAULT);
 			description.addProperty("auditInfo");
 			description.addSelfLink();
 		} else {
@@ -152,6 +150,9 @@ public class CourseFeedbackSubResource extends DelegatingSubResource<CourseFeedb
 		model.property("uuid", new StringProperty()).property("display", new StringProperty());
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
 			addRatings(model).property("comment", new StringProperty());
+		}
+		if (rep instanceof FullRepresentation) {
+			model.property("enrollment", new RefProperty("#/definitions/TrainingEnrollmentGet"));
 		}
 		return model;
 	}

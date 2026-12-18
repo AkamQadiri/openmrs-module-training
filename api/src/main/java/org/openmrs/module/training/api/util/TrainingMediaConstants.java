@@ -10,11 +10,12 @@
 package org.openmrs.module.training.api.util;
 
 /**
- * Settings for media files, which the module stores as complex obs.
+ * Where the module stores media files, and the settings that limit them.
  */
 public final class TrainingMediaConstants {
 	
-	public static final String CONCEPT_UUID = "f3baadcf-d39c-4446-811f-c4542832db60";
+	/** The folder in the application data directory that holds the media files. */
+	public static final String MEDIA_FOLDER = "training/media";
 	
 	public static final String GP_MAX_FILE_SIZE = "training.media.maxFileSize";
 	

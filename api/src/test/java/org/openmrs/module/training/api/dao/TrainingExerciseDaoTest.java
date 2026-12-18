@@ -74,7 +74,7 @@ public class TrainingExerciseDaoTest extends BaseModuleContextSensitiveTest {
 		attempt.setExercise(dao.getExerciseByUuid("e0000000-0000-0000-0000-000000000001"));
 		attempt.setAttemptNumber(2);
 		attempt.setStatus(ExerciseAttemptStatus.IN_PROGRESS);
-		attempt.setStartedAt(new Date());
+		attempt.setDateStarted(new Date());
 		attempt.setCreator(attempt.getEnrollment().getUser());
 		attempt.setDateCreated(new Date());
 		

@@ -13,20 +13,16 @@ import org.openmrs.annotation.Handler;
 import org.openmrs.api.ValidationException;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.validator.ValidateUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
 
 /**
- * Validates an {@link ExerciseAttempt}: its required fields, its times, and its response against
- * the response schema of the exercise's type.
+ * Validates an {@link ExerciseAttempt}: its required fields, and its response against the response
+ * schema of the exercise's type.
  */
 @Handler(supports = { ExerciseAttempt.class }, order = 50)
 public class ExerciseAttemptValidator implements Validator {
-	
-	@Autowired
-	private TrainingJsonSchemaValidator jsonSchemaValidator;
 	
 	@Override
 	public boolean supports(Class<?> clazz) {
@@ -45,30 +41,17 @@ public class ExerciseAttemptValidator implements Validator {
 		ValidationUtils.rejectIfEmpty(errors, "exercise", "training.attempt.exercise.required");
 		ValidationUtils.rejectIfEmpty(errors, "enrollment", "training.attempt.enrollment.required");
 		ValidationUtils.rejectIfEmpty(errors, "attemptNumber", "training.attempt.attemptNumber.required");
-		ValidationUtils.rejectIfEmpty(errors, "startedAt", "training.attempt.startedAt.required");
+		ValidationUtils.rejectIfEmpty(errors, "dateStarted", "training.attempt.dateStarted.required");
 		ValidationUtils.rejectIfEmpty(errors, "status", "training.attempt.status.required");
 		
 		if (attempt.getExercise() != null) {
 			try {
-				jsonSchemaValidator.validateExerciseAttemptResponse(attempt.getResponse(),
+				TrainingJsonSchemaValidator.get().validateExerciseAttemptResponse(attempt.getResponse(),
 				    attempt.getExercise().getExerciseType());
 			}
 			catch (ValidationException e) {
 				errors.rejectValue("response", "training.attempt.response.invalid", new Object[] { e.getMessage() }, null);
 			}
-		}
-		
-		if (attempt.getAttemptNumber() != null && attempt.getAttemptNumber() < 1) {
-			errors.rejectValue("attemptNumber", "training.attempt.attemptNumber.invalid");
-		}
-		
-		if (attempt.getStartedAt() != null && attempt.getCompletedAt() != null
-		        && attempt.getCompletedAt().before(attempt.getStartedAt())) {
-			errors.rejectValue("completedAt", "training.attempt.completedAt.beforeStartedAt");
-		}
-		
-		if (attempt.getTimeSpentSeconds() != null && attempt.getTimeSpentSeconds() < 0) {
-			errors.rejectValue("timeSpentSeconds", "training.attempt.timeSpent.invalid");
 		}
 		
 		ValidateUtil.validateFieldLengths(errors, attempt.getClass(), "voidReason");

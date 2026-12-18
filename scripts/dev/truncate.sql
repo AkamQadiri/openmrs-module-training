@@ -15,6 +15,7 @@ TRUNCATE training_course_module;
 TRUNCATE training_course_description;
 TRUNCATE training_course_name;
 TRUNCATE training_course;
+TRUNCATE training_media;
 
 -- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;

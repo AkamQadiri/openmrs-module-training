@@ -11,6 +11,7 @@ package org.openmrs.module.training.api;
 
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.PURGE_COURSES;
 
 import java.util.List;
 
@@ -51,4 +52,21 @@ public interface TrainingLessonService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	Lesson retireLesson(Lesson lesson, String reason);
+	
+	/**
+	 * Unretires the lesson.
+	 */
+	@Authorized(MANAGE_COURSES)
+	Lesson unretireLesson(Lesson lesson);
+	
+	/**
+	 * Deletes the lesson from the database, with its names, descriptions and the voided course modules
+	 * that showed it. A lesson that a course module shows, or that a student opened in any course
+	 * module, cannot be purged; retire it instead.
+	 * 
+	 * @throws TrainingRuleException if a course module that is not voided shows the lesson, or a
+	 *             student opened a module that shows it
+	 */
+	@Authorized(PURGE_COURSES)
+	void purgeLesson(Lesson lesson);
 }

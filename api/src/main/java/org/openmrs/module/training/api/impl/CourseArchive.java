@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -33,15 +32,17 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseOpenmrsData;
-import org.openmrs.Obs;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingExerciseService;
 import org.openmrs.module.training.api.TrainingLessonService;
 import org.openmrs.module.training.api.TrainingMediaService;
 import org.openmrs.module.training.api.TrainingRuleException;
+import org.openmrs.module.training.api.util.LocalizedTextUtil;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseDescription;
@@ -54,7 +55,7 @@ import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonDescription;
 import org.openmrs.module.training.model.LessonName;
-import org.openmrs.obs.ComplexObsHandler;
+import org.openmrs.module.training.model.TrainingMedia;
 import org.openmrs.util.LocaleUtility;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -89,8 +90,8 @@ final class CourseArchive {
 	private static final byte[] ZIP_SIGNATURE = { 'P', 'K', 3, 4 };
 	
 	/**
-	 * Browsers send the type with an upload; an archive keeps only the file name, so the type comes
-	 * from its extension. These cover the types media accepts by default.
+	 * The types of media whose archive entry has no content type, as archives written before it was
+	 * stored, come from the file name's extension. These cover the types media accepts by default.
 	 */
 	private static final Map<String, String> MEDIA_TYPES = new HashMap<>();
 	
@@ -112,8 +113,10 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * Writes the course and the media files its lessons show. A lesson that shows media which no longer
-	 * exists keeps its reference, without a file.
+	 * Writes the course and the media files its lessons show. A lesson that shows media which is voided
+	 * or no longer exists keeps its reference, without a file.
+	 *
+	 * @throws IOException if a media file cannot be read from the disk
 	 */
 	static void write(Course course, List<CourseModule> modules, OutputStream out) throws IOException {
 		ObjectNode root = MAPPER.createObjectNode();
@@ -126,7 +129,7 @@ final class CourseArchive {
 			root.put("estimatedMinutes", course.getEstimatedMinutes());
 		}
 		
-		Map<String, Obs> media = new LinkedHashMap<>();
+		Map<String, TrainingMedia> media = new LinkedHashMap<>();
 		ArrayNode moduleNodes = root.putArray("modules");
 		for (CourseModule module : modules) {
 			ObjectNode moduleNode = moduleNodes.addObject();
@@ -139,28 +142,27 @@ final class CourseArchive {
 			}
 		}
 		ArrayNode mediaNodes = root.putArray("media");
-		for (Obs obs : media.values()) {
-			mediaNodes.addObject().put("uuid", obs.getUuid()).put("filename", obs.getComment());
+		for (TrainingMedia file : media.values()) {
+			mediaNodes.addObject().put("uuid", file.getUuid()).put("filename", file.getFilename()).put("contentType",
+			    file.getContentType());
 		}
 		
 		ZipOutputStream zip = new ZipOutputStream(out);
 		zip.putNextEntry(new ZipEntry(COURSE_ENTRY));
 		zip.write(MAPPER.writeValueAsBytes(root));
 		zip.closeEntry();
-		for (Obs obs : media.values()) {
-			Obs complexObs = Context.getObsService().getComplexObs(obs.getObsId(), ComplexObsHandler.RAW_VIEW);
-			Object data = complexObs.getComplexData() == null ? null : complexObs.getComplexData().getData();
-			if (!(data instanceof byte[])) {
-				throw new TrainingRuleException("training.course.archive.mediaUnreadable", obs.getUuid());
+		TrainingMediaService mediaService = Context.getService(TrainingMediaService.class);
+		for (TrainingMedia file : media.values()) {
+			zip.putNextEntry(new ZipEntry(MEDIA_FOLDER + file.getUuid()));
+			try (InputStream content = mediaService.getTrainingMediaContent(file)) {
+				IOUtils.copy(content, zip);
 			}
-			zip.putNextEntry(new ZipEntry(MEDIA_FOLDER + obs.getUuid()));
-			zip.write((byte[]) data);
 			zip.closeEntry();
 		}
 		zip.finish();
 	}
 	
-	private static ObjectNode toLessonNode(Lesson lesson, Map<String, Obs> media) {
+	private static ObjectNode toLessonNode(Lesson lesson, Map<String, TrainingMedia> media) {
 		ObjectNode node = MAPPER.createObjectNode();
 		node.put("uuid", lesson.getUuid());
 		node.set("name", toTexts(lesson.getNames(), LessonName::getLocale, LessonName::getName));
@@ -169,11 +171,12 @@ final class CourseArchive {
 		if (lesson.getEstimatedMinutes() != null) {
 			node.put("estimatedMinutes", lesson.getEstimatedMinutes());
 		}
-		JsonNode content = parse(lesson.getContent());
+		JsonNode content = TrainingJsonUtil.parseJsonNode(lesson.getContent());
+		TrainingMediaService mediaService = Context.getService(TrainingMediaService.class);
 		for (ObjectNode properties : mediaProperties(content)) {
-			Obs obs = Context.getObsService().getObsByUuid(properties.get("uuid").asText());
-			if (TrainingMediaServiceImpl.isTrainingMedia(obs)) {
-				media.put(obs.getUuid(), obs);
+			TrainingMedia file = mediaService.getTrainingMediaByUuid(properties.get("uuid").asText());
+			if (file != null && !file.getVoided()) {
+				media.put(file.getUuid(), file);
 			}
 		}
 		node.set("content", content);
@@ -185,12 +188,12 @@ final class CourseArchive {
 		node.put("uuid", exercise.getUuid());
 		node.set("name", toTexts(exercise.getNames(), ExerciseName::getLocale, ExerciseName::getName));
 		node.put("exerciseType", exercise.getExerciseType().name());
-		node.set("content", parse(exercise.getContent()));
+		node.set("content", TrainingJsonUtil.parseJsonNode(exercise.getContent()));
 		if (StringUtils.isNotBlank(exercise.getValidation())) {
-			node.set("validation", parse(exercise.getValidation()));
+			node.set("validation", TrainingJsonUtil.parseJsonNode(exercise.getValidation()));
 		}
 		if (StringUtils.isNotBlank(exercise.getFeedback())) {
-			node.set("feedback", parse(exercise.getFeedback()));
+			node.set("feedback", TrainingJsonUtil.parseJsonNode(exercise.getFeedback()));
 		}
 		node.put("allowRetry", exercise.getAllowRetry());
 		return node;
@@ -219,20 +222,20 @@ final class CourseArchive {
 		}
 		JsonNode course = readCourseJson(zip, validator);
 		
-		Map<String, String> mediaFilenames = new HashMap<>();
+		Map<String, JsonNode> mediaNodes = new HashMap<>();
 		for (JsonNode media : course.path("media")) {
-			mediaFilenames.put(media.get("uuid").asText(), media.get("filename").asText());
+			mediaNodes.put(media.get("uuid").asText(), media);
 		}
 		// Each file is stored as soon as it is read, so that only one is in memory at a time.
 		Map<String, String> newMediaUuids = new HashMap<>();
 		TrainingMediaService mediaService = Context.getService(TrainingMediaService.class);
-		long maxFileSize = TrainingMediaServiceImpl.getMaxFileSize();
+		long maxFileSize = mediaService.getMaxFileSize();
 		long maxTotalSize = maxFileSize * MAX_MEDIA_SIZE_IN_FILES;
 		long totalSize = 0;
 		while ((entry = nextEntry(zip)) != null) {
 			String uuid = StringUtils.removeStart(entry.getName(), MEDIA_FOLDER);
-			String filename = mediaFilenames.get(uuid);
-			if (filename == null || newMediaUuids.containsKey(uuid)) {
+			JsonNode media = mediaNodes.get(uuid);
+			if (media == null || newMediaUuids.containsKey(uuid)) {
 				continue;
 			}
 			byte[] data = readAtMost(zip, maxFileSize,
@@ -241,9 +244,12 @@ final class CourseArchive {
 			if (totalSize > maxTotalSize) {
 				throw new TrainingRuleException("training.course.archive.mediaTooLarge", maxTotalSize);
 			}
-			newMediaUuids.put(uuid, mediaService.uploadMedia(data, filename, getMediaType(filename)));
+			String filename = media.get("filename").asText();
+			String contentType = media.hasNonNull("contentType") ? media.get("contentType").asText()
+			        : getMediaType(filename);
+			newMediaUuids.put(uuid, mediaService.uploadTrainingMedia(data, filename, contentType).getUuid());
 		}
-		for (String uuid : mediaFilenames.keySet()) {
+		for (String uuid : mediaNodes.keySet()) {
 			if (!newMediaUuids.containsKey(uuid)) {
 				throw new TrainingRuleException("training.course.archive.mediaMissing", uuid);
 			}
@@ -449,13 +455,7 @@ final class CourseArchive {
 	
 	private static <T extends BaseOpenmrsData> ObjectNode toTexts(Set<T> items, Function<T, Locale> locale,
 	        Function<T, String> text) {
-		Map<String, String> texts = new TreeMap<>();
-		for (T item : items) {
-			if (!item.getVoided()) {
-				texts.put(locale.apply(item).toString(), text.apply(item));
-			}
-		}
-		return MAPPER.valueToTree(texts);
+		return MAPPER.valueToTree(LocalizedTextUtil.toMap(items, locale, text));
 	}
 	
 	private static void putTexts(ObjectNode node, String field, ObjectNode texts) {
@@ -471,9 +471,6 @@ final class CourseArchive {
 		while (fields.hasNext()) {
 			Map.Entry<String, JsonNode> field = fields.next();
 			Locale locale = LocaleUtility.fromSpecification(field.getKey());
-			if (locale == null) {
-				throw invalid("unknown locale " + field.getKey());
-			}
 			if (StringUtils.isNotBlank(field.getValue().asText())) {
 				T item = newItem.get();
 				setLocale.accept(item, locale);
@@ -504,15 +501,6 @@ final class CourseArchive {
 			out.write(buffer, 0, count);
 		}
 		return out.toByteArray();
-	}
-	
-	private static JsonNode parse(String json) {
-		try {
-			return MAPPER.readTree(json);
-		}
-		catch (JsonProcessingException e) {
-			throw new IllegalStateException("Stored JSON could not be read", e);
-		}
 	}
 	
 	private static TrainingRuleException invalid(String reason) {

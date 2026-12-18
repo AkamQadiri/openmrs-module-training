@@ -15,6 +15,8 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.Lesson;
 
 /**
  * Database access for courses, course modules and course feedback.
@@ -23,14 +25,17 @@ public interface TrainingCourseDao {
 	
 	Course getCourseByUuid(String uuid);
 	
-	List<Course> getAllCourses(boolean includeRetired);
-	
 	/**
 	 * @param query text to find in a name or description, ignoring case; blank matches every course
 	 */
 	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly);
 	
 	Course saveCourse(Course course);
+	
+	/**
+	 * Deletes the course with its names, descriptions and modules, voided ones included.
+	 */
+	void deleteCourse(Course course);
 	
 	CourseModule getCourseModuleByUuid(String uuid);
 	
@@ -40,6 +45,18 @@ public interface TrainingCourseDao {
 	List<CourseModule> getCourseModulesByCourse(Course course);
 	
 	CourseModule saveCourseModule(CourseModule courseModule);
+	
+	/**
+	 * @return the modules of any course that show the lesson, voided ones included
+	 */
+	List<CourseModule> getCourseModulesByLesson(Lesson lesson);
+	
+	/**
+	 * @return the modules of any course that hold the exercise, voided ones included
+	 */
+	List<CourseModule> getCourseModulesByExercise(Exercise exercise);
+	
+	void deleteCourseModule(CourseModule courseModule);
 	
 	CourseFeedback getCourseFeedbackByUuid(String uuid);
 	

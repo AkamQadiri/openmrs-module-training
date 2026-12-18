@@ -39,24 +39,24 @@
             "properties": {
               "conceptName": { "$ref": "#/definitions/localizedText" }
             }
-          },
-          "datatype": {
-            "type": "string",
-            "enum": [
-              "Numeric",
-              "Coded",
-              "Text",
-              "N/A",
-              "Document",
-              "Date",
-              "Time",
-              "Datetime",
-              "Boolean",
-              "Rule",
-              "Structured Numeric",
-              "Complex"
-            ]
           }
+        },
+        "datatype": {
+          "type": "string",
+          "enum": [
+            "Numeric",
+            "Coded",
+            "Text",
+            "N/A",
+            "Document",
+            "Date",
+            "Time",
+            "Datetime",
+            "Boolean",
+            "Rule",
+            "Structured Numeric",
+            "Complex"
+          ]
         },
         "numericProperties": {
           "type": "object",

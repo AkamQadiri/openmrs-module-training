@@ -64,9 +64,6 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	
 	@Override
 	public CourseEnrollment save(CourseEnrollment enrollment) {
-		if (enrollment.getId() != null) {
-			throw new ResourceDoesNotSupportOperationException();
-		}
 		// REST turns an unknown uuid into null.
 		if (enrollment.getCourse() == null) {
 			throw new IllegalRequestException(
@@ -93,11 +90,11 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			description.addProperty("display");
 			description.addSelfLink();
 		} else if (rep instanceof DefaultRepresentation) {
-			addEnrollmentProperties(description);
+			addEnrollmentProperties(description, Representation.REF);
 			description.addSelfLink();
 			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
 		} else if (rep instanceof FullRepresentation) {
-			addEnrollmentProperties(description);
+			addEnrollmentProperties(description, Representation.DEFAULT);
 			description.addProperty("auditInfo");
 			description.addSelfLink();
 		} else {
@@ -106,17 +103,17 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		return description;
 	}
 	
-	private static void addEnrollmentProperties(DelegatingResourceDescription description) {
+	private static void addEnrollmentProperties(DelegatingResourceDescription description, Representation nestedRep) {
 		description.addProperty("uuid");
 		description.addProperty("display");
 		description.addProperty("user", Representation.REF);
-		description.addProperty("course", Representation.REF);
-		description.addProperty("enrolledAt");
-		description.addProperty("completedAt");
-		description.addProperty("lastAccessedAt");
+		description.addProperty("course", nestedRep);
+		description.addProperty("dateEnrolled");
+		description.addProperty("dateCompleted");
+		description.addProperty("dateLastAccessed");
 		description.addProperty("progressPercentage");
-		description.addProperty("lastAccessedModule", Representation.REF);
-		description.addProperty("nextModule", Representation.REF);
+		description.addProperty("lastAccessedModule", nestedRep);
+		description.addProperty("nextModule", nestedRep);
 		description.addProperty("voided");
 	}
 	
@@ -166,12 +163,13 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		ModelImpl model = (ModelImpl) super.getGETModel(rep);
 		model.property("uuid", new StringProperty()).property("display", new StringProperty());
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
+			String nestedSuffix = rep instanceof FullRepresentation ? "Get" : "GetRef";
 			model.property("user", new RefProperty("#/definitions/UserGetRef"))
-			        .property("course", new RefProperty("#/definitions/TrainingCourseGetRef"))
-			        .property("enrolledAt", new DateProperty()).property("completedAt", new DateProperty())
-			        .property("lastAccessedAt", new DateProperty()).property("progressPercentage", new IntegerProperty())
-			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModuleGetRef"))
-			        .property("nextModule", new RefProperty("#/definitions/TrainingCourseModuleGetRef"))
+			        .property("course", new RefProperty("#/definitions/TrainingCourse" + nestedSuffix))
+			        .property("dateEnrolled", new DateProperty()).property("dateCompleted", new DateProperty())
+			        .property("dateLastAccessed", new DateProperty()).property("progressPercentage", new IntegerProperty())
+			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
+			        .property("nextModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
 			        .property("voided", new BooleanProperty());
 		}
 		return model;

@@ -25,7 +25,11 @@
         "additionalProperties": false,
         "properties": {
           "uuid": { "$ref": "#/definitions/uuid" },
-          "filename": { "type": "string", "pattern": "^[^/\\\\|:*?\"<>\\u0000-\\u001f]{1,255}$" }
+          "filename": { "type": "string", "pattern": "^[^/\\\\\\u0000-\\u001f]{1,255}$" },
+          "contentType": {
+            "type": "string",
+            "description": "The file's MIME type. Without it, as in older archives, the type comes from the filename's extension."
+          }
         }
       }
     }

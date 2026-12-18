@@ -11,18 +11,17 @@ package org.openmrs.module.training.model;
 
 /**
  * The kinds of exercise. Each has its own JSON schemas for the exercise content and for the
- * response.
+ * response. Quiz questions are graded against the exercise's validation; the practical tasks,
+ * concept and form creation, by inspecting what the student created in OpenMRS.
  */
 public enum ExerciseType {
-    
-    // Quiz questions, graded against the exercise's validation
+	
 	MULTIPLE_CHOICE(true),
 	TRUE_FALSE(true),
 	FILL_IN_BLANK(true),
 	MATCHING(true),
 	ORDERING(true),
 	
-    // Practical tasks, graded by inspecting what the student created in OpenMRS
 	CONCEPT_CREATION(false),
 	FORM_CREATION(false);
 	

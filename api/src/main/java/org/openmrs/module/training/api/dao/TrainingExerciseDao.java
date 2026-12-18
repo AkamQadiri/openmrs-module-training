@@ -27,6 +27,16 @@ public interface TrainingExerciseDao {
 	
 	Exercise saveExercise(Exercise exercise);
 	
+	/**
+	 * Deletes the exercise with its names.
+	 */
+	void deleteExercise(Exercise exercise);
+	
+	/**
+	 * @return whether anyone attempted the exercise in any course, counting voided attempts too
+	 */
+	boolean hasExerciseAttempts(Exercise exercise);
+	
 	ExerciseAttempt getExerciseAttemptByUuid(String uuid);
 	
 	/**

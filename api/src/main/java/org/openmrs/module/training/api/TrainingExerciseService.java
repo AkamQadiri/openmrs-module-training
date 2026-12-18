@@ -11,6 +11,7 @@ package org.openmrs.module.training.api;
 
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.PURGE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
@@ -58,6 +59,23 @@ public interface TrainingExerciseService extends OpenmrsService {
 	Exercise retireExercise(Exercise exercise, String reason);
 	
 	/**
+	 * Unretires the exercise.
+	 */
+	@Authorized(MANAGE_COURSES)
+	Exercise unretireExercise(Exercise exercise);
+	
+	/**
+	 * Deletes the exercise from the database, with its names and the voided course modules that held
+	 * it. An exercise that a course module holds, or that a student opened or attempted in any course,
+	 * cannot be purged; retire it instead.
+	 * 
+	 * @throws TrainingRuleException if a course module that is not voided holds the exercise, a student
+	 *             opened a module that holds it, or it has attempts, voided ones included
+	 */
+	@Authorized(PURGE_COURSES)
+	void purgeExercise(Exercise exercise);
+	
+	/**
 	 * @return the attempt with the given uuid, or null if there is none
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
 	 *             the caller cannot view analytics
@@ -66,13 +84,12 @@ public interface TrainingExerciseService extends OpenmrsService {
 	ExerciseAttempt getExerciseAttemptByUuid(String uuid);
 	
 	/**
-	 * @param exercise the exercise, or null for all exercises
-	 * @return the enrollment's attempts that are not voided, newest first
+	 * @return the enrollment's attempts at all exercises that are not voided, newest first
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
 	 *             the caller cannot view analytics
 	 */
 	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
-	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise);
+	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment);
 	
 	/**
 	 * Starts an attempt at an exercise in the enrollment's course. An attempt that is still in progress

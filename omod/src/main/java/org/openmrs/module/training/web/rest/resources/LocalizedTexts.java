@@ -24,7 +24,7 @@ import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.util.LocaleUtility;
 
 /**
- * Converts the localized names and descriptions of courses, lessons and exercises to and from the
+ * Updates the localized names and descriptions of courses, lessons and exercises from the
  * locale-to-text objects the REST API uses, such as {@code {"en": "Forms", "fr": "Formulaires"}}.
  */
 final class LocalizedTexts {
@@ -37,20 +37,6 @@ final class LocalizedTexts {
 	private static final Pattern LOCALE = Pattern.compile("^[a-z]{2,3}(_[A-Z]{2})?$");
 	
 	private LocalizedTexts() {
-	}
-	
-	/**
-	 * @return the text of each unvoided item by its locale
-	 */
-	static <T extends BaseOpenmrsData> Map<String, String> toMap(Set<T> items, Function<T, Locale> locale,
-	        Function<T, String> text) {
-		Map<String, String> map = new TreeMap<>();
-		for (T item : items) {
-			if (!item.getVoided()) {
-				map.put(locale.apply(item).toString(), text.apply(item));
-			}
-		}
-		return map;
 	}
 	
 	/**
@@ -73,7 +59,7 @@ final class LocalizedTexts {
 				        "Invalid locale " + key + ": use a language with an optional region, such as en or pt_BR");
 			}
 			Locale textLocale = LocaleUtility.fromSpecification(key);
-			if (textLocale == null || !(entry.getValue() == null || entry.getValue() instanceof String)) {
+			if (!(entry.getValue() == null || entry.getValue() instanceof String)) {
 				throw new ConversionException("Invalid text for locale " + entry.getKey());
 			}
 			if (StringUtils.isNotBlank((String) entry.getValue())) {

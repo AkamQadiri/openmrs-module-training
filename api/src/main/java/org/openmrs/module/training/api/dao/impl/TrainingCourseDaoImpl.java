@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.Query;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -21,17 +22,19 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.Lesson;
 
 /**
  * Hibernate implementation of {@link TrainingCourseDao}.
  */
-@Repository("trainingCourseDao")
 public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
-	@Autowired
-	private DbSessionFactory sessionFactory;
+	private final DbSessionFactory sessionFactory;
+	
+	public TrainingCourseDaoImpl(DbSessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 	
 	private DbSession getSession() {
 		return sessionFactory.getCurrentSession();
@@ -40,13 +43,6 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	@Override
 	public Course getCourseByUuid(String uuid) {
 		return (Course) getSession().createQuery("from Course where uuid = :uuid").setParameter("uuid", uuid).uniqueResult();
-	}
-	
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<Course> getAllCourses(boolean includeRetired) {
-		String hql = "from Course" + (includeRetired ? "" : " where retired = false") + " order by dateCreated";
-		return getSession().createQuery(hql).list();
 	}
 	
 	@Override
@@ -72,17 +68,26 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		}
 		hql.append(" order by c.dateCreated");
 		
+		Query courses = getSession().createQuery(hql.toString());
 		if (hasQuery) {
-			return getSession().createQuery(hql.toString())
-			        .setParameter("pattern", "%" + query.toLowerCase(Locale.ROOT) + "%").list();
+			courses.setParameter("pattern", "%" + query.toLowerCase(Locale.ROOT) + "%");
 		}
-		return getSession().createQuery(hql.toString()).list();
+		return courses.list();
 	}
 	
 	@Override
 	public Course saveCourse(Course course) {
 		getSession().saveOrUpdate(course);
 		return course;
+	}
+	
+	@Override
+	public void deleteCourse(Course course) {
+		for (Object module : getSession().createQuery("from CourseModule where course = :course")
+		        .setParameter("course", course).list()) {
+			getSession().delete(module);
+		}
+		getSession().delete(course);
 	}
 	
 	@Override
@@ -102,6 +107,24 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	public CourseModule saveCourseModule(CourseModule courseModule) {
 		getSession().saveOrUpdate(courseModule);
 		return courseModule;
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseModule> getCourseModulesByLesson(Lesson lesson) {
+		return getSession().createQuery("from CourseModule where lesson = :lesson").setParameter("lesson", lesson).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseModule> getCourseModulesByExercise(Exercise exercise) {
+		return getSession().createQuery("from CourseModule where exercise = :exercise").setParameter("exercise", exercise)
+		        .list();
+	}
+	
+	@Override
+	public void deleteCourseModule(CourseModule courseModule) {
+		getSession().delete(courseModule);
 	}
 	
 	@Override

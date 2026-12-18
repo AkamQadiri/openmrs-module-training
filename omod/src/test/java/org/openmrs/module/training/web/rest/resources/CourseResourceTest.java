@@ -117,6 +117,39 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void purge_shouldDeleteACourseNobodyEnrolledIn() throws Exception {
+		String uuid = post("course", "{\"names\":{\"en\":\"Forms\"}}").get("uuid");
+		
+		delete("course/" + uuid + "?purge=true");
+		
+		assertThrows(ObjectNotFoundException.class, () -> get("course/" + uuid));
+	}
+	
+	@Test
+	public void purge_shouldRejectWhatIsInUseAsABadRequest() {
+		assertThrows(IllegalRequestException.class, () -> delete("course/" + COURSE + "?purge=true"));
+		assertThrows(IllegalRequestException.class,
+		    () -> delete("exercise/e0000000-0000-0000-0000-000000000001?purge=true"));
+	}
+	
+	@Test
+	public void purge_shouldDeleteALessonNoCourseShows() throws Exception {
+		delete("lesson/l0000000-0000-0000-0000-000000000002?purge=true");
+		
+		assertThrows(ObjectNotFoundException.class, () -> get("lesson/l0000000-0000-0000-0000-000000000002"));
+	}
+	
+	@Test
+	public void undelete_shouldUnretireTheCourse() throws Exception {
+		delete("course/" + COURSE + "?reason=Outdated");
+		assertEquals(true, get("course/" + COURSE).get("retired"));
+		
+		SimpleObject course = post("course/" + COURSE, "{\"deleted\":\"false\"}");
+		
+		assertEquals(false, course.get("retired"));
+	}
+	
+	@Test
 	public void uploadMedia_shouldRejectATypeThatIsNotAllowedAsABadRequest() {
 		MockMultipartFile page = new MockMultipartFile("file", "page.html", "text/html", "<p>Hi</p>".getBytes());
 		assertThrows(IllegalRequestException.class, () -> upload("media", page));

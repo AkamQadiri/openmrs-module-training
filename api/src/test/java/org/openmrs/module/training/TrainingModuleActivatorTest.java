@@ -20,9 +20,6 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 	
 	@Test
 	public void started_shouldLetStudentsAndAnalystsSignInToO3() {
-		// The datasets hold the media concept, which the activator would otherwise create from server metadata.
-		executeDataSet("org/openmrs/module/training/include/TrainingDaoTestDataset.xml");
-		executeDataSet("org/openmrs/module/training/include/TrainingServiceTestDataset.xml");
 		new TrainingModuleActivator().started();
 		
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get People"));

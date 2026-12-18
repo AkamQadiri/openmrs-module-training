@@ -37,8 +37,13 @@
 	</privilege>
 	<privilege>
 		<name>Manage Training Courses</name>
-		<description>Able to create, edit, publish and retire training courses, lessons and exercises, and to upload
-			training media</description>
+		<description>Able to create, edit, publish, retire and unretire training courses, lessons and exercises, and
+			to upload training media</description>
+	</privilege>
+	<privilege>
+		<name>Purge Training Courses</name>
+		<description>Able to delete training courses, lessons and exercises that no student has used from the
+			database</description>
 	</privilege>
 	<privilege>
 		<name>Take Training Courses</name>

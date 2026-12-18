@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Collections;
 import java.util.Locale;
 
 import org.junit.jupiter.api.AfterEach;
@@ -26,19 +27,46 @@ import org.openmrs.User;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.ConceptService;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTest {
+	
+	private static final String MULTIPLE_CHOICE = "{\"question\":{\"en\":\"Which?\"},"
+	        + "\"options\":[{\"id\":\"a\",\"text\":{\"en\":\"A\"}},{\"id\":\"b\",\"text\":{\"en\":\"B\"}}]}";
+	
+	private static final String TRUE_FALSE = "{\"statement\":{\"en\":\"OpenMRS is open source.\"}}";
+	
+	private static final String MATCHING = "{\"instructions\":{\"en\":\"Match\"},"
+	        + "\"leftItems\":[{\"id\":\"1\",\"text\":{\"en\":\"One\"}},{\"id\":\"2\",\"text\":{\"en\":\"Two\"}}],"
+	        + "\"rightItems\":[{\"id\":\"a\",\"text\":{\"en\":\"A\"}},{\"id\":\"b\",\"text\":{\"en\":\"B\"}}]}";
+	
+	private static final String ORDERING = "{\"instructions\":{\"en\":\"Order\"},\"items\":["
+	        + "{\"id\":\"1\",\"text\":{\"en\":\"One\"}},{\"id\":\"2\",\"text\":{\"en\":\"Two\"}},"
+	        + "{\"id\":\"3\",\"text\":{\"en\":\"Three\"}}]}";
+	
+	private static final String NO_SUCH_UUID = "00000000-0000-0000-0000-000000000000";
+	
+	@Autowired
+	private TrainingJsonSchemaValidator schemaValidator;
 	
 	@AfterEach
 	public void resetLocale() {
 		Context.setLocale(Locale.ENGLISH);
 	}
 	
-	private static Exercise exercise(ExerciseType type, String content, String validation) {
+	/**
+	 * Checks the content and validation against their schemas, as the exercise validator does on save.
+	 */
+	private Exercise exercise(ExerciseType type, String content, String validation) {
+		schemaValidator.validateExerciseContent(content, type);
+		if (type.isGradedByValidation()) {
+			schemaValidator.validateExerciseValidation(validation, type);
+		}
 		Exercise exercise = new Exercise();
 		exercise.setExerciseType(type);
 		exercise.setContent(content);
@@ -46,85 +74,88 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		return exercise;
 	}
 	
-	private static boolean isCorrect(Exercise exercise, String response) {
-		return ExerciseResponseEvaluator.evaluateResponse(exercise, response).isCorrect();
+	/**
+	 * Checks the response against its schema, as submitting an attempt does.
+	 */
+	private EvaluationResult evaluate(Exercise exercise, String response) {
+		schemaValidator.validateExerciseAttemptResponse(response, exercise.getExerciseType());
+		return ExerciseResponseEvaluator.evaluateResponse(exercise, response);
 	}
 	
-	@Test
-	public void evaluateResponse_shouldRejectAResponseThatIsNotJson() {
-		Exercise exercise = exercise(ExerciseType.TRUE_FALSE, "{}", "{\"correctAnswer\":true}");
-		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise, "not json");
-		assertFalse(result.isCorrect());
+	private boolean isCorrect(Exercise exercise, String response) {
+		return evaluate(exercise, response).isCorrect();
 	}
 	
 	@Test
 	public void evaluateResponse_shouldGradeMultipleChoiceBySelectedOption() {
-		Exercise exercise = exercise(ExerciseType.MULTIPLE_CHOICE, "{}", "{\"correctAnswer\":\"b\"}");
+		Exercise exercise = exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswer\":\"b\"}");
 		assertTrue(isCorrect(exercise, "{\"selectedOption\":\"b\"}"));
 		assertFalse(isCorrect(exercise, "{\"selectedOption\":\"a\"}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldGradeTrueFalse() {
-		Exercise exercise = exercise(ExerciseType.TRUE_FALSE, "{}", "{\"correctAnswer\":false}");
+		Exercise exercise = exercise(ExerciseType.TRUE_FALSE, TRUE_FALSE, "{\"correctAnswer\":false}");
 		assertTrue(isCorrect(exercise, "{\"answer\":false}"));
 		assertFalse(isCorrect(exercise, "{\"answer\":true}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldGradeFillInBlankIgnoringCaseAndSurroundingSpace() {
-		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK, "{}",
-		    "{\"correctAnswers\":{\"blank1\":\"Concept\",\"blank2\":\"Form\"}}");
-		assertTrue(isCorrect(exercise, "{\"blank1\":\" concept \",\"blank2\":\"FORM\"}"));
-		assertFalse(isCorrect(exercise, "{\"blank1\":\"concept\",\"blank2\":\"encounter\"}"));
-		assertFalse(isCorrect(exercise, "{\"blank1\":\"concept\"}"));
+		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
+		    "{\"text\":{\"en\":\"A ___ is filled in on a ___.\"},\"options\":[{\"en\":\"Concept\"},{\"en\":\"Form\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Concept\",\"2\":\"Form\"}}");
+		assertTrue(isCorrect(exercise, "{\"1\":\" concept \",\"2\":\"FORM\"}"));
+		assertFalse(isCorrect(exercise, "{\"1\":\"concept\",\"2\":\"encounter\"}"));
+		assertFalse(isCorrect(exercise, "{\"1\":\"concept\"}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldAcceptFillInBlankAnswersInTheUsersLanguage() {
-		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK, "{\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\"}]}",
-		    "{\"correctAnswers\":{\"blank1\":\"Form\"}}");
+		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
+		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Form\"}}");
 		Context.setLocale(Locale.FRENCH);
-		assertTrue(isCorrect(exercise, "{\"blank1\":\"formulaire\"}"));
+		assertTrue(isCorrect(exercise, "{\"1\":\"formulaire\"}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldAcceptFillInBlankAnswersInTheUsersRegionalLanguage() {
 		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
-		    "{\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\",\"fr-CA\":\"Formule\"}]}",
-		    "{\"correctAnswers\":{\"blank1\":\"Form\"}}");
+		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\",\"fr-CA\":\"Formule\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Form\"}}");
 		Context.setLocale(Locale.CANADA_FRENCH);
-		assertTrue(isCorrect(exercise, "{\"blank1\":\"formule\"}"));
+		assertTrue(isCorrect(exercise, "{\"1\":\"formule\"}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldAcceptFillInBlankAnswersInHebrew() {
-		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK, "{\"options\":[{\"en\":\"Form\",\"he\":\"טופס\"}]}",
-		    "{\"correctAnswers\":{\"blank1\":\"Form\"}}");
+		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
+		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Form\",\"he\":\"טופס\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Form\"}}");
 		Context.setLocale(new Locale("he", "IL"));
-		assertTrue(isCorrect(exercise, "{\"blank1\":\"טופס\"}"));
+		assertTrue(isCorrect(exercise, "{\"1\":\"טופס\"}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldGradeMatchingOnEveryPair() {
-		Exercise exercise = exercise(ExerciseType.MATCHING, "{}", "{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\"}}");
+		Exercise exercise = exercise(ExerciseType.MATCHING, MATCHING, "{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\"}}");
 		assertTrue(isCorrect(exercise, "{\"1\":\"a\",\"2\":\"b\"}"));
 		assertFalse(isCorrect(exercise, "{\"1\":\"b\",\"2\":\"a\"}"));
 	}
 	
 	@Test
 	public void evaluateResponse_shouldGradeOrderingOnTheFullSequence() {
-		Exercise exercise = exercise(ExerciseType.ORDERING, "{}", "{\"correctOrder\":[\"x\",\"y\",\"z\"]}");
-		assertTrue(isCorrect(exercise, "{\"order\":[\"x\",\"y\",\"z\"]}"));
-		assertFalse(isCorrect(exercise, "{\"order\":[\"y\",\"x\",\"z\"]}"));
-		assertFalse(isCorrect(exercise, "{\"order\":[\"x\",\"y\"]}"));
+		Exercise exercise = exercise(ExerciseType.ORDERING, ORDERING, "{\"correctOrder\":[\"1\",\"2\",\"3\"]}");
+		assertTrue(isCorrect(exercise, "{\"order\":[\"1\",\"2\",\"3\"]}"));
+		assertFalse(isCorrect(exercise, "{\"order\":[\"2\",\"1\",\"3\"]}"));
+		assertFalse(isCorrect(exercise, "{\"order\":[\"1\",\"2\"]}"));
 	}
 	
 	@Test
-	public void evaluateResponse_shouldRejectAConceptCreationResponseWithoutAConcept() {
+	public void evaluateResponse_shouldRejectAConceptThatDoesNotExist() {
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{}}", null);
-		assertFalse(isCorrect(exercise, "{}"));
-		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"no-such-concept\"}"));
+		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"" + NO_SUCH_UUID + "\"}"));
 	}
 	
 	@Test
@@ -142,8 +173,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    "{\"requirements\":{\"class\":\"Test\",\"datatype\":\"Text\",\"name\":{\"primary\":{\"en\":\"Weight\"}}}}",
 		    null);
 		
-		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
-		    "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertTrue(result.isCorrect(), result.getErrors().toString());
 	}
@@ -156,8 +186,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    "{\"requirements\":{\"class\":\"Drug\",\"datatype\":\"Numeric\",\"name\":{\"primary\":{\"en\":\"Weight\"}}}}",
 		    null);
 		
-		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
-		    "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertFalse(result.isCorrect());
 		assertEquals(3, result.getErrors().size(), result.getErrors().toString());
@@ -174,8 +203,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		            + "\"description\":{\"en\":\"\"},\"mappings\":[]}}",
 		    null);
 		
-		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
-		    "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		// The version and the description, since the empty synonyms and mappings match a concept that has none.
 		assertEquals(2, result.getErrors().size(), result.getErrors().toString());
@@ -189,6 +217,32 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}},\"version\":\"1.0\"}}", null);
 		
 		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}"));
+	}
+	
+	@Test
+	public void evaluateResponse_shouldReportASetMemberWithoutAConceptNameInTheUsersLanguage() {
+		Concept concept = saveConcept("Vitals - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.setSet(true);
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"isSet\":true,\"setMembers\":[{\"conceptName\":{\"en\":\"\",\"fr\":\"Poids\"}}]}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(Collections.singletonList("A set member in the requirements has no concept name"), result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldReportACodedAnswerWithoutAConceptNameInTheUsersLanguage() {
+		Concept concept = saveConcept("Smoker - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"codedProperties\":[{\"conceptName\":{\"en\":\"\",\"fr\":\"Oui\"}}]}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(Collections.singletonList("A coded answer in the requirements has no concept name"),
+		    result.getErrors());
 	}
 	
 	@Test
@@ -207,17 +261,17 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		            + "\"mappings\":[{\"relationship\":\"SAME-AS\",\"source\":\"\",\"code\":\"\"}]}}",
 		    null);
 		
-		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
-		    "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertTrue(result.isCorrect(), result.getErrors().toString());
 	}
 	
 	@Test
-	public void evaluateResponse_shouldRejectAFormCreationResponseWithoutAForm() {
-		Exercise exercise = exercise(ExerciseType.FORM_CREATION, "{\"requirements\":{}}", null);
-		assertFalse(isCorrect(exercise, "{}"));
-		assertFalse(isCorrect(exercise, "{\"formUuid\":\"no-such-form\"}"));
+	public void evaluateResponse_shouldRejectAFormThatDoesNotExist() {
+		Exercise exercise = exercise(ExerciseType.FORM_CREATION, "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},"
+		        + "\"description\":{\"en\":\"\"},\"version\":\"1.0\",\"encounterType\":\"\",\"pages\":[]}}",
+		    null);
+		assertFalse(isCorrect(exercise, "{\"formUuid\":\"" + NO_SUCH_UUID + "\"}"));
 	}
 	
 	@Test
@@ -228,10 +282,11 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		form.setEncounterType(Context.getEncounterService().getEncounterType(1));
 		form = Context.getFormService().saveForm(form);
 		Exercise exercise = exercise(ExerciseType.FORM_CREATION,
-		    "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},\"version\":\"1.0\",\"encounterType\":\"\"}}", null);
+		    "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},\"description\":{\"en\":\"\"},\"version\":\"1.0\","
+		            + "\"encounterType\":\"\",\"pages\":[]}}",
+		    null);
 		
-		EvaluationResult result = ExerciseResponseEvaluator.evaluateResponse(exercise,
-		    "{\"formUuid\":\"" + form.getUuid() + "\"}");
+		EvaluationResult result = evaluate(exercise, "{\"formUuid\":\"" + form.getUuid() + "\"}");
 		
 		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
 	}

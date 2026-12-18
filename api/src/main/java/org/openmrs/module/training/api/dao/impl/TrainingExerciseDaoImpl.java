@@ -19,17 +19,17 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
 
 /**
  * Hibernate implementation of {@link TrainingExerciseDao}.
  */
-@Repository("trainingExerciseDao")
 public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
-	@Autowired
-	private DbSessionFactory sessionFactory;
+	private final DbSessionFactory sessionFactory;
+	
+	public TrainingExerciseDaoImpl(DbSessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 	
 	private DbSession getSession() {
 		return sessionFactory.getCurrentSession();
@@ -55,6 +55,17 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	}
 	
 	@Override
+	public void deleteExercise(Exercise exercise) {
+		getSession().delete(exercise);
+	}
+	
+	@Override
+	public boolean hasExerciseAttempts(Exercise exercise) {
+		return ((Number) getSession().createQuery("select count(*) from ExerciseAttempt where exercise = :exercise")
+		        .setParameter("exercise", exercise).uniqueResult()).longValue() > 0;
+	}
+	
+	@Override
 	public ExerciseAttempt getExerciseAttemptByUuid(String uuid) {
 		return (ExerciseAttempt) getSession().createQuery("from ExerciseAttempt where uuid = :uuid")
 		        .setParameter("uuid", uuid).uniqueResult();
@@ -64,7 +75,7 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	@SuppressWarnings("unchecked")
 	public List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise) {
 		String hql = "from ExerciseAttempt where voided = false and enrollment = :enrollment"
-		        + (exercise != null ? " and exercise = :exercise" : "") + " order by startedAt desc, attemptNumber desc";
+		        + (exercise != null ? " and exercise = :exercise" : "") + " order by dateStarted desc, attemptNumber desc";
 		Query query = getSession().createQuery(hql).setParameter("enrollment", enrollment);
 		if (exercise != null) {
 			query.setParameter("exercise", exercise);

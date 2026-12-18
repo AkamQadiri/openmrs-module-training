@@ -150,7 +150,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004"));
 		
 		assertEquals(100, enrollment.getProgressPercentage());
-		assertNotNull(enrollment.getCompletedAt());
+		assertNotNull(enrollment.getDateCompleted());
 	}
 	
 	@Test
@@ -175,7 +175,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"));
 		
 		assertEquals(75, enrollment.getProgressPercentage());
-		assertNotNull(enrollment.getCompletedAt());
+		assertNotNull(enrollment.getDateCompleted());
 	}
 	
 	@Test

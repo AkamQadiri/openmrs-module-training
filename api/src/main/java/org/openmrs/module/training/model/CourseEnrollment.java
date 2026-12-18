@@ -49,17 +49,17 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	@JoinColumn(name = "course_id", nullable = false)
 	private Course course;
 	
-	@Column(name = "enrolled_at", nullable = false)
+	@Column(name = "date_enrolled", nullable = false)
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date enrolledAt;
+	private Date dateEnrolled;
 	
-	@Column(name = "completed_at")
+	@Column(name = "date_completed")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date completedAt;
+	private Date dateCompleted;
 	
-	@Column(name = "last_accessed_at")
+	@Column(name = "date_last_accessed")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date lastAccessedAt;
+	private Date dateLastAccessed;
 	
 	@ManyToOne
 	@JoinColumn(name = "last_accessed_module_id")
@@ -94,28 +94,28 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 		this.course = course;
 	}
 	
-	public Date getEnrolledAt() {
-		return enrolledAt;
+	public Date getDateEnrolled() {
+		return dateEnrolled;
 	}
 	
-	public void setEnrolledAt(Date enrolledAt) {
-		this.enrolledAt = enrolledAt;
+	public void setDateEnrolled(Date dateEnrolled) {
+		this.dateEnrolled = dateEnrolled;
 	}
 	
-	public Date getCompletedAt() {
-		return completedAt;
+	public Date getDateCompleted() {
+		return dateCompleted;
 	}
 	
-	public void setCompletedAt(Date completedAt) {
-		this.completedAt = completedAt;
+	public void setDateCompleted(Date dateCompleted) {
+		this.dateCompleted = dateCompleted;
 	}
 	
-	public Date getLastAccessedAt() {
-		return lastAccessedAt;
+	public Date getDateLastAccessed() {
+		return dateLastAccessed;
 	}
 	
-	public void setLastAccessedAt(Date lastAccessedAt) {
-		this.lastAccessedAt = lastAccessedAt;
+	public void setDateLastAccessed(Date dateLastAccessed) {
+		this.dateLastAccessed = dateLastAccessed;
 	}
 	
 	public CourseModule getLastAccessedModule() {

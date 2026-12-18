@@ -59,16 +59,6 @@ public class TrainingCourseDaoTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
-	public void getAllCourses_shouldExcludeRetiredCoursesAndOrderByDateCreated() {
-		assertEquals(ids(2, 1), ids(dao.getAllCourses(false)));
-	}
-	
-	@Test
-	public void getAllCourses_shouldIncludeRetiredCoursesWhenAsked() {
-		assertEquals(ids(2, 1, 3), ids(dao.getAllCourses(true)));
-	}
-	
-	@Test
 	public void searchCourses_shouldReturnAllActiveCoursesForABlankQuery() {
 		assertEquals(ids(2, 1), ids(dao.searchCourses(" ", false, false)));
 	}

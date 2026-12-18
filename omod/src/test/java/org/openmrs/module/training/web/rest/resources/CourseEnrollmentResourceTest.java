@@ -23,6 +23,7 @@ import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
+import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 
 public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	
@@ -151,6 +152,18 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	public void createFeedback_shouldRejectFeedbackOnACourseThatIsNotCompletedAsABadRequest() {
 		assertThrows(IllegalRequestException.class, () -> post("enrollment/" + ENROLLMENT + "/feedback",
 		    "{\"clarityRating\":5,\"difficultyRating\":3,\"usefulnessRating\":4,\"overallRating\":4}"));
+	}
+	
+	@Test
+	public void update_shouldNotBeSupportedForEnrollmentsProgressOrFeedback() {
+		authenticate();
+		String enrollment = "enrollment/n0000000-0000-0000-0000-000000000001";
+		assertThrows(ResourceDoesNotSupportOperationException.class,
+		    () -> post(enrollment, "{\"course\":\"c0000000-0000-0000-0000-000000000002\"}"));
+		assertThrows(ResourceDoesNotSupportOperationException.class,
+		    () -> post(enrollment + "/progress/p0000000-0000-0000-0000-000000000002", "{\"completed\":true}"));
+		assertThrows(ResourceDoesNotSupportOperationException.class,
+		    () -> post(enrollment + "/feedback/f0000000-0000-0000-0000-000000000001", "{\"overallRating\":1}"));
 	}
 	
 	@Test

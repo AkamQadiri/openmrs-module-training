@@ -10,21 +10,23 @@
 package org.openmrs.module.training.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.UserAnalytics;
+import org.openmrs.module.training.model.UserAnalytics.CourseDetail;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 
 public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest {
@@ -41,9 +43,9 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 	
 	@Test
 	public void getCourseAnalytics_shouldCountOnlyTheAttemptsMadeInTheCourse() {
-		assertEquals(0.0, exerciseStatistics(COURSE_1).get("firstTryPassRate"));
-		assertEquals(100.0, exerciseStatistics(COURSE_2).get("firstTryPassRate"));
-		assertEquals(1, exerciseStatistics(COURSE_2).get("studentsAnswered"));
+		assertEquals(0.0, exerciseStatistics(COURSE_1).getFirstTryPassRate());
+		assertEquals(100.0, exerciseStatistics(COURSE_2).getFirstTryPassRate());
+		assertEquals(1, exerciseStatistics(COURSE_2).getStudentsAnswered());
 	}
 	
 	@Test
@@ -52,10 +54,10 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		grade("a0000000-0000-0000-0000-000000000002", true, null);
 		grade("a0000000-0000-0000-0000-000000000003", true, null);
 		
-		Map<String, Object> statistics = exerciseStatistics(COURSE_1);
-		assertEquals(2, statistics.get("studentsAnswered"));
-		assertEquals(50.0, statistics.get("firstTryPassRate"));
-		assertEquals(1.5, statistics.get("averageAttempts"));
+		ModuleStatistics statistics = exerciseStatistics(COURSE_1);
+		assertEquals(2, statistics.getStudentsAnswered());
+		assertEquals(50.0, statistics.getFirstTryPassRate());
+		assertEquals(1.5, statistics.getAverageAttempts());
 	}
 	
 	@Test
@@ -64,31 +66,31 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		grade("a0000000-0000-0000-0000-000000000002", true, 600L);
 		grade("a0000000-0000-0000-0000-000000000003", true, 0L);
 		
-		assertEquals(2.0, exerciseStatistics(COURSE_1).get("medianTimeSpentMinutes"));
+		assertEquals(2.0, exerciseStatistics(COURSE_1).getMedianTimeSpentMinutes());
 	}
 	
 	@Test
 	public void getCourseAnalytics_shouldLeaveOutTheAnswerStatisticsOfAnExerciseNobodyAnswered() {
 		grade("a0000000-0000-0000-0000-000000000001", null, null);
 		
-		Map<String, Object> statistics = exerciseStatistics(COURSE_1);
-		assertEquals(0, statistics.get("studentsAnswered"));
-		assertFalse(statistics.containsKey("firstTryPassRate"));
-		assertFalse(statistics.containsKey("averageAttempts"));
-		assertFalse(statistics.containsKey("medianTimeSpentMinutes"));
+		ModuleStatistics statistics = exerciseStatistics(COURSE_1);
+		assertEquals(0, statistics.getStudentsAnswered());
+		assertNull(statistics.getFirstTryPassRate());
+		assertNull(statistics.getAverageAttempts());
+		assertNull(statistics.getMedianTimeSpentMinutes());
 	}
 	
 	@Test
 	public void getCourseAnalytics_shouldCountTheStudentsWhoStartedAndCompletedEachModule() {
-		List<Map<String, Object>> statistics = moduleStatistics(COURSE_1);
+		List<ModuleStatistics> statistics = moduleStatistics(COURSE_1);
 		
 		// The voided module and its progress are left out.
 		assertEquals(Arrays.asList("m0000000-0000-0000-0000-000000000002", "m0000000-0000-0000-0000-000000000001"),
-		    statistics.stream().map(module -> module.get("moduleUuid")).collect(Collectors.toList()));
+		    statistics.stream().map(ModuleStatistics::getModuleUuid).collect(Collectors.toList()));
 		assertEquals(Arrays.asList(2, 1),
-		    statistics.stream().map(module -> module.get("studentsStarted")).collect(Collectors.toList()));
+		    statistics.stream().map(ModuleStatistics::getStudentsStarted).collect(Collectors.toList()));
 		assertEquals(Arrays.asList(0L, 1L),
-		    statistics.stream().map(module -> module.get("studentsCompleted")).collect(Collectors.toList()));
+		    statistics.stream().map(ModuleStatistics::getStudentsCompleted).collect(Collectors.toList()));
 	}
 	
 	@Test
@@ -103,21 +105,19 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		addedBack.setSortWeight(5);
 		courseService.saveCourseModule(addedBack);
 		
-		Map<String, Object> statistics = exerciseStatistics(COURSE_1);
-		assertEquals(0, statistics.get("studentsStarted"));
-		assertEquals(0, statistics.get("studentsAnswered"));
+		ModuleStatistics statistics = exerciseStatistics(COURSE_1);
+		assertEquals(0, statistics.getStudentsStarted());
+		assertEquals(0, statistics.getStudentsAnswered());
 	}
 	
 	@Test
-	@SuppressWarnings("unchecked")
 	public void getUserAnalytics_shouldNameTheCourseOfEachEnrollment() {
-		Map<String, Object> analytics = Context.getService(TrainingAnalyticsService.class)
+		UserAnalytics analytics = Context.getService(TrainingAnalyticsService.class)
 		        .getUserAnalytics(Context.getUserService().getUser(1));
 		
-		List<Map<String, Object>> courseDetails = (List<Map<String, Object>>) analytics.get("courseDetails");
 		assertEquals(
 		    new HashSet<>(Arrays.asList("c0000000-0000-0000-0000-000000000001", "c0000000-0000-0000-0000-000000000002")),
-		    courseDetails.stream().map(detail -> detail.get("courseUuid")).collect(Collectors.toSet()));
+		    analytics.getCourseDetails().stream().map(CourseDetail::getCourseUuid).collect(Collectors.toSet()));
 	}
 	
 	private static void grade(String attemptUuid, Boolean correct, Long timeSpentSeconds) {
@@ -126,19 +126,18 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		attempt.setTimeSpentSeconds(timeSpentSeconds);
 	}
 	
-	@SuppressWarnings("unchecked")
-	private static List<Map<String, Object>> moduleStatistics(String courseUuid) {
-		Map<String, Object> analytics = Context.getService(TrainingAnalyticsService.class)
-		        .getCourseAnalytics(Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid));
-		return (List<Map<String, Object>>) analytics.get("moduleStatistics");
+	private static List<ModuleStatistics> moduleStatistics(String courseUuid) {
+		return Context.getService(TrainingAnalyticsService.class)
+		        .getCourseAnalytics(Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid))
+		        .getModuleStatistics();
 	}
 	
 	/**
 	 * @return the statistics of the course's one exercise
 	 */
-	private static Map<String, Object> exerciseStatistics(String courseUuid) {
-		List<Map<String, Object>> exercises = moduleStatistics(courseUuid).stream()
-		        .filter(module -> module.get("moduleType") == CourseModuleType.EXERCISE).collect(Collectors.toList());
+	private static ModuleStatistics exerciseStatistics(String courseUuid) {
+		List<ModuleStatistics> exercises = moduleStatistics(courseUuid).stream()
+		        .filter(module -> module.getModuleType() == CourseModuleType.EXERCISE).collect(Collectors.toList());
 		assertEquals(1, exercises.size());
 		return exercises.get(0);
 	}

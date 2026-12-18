@@ -10,16 +10,25 @@
 package org.openmrs.module.training.web.rest.controller;
 
 import java.io.IOException;
-import java.util.Map;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.io.IOUtils;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingMediaService;
-import org.openmrs.module.training.api.TrainingRuleException;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
+import org.openmrs.module.training.model.TrainingMedia;
+import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,8 +40,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Uploads, describes and deletes lesson media. A custom controller because uploads are multipart
- * requests, which resources do not accept.
+ * Uploads, serves and deletes lesson media. A custom controller because uploads are multipart
+ * requests and downloads are files, which resources do not support.
  */
 @Controller
 @RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/media")
@@ -42,36 +51,54 @@ public class TrainingMediaController extends BaseRestController {
 	@ResponseBody
 	@ResponseStatus(HttpStatus.CREATED)
 	public SimpleObject upload(@RequestParam("file") MultipartFile file) throws IOException {
-		String uuid;
-		try {
-			uuid = getMediaService().uploadMedia(file.getBytes(), file.getOriginalFilename(), file.getContentType());
+		// Checked before the file is read into memory; the service checks both again.
+		if (!Context.hasPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES)) {
+			throw new APIAuthenticationException(Context.getMessageSourceService().getMessage("error.privilegesRequired",
+			    new Object[] { TrainingPrivilegeConstants.MANAGE_COURSES }, Context.getLocale()));
 		}
-		catch (TrainingRuleException e) {
-			throw new IllegalRequestException(e.getMessage());
+		long maxFileSize = getMediaService().getMaxFileSize();
+		if (file.getSize() > maxFileSize) {
+			throw new IllegalRequestException(Context.getMessageSourceService().getMessage("training.media.file.tooLarge",
+			    new Object[] { maxFileSize }, Context.getLocale()));
 		}
-		return new SimpleObject().add("uuid", uuid).add("filename", file.getOriginalFilename()).add("size", file.getSize())
-		        .add("contentType", file.getContentType());
+		byte[] bytes = file.getBytes();
+		TrainingMedia media = TrainingResources.asBadRequest(
+		    () -> getMediaService().uploadTrainingMedia(bytes, file.getOriginalFilename(), file.getContentType()));
+		return new SimpleObject().add("uuid", media.getUuid()).add("filename", media.getFilename())
+		        .add("size", media.getFileSize()).add("contentType", media.getContentType());
 	}
 	
 	@RequestMapping(value = "/{uuid}", method = RequestMethod.GET)
-	@ResponseBody
-	public SimpleObject getMediaInfo(@PathVariable("uuid") String uuid) {
-		Map<String, Object> mediaInfo = getMediaService().getMediaInfo(uuid);
-		if (mediaInfo == null) {
-			throw new ObjectNotFoundException();
+	public void download(@PathVariable("uuid") String uuid, HttpServletResponse response) throws IOException {
+		TrainingMedia media = getMedia(uuid);
+		try (InputStream content = getMediaService().getTrainingMediaContent(media)) {
+			response.setContentType(media.getContentType());
+			response.setContentLengthLong(media.getFileSize());
+			response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.builder("inline")
+			        .filename(media.getFilename(), StandardCharsets.UTF_8).build().toString());
+			// The browser keeps to the stored type, so a file uploaded as an image is never run as a page.
+			response.setHeader("X-Content-Type-Options", "nosniff");
+			// A type that can hold script, such as SVG or HTML if an administrator allows it, cannot run it.
+			response.setHeader("Content-Security-Policy", "sandbox");
+			IOUtils.copy(content, response.getOutputStream());
 		}
-		SimpleObject result = new SimpleObject();
-		result.putAll(mediaInfo);
-		return result;
 	}
 	
 	@RequestMapping(value = "/{uuid}", method = RequestMethod.DELETE)
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable("uuid") String uuid) {
-		if (getMediaService().getMediaInfo(uuid) == null) {
+		getMediaService().voidTrainingMedia(getMedia(uuid), "Deleted training media");
+	}
+	
+	/**
+	 * @throws ObjectNotFoundException if there is no media with the uuid or it is voided
+	 */
+	private TrainingMedia getMedia(String uuid) {
+		TrainingMedia media = getMediaService().getTrainingMediaByUuid(uuid);
+		if (media == null || media.getVoided()) {
 			throw new ObjectNotFoundException();
 		}
-		getMediaService().deleteMedia(uuid);
+		return media;
 	}
 	
 	private TrainingMediaService getMediaService() {

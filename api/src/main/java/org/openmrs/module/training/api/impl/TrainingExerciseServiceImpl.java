@@ -84,6 +84,26 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	}
 	
 	@Override
+	public Exercise unretireExercise(Exercise exercise) {
+		return dao.saveExercise(exercise);
+	}
+	
+	@Override
+	public void purgeExercise(Exercise exercise) {
+		if (dao.hasExerciseAttempts(exercise)) {
+			throw new TrainingRuleException("training.exercise.purge.inUse");
+		}
+		List<CourseModule> modules = courseDao.getCourseModulesByExercise(exercise);
+		for (CourseModule module : modules) {
+			if (!module.getVoided() || enrollmentDao.isCourseModuleStarted(module)) {
+				throw new TrainingRuleException("training.exercise.purge.inUse");
+			}
+		}
+		modules.forEach(courseDao::deleteCourseModule);
+		dao.deleteExercise(exercise);
+	}
+	
+	@Override
 	@Transactional(readOnly = true)
 	public ExerciseAttempt getExerciseAttemptByUuid(String uuid) {
 		ExerciseAttempt attempt = dao.getExerciseAttemptByUuid(uuid);
@@ -95,9 +115,9 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise) {
+	public List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment) {
 		EnrollmentAccess.requireSelfOrAnalyst(enrollment.getUser());
-		return dao.getExerciseAttempts(enrollment, exercise);
+		return dao.getExerciseAttempts(enrollment, null);
 	}
 	
 	@Override
@@ -111,8 +131,8 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		ExerciseAttempt openAttempt = attempts.stream().filter(a -> a.getStatus() == ExerciseAttemptStatus.IN_PROGRESS)
 		        .findFirst().orElse(null);
 		if (openAttempt != null) {
-			if (System.currentTimeMillis() - openAttempt.getStartedAt().getTime() >= ABANDONED_ATTEMPT_MILLIS) {
-				openAttempt.setStartedAt(new Date());
+			if (System.currentTimeMillis() - openAttempt.getDateStarted().getTime() >= ABANDONED_ATTEMPT_MILLIS) {
+				openAttempt.setDateStarted(new Date());
 				dao.saveExerciseAttempt(openAttempt);
 			}
 			return openAttempt;
@@ -125,7 +145,7 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		attempt.setExercise(exercise);
 		attempt.setEnrollment(enrollment);
 		attempt.setAttemptNumber(dao.getHighestAttemptNumber(enrollment, exercise) + 1);
-		attempt.setStartedAt(new Date());
+		attempt.setDateStarted(new Date());
 		attempt.setStatus(ExerciseAttemptStatus.IN_PROGRESS);
 		ValidateUtil.validate(attempt);
 		return dao.saveExerciseAttempt(attempt);
@@ -151,9 +171,9 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		Exercise exercise = attempt.getExercise();
 		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response);
 		attempt.setCorrect(evaluation.isCorrect());
-		attempt.setCompletedAt(new Date());
+		attempt.setDateCompleted(new Date());
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
-		attempt.setTimeSpentSeconds((attempt.getCompletedAt().getTime() - attempt.getStartedAt().getTime()) / 1000);
+		attempt.setTimeSpentSeconds((attempt.getDateCompleted().getTime() - attempt.getDateStarted().getTime()) / 1000);
 		dao.saveExerciseAttempt(attempt);
 		
 		if (evaluation.isCorrect() || !exercise.getAllowRetry()) {

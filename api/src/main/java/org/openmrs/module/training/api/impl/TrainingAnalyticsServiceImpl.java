@@ -13,10 +13,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -27,6 +27,9 @@ import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseAnalytics;
+import org.openmrs.module.training.model.CourseAnalytics.FeedbackSummary;
+import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -34,6 +37,8 @@ import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ModuleProgress;
+import org.openmrs.module.training.model.UserAnalytics;
+import org.openmrs.module.training.model.UserAnalytics.CourseDetail;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -61,29 +66,21 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	}
 	
 	@Override
-	public Map<String, Object> getCourseAnalytics(Course course) {
+	public CourseAnalytics getCourseAnalytics(Course course) {
 		List<CourseEnrollment> enrollments = enrollmentDao.getCourseEnrollments(null, course);
-		long completed = enrollments.stream().filter(e -> e.getCompletedAt() != null).count();
-		
-		Map<String, Object> analytics = new HashMap<>();
-		analytics.put("totalEnrollments", enrollments.size());
-		analytics.put("inProgressEnrollments", enrollments.size() - completed);
-		analytics.put("completedEnrollments", completed);
-		analytics.put("completionRate", enrollments.isEmpty() ? 0 : completed * 100.0 / enrollments.size());
+		long completed = enrollments.stream().filter(e -> e.getDateCompleted() != null).count();
 		
 		Map<CourseModule, List<ModuleProgress>> progressByModule = enrollmentDao.getModuleProgressInCourse(course).stream()
 		        .collect(Collectors.groupingBy(ModuleProgress::getCourseModule));
 		// An exercise can be in several courses, and its attempts in other courses don't count here.
 		Map<Exercise, List<ExerciseAttempt>> gradedAttemptsByExercise = exerciseDao.getExerciseAttemptsInCourse(course)
 		        .stream().filter(a -> a.getCorrect() != null).collect(Collectors.groupingBy(ExerciseAttempt::getExercise));
-		List<Map<String, Object>> moduleStatistics = new ArrayList<>();
+		List<ModuleStatistics> moduleStatistics = new ArrayList<>();
 		for (CourseModule module : courseDao.getCourseModulesByCourse(course)) {
 			moduleStatistics.add(getModuleStatistics(module, progressByModule.getOrDefault(module, Collections.emptyList()),
 			    gradedAttemptsByExercise.getOrDefault(module.getExercise(), Collections.emptyList())));
 		}
-		analytics.put("moduleStatistics", moduleStatistics);
-		analytics.put("feedbackSummary", getFeedbackSummary(course));
-		return analytics;
+		return new CourseAnalytics(enrollments.size(), completed, moduleStatistics, getFeedbackSummary(course));
 	}
 	
 	/**
@@ -91,33 +88,26 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	 * students who answered it did. The answer statistics are left out of an exercise nobody answered,
 	 * where they have no value.
 	 */
-	private static Map<String, Object> getModuleStatistics(CourseModule module, List<ModuleProgress> progress,
+	private static ModuleStatistics getModuleStatistics(CourseModule module, List<ModuleProgress> progress,
 	        List<ExerciseAttempt> gradedAttempts) {
-		Map<String, Object> statistics = new HashMap<>();
-		statistics.put("moduleUuid", module.getUuid());
-		statistics.put("moduleType", module.getModuleType());
-		statistics.put("required", module.getRequired());
-		statistics.put("studentsStarted", progress.size());
-		statistics.put("studentsCompleted", progress.stream().filter(ModuleProgress::getCompleted).count());
-		if (module.getModuleType() == CourseModuleType.LESSON) {
-			statistics.put("name", module.getLesson().getName());
+		boolean isLesson = module.getModuleType() == CourseModuleType.LESSON;
+		ModuleStatistics statistics = new ModuleStatistics(module.getUuid(), module.getModuleType(), module.getRequired(),
+		        isLesson ? module.getLesson().getName() : module.getExercise().getName(), progress.size(),
+		        progress.stream().filter(ModuleProgress::getCompleted).count());
+		if (isLesson) {
 			return statistics;
 		}
 		
-		Exercise exercise = module.getExercise();
-		statistics.put("name", exercise.getName());
-		statistics.put("exerciseType", exercise.getExerciseType());
+		statistics.setExerciseType(module.getExercise().getExerciseType());
 		// Starting an attempt starts the module first. Leaving out the attempts from before leaves out those made
 		// in an earlier module with the exercise, which was taken out of the course.
-		// Nothing in the database keeps two requests that start a module at once from both recording it.
-		Map<CourseEnrollment, Date> startedAt = progress.stream().collect(Collectors.toMap(ModuleProgress::getEnrollment,
-		    ModuleProgress::getStartedAt, (first, second) -> first.before(second) ? first : second));
-		List<ExerciseAttempt> attempts = gradedAttempts.stream().filter(
-		    a -> startedAt.containsKey(a.getEnrollment()) && !a.getStartedAt().before(startedAt.get(a.getEnrollment())))
-		        .collect(Collectors.toList());
+		Map<CourseEnrollment, Date> dateStarted = progress.stream()
+		        .collect(Collectors.toMap(ModuleProgress::getEnrollment, ModuleProgress::getDateStarted));
+		List<ExerciseAttempt> attempts = gradedAttempts.stream().filter(a -> dateStarted.containsKey(a.getEnrollment())
+		        && !a.getDateStarted().before(dateStarted.get(a.getEnrollment()))).collect(Collectors.toList());
 		Map<CourseEnrollment, List<ExerciseAttempt>> attemptsByStudent = attempts.stream()
 		        .collect(Collectors.groupingBy(ExerciseAttempt::getEnrollment));
-		statistics.put("studentsAnswered", attemptsByStudent.size());
+		statistics.setStudentsAnswered(attemptsByStudent.size());
 		if (attemptsByStudent.isEmpty()) {
 			return statistics;
 		}
@@ -125,12 +115,12 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 		long passedFirstTry = attemptsByStudent.values().stream().filter(studentAttempts -> studentAttempts.stream()
 		        .min(Comparator.comparing(ExerciseAttempt::getAttemptNumber)).map(ExerciseAttempt::getCorrect).orElse(false))
 		        .count();
-		statistics.put("firstTryPassRate", passedFirstTry * 100.0 / attemptsByStudent.size());
-		statistics.put("averageAttempts", attempts.size() / (double) attemptsByStudent.size());
+		statistics.setFirstTryPassRate(passedFirstTry * 100.0 / attemptsByStudent.size());
+		statistics.setAverageAttempts(attempts.size() / (double) attemptsByStudent.size());
 		List<Long> times = attempts.stream().map(ExerciseAttempt::getTimeSpentSeconds).filter(Objects::nonNull).sorted()
 		        .collect(Collectors.toList());
 		if (!times.isEmpty()) {
-			statistics.put("medianTimeSpentMinutes", median(times) / 60);
+			statistics.setMedianTimeSpentMinutes(median(times) / 60);
 		}
 		return statistics;
 	}
@@ -145,49 +135,29 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	}
 	
 	@Override
-	public Map<String, Object> getUserAnalytics(User user) {
+	public UserAnalytics getUserAnalytics(User user) {
 		EnrollmentAccess.requireSelfOrAnalyst(user);
-		List<CourseEnrollment> enrollments = enrollmentDao.getCourseEnrollments(user, null);
-		long completed = enrollments.stream().filter(e -> e.getCompletedAt() != null).count();
-		
-		List<Map<String, Object>> courseDetails = new ArrayList<>();
-		for (CourseEnrollment enrollment : enrollments) {
-			Map<String, Object> detail = new HashMap<>();
-			detail.put("courseUuid", enrollment.getCourse().getUuid());
-			detail.put("courseName", enrollment.getCourse().getName());
-			detail.put("enrolledAt", enrollment.getEnrolledAt());
-			detail.put("completedAt", enrollment.getCompletedAt());
-			detail.put("lastAccessedAt", enrollment.getLastAccessedAt());
-			detail.put("progressPercentage", enrollment.getProgressPercentage());
-			courseDetails.add(detail);
-		}
-		
-		Map<String, Object> analytics = new HashMap<>();
-		analytics.put("totalCoursesEnrolled", enrollments.size());
-		analytics.put("coursesCompleted", completed);
-		analytics.put("coursesInProgress", enrollments.size() - completed);
-		analytics.put("courseDetails", courseDetails);
-		return analytics;
+		return new UserAnalytics(
+		        enrollmentDao.getCourseEnrollments(user, null).stream().map(CourseDetail::new).collect(Collectors.toList()));
 	}
 	
-	private Map<String, Object> getFeedbackSummary(Course course) {
+	private FeedbackSummary getFeedbackSummary(Course course) {
 		List<CourseFeedback> feedbackList = courseDao.getCourseFeedbacksByCourse(course);
-		Map<String, Object> summary = new HashMap<>();
-		summary.put("totalResponses", feedbackList.size());
+		FeedbackSummary summary = new FeedbackSummary(feedbackList.size());
 		if (feedbackList.isEmpty()) {
 			return summary;
 		}
 		
-		summary.put("averageClarityRating",
-		    feedbackList.stream().mapToInt(CourseFeedback::getClarityRating).average().orElse(0));
-		summary.put("averageDifficultyRating",
-		    feedbackList.stream().mapToInt(CourseFeedback::getDifficultyRating).average().orElse(0));
-		summary.put("averageUsefulnessRating",
-		    feedbackList.stream().mapToInt(CourseFeedback::getUsefulnessRating).average().orElse(0));
-		summary.put("averageOverallRating",
-		    feedbackList.stream().mapToInt(CourseFeedback::getOverallRating).average().orElse(0));
-		summary.put("comments", feedbackList.stream().map(CourseFeedback::getComment).filter(StringUtils::isNotBlank)
+		summary.setAverageClarityRating(average(feedbackList, CourseFeedback::getClarityRating));
+		summary.setAverageDifficultyRating(average(feedbackList, CourseFeedback::getDifficultyRating));
+		summary.setAverageUsefulnessRating(average(feedbackList, CourseFeedback::getUsefulnessRating));
+		summary.setAverageOverallRating(average(feedbackList, CourseFeedback::getOverallRating));
+		summary.setComments(feedbackList.stream().map(CourseFeedback::getComment).filter(StringUtils::isNotBlank)
 		        .collect(Collectors.toList()));
 		return summary;
+	}
+	
+	private static double average(List<CourseFeedback> feedbackList, ToIntFunction<CourseFeedback> rating) {
+		return feedbackList.stream().mapToInt(rating).average().orElse(0);
 	}
 }

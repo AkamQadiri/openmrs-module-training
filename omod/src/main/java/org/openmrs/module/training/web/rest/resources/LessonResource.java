@@ -13,6 +13,7 @@ import java.util.Map;
 
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingLessonService;
+import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonDescription;
@@ -32,7 +33,6 @@ import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResou
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
-import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
 import io.swagger.models.Model;
@@ -82,8 +82,16 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 	}
 	
 	@Override
+	protected Lesson undelete(Lesson lesson, RequestContext context) {
+		return getService().unretireLesson(lesson);
+	}
+	
+	@Override
 	public void purge(Lesson lesson, RequestContext context) {
-		throw new ResourceDoesNotSupportOperationException();
+		TrainingResources.asBadRequest(() -> {
+			getService().purgeLesson(lesson);
+			return null;
+		});
 	}
 	
 	@Override
@@ -147,7 +155,7 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 	
 	@PropertyGetter("names")
 	public Map<String, String> getNames(Lesson lesson) {
-		return LocalizedTexts.toMap(lesson.getNames(), LessonName::getLocale, LessonName::getName);
+		return LocalizedTextUtil.toMap(lesson.getNames(), LessonName::getLocale, LessonName::getName);
 	}
 	
 	@PropertySetter("names")
@@ -161,7 +169,7 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 	
 	@PropertyGetter("descriptions")
 	public Map<String, String> getDescriptions(Lesson lesson) {
-		return LocalizedTexts.toMap(lesson.getDescriptions(), LessonDescription::getLocale,
+		return LocalizedTextUtil.toMap(lesson.getDescriptions(), LessonDescription::getLocale,
 		    LessonDescription::getDescription);
 	}
 	

@@ -16,7 +16,6 @@ import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonDescription;
 import org.openmrs.module.training.model.LessonName;
 import org.openmrs.validator.ValidateUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
@@ -27,9 +26,6 @@ import org.springframework.validation.Validator;
  */
 @Handler(supports = { Lesson.class }, order = 50)
 public class LessonValidator implements Validator {
-	
-	@Autowired
-	private TrainingJsonSchemaValidator jsonSchemaValidator;
 	
 	@Override
 	public boolean supports(Class<?> clazz) {
@@ -49,7 +45,7 @@ public class LessonValidator implements Validator {
 		
 		if (StringUtils.isNotBlank(lesson.getContent())) {
 			try {
-				jsonSchemaValidator.validateLessonContent(lesson.getContent());
+				TrainingJsonSchemaValidator.get().validateLessonContent(lesson.getContent());
 			}
 			catch (ValidationException e) {
 				errors.rejectValue("content", "training.lesson.content.invalid", new Object[] { e.getMessage() }, null);

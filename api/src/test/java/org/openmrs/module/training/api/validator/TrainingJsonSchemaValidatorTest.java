@@ -78,6 +78,14 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	}
 	
 	@Test
+	public void validateExerciseContent_shouldRejectAnUnknownConceptDatatype() {
+		assertDoesNotThrow(() -> validator.validateExerciseContent("{\"requirements\":{\"datatype\":\"Numeric\"}}",
+		    ExerciseType.CONCEPT_CREATION));
+		assertThrows(ValidationException.class, () -> validator
+		        .validateExerciseContent("{\"requirements\":{\"datatype\":\"Number\"}}", ExerciseType.CONCEPT_CREATION));
+	}
+	
+	@Test
 	public void validateExerciseValidation_shouldUseTheSchemaForTheExerciseType() {
 		assertDoesNotThrow(
 		    () -> validator.validateExerciseValidation("{\"correctAnswer\":\"b\"}", ExerciseType.MULTIPLE_CHOICE));

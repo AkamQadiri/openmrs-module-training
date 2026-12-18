@@ -52,13 +52,13 @@ public class ModuleProgress extends BaseChangeableOpenmrsData {
 	@Column(name = "completed", nullable = false)
 	private Boolean completed = false;
 	
-	@Column(name = "started_at", nullable = false)
+	@Column(name = "date_started", nullable = false)
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date startedAt;
+	private Date dateStarted;
 	
-	@Column(name = "completed_at")
+	@Column(name = "date_completed")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date completedAt;
+	private Date dateCompleted;
 	
 	@Column(name = "time_spent_seconds")
 	private Long timeSpentSeconds;
@@ -97,20 +97,20 @@ public class ModuleProgress extends BaseChangeableOpenmrsData {
 		this.completed = completed;
 	}
 	
-	public Date getStartedAt() {
-		return startedAt;
+	public Date getDateStarted() {
+		return dateStarted;
 	}
 	
-	public void setStartedAt(Date startedAt) {
-		this.startedAt = startedAt;
+	public void setDateStarted(Date dateStarted) {
+		this.dateStarted = dateStarted;
 	}
 	
-	public Date getCompletedAt() {
-		return completedAt;
+	public Date getDateCompleted() {
+		return dateCompleted;
 	}
 	
-	public void setCompletedAt(Date completedAt) {
-		this.completedAt = completedAt;
+	public void setDateCompleted(Date dateCompleted) {
+		this.dateCompleted = dateCompleted;
 	}
 	
 	public Long getTimeSpentSeconds() {

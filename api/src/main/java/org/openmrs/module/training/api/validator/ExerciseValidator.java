@@ -15,7 +15,6 @@ import org.openmrs.api.ValidationException;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.validator.ValidateUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
@@ -26,9 +25,6 @@ import org.springframework.validation.Validator;
  */
 @Handler(supports = { Exercise.class }, order = 50)
 public class ExerciseValidator implements Validator {
-	
-	@Autowired
-	private TrainingJsonSchemaValidator jsonSchemaValidator;
 	
 	@Override
 	public boolean supports(Class<?> clazz) {
@@ -56,7 +52,7 @@ public class ExerciseValidator implements Validator {
 		
 		if (StringUtils.isNotBlank(exercise.getContent()) && exercise.getExerciseType() != null) {
 			try {
-				jsonSchemaValidator.validateExerciseContent(exercise.getContent(), exercise.getExerciseType());
+				TrainingJsonSchemaValidator.get().validateExerciseContent(exercise.getContent(), exercise.getExerciseType());
 			}
 			catch (ValidationException e) {
 				errors.rejectValue("content", "training.exercise.content.invalid", new Object[] { e.getMessage() }, null);
@@ -66,7 +62,8 @@ public class ExerciseValidator implements Validator {
 		if (exercise.getExerciseType() != null && exercise.getExerciseType().isGradedByValidation()
 		        && StringUtils.isNotBlank(exercise.getValidation())) {
 			try {
-				jsonSchemaValidator.validateExerciseValidation(exercise.getValidation(), exercise.getExerciseType());
+				TrainingJsonSchemaValidator.get().validateExerciseValidation(exercise.getValidation(),
+				    exercise.getExerciseType());
 			}
 			catch (ValidationException e) {
 				errors.rejectValue("validation", "training.exercise.validation.invalid", new Object[] { e.getMessage() },
@@ -75,7 +72,7 @@ public class ExerciseValidator implements Validator {
 		}
 		
 		try {
-			jsonSchemaValidator.validateExerciseFeedback(exercise.getFeedback());
+			TrainingJsonSchemaValidator.get().validateExerciseFeedback(exercise.getFeedback());
 		}
 		catch (ValidationException e) {
 			errors.rejectValue("feedback", "training.exercise.feedback.invalid", new Object[] { e.getMessage() }, null);

@@ -12,6 +12,6 @@
 -->
 <!-- Loaded after TrainingServiceTestDataset.xml. Completes the two required modules before exercise 3 for user 502. -->
 <dataset>
-	<training_module_progress module_progress_id="10" uuid="p0000000-0000-0000-0000-000000000010" course_enrollment_id="5" course_module_id="2" completed="true" started_at="2025-02-01 00:00:00.0" completed_at="2025-02-01 00:10:00.0" creator="1" date_created="2025-02-01 00:00:00.0" voided="false"/>
-	<training_module_progress module_progress_id="11" uuid="p0000000-0000-0000-0000-000000000011" course_enrollment_id="5" course_module_id="1" completed="true" started_at="2025-02-01 00:10:00.0" completed_at="2025-02-01 00:20:00.0" creator="1" date_created="2025-02-01 00:10:00.0" voided="false"/>
+	<training_module_progress module_progress_id="10" uuid="p0000000-0000-0000-0000-000000000010" course_enrollment_id="5" course_module_id="2" completed="true" date_started="2025-02-01 00:00:00.0" date_completed="2025-02-01 00:10:00.0" creator="1" date_created="2025-02-01 00:00:00.0" voided="false"/>
+	<training_module_progress module_progress_id="11" uuid="p0000000-0000-0000-0000-000000000011" course_enrollment_id="5" course_module_id="1" completed="true" date_started="2025-02-01 00:10:00.0" date_completed="2025-02-01 00:20:00.0" creator="1" date_created="2025-02-01 00:10:00.0" voided="false"/>
 </dataset>

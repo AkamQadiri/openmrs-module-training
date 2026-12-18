@@ -14,6 +14,7 @@ import java.util.Map;
 
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseDescription;
 import org.openmrs.module.training.model.CourseModule;
@@ -33,7 +34,6 @@ import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResou
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
-import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
 import io.swagger.models.Model;
@@ -85,8 +85,16 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	}
 	
 	@Override
+	protected Course undelete(Course course, RequestContext context) {
+		return getService().unretireCourse(course);
+	}
+	
+	@Override
 	public void purge(Course course, RequestContext context) {
-		throw new ResourceDoesNotSupportOperationException();
+		TrainingResources.asBadRequest(() -> {
+			getService().purgeCourse(course);
+			return null;
+		});
 	}
 	
 	@Override
@@ -149,7 +157,7 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	
 	@PropertyGetter("names")
 	public Map<String, String> getNames(Course course) {
-		return LocalizedTexts.toMap(course.getNames(), CourseName::getLocale, CourseName::getName);
+		return LocalizedTextUtil.toMap(course.getNames(), CourseName::getLocale, CourseName::getName);
 	}
 	
 	@PropertySetter("names")
@@ -163,7 +171,7 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	
 	@PropertyGetter("descriptions")
 	public Map<String, String> getDescriptions(Course course) {
-		return LocalizedTexts.toMap(course.getDescriptions(), CourseDescription::getLocale,
+		return LocalizedTextUtil.toMap(course.getDescriptions(), CourseDescription::getLocale,
 		    CourseDescription::getDescription);
 	}
 	

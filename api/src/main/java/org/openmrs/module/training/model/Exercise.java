@@ -59,24 +59,27 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Enumerated(EnumType.STRING)
 	private ExerciseType exerciseType;
 	
-	/** JSON that matches the exercise type's {@code schemas/exercise-content-*.schema.json}. */
+	/**
+	 * JSON that matches the exercise type's
+	 * {@code org/openmrs/module/training/schemas/exercise-content-*.schema.json}.
+	 */
 	// Without a length, core's save validation holds the column to 255 characters.
-	@Column(name = "content", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE, nullable = false)
+	@Column(name = "content", length = Integer.MAX_VALUE, nullable = false)
 	private String content;
 	
 	/**
 	 * The correct answer as JSON that matches the exercise type's
-	 * {@code schemas/exercise-validation-*.schema.json}.
+	 * {@code org/openmrs/module/training/schemas/exercise-validation-*.schema.json}.
 	 */
-	@Column(name = "validation", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE)
+	@Column(name = "validation", length = Integer.MAX_VALUE)
 	private String validation;
 	
 	/**
 	 * Messages shown after an attempt, as JSON that matches
-	 * {@code schemas/exercise-feedback.schema.json}: {@code {"correct": {"en": "..."}, "incorrect":
-	 * {"en": "..."}}}, each keyed by language tag.
+	 * {@code org/openmrs/module/training/schemas/exercise-feedback.schema.json}: {@code {"correct":
+	 * {"en": "..."}, "incorrect": {"en": "..."}}}, each keyed by language tag.
 	 */
-	@Column(name = "feedback", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE)
+	@Column(name = "feedback", length = Integer.MAX_VALUE)
 	private String feedback;
 	
 	@Column(name = "allow_retry", nullable = false)

@@ -54,22 +54,23 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	private Integer attemptNumber;
 	
 	/**
-	 * JSON that matches the exercise type's {@code schemas/exercise-attempt-response-*.schema.json}.
+	 * JSON that matches the exercise type's
+	 * {@code org/openmrs/module/training/schemas/exercise-attempt-response-*.schema.json}.
 	 */
 	// Without a length, core's save validation holds the column to 255 characters.
-	@Column(name = "response", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE)
+	@Column(name = "response", length = Integer.MAX_VALUE)
 	private String response;
 	
 	@Column(name = "correct")
 	private Boolean correct;
 	
-	@Column(name = "started_at", nullable = false)
+	@Column(name = "date_started", nullable = false)
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date startedAt;
+	private Date dateStarted;
 	
-	@Column(name = "completed_at")
+	@Column(name = "date_completed")
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date completedAt;
+	private Date dateCompleted;
 	
 	@Column(name = "time_spent_seconds")
 	private Long timeSpentSeconds;
@@ -128,20 +129,20 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 		this.correct = correct;
 	}
 	
-	public Date getStartedAt() {
-		return startedAt;
+	public Date getDateStarted() {
+		return dateStarted;
 	}
 	
-	public void setStartedAt(Date startedAt) {
-		this.startedAt = startedAt;
+	public void setDateStarted(Date dateStarted) {
+		this.dateStarted = dateStarted;
 	}
 	
-	public Date getCompletedAt() {
-		return completedAt;
+	public Date getDateCompleted() {
+		return dateCompleted;
 	}
 	
-	public void setCompletedAt(Date completedAt) {
-		this.completedAt = completedAt;
+	public void setDateCompleted(Date dateCompleted) {
+		this.dateCompleted = dateCompleted;
 	}
 	
 	public Long getTimeSpentSeconds() {

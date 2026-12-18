@@ -23,4 +23,9 @@ public interface TrainingLessonDao {
 	List<Lesson> getAllLessons(boolean includeRetired);
 	
 	Lesson saveLesson(Lesson lesson);
+	
+	/**
+	 * Deletes the lesson with its names and descriptions.
+	 */
+	void deleteLesson(Lesson lesson);
 }

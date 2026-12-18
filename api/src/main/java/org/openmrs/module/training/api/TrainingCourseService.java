@@ -11,6 +11,7 @@ package org.openmrs.module.training.api;
 
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.PURGE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
@@ -75,6 +76,22 @@ public interface TrainingCourseService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	Course retireCourse(Course course, String reason);
+	
+	/**
+	 * Unretires the course, so that students see it again if it is published.
+	 */
+	@Authorized(MANAGE_COURSES)
+	Course unretireCourse(Course course);
+	
+	/**
+	 * Deletes the course from the database, with its names, descriptions and modules. The lessons and
+	 * exercises of the modules stay. A course that anyone enrolled in cannot be purged; retire it
+	 * instead.
+	 * 
+	 * @throws TrainingRuleException if the course has enrollments, voided ones included
+	 */
+	@Authorized(PURGE_COURSES)
+	void purgeCourse(Course course);
 	
 	/**
 	 * Writes the course to a course archive: a ZIP file with the course, its modules, lessons and

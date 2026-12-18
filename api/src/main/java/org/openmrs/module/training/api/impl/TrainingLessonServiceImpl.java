@@ -13,7 +13,11 @@ import java.util.List;
 
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingLessonService;
+import org.openmrs.module.training.api.TrainingRuleException;
+import org.openmrs.module.training.api.dao.TrainingCourseDao;
+import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingLessonDao;
+import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.Lesson;
 import org.openmrs.validator.ValidateUtil;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +30,20 @@ public class TrainingLessonServiceImpl extends BaseOpenmrsService implements Tra
 	
 	private TrainingLessonDao dao;
 	
+	private TrainingCourseDao courseDao;
+	
+	private TrainingEnrollmentDao enrollmentDao;
+	
 	public void setDao(TrainingLessonDao dao) {
 		this.dao = dao;
+	}
+	
+	public void setCourseDao(TrainingCourseDao courseDao) {
+		this.courseDao = courseDao;
+	}
+	
+	public void setEnrollmentDao(TrainingEnrollmentDao enrollmentDao) {
+		this.enrollmentDao = enrollmentDao;
 	}
 	
 	@Override
@@ -51,5 +67,22 @@ public class TrainingLessonServiceImpl extends BaseOpenmrsService implements Tra
 	public Lesson retireLesson(Lesson lesson, String reason) {
 		ValidateUtil.validate(lesson);
 		return dao.saveLesson(lesson);
+	}
+	
+	@Override
+	public Lesson unretireLesson(Lesson lesson) {
+		return dao.saveLesson(lesson);
+	}
+	
+	@Override
+	public void purgeLesson(Lesson lesson) {
+		List<CourseModule> modules = courseDao.getCourseModulesByLesson(lesson);
+		for (CourseModule module : modules) {
+			if (!module.getVoided() || enrollmentDao.isCourseModuleStarted(module)) {
+				throw new TrainingRuleException("training.lesson.purge.inUse");
+			}
+		}
+		modules.forEach(courseDao::deleteCourseModule);
+		dao.deleteLesson(lesson);
 	}
 }

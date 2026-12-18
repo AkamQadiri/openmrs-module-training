@@ -16,6 +16,7 @@ import java.util.Map;
 
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingExerciseService;
+import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Exercise;
@@ -37,7 +38,6 @@ import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResou
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
-import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
 import io.swagger.models.Model;
@@ -90,8 +90,16 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	}
 	
 	@Override
+	protected Exercise undelete(Exercise exercise, RequestContext context) {
+		return getService().unretireExercise(exercise);
+	}
+	
+	@Override
 	public void purge(Exercise exercise, RequestContext context) {
-		throw new ResourceDoesNotSupportOperationException();
+		TrainingResources.asBadRequest(() -> {
+			getService().purgeExercise(exercise);
+			return null;
+		});
 	}
 	
 	@Override
@@ -163,7 +171,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	
 	@PropertyGetter("names")
 	public Map<String, String> getNames(Exercise exercise) {
-		return LocalizedTexts.toMap(exercise.getNames(), ExerciseName::getLocale, ExerciseName::getName);
+		return LocalizedTextUtil.toMap(exercise.getNames(), ExerciseName::getLocale, ExerciseName::getName);
 	}
 	
 	@PropertySetter("names")

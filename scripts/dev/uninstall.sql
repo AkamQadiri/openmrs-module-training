@@ -1,7 +1,9 @@
--- Disable foreign key checks temporarily
+-- Removes the training module's tables and data from a development server, so that the module can be
+-- installed again from scratch. MySQL only; not for production servers.
+
+-- Lets the tables be dropped and the rows deleted regardless of the foreign keys between them.
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Drop all tables created by the module
 DROP TABLE IF EXISTS training_course_feedback;
 DROP TABLE IF EXISTS training_exercise_attempt;
 DROP TABLE IF EXISTS training_course_enrollment;
@@ -15,54 +17,32 @@ DROP TABLE IF EXISTS training_course_module;
 DROP TABLE IF EXISTS training_course_description;
 DROP TABLE IF EXISTS training_course_name;
 DROP TABLE IF EXISTS training_course;
+-- The media files stay in the training/media folder of the application data directory; delete it by hand.
+DROP TABLE IF EXISTS training_media;
 
--- Remove roles created by the module
 DELETE FROM role_privilege WHERE role IN ('Training: Student', 'Training: Instructor', 'Training: Analyst');
 DELETE FROM user_role WHERE role IN ('Training: Student', 'Training: Instructor', 'Training: Analyst');
 DELETE FROM role WHERE role IN ('Training: Student', 'Training: Instructor', 'Training: Analyst');
 DELETE FROM role_role WHERE child_role IN ('Training: Student', 'Training: Instructor', 'Training: Analyst');
 
--- Remove privileges created by the module
 DELETE FROM role_privilege WHERE privilege IN (
     'Get Training Courses',
     'Manage Training Courses',
+    'Purge Training Courses',
     'Take Training Courses',
     'View Training Analytics'
 );
 DELETE FROM privilege WHERE privilege IN (
     'Get Training Courses',
     'Manage Training Courses',
+    'Purge Training Courses',
     'Take Training Courses',
     'View Training Analytics'
 );
 
--- Remove the training media concept (if it exists)
--- First remove any observations using this concept
-DELETE FROM obs WHERE concept_id = (
-    SELECT concept_id FROM concept WHERE uuid = 'f3baadcf-d39c-4446-811f-c4542832db60'
-);
-
--- Remove concept name
-DELETE FROM concept_name WHERE concept_id = (
-    SELECT concept_id FROM concept WHERE uuid = 'f3baadcf-d39c-4446-811f-c4542832db60'
-);
-
--- Remove concept description
-DELETE FROM concept_description WHERE concept_id = (
-    SELECT concept_id FROM concept WHERE uuid = 'f3baadcf-d39c-4446-811f-c4542832db60'
-);
-
--- Remove the concept itself
-DELETE FROM concept_complex WHERE concept_id = (
-    SELECT concept_id FROM concept WHERE uuid = 'f3baadcf-d39c-4446-811f-c4542832db60'
-);
-DELETE FROM concept WHERE uuid = 'f3baadcf-d39c-4446-811f-c4542832db60';
-
--- Remove liquibase changelog entries to allow clean reinstall
+-- Without its changesets in the history, Liquibase creates the tables again when the module is installed.
 DELETE FROM liquibasechangelog WHERE id LIKE 'training-%';
 
--- Remove the module's global properties
 DELETE FROM global_property WHERE property LIKE 'training.%';
 
--- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;

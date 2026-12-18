@@ -12,12 +12,12 @@ package org.openmrs.module.training.api;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
-import java.util.Map;
-
 import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseAnalytics;
+import org.openmrs.module.training.model.UserAnalytics;
 
 /**
  * Computes statistics on enrollments, exercise attempts and feedback.
@@ -29,7 +29,7 @@ public interface TrainingAnalyticsService extends OpenmrsService {
 	 *         how they did on each exercise, and a feedback summary
 	 */
 	@Authorized(VIEW_ANALYTICS)
-	Map<String, Object> getCourseAnalytics(Course course);
+	CourseAnalytics getCourseAnalytics(Course course);
 	
 	/**
 	 * Students can see their own analytics; other users' analytics need the
@@ -41,5 +41,5 @@ public interface TrainingAnalyticsService extends OpenmrsService {
 	 *             cannot view analytics
 	 */
 	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
-	Map<String, Object> getUserAnalytics(User user);
+	UserAnalytics getUserAnalytics(User user);
 }

@@ -11,138 +11,164 @@
 
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:context="http://www.springframework.org/schema/context"
-    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
-                        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
 
-    <context:component-scan base-package="org.openmrs.module.training" />
+	<context:component-scan base-package="org.openmrs.module.training" />
 
-    <!-- Each service is wrapped like core's services, so that serviceInterceptors enforce @Authorized
-         and run the save, void and retire handlers and validators. -->
-    <bean id="training.TrainingAnalyticsService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
-        <property name="transactionManager" ref="transactionManager" />
-        <property name="target">
-            <bean class="org.openmrs.module.training.api.impl.TrainingAnalyticsServiceImpl">
-                <property name="courseDao" ref="trainingCourseDao" />
-                <property name="enrollmentDao" ref="trainingEnrollmentDao" />
-                <property name="exerciseDao" ref="trainingExerciseDao" />
-            </bean>
-        </property>
-        <property name="preInterceptors" ref="serviceInterceptors" />
-        <property name="transactionAttributeSource" ref="transactionAttributeSource" />
-    </bean>
+	<!-- The DAOs are wired by name, as in core, so that Spring needs no scan by type to build the services. A scan
+	     while the session factory is being created builds every service proxy again, which can stall startup. -->
+	<bean id="trainingCourseDao" class="org.openmrs.module.training.api.dao.impl.TrainingCourseDaoImpl">
+		<constructor-arg ref="dbSessionFactory" />
+	</bean>
+	
+	<bean id="trainingEnrollmentDao" class="org.openmrs.module.training.api.dao.impl.TrainingEnrollmentDaoImpl">
+		<constructor-arg ref="dbSessionFactory" />
+	</bean>
+	
+	<bean id="trainingExerciseDao" class="org.openmrs.module.training.api.dao.impl.TrainingExerciseDaoImpl">
+		<constructor-arg ref="dbSessionFactory" />
+	</bean>
+	
+	<bean id="trainingLessonDao" class="org.openmrs.module.training.api.dao.impl.TrainingLessonDaoImpl">
+		<constructor-arg ref="dbSessionFactory" />
+	</bean>
+	
+	<bean id="trainingMediaDao" class="org.openmrs.module.training.api.dao.impl.TrainingMediaDaoImpl">
+		<constructor-arg ref="dbSessionFactory" />
+	</bean>
 
-    <bean parent="serviceContext">
-        <property name="moduleService">
-            <list merge="true">
-                <value>org.openmrs.module.training.api.TrainingAnalyticsService</value>
-                <ref bean="training.TrainingAnalyticsService" />
-            </list>
-        </property>
-    </bean>
+	<!-- Each service is wrapped like core's services, so that serviceInterceptors enforce @Authorized
+	     and run the save, void and retire handlers and validators. -->
+	<bean id="training.TrainingAnalyticsService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager" ref="transactionManager" />
+		<property name="target">
+			<bean class="org.openmrs.module.training.api.impl.TrainingAnalyticsServiceImpl">
+				<property name="courseDao" ref="trainingCourseDao" />
+				<property name="enrollmentDao" ref="trainingEnrollmentDao" />
+				<property name="exerciseDao" ref="trainingExerciseDao" />
+			</bean>
+		</property>
+		<property name="preInterceptors" ref="serviceInterceptors" />
+		<property name="transactionAttributeSource" ref="transactionAttributeSource" />
+	</bean>
 
-    <bean id="training.TrainingCourseService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
-        <property name="transactionManager" ref="transactionManager" />
-        <property name="target">
-            <bean class="org.openmrs.module.training.api.impl.TrainingCourseServiceImpl">
-                <property name="dao" ref="trainingCourseDao" />
-                <property name="enrollmentDao" ref="trainingEnrollmentDao" />
-                <property name="jsonSchemaValidator" ref="trainingJsonSchemaValidator" />
-            </bean>
-        </property>
-        <property name="preInterceptors" ref="serviceInterceptors" />
-        <property name="transactionAttributeSource" ref="transactionAttributeSource" />
-    </bean>
+	<bean parent="serviceContext">
+		<property name="moduleService">
+			<list merge="true">
+				<value>org.openmrs.module.training.api.TrainingAnalyticsService</value>
+				<ref bean="training.TrainingAnalyticsService" />
+			</list>
+		</property>
+	</bean>
 
-    <bean parent="serviceContext">
-        <property name="moduleService">
-            <list merge="true">
-                <value>org.openmrs.module.training.api.TrainingCourseService</value>
-                <ref bean="training.TrainingCourseService" />
-            </list>
-        </property>
-    </bean>
+	<bean id="training.TrainingCourseService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager" ref="transactionManager" />
+		<property name="target">
+			<bean class="org.openmrs.module.training.api.impl.TrainingCourseServiceImpl">
+				<property name="dao" ref="trainingCourseDao" />
+				<property name="enrollmentDao" ref="trainingEnrollmentDao" />
+				<property name="jsonSchemaValidator" ref="trainingJsonSchemaValidator" />
+			</bean>
+		</property>
+		<property name="preInterceptors" ref="serviceInterceptors" />
+		<property name="transactionAttributeSource" ref="transactionAttributeSource" />
+	</bean>
 
-    <bean id="training.TrainingEnrollmentService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
-        <property name="transactionManager" ref="transactionManager" />
-        <property name="target">
-            <bean class="org.openmrs.module.training.api.impl.TrainingEnrollmentServiceImpl">
-                <property name="dao" ref="trainingEnrollmentDao" />
-                <property name="courseDao" ref="trainingCourseDao" />
-                <property name="exerciseDao" ref="trainingExerciseDao" />
-            </bean>
-        </property>
-        <property name="preInterceptors" ref="serviceInterceptors" />
-        <property name="transactionAttributeSource" ref="transactionAttributeSource" />
-    </bean>
+	<bean parent="serviceContext">
+		<property name="moduleService">
+			<list merge="true">
+				<value>org.openmrs.module.training.api.TrainingCourseService</value>
+				<ref bean="training.TrainingCourseService" />
+			</list>
+		</property>
+	</bean>
 
-    <bean parent="serviceContext">
-        <property name="moduleService">
-            <list merge="true">
-                <value>org.openmrs.module.training.api.TrainingEnrollmentService</value>
-                <ref bean="training.TrainingEnrollmentService" />
-            </list>
-        </property>
-    </bean>
+	<bean id="training.TrainingEnrollmentService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager" ref="transactionManager" />
+		<property name="target">
+			<bean class="org.openmrs.module.training.api.impl.TrainingEnrollmentServiceImpl">
+				<property name="dao" ref="trainingEnrollmentDao" />
+				<property name="courseDao" ref="trainingCourseDao" />
+				<property name="exerciseDao" ref="trainingExerciseDao" />
+			</bean>
+		</property>
+		<property name="preInterceptors" ref="serviceInterceptors" />
+		<property name="transactionAttributeSource" ref="transactionAttributeSource" />
+	</bean>
 
-    <bean id="training.TrainingExerciseService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
-        <property name="transactionManager" ref="transactionManager" />
-        <property name="target">
-            <bean class="org.openmrs.module.training.api.impl.TrainingExerciseServiceImpl">
-                <property name="dao" ref="trainingExerciseDao" />
-                <property name="courseDao" ref="trainingCourseDao" />
-                <property name="enrollmentDao" ref="trainingEnrollmentDao" />
-            </bean>
-        </property>
-        <property name="preInterceptors" ref="serviceInterceptors" />
-        <property name="transactionAttributeSource" ref="transactionAttributeSource" />
-    </bean>
+	<bean parent="serviceContext">
+		<property name="moduleService">
+			<list merge="true">
+				<value>org.openmrs.module.training.api.TrainingEnrollmentService</value>
+				<ref bean="training.TrainingEnrollmentService" />
+			</list>
+		</property>
+	</bean>
 
-    <bean parent="serviceContext">
-        <property name="moduleService">
-            <list merge="true">
-                <value>org.openmrs.module.training.api.TrainingExerciseService</value>
-                <ref bean="training.TrainingExerciseService" />
-            </list>
-        </property>
-    </bean>
+	<bean id="training.TrainingExerciseService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager" ref="transactionManager" />
+		<property name="target">
+			<bean class="org.openmrs.module.training.api.impl.TrainingExerciseServiceImpl">
+				<property name="dao" ref="trainingExerciseDao" />
+				<property name="courseDao" ref="trainingCourseDao" />
+				<property name="enrollmentDao" ref="trainingEnrollmentDao" />
+			</bean>
+		</property>
+		<property name="preInterceptors" ref="serviceInterceptors" />
+		<property name="transactionAttributeSource" ref="transactionAttributeSource" />
+	</bean>
 
-    <bean id="training.TrainingLessonService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
-        <property name="transactionManager" ref="transactionManager" />
-        <property name="target">
-            <bean class="org.openmrs.module.training.api.impl.TrainingLessonServiceImpl">
-                <property name="dao" ref="trainingLessonDao" />
-            </bean>
-        </property>
-        <property name="preInterceptors" ref="serviceInterceptors" />
-        <property name="transactionAttributeSource" ref="transactionAttributeSource" />
-    </bean>
+	<bean parent="serviceContext">
+		<property name="moduleService">
+			<list merge="true">
+				<value>org.openmrs.module.training.api.TrainingExerciseService</value>
+				<ref bean="training.TrainingExerciseService" />
+			</list>
+		</property>
+	</bean>
 
-    <bean parent="serviceContext">
-        <property name="moduleService">
-            <list merge="true">
-                <value>org.openmrs.module.training.api.TrainingLessonService</value>
-                <ref bean="training.TrainingLessonService" />
-            </list>
-        </property>
-    </bean>
+	<bean id="training.TrainingLessonService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager" ref="transactionManager" />
+		<property name="target">
+			<bean class="org.openmrs.module.training.api.impl.TrainingLessonServiceImpl">
+				<property name="dao" ref="trainingLessonDao" />
+				<property name="courseDao" ref="trainingCourseDao" />
+				<property name="enrollmentDao" ref="trainingEnrollmentDao" />
+			</bean>
+		</property>
+		<property name="preInterceptors" ref="serviceInterceptors" />
+		<property name="transactionAttributeSource" ref="transactionAttributeSource" />
+	</bean>
 
-    <bean id="training.TrainingMediaService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
-        <property name="transactionManager" ref="transactionManager" />
-        <property name="target">
-            <bean class="org.openmrs.module.training.api.impl.TrainingMediaServiceImpl" />
-        </property>
-        <property name="preInterceptors" ref="serviceInterceptors" />
-        <property name="transactionAttributeSource" ref="transactionAttributeSource" />
-    </bean>
+	<bean parent="serviceContext">
+		<property name="moduleService">
+			<list merge="true">
+				<value>org.openmrs.module.training.api.TrainingLessonService</value>
+				<ref bean="training.TrainingLessonService" />
+			</list>
+		</property>
+	</bean>
 
-    <bean parent="serviceContext">
-        <property name="moduleService">
-            <list merge="true">
-                <value>org.openmrs.module.training.api.TrainingMediaService</value>
-                <ref bean="training.TrainingMediaService" />
-            </list>
-        </property>
-    </bean>
+	<bean id="training.TrainingMediaService" class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager" ref="transactionManager" />
+		<property name="target">
+			<bean class="org.openmrs.module.training.api.impl.TrainingMediaServiceImpl">
+				<property name="dao" ref="trainingMediaDao" />
+			</bean>
+		</property>
+		<property name="preInterceptors" ref="serviceInterceptors" />
+		<property name="transactionAttributeSource" ref="transactionAttributeSource" />
+	</bean>
+
+	<bean parent="serviceContext">
+		<property name="moduleService">
+			<list merge="true">
+				<value>org.openmrs.module.training.api.TrainingMediaService</value>
+				<ref bean="training.TrainingMediaService" />
+			</list>
+		</property>
+	</bean>
 </beans>

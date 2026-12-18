@@ -1,0 +1,256 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.model;
+
+import java.util.List;
+
+/**
+ * Statistics on a course: its enrollments, how the students did in each module, and their feedback.
+ */
+public class CourseAnalytics {
+	
+	private final int totalEnrollments;
+	
+	private final long completedEnrollments;
+	
+	private final List<ModuleStatistics> moduleStatistics;
+	
+	private final FeedbackSummary feedbackSummary;
+	
+	public CourseAnalytics(int totalEnrollments, long completedEnrollments, List<ModuleStatistics> moduleStatistics,
+	    FeedbackSummary feedbackSummary) {
+		this.totalEnrollments = totalEnrollments;
+		this.completedEnrollments = completedEnrollments;
+		this.moduleStatistics = moduleStatistics;
+		this.feedbackSummary = feedbackSummary;
+	}
+	
+	public int getTotalEnrollments() {
+		return totalEnrollments;
+	}
+	
+	public long getCompletedEnrollments() {
+		return completedEnrollments;
+	}
+	
+	public long getInProgressEnrollments() {
+		return totalEnrollments - completedEnrollments;
+	}
+	
+	/**
+	 * @return the percentage of the enrollments that are completed, or 0 if there are none
+	 */
+	public double getCompletionRate() {
+		return totalEnrollments == 0 ? 0 : completedEnrollments * 100.0 / totalEnrollments;
+	}
+	
+	/**
+	 * @return the statistics of the course's modules, in course order
+	 */
+	public List<ModuleStatistics> getModuleStatistics() {
+		return moduleStatistics;
+	}
+	
+	public FeedbackSummary getFeedbackSummary() {
+		return feedbackSummary;
+	}
+	
+	/**
+	 * How many students started and completed a course module and, for an exercise, how the students
+	 * who answered it did. The answer statistics are null for a lesson, and for an exercise nobody
+	 * answered, where they have no value.
+	 */
+	public static class ModuleStatistics {
+		
+		private final String moduleUuid;
+		
+		private final CourseModuleType moduleType;
+		
+		private final boolean required;
+		
+		private final String name;
+		
+		private final int studentsStarted;
+		
+		private final long studentsCompleted;
+		
+		private ExerciseType exerciseType;
+		
+		private Integer studentsAnswered;
+		
+		private Double firstTryPassRate;
+		
+		private Double averageAttempts;
+		
+		private Double medianTimeSpentMinutes;
+		
+		/**
+		 * @param name the name of the module's lesson or exercise
+		 */
+		public ModuleStatistics(String moduleUuid, CourseModuleType moduleType, boolean required, String name,
+		    int studentsStarted, long studentsCompleted) {
+			this.moduleUuid = moduleUuid;
+			this.moduleType = moduleType;
+			this.required = required;
+			this.name = name;
+			this.studentsStarted = studentsStarted;
+			this.studentsCompleted = studentsCompleted;
+		}
+		
+		public String getModuleUuid() {
+			return moduleUuid;
+		}
+		
+		public CourseModuleType getModuleType() {
+			return moduleType;
+		}
+		
+		public boolean isRequired() {
+			return required;
+		}
+		
+		public String getName() {
+			return name;
+		}
+		
+		public int getStudentsStarted() {
+			return studentsStarted;
+		}
+		
+		public long getStudentsCompleted() {
+			return studentsCompleted;
+		}
+		
+		/**
+		 * @return the type of the module's exercise, or null for a lesson
+		 */
+		public ExerciseType getExerciseType() {
+			return exerciseType;
+		}
+		
+		public void setExerciseType(ExerciseType exerciseType) {
+			this.exerciseType = exerciseType;
+		}
+		
+		/**
+		 * @return how many students gave a graded answer, or null for a lesson
+		 */
+		public Integer getStudentsAnswered() {
+			return studentsAnswered;
+		}
+		
+		public void setStudentsAnswered(Integer studentsAnswered) {
+			this.studentsAnswered = studentsAnswered;
+		}
+		
+		/**
+		 * @return the percentage of the students who answered correctly on their first attempt
+		 */
+		public Double getFirstTryPassRate() {
+			return firstTryPassRate;
+		}
+		
+		public void setFirstTryPassRate(Double firstTryPassRate) {
+			this.firstTryPassRate = firstTryPassRate;
+		}
+		
+		/**
+		 * @return the graded attempts per student who answered
+		 */
+		public Double getAverageAttempts() {
+			return averageAttempts;
+		}
+		
+		public void setAverageAttempts(Double averageAttempts) {
+			this.averageAttempts = averageAttempts;
+		}
+		
+		/**
+		 * @return the median time of the graded attempts, or null if none has a time
+		 */
+		public Double getMedianTimeSpentMinutes() {
+			return medianTimeSpentMinutes;
+		}
+		
+		public void setMedianTimeSpentMinutes(Double medianTimeSpentMinutes) {
+			this.medianTimeSpentMinutes = medianTimeSpentMinutes;
+		}
+	}
+	
+	/**
+	 * The average ratings and the comments of the feedback on a course. The averages and comments are
+	 * null when there is no feedback.
+	 */
+	public static class FeedbackSummary {
+		
+		private final int totalResponses;
+		
+		private Double averageClarityRating;
+		
+		private Double averageDifficultyRating;
+		
+		private Double averageUsefulnessRating;
+		
+		private Double averageOverallRating;
+		
+		private List<String> comments;
+		
+		public FeedbackSummary(int totalResponses) {
+			this.totalResponses = totalResponses;
+		}
+		
+		public int getTotalResponses() {
+			return totalResponses;
+		}
+		
+		public Double getAverageClarityRating() {
+			return averageClarityRating;
+		}
+		
+		public void setAverageClarityRating(Double averageClarityRating) {
+			this.averageClarityRating = averageClarityRating;
+		}
+		
+		public Double getAverageDifficultyRating() {
+			return averageDifficultyRating;
+		}
+		
+		public void setAverageDifficultyRating(Double averageDifficultyRating) {
+			this.averageDifficultyRating = averageDifficultyRating;
+		}
+		
+		public Double getAverageUsefulnessRating() {
+			return averageUsefulnessRating;
+		}
+		
+		public void setAverageUsefulnessRating(Double averageUsefulnessRating) {
+			this.averageUsefulnessRating = averageUsefulnessRating;
+		}
+		
+		public Double getAverageOverallRating() {
+			return averageOverallRating;
+		}
+		
+		public void setAverageOverallRating(Double averageOverallRating) {
+			this.averageOverallRating = averageOverallRating;
+		}
+		
+		/**
+		 * @return the comments that are not blank, newest first
+		 */
+		public List<String> getComments() {
+			return comments;
+		}
+		
+		public void setComments(List<String> comments) {
+			this.comments = comments;
+		}
+	}
+}

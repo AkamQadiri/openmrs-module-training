@@ -34,6 +34,11 @@ public interface TrainingEnrollmentDao {
 	CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment);
 	
 	/**
+	 * @return whether anyone enrolled in the course, counting voided enrollments too
+	 */
+	boolean hasCourseEnrollments(Course course);
+	
+	/**
 	 * Locks the enrollment's row until the transaction ends and reloads the enrollment, so that
 	 * requests that change the same enrollment run one after the other. Call it before any other
 	 * database access in the transaction: on MySQL a transaction reads from the snapshot taken at its
@@ -64,4 +69,10 @@ public interface TrainingEnrollmentDao {
 	List<ModuleProgress> getModuleProgressInCourse(Course course);
 	
 	ModuleProgress saveModuleProgress(ModuleProgress moduleProgress);
+	
+	/**
+	 * @return whether any enrollment has progress in the module, voided progress included, or last
+	 *         accessed it
+	 */
+	boolean isCourseModuleStarted(CourseModule courseModule);
 }

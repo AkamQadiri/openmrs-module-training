@@ -12,38 +12,61 @@ package org.openmrs.module.training.api;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.GET_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
 
-import java.util.Map;
+import java.io.IOException;
+import java.io.InputStream;
 
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
+import org.openmrs.module.training.model.TrainingMedia;
 
 /**
- * Stores the media files used in lessons as complex obs on the uploading user.
+ * Stores the media files used in lessons. Each file has a {@link TrainingMedia} record, and the
+ * file itself is kept in the training/media folder of the application data directory, named by the
+ * record's uuid.
  */
 public interface TrainingMediaService extends OpenmrsService {
 	
 	/**
 	 * Checks the file against the allowed MIME types and the size limit in the module's global
-	 * properties, and stores it.
+	 * properties, and stores it. The file name keeps only its last part, without a path, and the
+	 * content type only its type and subtype, in lowercase.
 	 * 
-	 * @return the uuid of the obs that holds the file
-	 * @throws TrainingRuleException if the file type is not allowed or the file is too large
+	 * @param content the file's bytes
+	 * @param filename the name of the uploaded file
+	 * @param contentType the file's MIME type, which may have parameters such as
+	 *            {@code audio/webm;codecs=opus}
+	 * @return the record of the stored file
+	 * @throws TrainingRuleException if the file type is not allowed, the file is too large, or the name
+	 *             is blank or longer than 255 characters
 	 */
 	@Authorized(MANAGE_COURSES)
-	String uploadMedia(byte[] content, String filename, String mimeType);
+	TrainingMedia uploadTrainingMedia(byte[] content, String filename, String contentType);
 	
 	/**
-	 * @return the media's uuid, file name, upload date and uploader, or null if the uuid does not
-	 *         belong to training media
+	 * @return the largest file in bytes that can be uploaded, from the training.media.maxFileSize
+	 *         global property
+	 */
+	@Authorized(MANAGE_COURSES)
+	long getMaxFileSize();
+	
+	/**
+	 * @return the media record with the given uuid, voided or not, or null if there is none
 	 */
 	@Authorized(GET_COURSES)
-	Map<String, Object> getMediaInfo(String obsUuid);
+	TrainingMedia getTrainingMediaByUuid(String uuid);
 	
 	/**
-	 * Voids the obs that holds the media.
+	 * Opens the stored file of the media. The caller closes the stream.
 	 * 
-	 * @throws org.openmrs.api.APIException if the uuid does not belong to training media
+	 * @throws IOException if the file cannot be read, such as when it was removed from the disk
+	 */
+	@Authorized(GET_COURSES)
+	InputStream getTrainingMediaContent(TrainingMedia media) throws IOException;
+	
+	/**
+	 * Voids the media record with the reason. The file stays on the disk, as voided data stays in the
+	 * database, but is no longer served.
 	 */
 	@Authorized(MANAGE_COURSES)
-	void deleteMedia(String obsUuid);
+	TrainingMedia voidTrainingMedia(TrainingMedia media, String reason);
 }

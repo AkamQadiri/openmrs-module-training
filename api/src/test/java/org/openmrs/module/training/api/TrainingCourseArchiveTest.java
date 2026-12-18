@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
@@ -21,9 +20,11 @@ import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +35,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.ValidationException;
@@ -48,8 +50,8 @@ import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonName;
+import org.openmrs.module.training.model.TrainingMedia;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
-import org.openmrs.util.OpenmrsConstants;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -70,16 +72,13 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	public void setUp() {
 		executeDataSet(DAO_DATASET);
 		executeDataSet(SERVICE_DATASET);
-		// Relative to the application data directory: core 2.8 stores complex obs only inside it.
-		Context.getAdministrationService().setGlobalProperty(OpenmrsConstants.GLOBAL_PROPERTY_COMPLEX_OBS_DIR,
-		    "training_test_complex_obs");
 		courseService = Context.getService(TrainingCourseService.class);
 		mediaService = Context.getService(TrainingMediaService.class);
 	}
 	
 	@Test
 	public void exportCourse_shouldWriteTheCourseFirstThenTheMediaItsLessonsShow() throws IOException {
-		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
 		Course course = createCourse(mediaUuid);
 		
 		Map<String, byte[]> entries = export(course);
@@ -89,6 +88,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		JsonNode json = MAPPER.readTree(entries.get("course.json"));
 		assertEquals("Registering patients", json.get("name").get("en").asText());
 		assertEquals("chart.png", json.get("media").get(0).get("filename").asText());
+		assertEquals("image/png", json.get("media").get(0).get("contentType").asText());
 		JsonNode modules = json.get("modules");
 		assertEquals("Why it matters", modules.get(0).get("lesson").get("name").get("en").asText());
 		assertEquals(true, modules.get(1).get("exercise").get("validation").get("correctAnswer").asBoolean());
@@ -97,7 +97,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void importCourse_shouldCreateAnUnpublishedDraftThatShowsItsMediaStoredAgain() throws IOException {
-		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
 		Map<String, byte[]> entries = export(createCourse(mediaUuid));
 		entries.put("course.json", withNewUuids(entries.get("course.json")));
 		
@@ -113,7 +113,21 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		String newMediaUuid = MAPPER.readTree(modules.get(0).getLesson().getContent()).get(0).get("properties").get("uuid")
 		        .asText();
 		assertNotEquals(mediaUuid, newMediaUuid);
-		assertNotNull(mediaService.getMediaInfo(newMediaUuid));
+		try (InputStream content = mediaService.getTrainingMediaContent(mediaService.getTrainingMediaByUuid(newMediaUuid))) {
+			assertArrayEquals(IMAGE, IOUtils.toByteArray(content));
+		}
+	}
+	
+	@Test
+	public void exportCourse_shouldLeaveOutTheFileOfVoidedMedia() throws IOException {
+		TrainingMedia media = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png");
+		Course course = createCourse(media.getUuid());
+		mediaService.voidTrainingMedia(media, "Replaced");
+		
+		Map<String, byte[]> entries = export(course);
+		
+		assertEquals(Collections.singletonList("course.json"), new ArrayList<>(entries.keySet()));
+		assertEquals(0, MAPPER.readTree(entries.get("course.json")).get("media").size());
 	}
 	
 	@Test
@@ -125,7 +139,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void importCourse_shouldRejectAnArchiveWithoutAMediaFileThatALessonShows() throws IOException {
-		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
 		Map<String, byte[]> entries = export(createCourse(mediaUuid));
 		entries.put("course.json", withNewUuids(entries.get("course.json")));
 		entries.remove("media/" + mediaUuid);
@@ -210,7 +224,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void importCourse_shouldRejectAMediaFilenameThatHoldsAPath() throws IOException {
-		String mediaUuid = mediaService.uploadMedia(IMAGE, "chart.png", "image/png");
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
 		Map<String, byte[]> entries = export(createCourse(mediaUuid));
 		String courseJson = new String(withNewUuids(entries.get("course.json")), StandardCharsets.UTF_8);
 		entries.put("course.json",
@@ -218,6 +232,51 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		byte[] archive = zip(entries);
 		
 		assertThrows(ValidationException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+	}
+	
+	@Test
+	public void importCourse_shouldAcceptAMediaFilenameWithCharactersThatPathsCannotHold() throws IOException {
+		TrainingMedia media = mediaService.uploadTrainingMedia(IMAGE, "Step 2: register?.png", "image/png");
+		
+		assertEquals("Step 2: register?.png", roundTrip(media).getFilename());
+	}
+	
+	@Test
+	public void importCourse_shouldKeepTheContentTypeTheMediaWasUploadedWith() throws IOException {
+		TrainingMedia image = mediaService.uploadTrainingMedia(IMAGE, "blob", "image/png");
+		TrainingMedia audio = mediaService.uploadTrainingMedia(IMAGE, "note.webm", "audio/webm");
+		
+		assertEquals("image/png", roundTrip(image).getContentType());
+		assertEquals("audio/webm", roundTrip(audio).getContentType());
+	}
+	
+	@Test
+	public void importCourse_shouldTakeTheContentTypeFromTheExtensionWhenTheArchiveHasNone() throws IOException {
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
+		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		ObjectNode course = (ObjectNode) MAPPER.readTree(withNewUuids(entries.get("course.json")));
+		((ObjectNode) course.get("media").get(0)).remove("contentType");
+		entries.put("course.json", MAPPER.writeValueAsBytes(course));
+		
+		assertEquals("image/png", importMedia(entries).getContentType());
+	}
+	
+	/**
+	 * Exports a course that shows the media and imports it as if on another server.
+	 * 
+	 * @return the media the imported course shows
+	 */
+	private TrainingMedia roundTrip(TrainingMedia media) throws IOException {
+		Map<String, byte[]> entries = export(createCourse(media.getUuid()));
+		entries.put("course.json", withNewUuids(entries.get("course.json")));
+		return importMedia(entries);
+	}
+	
+	private TrainingMedia importMedia(Map<String, byte[]> entries) throws IOException {
+		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)));
+		Lesson lesson = courseService.getCourseModulesByCourse(imported).get(0).getLesson();
+		String uuid = MAPPER.readTree(lesson.getContent()).get(0).get("properties").get("uuid").asText();
+		return mediaService.getTrainingMediaByUuid(uuid);
 	}
 	
 	/**

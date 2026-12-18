@@ -70,9 +70,6 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	
 	@Override
 	public ExerciseAttempt save(ExerciseAttempt attempt) {
-		if (attempt.getId() != null) {
-			throw new ResourceDoesNotSupportOperationException();
-		}
 		// REST turns an unknown uuid into null.
 		if (attempt.getExercise() == null) {
 			throw new IllegalRequestException(
@@ -122,7 +119,7 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	
 	@Override
 	public PageableResult doGetAll(CourseEnrollment parent, RequestContext context) {
-		return new NeedsPaging<>(getService().getExerciseAttempts(TrainingResources.requireParent(parent), null), context);
+		return new NeedsPaging<>(getService().getExerciseAttempts(TrainingResources.requireParent(parent)), context);
 	}
 	
 	@Override
@@ -155,8 +152,8 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		description.addProperty("exercise", exerciseRep);
 		description.addProperty("attemptNumber");
 		description.addProperty("status");
-		description.addProperty("startedAt");
-		description.addProperty("completedAt");
+		description.addProperty("dateStarted");
+		description.addProperty("dateCompleted");
 		description.addProperty("timeSpentSeconds");
 		description.addProperty("correct");
 		description.addProperty("feedback");
@@ -230,8 +227,8 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 			model.property("exercise",
 			    new RefProperty(rep instanceof FullRepresentation ? "#/definitions/TrainingExerciseGet"
 			            : "#/definitions/TrainingExerciseGetRef"))
-			        .property("attemptNumber", new IntegerProperty()).property("startedAt", new DateProperty())
-			        .property("completedAt", new DateProperty()).property("timeSpentSeconds", new LongProperty())
+			        .property("attemptNumber", new IntegerProperty()).property("dateStarted", new DateProperty())
+			        .property("dateCompleted", new DateProperty()).property("timeSpentSeconds", new LongProperty())
 			        .property("correct", new BooleanProperty()).property("feedback", new StringProperty())
 			        .property("allowRetry", new BooleanProperty());
 		}

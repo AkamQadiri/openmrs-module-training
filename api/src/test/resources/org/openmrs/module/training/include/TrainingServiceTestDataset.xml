@@ -27,8 +27,5 @@
 	<training_exercise exercise_id="1" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{}" validation="{&quot;correctAnswer&quot;:false}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
 	<training_exercise exercise_id="3" uuid="e0000000-0000-0000-0000-000000000003" exercise_type="TRUE_FALSE" content="{}" validation="{&quot;correctAnswer&quot;:true}" allow_retry="false" creator="1" date_created="2025-01-03 00:00:00.0" retired="false"/>
 	<training_course_module course_module_id="4" uuid="m0000000-0000-0000-0000-000000000004" course_id="1" lesson_id="[NULL]" exercise_id="3" module_type="EXERCISE" sort_weight="3" required="true" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
-	<training_course_enrollment course_enrollment_id="5" uuid="n0000000-0000-0000-0000-000000000005" user_id="502" course_id="1" enrolled_at="2025-02-05 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-05 00:00:00.0" voided="false"/>
-	<concept concept_id="5100" retired="false" datatype_id="13" class_id="11" is_set="false" creator="1" date_created="2025-01-01 00:00:00.0" uuid="f3baadcf-d39c-4446-811f-c4542832db60"/>
-	<concept_complex concept_id="5100" handler="BinaryDataHandler"/>
-	<concept_name concept_id="5100" name="Training Media" locale="en" locale_preferred="true" concept_name_type="FULLY_SPECIFIED" creator="1" date_created="2025-01-01 00:00:00.0" concept_name_id="5100" voided="false" uuid="1872ddde-ec93-4e7f-8ff0-cbc691951f33"/>
+	<training_course_enrollment course_enrollment_id="5" uuid="n0000000-0000-0000-0000-000000000005" user_id="502" course_id="1" date_enrolled="2025-02-05 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-05 00:00:00.0" voided="false"/>
 </dataset>

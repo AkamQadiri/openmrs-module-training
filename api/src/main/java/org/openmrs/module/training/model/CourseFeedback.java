@@ -57,7 +57,7 @@ public class CourseFeedback extends BaseChangeableOpenmrsData {
 	@Column(name = "overall_rating", nullable = false)
 	private Integer overallRating;
 	
-	@Column(name = "comment", columnDefinition = "TEXT", length = MAX_COMMENT_LENGTH)
+	@Column(name = "comment", length = MAX_COMMENT_LENGTH)
 	private String comment;
 	
 	@Override

@@ -86,8 +86,8 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		CourseEnrollment enrollment = new CourseEnrollment();
 		enrollment.setUser(user);
 		enrollment.setCourse(course);
-		enrollment.setEnrolledAt(new Date());
-		enrollment.setLastAccessedAt(enrollment.getEnrolledAt());
+		enrollment.setDateEnrolled(new Date());
+		enrollment.setDateLastAccessed(enrollment.getDateEnrolled());
 		return dao.saveCourseEnrollment(enrollment);
 	}
 	
@@ -203,8 +203,9 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		}
 		if (!progress.getCompleted()) {
 			progress.setCompleted(true);
-			progress.setCompletedAt(new Date());
-			progress.setTimeSpentSeconds((progress.getCompletedAt().getTime() - progress.getStartedAt().getTime()) / 1000);
+			progress.setDateCompleted(new Date());
+			progress.setTimeSpentSeconds(
+			    (progress.getDateCompleted().getTime() - progress.getDateStarted().getTime()) / 1000);
 			dao.saveModuleProgress(progress);
 		}
 		return progress;
@@ -223,9 +224,9 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		
 		enrollment
 		        .setProgressPercentage(countedModules.isEmpty() ? 0 : (int) (completedCount * 100 / countedModules.size()));
-		enrollment.setLastAccessedAt(new Date());
-		if (!countedModules.isEmpty() && completedCount == countedModules.size() && enrollment.getCompletedAt() == null) {
-			enrollment.setCompletedAt(new Date());
+		enrollment.setDateLastAccessed(new Date());
+		if (!countedModules.isEmpty() && completedCount == countedModules.size() && enrollment.getDateCompleted() == null) {
+			enrollment.setDateCompleted(new Date());
 		}
 		dao.saveCourseEnrollment(enrollment);
 	}
@@ -234,7 +235,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		ModuleProgress progress = new ModuleProgress();
 		progress.setEnrollment(enrollment);
 		progress.setCourseModule(courseModule);
-		progress.setStartedAt(new Date());
+		progress.setDateStarted(new Date());
 		return progress;
 	}
 	

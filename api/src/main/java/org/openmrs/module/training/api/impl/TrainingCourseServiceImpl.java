@@ -62,10 +62,7 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	@Transactional(readOnly = true)
 	public List<Course> getAllCourses(boolean includeRetired) {
-		if (!seesEveryCourse()) {
-			return dao.searchCourses(null, false, true);
-		}
-		return dao.getAllCourses(includeRetired);
+		return searchCourses(null, includeRetired, false);
 	}
 	
 	@Override
@@ -96,6 +93,19 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	public Course retireCourse(Course course, String reason) {
 		ValidateUtil.validate(course);
 		return dao.saveCourse(course);
+	}
+	
+	@Override
+	public Course unretireCourse(Course course) {
+		return dao.saveCourse(course);
+	}
+	
+	@Override
+	public void purgeCourse(Course course) {
+		if (enrollmentDao.hasCourseEnrollments(course)) {
+			throw new TrainingRuleException("training.course.purge.hasEnrollments");
+		}
+		dao.deleteCourse(course);
 	}
 	
 	@Override
@@ -162,7 +172,7 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 		EnrollmentAccess.requireOwner(enrollment);
 		enrollmentDao.lockCourseEnrollment(enrollment);
 		
-		if (enrollment.getCompletedAt() == null) {
+		if (enrollment.getDateCompleted() == null) {
 			throw new TrainingRuleException("training.course.mustCompleteBeforeFeedback");
 		}
 		CourseFeedback existing = dao.getCourseFeedbackByEnrollment(enrollment);

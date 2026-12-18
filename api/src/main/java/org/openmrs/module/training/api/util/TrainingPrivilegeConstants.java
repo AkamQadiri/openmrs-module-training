@@ -17,8 +17,14 @@ public final class TrainingPrivilegeConstants {
 	/** Read courses, lessons, exercises and their structure. */
 	public static final String GET_COURSES = "Get Training Courses";
 	
-	/** Create, edit, publish and retire courses, lessons and exercises, and upload media. */
+	/** Create, edit, publish, retire and unretire courses, lessons and exercises, and upload media. */
 	public static final String MANAGE_COURSES = "Manage Training Courses";
+	
+	/**
+	 * Delete courses, lessons and exercises from the database. The module's roles do not have it;
+	 * administrators have every privilege.
+	 */
+	public static final String PURGE_COURSES = "Purge Training Courses";
 	
 	/** Enroll in courses, work through them, submit exercise attempts and give feedback. */
 	public static final String TAKE_COURSES = "Take Training Courses";

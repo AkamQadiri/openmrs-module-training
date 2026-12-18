@@ -15,17 +15,17 @@ import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingLessonDao;
 import org.openmrs.module.training.model.Lesson;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
 
 /**
  * Hibernate implementation of {@link TrainingLessonDao}.
  */
-@Repository("trainingLessonDao")
 public class TrainingLessonDaoImpl implements TrainingLessonDao {
 	
-	@Autowired
-	private DbSessionFactory sessionFactory;
+	private final DbSessionFactory sessionFactory;
+	
+	public TrainingLessonDaoImpl(DbSessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
 	
 	private DbSession getSession() {
 		return sessionFactory.getCurrentSession();
@@ -47,5 +47,10 @@ public class TrainingLessonDaoImpl implements TrainingLessonDao {
 	public Lesson saveLesson(Lesson lesson) {
 		getSession().saveOrUpdate(lesson);
 		return lesson;
+	}
+	
+	@Override
+	public void deleteLesson(Lesson lesson) {
+		getSession().delete(lesson);
 	}
 }

@@ -58,9 +58,6 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 	
 	@Override
 	public ModuleProgress save(ModuleProgress progress) {
-		if (progress.getId() != null) {
-			throw new ResourceDoesNotSupportOperationException();
-		}
 		// REST turns an unknown uuid into null.
 		if (progress.getCourseModule() == null) {
 			throw new IllegalRequestException(
@@ -108,12 +105,12 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 			description.addProperty("completed");
 			description.addSelfLink();
 		} else if (rep instanceof DefaultRepresentation) {
-			addProgressProperties(description);
+			addProgressProperties(description, Representation.REF);
 			description.addSelfLink();
 			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
 		} else if (rep instanceof FullRepresentation) {
-			addProgressProperties(description);
-			description.addProperty("enrollment", Representation.REF);
+			addProgressProperties(description, Representation.DEFAULT);
+			description.addProperty("enrollment", Representation.DEFAULT);
 			description.addProperty("auditInfo");
 			description.addSelfLink();
 		} else {
@@ -122,13 +119,13 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 		return description;
 	}
 	
-	private static void addProgressProperties(DelegatingResourceDescription description) {
+	private static void addProgressProperties(DelegatingResourceDescription description, Representation moduleRep) {
 		description.addProperty("uuid");
 		description.addProperty("display");
-		description.addProperty("courseModule", Representation.REF);
+		description.addProperty("courseModule", moduleRep);
 		description.addProperty("completed");
-		description.addProperty("startedAt");
-		description.addProperty("completedAt");
+		description.addProperty("dateStarted");
+		description.addProperty("dateCompleted");
 		description.addProperty("timeSpentSeconds");
 	}
 	
@@ -162,9 +159,14 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 		model.property("uuid", new StringProperty()).property("display", new StringProperty()).property("completed",
 		    new BooleanProperty());
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
-			model.property("courseModule", new RefProperty("#/definitions/TrainingCourseModuleGetRef"))
-			        .property("startedAt", new DateProperty()).property("completedAt", new DateProperty())
+			model.property("courseModule",
+			    new RefProperty(rep instanceof FullRepresentation ? "#/definitions/TrainingCourseModuleGet"
+			            : "#/definitions/TrainingCourseModuleGetRef"))
+			        .property("dateStarted", new DateProperty()).property("dateCompleted", new DateProperty())
 			        .property("timeSpentSeconds", new LongProperty());
+		}
+		if (rep instanceof FullRepresentation) {
+			model.property("enrollment", new RefProperty("#/definitions/TrainingEnrollmentGet"));
 		}
 		return model;
 	}

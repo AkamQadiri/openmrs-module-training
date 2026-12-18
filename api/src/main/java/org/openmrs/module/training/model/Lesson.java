@@ -57,9 +57,9 @@ public class Lesson extends BaseOpenmrsObject implements Auditable, Retireable {
 	@BatchSize(size = 50)
 	private Set<LessonDescription> descriptions = new HashSet<>();
 	
-	/** JSON that matches {@code schemas/lesson-content.schema.json}. */
+	/** JSON that matches {@code org/openmrs/module/training/schemas/lesson-content.schema.json}. */
 	// Without a length, core's save validation holds the column to 255 characters.
-	@Column(name = "content", columnDefinition = "LONGTEXT", length = Integer.MAX_VALUE, nullable = false)
+	@Column(name = "content", length = Integer.MAX_VALUE, nullable = false)
 	private String content;
 	
 	@Column(name = "estimated_minutes")

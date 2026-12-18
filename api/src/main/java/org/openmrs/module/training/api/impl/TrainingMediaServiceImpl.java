@@ -9,23 +9,26 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
+import java.util.Locale;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.openmrs.Obs;
 import org.openmrs.api.APIException;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingMediaService;
 import org.openmrs.module.training.api.TrainingRuleException;
+import org.openmrs.module.training.api.dao.TrainingMediaDao;
 import org.openmrs.module.training.api.util.TrainingMediaConstants;
-import org.openmrs.obs.ComplexData;
+import org.openmrs.module.training.model.TrainingMedia;
+import org.openmrs.util.OpenmrsUtil;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -36,68 +39,80 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Transactional
 public class TrainingMediaServiceImpl extends BaseOpenmrsService implements TrainingMediaService {
 	
-	private static final Pattern UNSAFE_FILENAME_CHARACTERS = Pattern.compile("[|:*?\"<>\\p{Cntrl}]");
+	private static final int MAX_FILENAME_LENGTH = 255;
+	
+	private TrainingMediaDao dao;
+	
+	public void setDao(TrainingMediaDao dao) {
+		this.dao = dao;
+	}
 	
 	@Override
-	public String uploadMedia(byte[] content, String filename, String mimeType) {
-		if (!getAllowedMimeTypes().contains(mimeType)) {
-			throw new TrainingRuleException("training.media.invalidFileType", mimeType);
+	public TrainingMedia uploadTrainingMedia(byte[] content, String filename, String contentType) {
+		String type = StringUtils.substringBefore(StringUtils.defaultString(contentType), ";").trim()
+		        .toLowerCase(Locale.ROOT);
+		if (!getAllowedMimeTypes().contains(type)) {
+			throw new TrainingRuleException("training.media.invalidFileType", contentType);
 		}
 		long maxFileSize = getMaxFileSize();
 		if (content.length > maxFileSize) {
 			throw new TrainingRuleException("training.media.file.tooLarge", maxFileSize);
 		}
-		
-		// The handler builds the stored file's path from the name, so the name keeps no path, and characters that some
-		// file systems refuse become underscores. macOS and Linux allow them, so browsers send them in ordinary names.
-		String name = FilenameUtils
-		        .getName(UNSAFE_FILENAME_CHARACTERS.matcher(StringUtils.defaultString(filename)).replaceAll("_"));
-		if (StringUtils.isBlank(name)) {
+		// Checked before getName, which throws on a NUL character.
+		if (StringUtils.defaultString(filename).chars().anyMatch(Character::isISOControl)) {
+			throw new TrainingRuleException("training.media.invalidFilename", filename);
+		}
+		String name = FilenameUtils.getName(StringUtils.defaultString(filename)).trim();
+		if (name.isEmpty() || name.length() > MAX_FILENAME_LENGTH) {
 			throw new TrainingRuleException("training.media.invalidFilename", filename);
 		}
 		
-		Obs obs = new Obs();
-		obs.setConcept(Context.getConceptService().getConceptByUuid(TrainingMediaConstants.CONCEPT_UUID));
-		obs.setPerson(Context.getAuthenticatedUser().getPerson());
-		obs.setObsDatetime(new Date());
-		obs.setComplexData(new ComplexData(name, content));
-		// The handler stores the file under a generated name, so the obs comment keeps the original one.
-		obs.setComment(name);
-		Context.getObsService().saveObs(obs, null);
-		deleteFileOnRollback(obs);
-		return obs.getUuid();
+		TrainingMedia media = new TrainingMedia();
+		media.setFilename(name);
+		media.setContentType(type);
+		media.setFileSize((long) content.length);
+		dao.saveTrainingMedia(media);
+		
+		Path file = getMediaFile(media);
+		deleteFileOnRollback(file);
+		try {
+			Files.write(file, content, StandardOpenOption.CREATE_NEW);
+		}
+		catch (IOException e) {
+			throw new APIException("training.media.storeFailed", new Object[] { media.getUuid() }, e);
+		}
+		return media;
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
-	public Map<String, Object> getMediaInfo(String obsUuid) {
-		Obs obs = Context.getObsService().getObsByUuid(obsUuid);
-		if (!isTrainingMedia(obs)) {
-			return null;
-		}
-		
-		Map<String, Object> info = new HashMap<>();
-		info.put("uuid", obs.getUuid());
-		info.put("filename", obs.getComment());
-		info.put("uploadDate", obs.getObsDatetime());
-		info.put("uploadedBy", obs.getCreator().getUsername());
-		return info;
+	public long getMaxFileSize() {
+		String value = Context.getAdministrationService().getGlobalProperty(TrainingMediaConstants.GP_MAX_FILE_SIZE);
+		return StringUtils.isBlank(value) ? TrainingMediaConstants.DEFAULT_MAX_FILE_SIZE : Long.parseLong(value.trim());
 	}
 	
 	@Override
-	public void deleteMedia(String obsUuid) {
-		Obs obs = Context.getObsService().getObsByUuid(obsUuid);
-		if (!isTrainingMedia(obs)) {
-			throw new APIException("training.media.notFound", new Object[] { obsUuid });
-		}
-		Context.getObsService().voidObs(obs, "Deleted training media");
+	@Transactional(readOnly = true)
+	public TrainingMedia getTrainingMediaByUuid(String uuid) {
+		return dao.getTrainingMediaByUuid(uuid);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public InputStream getTrainingMediaContent(TrainingMedia media) throws IOException {
+		return Files.newInputStream(getMediaFile(media));
+	}
+	
+	@Override
+	public TrainingMedia voidTrainingMedia(TrainingMedia media, String reason) {
+		return dao.saveTrainingMedia(media);
 	}
 	
 	/**
-	 * The handler writes the file as soon as the obs is saved, and a rollback removes only the obs, so
-	 * for instance a course import that fails would leave the files of the media it stored.
+	 * A rollback removes only the record, so for instance a course import that fails would otherwise
+	 * leave the files of the media it stored.
 	 */
-	private static void deleteFileOnRollback(Obs obs) {
+	private static void deleteFileOnRollback(Path file) {
 		if (!TransactionSynchronizationManager.isSynchronizationActive()) {
 			return;
 		}
@@ -106,25 +121,34 @@ public class TrainingMediaServiceImpl extends BaseOpenmrsService implements Trai
 			@Override
 			public void afterCompletion(int status) {
 				if (status == STATUS_ROLLED_BACK) {
-					Context.getObsService().getHandler(obs).purgeComplexData(obs);
+					try {
+						Files.deleteIfExists(file);
+					}
+					catch (IOException e) {
+						throw new APIException("training.media.deleteFailed", new Object[] { file }, e);
+					}
 				}
 			}
 		});
 	}
 	
-	static boolean isTrainingMedia(Obs obs) {
-		return obs != null && !obs.getVoided() && obs.isComplex()
-		        && TrainingMediaConstants.CONCEPT_UUID.equals(obs.getConcept().getUuid());
+	/**
+	 * The file is named by the media's uuid, never by the uploaded file's name.
+	 */
+	private static Path getMediaFile(TrainingMedia media) {
+		Path folder = OpenmrsUtil.getDirectoryInApplicationDataDirectory(TrainingMediaConstants.MEDIA_FOLDER).toPath()
+		        .toAbsolutePath().normalize();
+		Path file = folder.resolve(media.getUuid()).normalize();
+		// Core gives new records a random uuid, but a uuid set otherwise could hold a path.
+		if (!folder.equals(file.getParent())) {
+			throw new APIException("training.media.invalidUuid", new Object[] { media.getUuid() });
+		}
+		return file;
 	}
 	
 	private static List<String> getAllowedMimeTypes() {
 		String value = Context.getAdministrationService().getGlobalProperty(TrainingMediaConstants.GP_ALLOWED_MIME_TYPES,
 		    TrainingMediaConstants.DEFAULT_ALLOWED_MIME_TYPES);
-		return Arrays.asList(StringUtils.split(value.replace(" ", ""), ','));
-	}
-	
-	static long getMaxFileSize() {
-		String value = Context.getAdministrationService().getGlobalProperty(TrainingMediaConstants.GP_MAX_FILE_SIZE);
-		return StringUtils.isBlank(value) ? TrainingMediaConstants.DEFAULT_MAX_FILE_SIZE : Long.parseLong(value.trim());
+		return Arrays.asList(StringUtils.split(value.toLowerCase(Locale.ROOT), ", \t\r\n"));
 	}
 }
