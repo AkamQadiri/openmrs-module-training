@@ -118,6 +118,8 @@ Each media file has a row in the `training_media` table, and the file itself is 
 
 OpenMRS core refuses a multipart request larger than its `maxUploadSize`, 75000000 bytes (75 MB) in core's `openmrs-servlet.xml`, before the module sees it. A `training.media.maxFileSize` above that has no effect, and a course archive larger than that cannot be imported.
 
+A proxy in front of OpenMRS can have a lower limit. The gateway of the O3 3.8.0 reference application runs nginx without `client_max_body_size`, so it refuses any upload larger than nginx's default of 1 MB with a 413, which rules out most photos and videos. Raise it in the gateway's nginx configuration, for example to `client_max_body_size 75000000;` to match core.
+
 ## Course Archives
 
 A manager can export a course from its page and import one from the course catalog. The archive is a ZIP file with the course, its modules, lessons and exercises in `course.json`, followed by each media file the lessons show as `media/<uuid>`. A `course.json` on its own can be imported too, for a course without media files. An imported course is an unpublished draft. It keeps the uuids from the archive, so importing the same course twice is refused; its media files are stored again under new uuids. `api/src/main/resources/org/openmrs/module/training/schemas/course-archive.schema.json` defines the format of `course.json`. A lesson or exercise that two courses share can therefore come to another server with only one of them; the other course's archive is refused until it gets its own copy with new uuids.
