@@ -525,14 +525,14 @@
 				<constraints nullable="false" />
 			</column>
 			<column name="last_accessed_module_id" type="int" />
-			<column name="enrolled_at" type="datetime">
+			<column name="date_enrolled" type="datetime">
 				<constraints nullable="false" />
 			</column>
-			<column name="completed_at" type="datetime" />
+			<column name="date_completed" type="datetime" />
 			<column name="progress_percentage" type="int" defaultValueNumeric="0">
 				<constraints nullable="false" />
 			</column>
-			<column name="last_accessed_at" type="datetime" />
+			<column name="date_last_accessed" type="datetime" />
 			<column name="creator" type="int">
 				<constraints nullable="false" />
 			</column>
@@ -596,10 +596,10 @@
 			<column name="completed" type="boolean" defaultValueBoolean="false">
 				<constraints nullable="false" />
 			</column>
-			<column name="started_at" type="datetime">
+			<column name="date_started" type="datetime">
 				<constraints nullable="false" />
 			</column>
-			<column name="completed_at" type="datetime" />
+			<column name="date_completed" type="datetime" />
 			<column name="time_spent_seconds" type="bigint" />
 			<column name="creator" type="int">
 				<constraints nullable="false" />
@@ -664,10 +664,10 @@
 			</column>
 			<column name="response" type="LONGTEXT" />
 			<column name="correct" type="boolean" />
-			<column name="started_at" type="datetime">
+			<column name="date_started" type="datetime">
 				<constraints nullable="false" />
 			</column>
-			<column name="completed_at" type="datetime" />
+			<column name="date_completed" type="datetime" />
 			<column name="time_spent_seconds" type="bigint" />
 			<column name="status" type="varchar(20)">
 				<constraints nullable="false" />
@@ -820,75 +820,6 @@
 		<addForeignKeyConstraint constraintName="training_media_voided_by_fk"
 			baseTableName="training_media" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0002" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_course_enrollment" columnName="enrolled_at" />
-		</preConditions>
-		<comment>Renaming training_course_enrollment.enrolled_at to date_enrolled</comment>
-		<renameColumn tableName="training_course_enrollment" oldColumnName="enrolled_at" newColumnName="date_enrolled"
-			columnDataType="datetime" />
-		<addNotNullConstraint tableName="training_course_enrollment" columnName="date_enrolled"
-			columnDataType="datetime" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0003" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_course_enrollment" columnName="completed_at" />
-		</preConditions>
-		<comment>Renaming training_course_enrollment.completed_at to date_completed</comment>
-		<renameColumn tableName="training_course_enrollment" oldColumnName="completed_at" newColumnName="date_completed"
-			columnDataType="datetime" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0004" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_course_enrollment" columnName="last_accessed_at" />
-		</preConditions>
-		<comment>Renaming training_course_enrollment.last_accessed_at to date_last_accessed</comment>
-		<renameColumn tableName="training_course_enrollment" oldColumnName="last_accessed_at" newColumnName="date_last_accessed"
-			columnDataType="datetime" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0005" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_module_progress" columnName="started_at" />
-		</preConditions>
-		<comment>Renaming training_module_progress.started_at to date_started</comment>
-		<renameColumn tableName="training_module_progress" oldColumnName="started_at" newColumnName="date_started"
-			columnDataType="datetime" />
-		<addNotNullConstraint tableName="training_module_progress" columnName="date_started"
-			columnDataType="datetime" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0006" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_module_progress" columnName="completed_at" />
-		</preConditions>
-		<comment>Renaming training_module_progress.completed_at to date_completed</comment>
-		<renameColumn tableName="training_module_progress" oldColumnName="completed_at" newColumnName="date_completed"
-			columnDataType="datetime" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0007" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_exercise_attempt" columnName="started_at" />
-		</preConditions>
-		<comment>Renaming training_exercise_attempt.started_at to date_started</comment>
-		<renameColumn tableName="training_exercise_attempt" oldColumnName="started_at" newColumnName="date_started"
-			columnDataType="datetime" />
-		<addNotNullConstraint tableName="training_exercise_attempt" columnName="date_started"
-			columnDataType="datetime" />
-	</changeSet>
-
-	<changeSet id="training-20261218-0008" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_exercise_attempt" columnName="completed_at" />
-		</preConditions>
-		<comment>Renaming training_exercise_attempt.completed_at to date_completed</comment>
-		<renameColumn tableName="training_exercise_attempt" oldColumnName="completed_at" newColumnName="date_completed"
-			columnDataType="datetime" />
 	</changeSet>
 
 </databaseChangeLog>
