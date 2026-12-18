@@ -26,6 +26,8 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
+import org.hibernate.annotations.BatchSize;
+
 import org.openmrs.Auditable;
 import org.openmrs.BaseOpenmrsObject;
 import org.openmrs.Retireable;
@@ -37,6 +39,7 @@ import org.openmrs.User;
  */
 @Entity
 @Table(name = "training_lesson")
+@BatchSize(size = 50)
 public class Lesson extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	private static final long serialVersionUID = 1L;
@@ -47,9 +50,11 @@ public class Lesson extends BaseOpenmrsObject implements Auditable, Retireable {
 	private Integer id;
 	
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "lesson")
+	@BatchSize(size = 50)
 	private Set<LessonName> names = new HashSet<>();
 	
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "lesson")
+	@BatchSize(size = 50)
 	private Set<LessonDescription> descriptions = new HashSet<>();
 	
 	/** JSON that matches {@code schemas/lesson-content.schema.json}. */
