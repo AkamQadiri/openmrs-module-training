@@ -26,16 +26,6 @@
         "estimatedMinutes": 2,
         "content": [
           {
-            "type": "heading",
-            "content": {
-              "en": "OpenMRS Overview & Architecture",
-              "fr": "Aperçu et architecture d'OpenMRS"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
-          {
             "type": "paragraph",
             "content": {
               "en": "OpenMRS (Open Medical Record System) is a collaborative open-source project designed to develop software that supports healthcare delivery in resource-constrained environments around the world. It began in 2004 as a partnership between the Regenstrief Institute and Partners In Health to address the lack of medical record systems in developing countries.",
@@ -277,16 +267,6 @@
         "estimatedMinutes": 2,
         "content": [
           {
-            "type": "heading",
-            "content": {
-              "en": "Using OpenMRS",
-              "fr": "Utilisation d'OpenMRS"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
-          {
             "type": "paragraph",
             "content": {
               "en": "OpenMRS provides a web-based interface that healthcare workers use to manage patient care. Understanding basic navigation and the clinical workflow will help you work efficiently with the system.",
@@ -423,16 +403,6 @@
         },
         "estimatedMinutes": 2,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Key Components Overview",
-              "fr": "Aperçu des composants clés"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {

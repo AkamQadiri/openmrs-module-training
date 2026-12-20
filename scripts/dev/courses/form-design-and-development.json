@@ -26,16 +26,6 @@
         "estimatedMinutes": 3,
         "content": [
           {
-            "type": "heading",
-            "content": {
-              "en": "Form Basics & Structure",
-              "fr": "Bases et structure des formulaires"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
-          {
             "type": "paragraph",
             "content": {
               "en": "Forms are structured data entry interfaces that allow healthcare workers to capture patient information consistently and efficiently. In OpenMRS, forms are the primary tool for recording clinical data during patient encounters. Understanding how forms are structured and their connection to the Concept Dictionary is essential for building effective data collection tools.",
@@ -347,16 +337,6 @@
         "estimatedMinutes": 2,
         "content": [
           {
-            "type": "heading",
-            "content": {
-              "en": "Linking Questions to Concepts",
-              "fr": "Lier des questions aux concepts"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
-          {
             "type": "paragraph",
             "content": {
               "en": "The process of linking form questions to concepts is what transforms a simple form into a standardized data collection tool. This connection determines what type of data the question accepts, how it is validated, and how it appears in reports. Understanding this linking process is essential for creating effective forms.",
@@ -480,16 +460,6 @@
         },
         "estimatedMinutes": 5,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Building & Publishing Forms",
-              "fr": "Construire et publier des formulaires"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {

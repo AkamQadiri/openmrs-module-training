@@ -26,16 +26,6 @@
         "estimatedMinutes": 3,
         "content": [
           {
-            "type": "heading",
-            "content": {
-              "en": "Getting Started with Concepts",
-              "fr": "Débuter avec les concepts"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
-          {
             "type": "paragraph",
             "content": {
               "en": "The Concept Dictionary is central to OpenMRS. It serves as the central repository for all medical and administrative terminology used throughout the system. Clinical data captured in OpenMRS - from vital signs to diagnoses - is described by concepts. Understanding how to create and manage concepts is essential for building effective forms and ensuring data quality.",
@@ -369,16 +359,6 @@
         "estimatedMinutes": 2,
         "content": [
           {
-            "type": "heading",
-            "content": {
-              "en": "Numeric Concepts",
-              "fr": "Concepts numériques"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
-          {
             "type": "paragraph",
             "content": {
               "en": "Numeric concepts are used for measurements and quantitative data like vital signs, lab results, and physical measurements. They require special configuration to ensure data quality and provide meaningful validation.",
@@ -536,16 +516,6 @@
         },
         "estimatedMinutes": 3,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Coded Concepts & Concept Sets",
-              "fr": "Concepts codés et ensembles de concepts"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
@@ -863,16 +833,6 @@
         },
         "estimatedMinutes": 3,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Mappings & Standards",
-              "fr": "Correspondances et normes"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
