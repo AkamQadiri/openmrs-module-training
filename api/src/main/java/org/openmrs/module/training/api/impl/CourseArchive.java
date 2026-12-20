@@ -107,7 +107,11 @@ final class CourseArchive {
 		MEDIA_TYPES.put("webm", "video/webm");
 		MEDIA_TYPES.put("pdf", "application/pdf");
 		MEDIA_TYPES.put("mp3", "audio/mpeg");
+		MEDIA_TYPES.put("m4a", "audio/mp4");
+		MEDIA_TYPES.put("ogg", "audio/ogg");
 	}
+	
+	private static final List<String> MEDIA_BLOCK_TYPES = Arrays.asList("image", "video", "audio", "file");
 	
 	private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 	
@@ -238,10 +242,17 @@ final class CourseArchive {
 		long maxTotalSize = maxFileSize * MAX_MEDIA_SIZE_IN_FILES;
 		long totalSize = 0;
 		while ((entry = nextEntry(zip)) != null) {
-			String uuid = StringUtils.removeStart(entry.getName(), MEDIA_FOLDER);
-			JsonNode media = mediaNodes.get(uuid);
-			if (media == null || newMediaUuids.containsKey(uuid)) {
+			// Zip tools add the media folder itself when an archive is put together by hand.
+			if (entry.isDirectory()) {
 				continue;
+			}
+			String name = entry.getName();
+			String uuid = name.startsWith(MEDIA_FOLDER) ? name.substring(MEDIA_FOLDER.length()) : null;
+			JsonNode media = mediaNodes.get(uuid);
+			// Anything else would be read for nothing, and could hide a mistake in the archive.
+			if (media == null || newMediaUuids.containsKey(uuid)) {
+				throw invalid("the entry " + StringUtils.abbreviate(name, 100) + " is not a media file of " + COURSE_ENTRY
+				        + " or is there twice");
 			}
 			byte[] data = readAtMost(zip, maxFileSize,
 			    () -> new TrainingRuleException("training.media.file.tooLarge", maxFileSize));
@@ -263,16 +274,24 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * Reads the next entry's header. A malformed entry name is a broken archive, like any other read
-	 * error.
+	 * Reads the next entry's header, skipping the files that macOS adds when it compresses a folder. A
+	 * malformed entry name is a broken archive, like any other read error.
 	 */
 	private static ZipEntry nextEntry(ZipInputStream zip) throws IOException {
 		try {
-			return zip.getNextEntry();
+			ZipEntry entry;
+			do {
+				entry = zip.getNextEntry();
+			} while (entry != null && isAddedByMacOS(entry.getName()));
+			return entry;
 		}
 		catch (IllegalArgumentException e) {
 			throw new IOException("an entry name is malformed", e);
 		}
+	}
+	
+	private static boolean isAddedByMacOS(String name) {
+		return name.startsWith("__MACOSX/") || name.equals(".DS_Store") || name.endsWith("/.DS_Store");
 	}
 	
 	private static boolean startsWithZipSignature(BufferedInputStream in) throws IOException {
@@ -444,14 +463,14 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * @return the properties of the image and video blocks that show a stored media file
+	 * @return the properties of the blocks that show a stored media file
 	 */
 	private static List<ObjectNode> mediaProperties(JsonNode content) {
 		List<ObjectNode> properties = new ArrayList<>();
 		for (JsonNode block : content) {
 			String type = block.path("type").asText();
 			JsonNode blockProperties = block.path("properties");
-			if (("image".equals(type) || "video".equals(type)) && blockProperties.hasNonNull("uuid")) {
+			if (MEDIA_BLOCK_TYPES.contains(type) && blockProperties.hasNonNull("uuid")) {
 				properties.add((ObjectNode) blockProperties);
 			}
 		}

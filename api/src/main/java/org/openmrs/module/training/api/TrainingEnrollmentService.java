@@ -39,21 +39,37 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	CourseEnrollment getCourseEnrollmentByUuid(String uuid);
 	
 	/**
+	 * Finds enrollments a page at a time.
+	 * 
 	 * @param user the enrolled user, or null for all users
 	 * @param course the course, or null for all courses
-	 * @return the enrollments that are not voided, newest first
+	 * @param query words that must each be in the student's username or in a given, middle or family
+	 *            name of the student, ignoring case; blank for all students
+	 * @param startIndex the index of the first enrollment to return, or null for the first
+	 * @param limit the most enrollments to return, or null for all
+	 * @return the matching enrollments that are not voided, newest first
 	 * @throws org.openmrs.api.APIAuthenticationException if the user is not the caller, including null
 	 *             for all users, and the caller cannot view analytics
 	 */
 	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
-	List<CourseEnrollment> getCourseEnrollments(User user, Course course);
+	List<CourseEnrollment> getCourseEnrollments(User user, Course course, String query, Integer startIndex, Integer limit);
+	
+	/**
+	 * @return the number of enrollments that
+	 *         {@link #getCourseEnrollments(User, Course, String, Integer, Integer)} finds without a
+	 *         start index and a limit
+	 * @throws org.openmrs.api.APIAuthenticationException if the user is not the caller, including null
+	 *             for all users, and the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	long getCountOfCourseEnrollments(User user, Course course, String query);
 	
 	/**
 	 * Enrolls the authenticated user in the course.
 	 * 
 	 * @return the new enrollment, or the existing one if the user is already enrolled
-	 * @throws TrainingRuleException if the user is not enrolled yet and the course is not published or
-	 *             is retired
+	 * @throws TrainingRuleException if the course is null, or the user is not enrolled yet and the
+	 *             course is not published or is retired
 	 */
 	@Authorized(TAKE_COURSES)
 	CourseEnrollment enrollInCourse(Course course);

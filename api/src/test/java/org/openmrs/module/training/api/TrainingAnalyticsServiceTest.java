@@ -24,16 +24,22 @@ import org.openmrs.api.context.Context;
 import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.UserAnalytics;
 import org.openmrs.module.training.model.UserAnalytics.CourseDetail;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest {
 	
 	private static final String COURSE_1 = "c0000000-0000-0000-0000-000000000001";
 	
 	private static final String COURSE_2 = "c0000000-0000-0000-0000-000000000002";
+	
+	@Autowired
+	private TrainingExerciseDao exerciseDao;
 	
 	@BeforeEach
 	public void setUp() {
@@ -58,6 +64,27 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		assertEquals(2, statistics.getStudentsAnswered());
 		assertEquals(50.0, statistics.getFirstTryPassRate());
 		assertEquals(1.5, statistics.getAverageAttempts());
+	}
+	
+	@Test
+	public void getCourseAnalytics_shouldNotCountTheAnswersAStudentGaveAfterPassing() {
+		// Answers after a student's first correct one don't count, so user 1 has two and user 501 has one.
+		grade("a0000000-0000-0000-0000-000000000002", true, null);
+		grade("a0000000-0000-0000-0000-000000000003", true, null);
+		ExerciseAttempt passed = Context.getService(TrainingExerciseService.class)
+		        .getExerciseAttemptByUuid("a0000000-0000-0000-0000-000000000003");
+		for (int attemptNumber = 2; attemptNumber <= 4; attemptNumber++) {
+			ExerciseAttempt practice = new ExerciseAttempt();
+			practice.setExercise(passed.getExercise());
+			practice.setEnrollment(passed.getEnrollment());
+			practice.setAttemptNumber(attemptNumber);
+			practice.setStatus(ExerciseAttemptStatus.COMPLETED);
+			practice.setDateStarted(passed.getDateStarted());
+			practice.setCorrect(attemptNumber % 2 == 0);
+			exerciseDao.saveExerciseAttempt(practice);
+		}
+		
+		assertEquals(1.5, exerciseStatistics(COURSE_1).getAverageAttempts());
 	}
 	
 	@Test

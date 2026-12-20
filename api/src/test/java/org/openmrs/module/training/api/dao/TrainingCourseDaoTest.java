@@ -69,6 +69,11 @@ public class TrainingCourseDaoTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void searchCourses_shouldIgnoreSpacesAroundTheQuery() {
+		assertEquals(ids(2), ids(dao.searchCourses(" dictionary ", false, false)));
+	}
+	
+	@Test
 	public void searchCourses_shouldMatchDescriptions() {
 		assertEquals(ids(1), ids(dao.searchCourses("basics", false, false)));
 	}
@@ -77,6 +82,12 @@ public class TrainingCourseDaoTest extends BaseModuleContextSensitiveTest {
 	public void searchCourses_shouldReturnEachCourseOnceWhenNameAndDescriptionBothMatch() {
 		// "introduction" is in the name of course 1 and the description of course 2
 		assertEquals(ids(2, 1), ids(dao.searchCourses("introduction", false, false)));
+	}
+	
+	@Test
+	public void searchCourses_shouldMatchWildcardCharactersLiterally() {
+		assertEquals(ids(), ids(dao.searchCourses("_", true, false)));
+		assertEquals(ids(), ids(dao.searchCourses("%", true, false)));
 	}
 	
 	@Test

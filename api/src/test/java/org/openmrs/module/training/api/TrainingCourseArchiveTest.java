@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
@@ -275,6 +276,60 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		entries.put("course.json", MAPPER.writeValueAsBytes(course));
 		
 		assertEquals("image/png", importMedia(entries).getContentType());
+	}
+	
+	@Test
+	public void exportCourse_shouldWriteTheMediaOfAudioAndFileBlocks() throws IOException {
+		String audioUuid = mediaService.uploadTrainingMedia(IMAGE, "note.mp3", "audio/mpeg").getUuid();
+		String pdfUuid = mediaService.uploadTrainingMedia(IMAGE, "guide.pdf", "application/pdf").getUuid();
+		Course course = createCourse(null);
+		Lesson lesson = courseService.getCourseModulesByCourse(course).get(0).getLesson();
+		lesson.setContent("[{\"type\":\"audio\",\"properties\":{\"uuid\":\"" + audioUuid + "\"}},"
+		        + "{\"type\":\"file\",\"properties\":{\"uuid\":\"" + pdfUuid + "\",\"title\":{\"en\":\"Guide\"}}}]");
+		Context.getService(TrainingLessonService.class).saveLesson(lesson);
+		
+		assertEquals(Arrays.asList("course.json", "media/" + audioUuid, "media/" + pdfUuid),
+		    new ArrayList<>(export(course).keySet()));
+	}
+	
+	@Test
+	public void importCourse_shouldRejectAnEntryThatIsNotAMediaFileOfTheCourseOrAFolder() throws IOException {
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
+		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		entries.put("course.json", withNewUuids(entries.get("course.json")));
+		
+		Map<String, byte[]> withNotes = new LinkedHashMap<>(entries);
+		withNotes.put("notes.txt", IMAGE);
+		byte[] archiveWithNotes = zip(withNotes);
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(archiveWithNotes)));
+		
+		Map<String, byte[]> withUnlistedMedia = new LinkedHashMap<>(entries);
+		withUnlistedMedia.put("media/" + UUID.randomUUID(), IMAGE);
+		byte[] archiveWithUnlistedMedia = zip(withUnlistedMedia);
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(archiveWithUnlistedMedia)));
+		
+		Map<String, byte[]> withFolder = new LinkedHashMap<>();
+		withFolder.put("course.json", entries.get("course.json"));
+		withFolder.put("media/", new byte[0]);
+		withFolder.put("media/" + mediaUuid, entries.get("media/" + mediaUuid));
+		assertNotNull(courseService.importCourse(new ByteArrayInputStream(zip(withFolder))));
+	}
+	
+	@Test
+	public void importCourse_shouldSkipTheFilesThatMacOSAddsToAnArchive() throws IOException {
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
+		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		Map<String, byte[]> withMacOSFiles = new LinkedHashMap<>();
+		withMacOSFiles.put(".DS_Store", IMAGE);
+		withMacOSFiles.put("course.json", withNewUuids(entries.get("course.json")));
+		withMacOSFiles.put("__MACOSX/._course.json", IMAGE);
+		withMacOSFiles.put("media/.DS_Store", IMAGE);
+		withMacOSFiles.put("media/" + mediaUuid, entries.get("media/" + mediaUuid));
+		withMacOSFiles.put("__MACOSX/media/._" + mediaUuid, IMAGE);
+		
+		assertNotNull(importMedia(withMacOSFiles));
 	}
 	
 	/**

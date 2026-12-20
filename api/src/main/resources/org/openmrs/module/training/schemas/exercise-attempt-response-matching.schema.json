@@ -4,12 +4,13 @@
   "title": "Matching Response",
   "type": "object",
   "patternProperties": {
-    "^[1-9][0-9]*$": {
+    "^[1-9][0-9]{0,3}$": {
       "type": "string",
       "pattern": "^[a-z]$",
       "description": "Matched option for item with given ID"
     }
   },
   "additionalProperties": false,
-  "minProperties": 1
+  "minProperties": 1,
+  "maxProperties": 200
 }

@@ -28,7 +28,7 @@ public final class TrainingMediaConstants {
 	 * from the server.
 	 */
 	public static final String DEFAULT_ALLOWED_MIME_TYPES = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,"
-	        + "application/pdf,audio/mpeg,audio/webm";
+	        + "application/pdf,audio/mpeg,audio/webm,audio/mp4,audio/ogg";
 	
 	private TrainingMediaConstants() {
 	}

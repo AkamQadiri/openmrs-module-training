@@ -9,7 +9,7 @@
     "en": "A streamlined introduction to OpenMRS covering its mission, core architecture, user interface, and key components. Learn the essentials of how OpenMRS supports healthcare delivery worldwide.",
     "fr": "Une introduction simplifiée à OpenMRS couvrant sa mission, son architecture de base, son interface utilisateur et ses composants clés. Apprenez l'essentiel de la manière dont OpenMRS soutient la prestation de soins de santé dans le monde entier."
   },
-  "estimatedMinutes": 5,
+  "estimatedMinutes": 8,
   "modules": [
     {
       "uuid": "4ea829f3-a884-4def-a69e-04304e3e10ac",
@@ -24,7 +24,7 @@
           "en": "Learn about OpenMRS mission, key characteristics, and the core data architecture that powers the system.",
           "fr": "Découvrez la mission d'OpenMRS, ses caractéristiques clés et l'architecture de données principale qui alimente le système."
         },
-        "estimatedMinutes": 1,
+        "estimatedMinutes": 2,
         "content": [
           {
             "type": "heading",
@@ -40,7 +40,7 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS (Open Medical Record System) is a collaborative open-source project designed to develop software that supports healthcare delivery in resource-constrained environments around the world. It began in 2004 as a partnership between the Regenstrief Institute and Partners In Health to address the lack of medical record systems in developing countries.",
-              "fr": "OpenMRS (Open Medical Record System) est un projet collaboratif open-source conçu pour développer des logiciels qui soutiennent la prestation de soins de santé dans des environnements à ressources limitées du monde entier. Il a commencé en 2004 comme un partenariat entre le Regenstrief Institute et Partners In Health pour répondre au manque de systèmes de dossiers médicaux dans les pays en développement."
+              "fr": "OpenMRS (Open Medical Record System) est un projet collaboratif open source conçu pour développer des logiciels qui soutiennent la prestation de soins de santé dans des environnements à ressources limitées du monde entier. Il a commencé en 2004 comme un partenariat entre le Regenstrief Institute et Partners In Health pour répondre au manque de systèmes de dossiers médicaux dans les pays en développement."
             }
           },
           {
@@ -56,8 +56,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS aims to improve health care delivery in resource-constrained environments by coordinating a global community to create and support open-source software. The platform is used in over 100 countries and supports millions of patient records worldwide.",
-              "fr": "OpenMRS vise à améliorer la prestation de soins de santé dans les environnements à ressources limitées en coordonnant une communauté mondiale pour créer et soutenir des logiciels open-source. La plateforme est utilisée dans plus de 100 pays et prend en charge des millions de dossiers de patients dans le monde."
+              "en": "OpenMRS aims to improve health care delivery in resource-constrained environments by coordinating a global community to create and support open-source software. It is used in more than 70 countries, at more than 8,000 health facilities.",
+              "fr": "OpenMRS vise à améliorer la prestation des soins de santé dans les environnements à ressources limitées en coordonnant une communauté mondiale qui crée et maintient des logiciels open source. Il est utilisé dans plus de 70 pays, dans plus de 8 000 établissements de santé."
             }
           },
           {
@@ -65,19 +65,19 @@
             "items": [
               {
                 "en": "Open Source: Free to use, modify, and distribute under the Mozilla Public License",
-                "fr": "Open Source : Gratuit à utiliser, modifier et distribuer sous la licence publique Mozilla"
+                "fr": "Open source : libre d'utilisation, de modification et de distribution sous la licence publique Mozilla"
               },
               {
-                "en": "Community-Driven: Developed and maintained by a global community of volunteers",
-                "fr": "Communautaire : Développé et maintenu par une communauté mondiale de bénévoles"
+                "en": "Community-Driven: Developed and maintained by a global community of contributors",
+                "fr": "Communautaire : développé et maintenu par une communauté mondiale de contributeurs"
               },
               {
                 "en": "Flexible: Highly customizable to meet diverse healthcare needs",
-                "fr": "Flexible : Hautement personnalisable pour répondre à divers besoins de santé"
+                "fr": "Flexible : hautement personnalisable pour répondre à des besoins de santé variés"
               },
               {
                 "en": "Modular: Extensible through a module system",
-                "fr": "Modulaire : Extensible grâce à un système de modules"
+                "fr": "Modulaire : extensible grâce à un système de modules"
               }
             ],
             "properties": {
@@ -97,8 +97,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Understanding OpenMRS architecture is essential for effective use. The system is built around four core data entities that work together to capture and organize patient information:",
-              "fr": "Comprendre l'architecture d'OpenMRS est essentiel pour une utilisation efficace. Le système est construit autour de quatre entités de données principales qui travaillent ensemble pour capturer et organiser les informations des patients :"
+              "en": "Understanding OpenMRS architecture is essential for effective use. The system is built around five core data entities that work together to capture and organize patient information:",
+              "fr": "Comprendre l'architecture d'OpenMRS est essentiel pour bien l'utiliser. Le système repose sur cinq entités de données principales qui fonctionnent ensemble pour recueillir et organiser les informations des patients :"
             }
           },
           {
@@ -106,19 +106,23 @@
             "items": [
               {
                 "en": "Patients: Represent individuals receiving care, containing demographic information and unique identifiers",
-                "fr": "Patients : Représentent les individus recevant des soins, contenant des informations démographiques et des identifiants uniques"
+                "fr": "Patients : représentent les personnes qui reçoivent des soins, avec leurs informations démographiques et leurs identifiants uniques"
               },
               {
-                "en": "Encounters: Record interactions between patients and healthcare providers at specific points in time",
-                "fr": "Rencontres : Enregistrent les interactions entre les patients et les prestataires de soins à des moments précis"
+                "en": "Visits: Record a patient's stay at a facility, such as an outpatient visit or a hospital admission, from start to end",
+                "fr": "Visites : enregistrent le passage d'un patient dans un établissement, comme une visite ambulatoire ou une hospitalisation, du début à la fin"
               },
               {
-                "en": "Observations: Capture individual data points collected during encounters, such as vital signs or lab results",
-                "fr": "Observations : Capturent des points de données individuels collectés pendant les rencontres, tels que les signes vitaux ou les résultats de laboratoire"
+                "en": "Encounters: Record interactions between patients and healthcare providers at specific points in time, within a visit",
+                "fr": "Consultations : enregistrent les interactions entre les patients et les prestataires de soins à des moments précis, au sein d'une visite"
+              },
+              {
+                "en": "Observations: Capture individual data points recorded in encounters, such as vital signs, lab results, and form answers",
+                "fr": "Observations : représentent les données individuelles enregistrées lors des consultations, comme les signes vitaux, les résultats de laboratoire et les réponses aux formulaires"
               },
               {
                 "en": "Concepts: Define the standardized medical terminology used throughout the system (the vocabulary)",
-                "fr": "Concepts : Définissent la terminologie médicale standardisée utilisée dans tout le système (le vocabulaire)"
+                "fr": "Concepts : définissent la terminologie médicale standardisée utilisée dans tout le système (le vocabulaire)"
               }
             ],
             "properties": {
@@ -128,15 +132,15 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "These entities form a hierarchy: A Patient has multiple Encounters, each Encounter contains multiple Observations, and each Observation is defined by a Concept. This structure ensures data consistency and enables reporting.",
-              "fr": "Ces entités forment une hiérarchie : Un Patient a plusieurs Rencontres, chaque Rencontre contient plusieurs Observations, et chaque Observation est définie par un Concept. Cette structure garantit la cohérence des données et permet des rapports."
+              "en": "These entities form a hierarchy: A Patient has Visits, each Visit contains Encounters, each Encounter contains Observations, and each Observation is defined by a Concept. Most clinical data, such as vital signs and form answers, is stored this way; orders, conditions, allergies, and diagnoses have their own records, which also refer to concepts. This structure ensures data consistency and enables reporting.",
+              "fr": "Ces entités forment une hiérarchie : un patient a des visites, chaque visite contient des consultations, chaque consultation contient des observations, et chaque observation est définie par un concept. La plupart des données cliniques, comme les signes vitaux et les réponses aux formulaires, sont stockées ainsi ; les prescriptions, les affections, les allergies et les diagnostics ont leurs propres enregistrements, qui font eux aussi référence à des concepts. Cette structure garantit la cohérence des données et permet les rapports."
             }
           },
           {
             "type": "alert",
             "content": {
-              "en": "Remember: Understanding this data model is crucial. Every piece of clinical data you enter follows this Patient → Encounter → Observation → Concept structure.",
-              "fr": "N'oubliez pas : Comprendre ce modèle de données est crucial. Chaque donnée clinique que vous saisissez suit cette structure Patient → Rencontre → Observation → Concept."
+              "en": "Remember: Understanding this data model is crucial. Most clinical data you enter follows this Patient → Visit → Encounter → Observation structure, with a Concept defining each observation.",
+              "fr": "N'oubliez pas : comprendre ce modèle de données est crucial. La plupart des données cliniques que vous saisissez suivent cette structure Patient → Visite → Consultation → Observation, chaque observation étant définie par un concept."
             },
             "properties": {
               "variant": "info"
@@ -172,7 +176,7 @@
               "id": "2",
               "text": {
                 "en": "Encounter",
-                "fr": "Rencontre"
+                "fr": "Consultation"
               }
             },
             {
@@ -195,7 +199,7 @@
               "id": "a",
               "text": {
                 "en": "An individual data point captured during a visit (e.g., temperature reading)",
-                "fr": "Un point de données individuel capturé lors d'une visite (p. ex., lecture de température)"
+                "fr": "Une donnée individuelle recueillie lors d'une visite (p. ex. un relevé de température)"
               }
             },
             {
@@ -231,12 +235,12 @@
         },
         "feedback": {
           "correct": {
-            "en": "Excellent! You understand the core OpenMRS architecture. This hierarchy (Patient → Encounter → Observation → Concept) is the foundation of all data in OpenMRS. Every clinical data point follows this structure, ensuring consistency and enabling reporting.",
-            "fr": "Excellent ! Vous comprenez l'architecture de base d'OpenMRS. Cette hiérarchie (Patient → Rencontre → Observation → Concept) est la fondation de toutes les données dans OpenMRS. Chaque point de données cliniques suit cette structure, garantissant la cohérence et permettant des rapports."
+            "en": "Excellent! You understand the core OpenMRS architecture. This hierarchy (Patient → Visit → Encounter → Observation, with a Concept defining each observation) is the foundation of most clinical data in OpenMRS, ensuring consistency and enabling reporting.",
+            "fr": "Excellent ! Vous comprenez l'architecture de base d'OpenMRS. Cette hiérarchie (Patient → Visite → Consultation → Observation, chaque observation étant définie par un concept) est le fondement de la plupart des données cliniques dans OpenMRS ; elle garantit leur cohérence et permet les rapports."
           },
           "incorrect": {
-            "en": "Review the Core Data Architecture section. Remember: Patients have Encounters, Encounters contain Observations, and each Observation is defined by a Concept. Think about the relationship: who (Patient), when (Encounter), what was measured (Observation), and how we define it (Concept).",
-            "fr": "Révisez la section Architecture de données principale. Rappel : Les Patients ont des Rencontres, les Rencontres contiennent des Observations, et chaque Observation est définie par un Concept. Pensez à la relation : qui (Patient), quand (Rencontre), ce qui a été mesuré (Observation), et comment nous le définissons (Concept)."
+            "en": "Review the Core Data Architecture section. Remember: Patients have Visits, Visits contain Encounters, Encounters contain Observations, and each Observation is defined by a Concept. Think about the relationship: who (Patient), when (Encounter), what was measured (Observation), and how we define it (Concept).",
+            "fr": "Relisez la section Architecture de données principale. Rappel : les patients ont des visites, les visites contiennent des consultations, les consultations contiennent des observations, et chaque observation est définie par un concept. Pensez à la relation : qui (Patient), quand (Consultation), ce qui a été mesuré (Observation) et comment on le définit (Concept)."
           }
         },
         "allowRetry": true
@@ -255,7 +259,7 @@
           "en": "Learn essential navigation and the standard clinical workflow for managing patient care in OpenMRS.",
           "fr": "Apprenez la navigation essentielle et le flux de travail clinique standard pour gérer les soins aux patients dans OpenMRS."
         },
-        "estimatedMinutes": 1,
+        "estimatedMinutes": 2,
         "content": [
           {
             "type": "heading",
@@ -270,8 +274,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS provides an intuitive web-based interface that healthcare workers use to manage patient care. Understanding basic navigation and the clinical workflow will help you work efficiently with the system.",
-              "fr": "OpenMRS fournit une interface web intuitive que les professionnels de santé utilisent pour gérer les soins aux patients. Comprendre la navigation de base et le flux de travail clinique vous aidera à travailler efficacement avec le système."
+              "en": "OpenMRS provides a web-based interface that healthcare workers use to manage patient care. Understanding basic navigation and the clinical workflow will help you work efficiently with the system.",
+              "fr": "OpenMRS fournit une interface web que les professionnels de santé utilisent pour gérer les soins aux patients. Comprendre la navigation de base et le flux de travail clinique vous aidera à travailler efficacement avec le système."
             }
           },
           {
@@ -288,7 +292,7 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS 3 uses a modern microfrontend architecture with key navigation elements:",
-              "fr": "OpenMRS 3 utilise une architecture microfrontend moderne avec des éléments de navigation clés :"
+              "fr": "OpenMRS 3 utilise une architecture moderne de micro-interfaces (microfrontends), avec quelques éléments de navigation clés :"
             }
           },
           {
@@ -296,15 +300,15 @@
             "items": [
               {
                 "en": "App Menu (top right): Access all system modules including System Administration, Dispensing, and Fast Data Entry",
-                "fr": "Menu d'applications (en haut à droite) : Accédez à tous les modules système, y compris Administration système, Dispensation et Saisie rapide de données"
+                "fr": "Menu des applications (en haut à droite) : accédez à tous les modules du système, dont Administration du système, Dispensation et Saisie rapide de données"
               },
               {
                 "en": "Patient Search: Find existing patients by name, identifier, or demographic information",
-                "fr": "Recherche de patients : Trouvez des patients existants par nom, identifiant ou informations démographiques"
+                "fr": "Recherche de patients : trouvez des patients existants par nom, identifiant ou informations démographiques"
               },
               {
-                "en": "Patient Dashboard: View comprehensive patient information including visits, forms, and clinical summaries",
-                "fr": "Tableau de bord patient : Affichez des informations complètes sur le patient, y compris les visites, les formulaires et les résumés cliniques"
+                "en": "Patient Chart: View a patient's visits, forms, and clinical summaries, and start or end visits",
+                "fr": "Dossier du patient : consultez les visites, les formulaires et les résumés cliniques du patient, et démarrez ou terminez les visites"
               }
             ],
             "properties": {
@@ -325,7 +329,7 @@
             "type": "paragraph",
             "content": {
               "en": "Most clinical work in OpenMRS follows a standard workflow that mirrors real-world healthcare processes:",
-              "fr": "La plupart du travail clinique dans OpenMRS suit un flux de travail standard qui reflète les processus de soins de santé du monde réel :"
+              "fr": "La plupart du travail clinique dans OpenMRS suit un flux de travail standard qui reflète les processus de soins réels :"
             }
           },
           {
@@ -333,19 +337,19 @@
             "items": [
               {
                 "en": "Register Patient: Create a new patient record with demographic information and identifiers",
-                "fr": "Enregistrer le patient : Créez un nouveau dossier patient avec des informations démographiques et des identifiants"
+                "fr": "Enregistrer le patient : créez un nouveau dossier patient avec ses informations démographiques et ses identifiants"
               },
               {
-                "en": "Start Visit/Encounter: Record that the patient has arrived for care at a specific time and location",
-                "fr": "Démarrer la visite/rencontre : Enregistrez que le patient est arrivé pour des soins à un moment et un endroit précis"
+                "en": "Start Visit: Open Actions → Add visit, choose the visit type, and click Start visit. This records that the patient has arrived for care at a specific time and location. Starting a visit doesn't create an encounter.",
+                "fr": "Démarrer une visite : ouvrez Actions → « Ajouter une visite », choisissez le type de visite et cliquez sur « Démarrer la visite ». Cela enregistre l'arrivée du patient pour des soins à un moment et en un lieu précis. Démarrer une visite ne crée pas de consultation."
               },
               {
-                "en": "Capture Clinical Data: Use forms to record vital signs, symptoms, diagnoses, and treatment plans",
-                "fr": "Capturer les données cliniques : Utilisez des formulaires pour enregistrer les signes vitaux, les symptômes, les diagnostics et les plans de traitement"
+                "en": "Capture Clinical Data: Use forms to record vital signs, symptoms, diagnoses, and treatment plans. Each saved form adds an encounter to the visit, and its data counts as soon as it is saved.",
+                "fr": "Saisir les données cliniques : utilisez des formulaires pour enregistrer les signes vitaux, les symptômes, les diagnostics et les plans de traitement. Chaque formulaire enregistré ajoute une consultation à la visite, et ses données comptent dès l'enregistrement."
               },
               {
-                "en": "Complete Visit: Finalize the encounter and make the data available for reporting",
-                "fr": "Terminer la visite : Finalisez la rencontre et rendez les données disponibles pour les rapports"
+                "en": "End Visit: When the patient leaves, open Actions → End active visit and confirm with End Visit. This closes the visit; the data was already saved with each form.",
+                "fr": "Terminer la visite : lorsque le patient part, ouvrez Actions → « Terminer la visite en cours » et confirmez avec « Clôturer la visite ». La visite est alors clôturée ; les données ont déjà été enregistrées avec chaque formulaire."
               }
             ],
             "properties": {
@@ -355,8 +359,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "This workflow creates a clear audit trail of patient care. Each visit generates an encounter record, and all data collected during that visit is linked to both the encounter and the patient, maintaining data integrity throughout the system.",
-              "fr": "Ce flux de travail crée une piste d'audit claire des soins aux patients. Chaque visite génère un enregistrement de rencontre, et toutes les données collectées pendant cette visite sont liées à la fois à la rencontre et au patient, maintenant l'intégrité des données dans tout le système."
+              "en": "This workflow creates a clear audit trail of patient care. Each form saved during a visit creates an encounter, and the data in it is linked to the encounter, the visit, and the patient, maintaining data integrity throughout the system.",
+              "fr": "Ce flux de travail crée une piste d'audit claire des soins aux patients. Chaque formulaire enregistré pendant une visite crée une consultation, et ses données sont liées à la consultation, à la visite et au patient, ce qui préserve l'intégrité des données dans tout le système."
             }
           },
           {
@@ -373,14 +377,14 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS is designed to integrate into clinical settings. The system supports multiple concurrent users, offline capabilities in some implementations, and can be customized to match local healthcare workflows. Different user roles can be configured with appropriate permissions to ensure that staff only access features relevant to their responsibilities.",
-              "fr": "OpenMRS est conçu pour s'intégrer dans les environnements cliniques. Le système prend en charge plusieurs utilisateurs simultanés, des capacités hors ligne dans certaines implémentations et peut être personnalisé pour correspondre aux flux de travail de santé locaux. Différents rôles d'utilisateur peuvent être configurés avec des autorisations appropriées pour garantir que le personnel n'accède qu'aux fonctionnalités pertinentes pour ses responsabilités."
+              "fr": "OpenMRS est conçu pour s'intégrer aux environnements cliniques. Le système prend en charge de nombreux utilisateurs simultanés, fonctionne hors ligne dans certains déploiements et peut être adapté aux flux de travail locaux. Des rôles d'utilisateur peuvent être configurés avec les autorisations appropriées, pour que le personnel n'accède qu'aux fonctionnalités utiles à ses responsabilités."
             }
           },
           {
             "type": "alert",
             "content": {
-              "en": "Tip: OpenMRS 3 is the modern frontend interface, while OpenMRS 2 provides the backend services. When you access System Administration → Legacy Admin, you are accessing OpenMRS 2 functionality for advanced configuration tasks.",
-              "fr": "Conseil : OpenMRS 3 est l'interface frontend moderne, tandis qu'OpenMRS 2 fournit les services backend. Lorsque vous accédez à Administration système → Administration héritée, vous accédez aux fonctionnalités d'OpenMRS 2 pour des tâches de configuration avancées."
+              "en": "Tip: OpenMRS 3 (O3) is the user interface. It runs on the OpenMRS Platform, the backend that stores the data and provides the services. System Administration → Legacy Admin opens the platform's older administration pages, which you use for some advanced configuration tasks.",
+              "fr": "Conseil : OpenMRS 3 (O3) est l'interface utilisateur. Elle fonctionne sur la plateforme OpenMRS, le serveur qui stocke les données et fournit les services. Administration du système → Administration du module Legacy ouvre les anciennes pages d'administration de la plateforme, qui servent à certaines tâches de configuration avancées."
             },
             "properties": {
               "variant": "info"
@@ -400,9 +404,9 @@
         },
         "description": {
           "en": "Understand the three critical components: Concept Dictionary, Forms, and Reports, and how they work together.",
-          "fr": "Comprenez les trois composants critiques : Dictionnaire de concepts, Formulaires et Rapports, et comment ils fonctionnent ensemble."
+          "fr": "Comprenez les trois composants essentiels (dictionnaire de concepts, formulaires et rapports) et la façon dont ils fonctionnent ensemble."
         },
-        "estimatedMinutes": 1,
+        "estimatedMinutes": 2,
         "content": [
           {
             "type": "heading",
@@ -417,8 +421,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS includes three critical components that work together to enable comprehensive patient care management. Understanding these components is essential as you will work with them extensively in your OpenMRS implementation.",
-              "fr": "OpenMRS comprend trois composants critiques qui travaillent ensemble pour permettre une gestion complète des soins aux patients. Comprendre ces composants est essentiel car vous travaillerez avec eux de manière extensive dans votre implémentation OpenMRS."
+              "en": "OpenMRS includes three critical components that work together to support patient care management. Understanding these components is essential as you will work with them extensively in your OpenMRS implementation.",
+              "fr": "OpenMRS comprend trois composants essentiels qui fonctionnent ensemble pour la gestion des soins aux patients. Il est important de les comprendre, car vous les utiliserez de manière approfondie dans votre déploiement OpenMRS."
             }
           },
           {
@@ -434,8 +438,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The Concept Dictionary is the central repository for all medical terminology used in OpenMRS. It contains standardized concepts that represent clinical and administrative data. Every question on a form, every observation recorded, and every diagnosis made references a concept from this dictionary. This standardization ensures consistent data collection across your entire implementation and enables accurate reporting and analysis.",
-              "fr": "Le dictionnaire de concepts est le référentiel central de toute la terminologie médicale utilisée dans OpenMRS. Il contient des concepts standardisés qui représentent des données cliniques et administratives. Chaque question sur un formulaire, chaque observation enregistrée et chaque diagnostic posé fait référence à un concept de ce dictionnaire. Cette standardisation garantit une collecte de données cohérente dans toute votre implémentation et permet des rapports et analyses précis."
+              "en": "The Concept Dictionary is the central repository for all medical terminology used in OpenMRS. It contains standardized concepts that represent clinical and administrative data. Every observation question on a form, every observation recorded, and every coded diagnosis refers to a concept from this dictionary. This standardization ensures consistent data collection across your entire implementation and enables accurate reporting and analysis.",
+              "fr": "Le dictionnaire de concepts est le référentiel central de toute la terminologie médicale utilisée dans OpenMRS. Il contient des concepts standardisés qui représentent des données cliniques et administratives. Chaque question d'observation d'un formulaire, chaque observation enregistrée et chaque diagnostic codé fait référence à un concept de ce dictionnaire. Cette standardisation garantit une collecte de données cohérente dans tout votre déploiement et permet des rapports et analyses précis."
             }
           },
           {
@@ -452,7 +456,7 @@
             "type": "paragraph",
             "content": {
               "en": "Forms are structured interfaces for data collection. They guide healthcare workers through capturing patient information in a consistent way. Each form is built using concepts from the dictionary, which means the data collected is automatically standardized. Forms can be customized to match your workflows, from simple vital signs entry to complex clinical assessments. When a form is submitted, it creates an encounter with observations linked to the patient record.",
-              "fr": "Les formulaires sont des interfaces structurées pour la collecte de données. Ils guident les professionnels de santé à travers la capture d'informations sur les patients de manière cohérente. Chaque formulaire est construit en utilisant des concepts du dictionnaire, ce qui signifie que les données collectées sont automatiquement standardisées. Les formulaires peuvent être personnalisés pour correspondre à vos flux de travail, de la saisie simple des signes vitaux aux évaluations cliniques complexes. Lorsqu'un formulaire est soumis, il crée une rencontre avec des observations liées au dossier du patient."
+              "fr": "Les formulaires sont des interfaces structurées de collecte de données. Ils guident les professionnels de santé pour recueillir les informations des patients de manière cohérente. Chaque formulaire est construit à partir de concepts du dictionnaire, ce qui standardise automatiquement les données recueillies. Les formulaires peuvent être adaptés à vos flux de travail, de la simple saisie des signes vitaux aux évaluations cliniques complexes. Lorsqu'un formulaire est enregistré, il crée une consultation avec des observations liées au dossier du patient."
             }
           },
           {
@@ -476,7 +480,7 @@
             "type": "alert",
             "content": {
               "en": "Important: These three components are interconnected. The Concept Dictionary provides the vocabulary, Forms use that vocabulary to collect data, and Reports analyze that standardized data. Understanding how they work together is key to effective OpenMRS use.",
-              "fr": "Important : Ces trois composants sont interconnectés. Le dictionnaire de concepts fournit le vocabulaire, les Formulaires utilisent ce vocabulaire pour collecter des données, et les Rapports analysent ces données standardisées. Comprendre comment ils fonctionnent ensemble est la clé d'une utilisation efficace d'OpenMRS."
+              "fr": "Important : ces trois composants sont interconnectés. Le dictionnaire de concepts fournit le vocabulaire, les formulaires utilisent ce vocabulaire pour recueillir des données et les rapports analysent ces données standardisées. Comprendre comment ils fonctionnent ensemble est la clé d'une utilisation efficace d'OpenMRS."
             },
             "properties": {
               "variant": "success"
@@ -498,7 +502,7 @@
         "content": {
           "instructions": {
             "en": "Match each OpenMRS component with its primary function. These are the three critical components you learned about in the Key Components lesson.",
-            "fr": "Associez chaque composant OpenMRS à sa fonction principale. Ce sont les trois composants critiques dont vous avez appris dans la leçon Composants clés."
+            "fr": "Associez chaque composant d'OpenMRS à sa fonction principale. Ce sont les trois composants essentiels que vous avez étudiés dans la leçon Aperçu des composants clés."
           },
           "leftItems": [
             {
@@ -561,7 +565,7 @@
           },
           "incorrect": {
             "en": "Review the Key Components Overview lesson. Remember: (1) The Concept Dictionary is the terminology repository that stores all medical terms, (2) Forms are the data collection interfaces that use concepts to standardize what is captured, and (3) Reports analyze the standardized data to provide insights. Think about the flow: terminology → data collection → analysis. Each component has a specific role in this workflow.",
-            "fr": "Révisez la leçon Aperçu des composants clés. Rappel : (1) Le Dictionnaire de concepts est le référentiel de terminologie qui stocke tous les termes médicaux, (2) Les Formulaires sont les interfaces de collecte de données qui utilisent des concepts pour standardiser ce qui est capturé, et (3) Les Rapports analysent les données standardisées pour fournir des informations. Pensez au flux : terminologie → collecte de données → analyse. Chaque composant a un rôle spécifique dans ce flux de travail."
+            "fr": "Relisez la leçon Aperçu des composants clés. Rappel : (1) le dictionnaire de concepts est le référentiel qui contient tous les termes médicaux, (2) les formulaires sont les interfaces de collecte qui utilisent les concepts pour standardiser les données recueillies et (3) les rapports analysent ces données standardisées pour en tirer des informations. Pensez au flux : terminologie → collecte de données → analyse. Chaque composant a un rôle précis dans ce flux de travail."
           }
         },
         "allowRetry": true

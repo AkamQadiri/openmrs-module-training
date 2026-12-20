@@ -32,6 +32,8 @@
             "alert",
             "image",
             "video",
+            "audio",
+            "file",
             "table"
           ]
         },
@@ -198,6 +200,59 @@
                   }
                 },
                 "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "audio" } }
+          },
+          "then": {
+            "required": ["properties"],
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "uuid": {
+                    "type": "string",
+                    "description": "UUID reference to an audio file stored in the OpenMRS system."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "URL to audio file"
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/localizedText",
+                    "description": "Caption displayed below the audio player."
+                  }
+                },
+                "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "file" } }
+          },
+          "then": {
+            "required": ["properties"],
+            "properties": {
+              "properties": {
+                "type": "object",
+                "required": ["uuid"],
+                "properties": {
+                  "uuid": {
+                    "type": "string",
+                    "description": "UUID reference to a file, such as a PDF, stored in the OpenMRS system. Students can open and download it."
+                  },
+                  "title": {
+                    "$ref": "#/definitions/localizedText",
+                    "description": "Title shown for the file. Without it, the file name is shown."
+                  }
+                }
               }
             }
           }

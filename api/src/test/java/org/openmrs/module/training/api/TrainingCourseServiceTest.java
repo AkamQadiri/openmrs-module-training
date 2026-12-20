@@ -13,9 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -48,6 +51,8 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	static final String STUDENT = "3-4";
 	
 	private static final String COURSE = "c0000000-0000-0000-0000-000000000001";
+	
+	private static final String UNPUBLISHED_COURSE = "c0000000-0000-0000-0000-000000000002";
 	
 	private TrainingCourseService service;
 	
@@ -88,6 +93,131 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		finally {
 			Context.removeProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
 		}
+	}
+	
+	@Test
+	public void getCourseByUuid_shouldHideAnUnpublishedCourseFromAStudentWhoIsNotEnrolledInIt() {
+		Context.becomeUser(STUDENT);
+		assertNull(service.getCourseByUuid(UNPUBLISHED_COURSE));
+	}
+	
+	@Test
+	public void getCourseByUuid_shouldGiveAStudentTheUnpublishedCourseTheyAreEnrolledIn() {
+		service.getCourseByUuid(COURSE).setPublished(false);
+		Context.becomeUser(STUDENT);
+		
+		assertEquals(COURSE, service.getCourseByUuid(COURSE).getUuid());
+		assertNotNull(service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002"));
+		assertEquals(Collections.emptyList(), service.getAllCourses(false));
+	}
+	
+	@Test
+	public void getCourseModuleByUuid_shouldHideTheModuleOfAnUnpublishedCourseFromAStudentWhoIsNotEnrolled() {
+		service.getCourseByUuid(COURSE).setPublished(false);
+		Context.becomeUser(STUDENT);
+		Context.getService(TrainingEnrollmentService.class).getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000005")
+		        .setVoided(true);
+		
+		assertNull(service.getCourseByUuid(COURSE));
+		assertNull(service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002"));
+	}
+	
+	@Test
+	public void getCourseByUuid_shouldHideAnUnpublishedCourseThatSomeoneIsEnrolledInFromASignedOutCaller() {
+		service.getCourseByUuid(COURSE).setPublished(false);
+		Context.logout();
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.GET_COURSES);
+		try {
+			assertNull(service.getCourseByUuid(COURSE));
+		}
+		finally {
+			Context.removeProxyPrivilege(TrainingPrivilegeConstants.GET_COURSES);
+		}
+	}
+	
+	@Test
+	public void getCourseByUuid_shouldGiveManagersAndAnalystsAnUnpublishedCourse() {
+		assertNotNull(service.getCourseByUuid(UNPUBLISHED_COURSE));
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		try {
+			assertNotNull(service.getCourseByUuid(UNPUBLISHED_COURSE));
+		}
+		finally {
+			Context.removeProxyPrivilege(VIEW_ANALYTICS);
+		}
+	}
+	
+	@Test
+	public void saveCourse_shouldRefuseToPublishACourseWithoutModules() {
+		Course course = service.getCourseByUuid(UNPUBLISHED_COURSE);
+		course.setPublished(true);
+		assertThrows(TrainingRuleException.class, () -> service.saveCourse(course));
+		
+		Course newCourse = newCourse("Forms", Locale.ENGLISH);
+		newCourse.setPublished(true);
+		assertThrows(TrainingRuleException.class, () -> service.saveCourse(newCourse));
+	}
+	
+	@Test
+	public void saveCourse_shouldRefuseToPublishACourseWhoseModulesAreAllVoided() {
+		Course course = service.getCourseByUuid(COURSE);
+		course.setPublished(false);
+		service.saveCourse(course);
+		for (CourseModule module : service.getCourseModulesByCourse(course)) {
+			service.voidCourseModule(module, "Removed");
+		}
+		
+		course.setPublished(true);
+		assertThrows(TrainingRuleException.class, () -> service.saveCourse(course));
+	}
+	
+	@Test
+	public void voidCourseModule_shouldRefuseToRemoveTheLastModuleOfAPublishedCourse() {
+		Course course = service.getCourseByUuid(COURSE);
+		course.setPublished(true);
+		service.saveCourse(course);
+		List<CourseModule> modules = service.getCourseModulesByCourse(course);
+		for (CourseModule module : modules.subList(0, modules.size() - 1)) {
+			service.voidCourseModule(module, "Removed");
+		}
+		
+		CourseModule last = modules.get(modules.size() - 1);
+		assertThrows(TrainingRuleException.class, () -> service.voidCourseModule(last, "Removed"));
+	}
+	
+	@Test
+	public void saveCourse_shouldKeepTheOtherChangesSavedWithPublishing() {
+		Course course = service.getCourseByUuid(COURSE);
+		course.setPublished(false);
+		service.saveCourse(course);
+		Context.flushSession();
+		
+		course.setEstimatedMinutes(42);
+		course.getNames().iterator().next().setName("Registering patients");
+		course.setPublished(true);
+		service.saveCourse(course);
+		Context.flushSession();
+		Context.clearSession();
+		
+		Course saved = service.getCourseByUuid(COURSE);
+		assertTrue(saved.getPublished());
+		assertEquals(42, saved.getEstimatedMinutes());
+		assertEquals("Registering patients", saved.getNames().iterator().next().getName());
+	}
+	
+	@Test
+	public void saveCourse_shouldPublishACourseWithModules() {
+		Course course = service.getCourseByUuid(COURSE);
+		course.setPublished(true);
+		assertEquals(course, service.saveCourse(course));
+	}
+	
+	@Test
+	public void getAllLessons_shouldRequireTheManagePrivilege() {
+		Context.becomeUser(STUDENT);
+		assertThrows(APIAuthenticationException.class,
+		    () -> Context.getService(TrainingLessonService.class).getAllLessons(false));
 	}
 	
 	private static List<String> uuids(List<Course> courses) {

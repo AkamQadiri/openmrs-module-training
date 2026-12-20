@@ -33,6 +33,15 @@ public interface TrainingCourseDao {
 	Course saveCourse(Course course);
 	
 	/**
+	 * Locks the course's row until the transaction ends and reloads the course, so that requests that
+	 * publish the course or change its modules run one after the other. Call it before any other
+	 * database access in the transaction, for the reason given at
+	 * {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}. Writes the session's
+	 * pending changes first, since the reload would discard them.
+	 */
+	void lockCourse(Course course);
+	
+	/**
 	 * Deletes the course with its names, descriptions and modules, voided ones included.
 	 */
 	void deleteCourse(Course course);

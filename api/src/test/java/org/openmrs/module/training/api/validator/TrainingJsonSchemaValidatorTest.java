@@ -12,6 +12,7 @@ package org.openmrs.module.training.api.validator;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.ValidationException;
 import org.openmrs.module.training.model.ExerciseType;
@@ -22,6 +23,8 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	
 	private static final String HEADING = "{\"type\":\"heading\",\"content\":{\"en\":\"Title\",\"fr\":\"Titre\"},"
 	        + "\"properties\":{\"level\":1}}";
+	
+	private static final String MEDIA = "0f3c6a2e-1b6d-4c55-9a3e-6c1b8f0d2a11";
 	
 	@Autowired
 	private TrainingJsonSchemaValidator validator;
@@ -51,6 +54,25 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	public void validateLessonContent_shouldCheckThatImageUrlsAreUris() {
 		assertDoesNotThrow(() -> validator.validateLessonContent("[" + imageBlock("https://example.org/a.png") + "]"));
 		assertThrows(ValidationException.class, () -> validator.validateLessonContent("[" + imageBlock("not a uri") + "]"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldAcceptAudioFromAStoredFileOrAUrl() {
+		assertDoesNotThrow(() -> validator.validateLessonContent(
+		    "[{\"type\":\"audio\",\"properties\":{\"uuid\":\"" + MEDIA + "\",\"caption\":{\"en\":\"Interview\"}}},"
+		            + "{\"type\":\"audio\",\"properties\":{\"url\":\"https://example.org/a.mp3\"}}]"));
+		assertThrows(ValidationException.class, () -> validator
+		        .validateLessonContent("[{\"type\":\"audio\",\"properties\":{\"caption\":{\"en\":\"No file\"}}}]"));
+	}
+	
+	@Test
+	public void validateLessonContent_shouldAcceptAFileBlockOnlyWithAStoredFile() {
+		assertDoesNotThrow(() -> validator.validateLessonContent(
+		    "[{\"type\":\"file\",\"properties\":{\"uuid\":\"" + MEDIA + "\",\"title\":{\"en\":\"Guide\"}}}]"));
+		assertDoesNotThrow(
+		    () -> validator.validateLessonContent("[{\"type\":\"file\",\"properties\":{\"uuid\":\"" + MEDIA + "\"}}]"));
+		assertThrows(ValidationException.class, () -> validator
+		        .validateLessonContent("[{\"type\":\"file\",\"properties\":{\"url\":\"https://example.org/a.pdf\"}}]"));
 	}
 	
 	@Test
@@ -115,6 +137,33 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse("{\"answer\":true}", ExerciseType.TRUE_FALSE));
 		assertThrows(ValidationException.class,
 		    () -> validator.validateExerciseAttemptResponse("{\"answer\":\"yes\"}", ExerciseType.TRUE_FALSE));
+	}
+	
+	@Test
+	public void validateExerciseAttemptResponse_shouldLimitTheSizeOfEachAnswer() {
+		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse(
+		    "{\"1\":\"" + StringUtils.repeat("x", 1000) + "\"}", ExerciseType.FILL_IN_BLANK));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseAttemptResponse("{\"1\":\"" + StringUtils.repeat("x", 1001) + "\"}",
+		        ExerciseType.FILL_IN_BLANK));
+		assertThrows(ValidationException.class, () -> validator
+		        .validateExerciseAttemptResponse("{\"" + StringUtils.repeat("9", 5) + "\":\"a\"}", ExerciseType.MATCHING));
+		
+		StringBuilder order = new StringBuilder("{\"order\":[\"1\"");
+		for (int id = 2; id <= 201; id++) {
+			order.append(",\"").append(id).append('"');
+		}
+		String tooLong = order.append("]}").toString();
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseAttemptResponse(tooLong, ExerciseType.ORDERING));
+	}
+	
+	@Test
+	public void validateExerciseAttemptResponse_shouldAcceptConceptAndFormCreationWithoutAUuid() {
+		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse("{}", ExerciseType.CONCEPT_CREATION));
+		assertDoesNotThrow(() -> validator.validateExerciseAttemptResponse("{}", ExerciseType.FORM_CREATION));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseAttemptResponse("{\"formUuid\":\"Vitals\"}", ExerciseType.FORM_CREATION));
 	}
 	
 	@Test

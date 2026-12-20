@@ -8,14 +8,15 @@
     "correctMatches": {
       "type": "object",
       "patternProperties": {
-        "^[1-9][0-9]*$": {
+        "^[1-9][0-9]{0,3}$": {
           "type": "string",
           "pattern": "^[a-z]$",
           "description": "Correct option for the item with the given ID"
         }
       },
       "additionalProperties": false,
-      "minProperties": 1
+      "minProperties": 1,
+      "maxProperties": 200
     }
   },
   "additionalProperties": false

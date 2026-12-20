@@ -1,0 +1,30 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.api.dao.impl;
+
+/**
+ * Builds LIKE patterns that match their text literally. The escape character is {@code !} because a
+ * backslash would have to be written differently for MySQL and for H2.
+ */
+final class LikePattern {
+	
+	/** Goes after each {@code like}, so that the pattern's escapes take effect. */
+	static final String ESCAPE = " escape '!'";
+	
+	private LikePattern() {
+	}
+	
+	/**
+	 * @return a pattern that matches any text that contains the given text
+	 */
+	static String containing(String text) {
+		return "%" + text.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+	}
+}

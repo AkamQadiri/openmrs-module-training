@@ -7,10 +7,11 @@
  * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
  * graphic logo is a trademark of OpenMRS Inc.
  */
-package org.openmrs.module.training.api.util;
+package org.openmrs.module.training.api.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
@@ -27,6 +28,7 @@ import org.openmrs.User;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.ConceptService;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
@@ -49,10 +51,17 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	        + "{\"id\":\"1\",\"text\":{\"en\":\"One\"}},{\"id\":\"2\",\"text\":{\"en\":\"Two\"}},"
 	        + "{\"id\":\"3\",\"text\":{\"en\":\"Three\"}}]}";
 	
+	/** A form named Vitals with nothing else but its version. */
+	private static final String VITALS_FORM = "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},"
+	        + "\"description\":{\"en\":\"\"},\"version\":\"1.0\",\"encounterType\":\"\",\"pages\":[]}}";
+	
 	private static final String NO_SUCH_UUID = "00000000-0000-0000-0000-000000000000";
 	
 	@Autowired
 	private TrainingJsonSchemaValidator schemaValidator;
+	
+	@Autowired
+	private TrainingExerciseDao dao;
 	
 	@AfterEach
 	public void resetLocale() {
@@ -79,7 +88,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	 */
 	private EvaluationResult evaluate(Exercise exercise, String response) {
 		schemaValidator.validateExerciseAttemptResponse(response, exercise.getExerciseType());
-		return ExerciseResponseEvaluator.evaluateResponse(exercise, response);
+		return ExerciseResponseEvaluator.evaluateResponse(exercise, response, dao);
 	}
 	
 	private boolean isCorrect(Exercise exercise, String response) {
@@ -289,6 +298,114 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"formUuid\":\"" + form.getUuid() + "\"}");
 		
 		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldFindTheConceptByTheRequiredNameWhenTheResponseHasNoUuid() {
+		saveConcept("Weight - " + Context.getAuthenticatedUser().getUsername(), Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"class\":\"Test\",\"datatype\":\"Text\",\"name\":{\"primary\":{\"en\":\"Weight\"}}}}",
+		    null);
+		
+		EvaluationResult result = evaluate(exercise, "{}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldNameTheRequiredConceptNameWhenNoConceptHasIt() {
+		saveConcept("Weight - " + Context.getUserService().getUser(501).getUsername(),
+		    Context.getUserService().getUser(501));
+		saveConcept("Height - " + Context.getAuthenticatedUser().getUsername(), Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}}}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{}");
+		
+		String name = "Weight - " + Context.getAuthenticatedUser().getUsername();
+		assertEquals(Collections.singletonList("None of your concepts has the fully specified name \"" + name
+		        + "\". Give your concept this name, or enter its UUID."),
+		    result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldAskForTheUuidOfAConceptWhenSeveralHaveTheRequiredName() {
+		String name = "Weight - " + Context.getAuthenticatedUser().getUsername();
+		saveConcept(name, Context.getAuthenticatedUser());
+		Concept french = saveConcept("Poids", Context.getAuthenticatedUser());
+		ConceptName frenchName = new ConceptName(name, Locale.FRENCH);
+		french.addName(frenchName);
+		french.setFullySpecifiedName(frenchName);
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}}}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{}");
+		
+		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+		assertTrue(result.getErrors().get(0).startsWith("Several of your concepts"), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldFindTheFormByTheRequiredNameWhenTheResponseHasNoUuid() {
+		saveForm("Vitals - " + Context.getAuthenticatedUser().getUsername());
+		Exercise exercise = exercise(ExerciseType.FORM_CREATION, VITALS_FORM, null);
+		
+		EvaluationResult result = evaluate(exercise, "{}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldNameTheRequiredFormNameWhenNoFormHasIt() {
+		saveForm("Vital signs - " + Context.getAuthenticatedUser().getUsername());
+		Exercise exercise = exercise(ExerciseType.FORM_CREATION, VITALS_FORM, null);
+		
+		EvaluationResult result = evaluate(exercise, "{}");
+		
+		assertEquals(
+		    Collections.singletonList("None of your forms is named \"Vitals - "
+		            + Context.getAuthenticatedUser().getUsername() + "\". Give your form this name, or enter its UUID."),
+		    result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldGradeTheFormWhoseUuidTheResponseGives() {
+		Form form = saveForm("Vitals - " + Context.getAuthenticatedUser().getUsername());
+		saveForm("Vitals - " + Context.getAuthenticatedUser().getUsername());
+		Exercise exercise = exercise(ExerciseType.FORM_CREATION, VITALS_FORM, null);
+		
+		assertTrue(isCorrect(exercise, "{\"formUuid\":\"" + form.getUuid() + "\"}"));
+		assertFalse(isCorrect(exercise, "{}"));
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldGiveTheAnswerInTheShapeOfAResponse() {
+		assertEquals("{\"selectedOption\":\"b\"}", ExerciseResponseEvaluator
+		        .getCorrectAnswer(exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswer\":\"b\"}")));
+		assertEquals("{\"answer\":false}", ExerciseResponseEvaluator
+		        .getCorrectAnswer(exercise(ExerciseType.TRUE_FALSE, TRUE_FALSE, "{\"correctAnswer\":false}")));
+		assertEquals("{\"1\":\"b\",\"2\":\"a\"}", ExerciseResponseEvaluator.getCorrectAnswer(
+		    exercise(ExerciseType.MATCHING, MATCHING, "{\"correctMatches\":{\"1\":\"b\",\"2\":\"a\"}}")));
+		assertEquals("{\"order\":[\"2\",\"1\",\"3\"]}", ExerciseResponseEvaluator
+		        .getCorrectAnswer(exercise(ExerciseType.ORDERING, ORDERING, "{\"correctOrder\":[\"2\",\"1\",\"3\"]}")));
+		assertNull(ExerciseResponseEvaluator
+		        .getCorrectAnswer(exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{}}", null)));
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldGiveFillInBlankAnswersInTheUsersLanguage() {
+		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
+		    "{\"text\":{\"en\":\"Fill in a ___ and a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"form\",\"2\":\"Concept\"}}");
+		Context.setLocale(Locale.FRENCH);
+		assertEquals("{\"1\":\"Formulaire\",\"2\":\"Concept\"}", ExerciseResponseEvaluator.getCorrectAnswer(exercise));
+	}
+	
+	private static Form saveForm(String name) {
+		Form form = new Form();
+		form.setName(name);
+		form.setVersion("1.0");
+		return Context.getFormService().saveForm(form);
 	}
 	
 	private Concept saveConcept(String fullySpecifiedName, User creator) {

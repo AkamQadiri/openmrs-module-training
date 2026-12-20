@@ -11,6 +11,7 @@ package org.openmrs.module.training.web.rest.resources;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +51,27 @@ public class TrainingMediaControllerTest extends BaseTrainingResourceTest {
 		assertEquals("sandbox", response.getHeader("Content-Security-Policy"));
 		assertTrue(response.getHeader("Content-Disposition").startsWith("inline;"));
 		assertTrue(response.getHeader("Content-Disposition").contains("UTF-8''chart%201.png"));
+	}
+	
+	@Test
+	public void download_shouldServeAFileForSavingWhenAsked() throws Exception {
+		String uuid = upload("media", new MockMultipartFile("file", "chart.png", "image/png", PNG)).get("uuid");
+		
+		MockHttpServletResponse response = download("media/" + uuid + "?download=true");
+		
+		assertTrue(response.getHeader("Content-Disposition").startsWith("attachment;"));
+		assertArrayEquals(PNG, response.getContentAsByteArray());
+	}
+	
+	@Test
+	public void download_shouldServeAPdfOutsideTheSandboxSoThatBrowsersShowIt() throws Exception {
+		String uuid = upload("media", new MockMultipartFile("file", "guide.pdf", "application/pdf", PNG)).get("uuid");
+		
+		MockHttpServletResponse response = download("media/" + uuid);
+		
+		assertEquals("application/pdf", response.getContentType());
+		assertNull(response.getHeader("Content-Security-Policy"));
+		assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
 	}
 	
 	@Test

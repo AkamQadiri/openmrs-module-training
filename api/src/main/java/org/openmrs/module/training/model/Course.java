@@ -35,7 +35,7 @@ import org.openmrs.User;
 
 /**
  * A training course: an ordered list of lessons and exercises, with names and descriptions in
- * several languages. Changing a saved course increments its version.
+ * several languages.
  */
 @Entity
 @Table(name = "training_course")
@@ -59,9 +59,6 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	@Column(name = "estimated_minutes")
 	private Integer estimatedMinutes;
-	
-	@Column(name = "version")
-	private Integer version = 1;
 	
 	@Column(name = "published", nullable = false)
 	private Boolean published = false;
@@ -138,14 +135,6 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	public void setEstimatedMinutes(Integer estimatedMinutes) {
 		this.estimatedMinutes = estimatedMinutes;
-	}
-	
-	public Integer getVersion() {
-		return version;
-	}
-	
-	public void setVersion(Integer version) {
-		this.version = version;
 	}
 	
 	public Boolean getPublished() {

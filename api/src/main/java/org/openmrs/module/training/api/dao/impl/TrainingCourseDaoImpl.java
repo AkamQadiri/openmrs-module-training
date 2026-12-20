@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.LockMode;
+import org.hibernate.LockOptions;
 import org.hibernate.Query;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
@@ -48,14 +50,15 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly) {
-		boolean hasQuery = StringUtils.isNotBlank(query);
+		String trimmedQuery = StringUtils.trimToEmpty(query);
+		boolean hasQuery = !trimmedQuery.isEmpty();
 		StringBuilder hql = new StringBuilder("select distinct c from Course c");
 		List<String> conditions = new ArrayList<>();
 		
 		if (hasQuery) {
 			hql.append(" left join c.names cn left join c.descriptions cd");
-			conditions.add("((lower(cn.name) like :pattern and cn.voided = false)"
-			        + " or (lower(cd.description) like :pattern and cd.voided = false))");
+			conditions.add("((lower(cn.name) like :pattern" + LikePattern.ESCAPE + " and cn.voided = false)"
+			        + " or (lower(cd.description) like :pattern" + LikePattern.ESCAPE + " and cd.voided = false))");
 		}
 		if (!includeRetired) {
 			conditions.add("c.retired = false");
@@ -70,9 +73,16 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		
 		Query courses = getSession().createQuery(hql.toString());
 		if (hasQuery) {
-			courses.setParameter("pattern", "%" + query.toLowerCase(Locale.ROOT) + "%");
+			courses.setParameter("pattern", LikePattern.containing(trimmedQuery.toLowerCase(Locale.ROOT)));
 		}
 		return courses.list();
+	}
+	
+	@Override
+	public void lockCourse(Course course) {
+		DbSession session = getSession();
+		session.flush();
+		session.refresh(course, new LockOptions(LockMode.PESSIMISTIC_WRITE));
 	}
 	
 	@Override
@@ -99,7 +109,8 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CourseModule> getCourseModulesByCourse(Course course) {
-		return getSession().createQuery("from CourseModule where course = :course and voided = false order by sortWeight")
+		return getSession()
+		        .createQuery("from CourseModule where course = :course and voided = false order by sortWeight, id")
 		        .setParameter("course", course).list();
 	}
 	

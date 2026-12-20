@@ -11,7 +11,14 @@ package org.openmrs.module.training.api.validator;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -46,16 +53,45 @@ public class TrainingJsonSchemaValidator {
 	
 	private static final String SCHEMA_FOLDER = "/org/openmrs/module/training/schemas/";
 	
+	private static final String LESSON_CONTENT_SCHEMA = SCHEMA_FOLDER + "lesson-content.schema.json";
+	
+	private static final String EXERCISE_FEEDBACK_SCHEMA = SCHEMA_FOLDER + "exercise-feedback.schema.json";
+	
+	private static final String COURSE_ARCHIVE_SCHEMA = SCHEMA_FOLDER + "course-archive.schema.json";
+	
 	// The schemas declare their draft with "$schema". Format checks are on so that "format": "uri" is enforced.
-	private final ValidatorFactory validatorFactory = new ValidatorFactory().withJsonNodeFactory(new JacksonNode.Factory())
-	        .withEvaluatorFactory(new FormatEvaluatorFactory());
+	private final Validator validator = new ValidatorFactory().withJsonNodeFactory(new JacksonNode.Factory())
+	        .withEvaluatorFactory(new FormatEvaluatorFactory()).createValidator();
+	
+	/**
+	 * The uri of each schema in the validator, by path. Every schema is registered up front, so that
+	 * requests only read the validator and the map, which several threads can do at once.
+	 */
+	private final Map<String, URI> schemaUris;
+	
+	public TrainingJsonSchemaValidator() {
+		List<String> paths = new ArrayList<>(
+		        Arrays.asList(LESSON_CONTENT_SCHEMA, EXERCISE_FEEDBACK_SCHEMA, COURSE_ARCHIVE_SCHEMA));
+		for (ExerciseType exerciseType : ExerciseType.values()) {
+			paths.add(exerciseSchemaPath("content", exerciseType));
+			paths.add(exerciseSchemaPath("attempt-response", exerciseType));
+			if (exerciseType.isGradedByValidation()) {
+				paths.add(exerciseSchemaPath("validation", exerciseType));
+			}
+		}
+		Map<String, URI> uris = new HashMap<>();
+		for (String path : paths) {
+			uris.put(path, validator.registerSchema(loadSchema(path)));
+		}
+		schemaUris = Collections.unmodifiableMap(uris);
+	}
 	
 	/**
 	 * @throws ValidationException if the content is not JSON or does not match the lesson content
 	 *             schema
 	 */
 	public void validateLessonContent(String content) throws ValidationException {
-		validateJson(content, SCHEMA_FOLDER + "lesson-content.schema.json");
+		validateJson(content, LESSON_CONTENT_SCHEMA);
 	}
 	
 	/**
@@ -83,7 +119,7 @@ public class TrainingJsonSchemaValidator {
 	 */
 	public void validateExerciseFeedback(String feedback) throws ValidationException {
 		if (StringUtils.isNotBlank(feedback)) {
-			validateJson(feedback, SCHEMA_FOLDER + "exercise-feedback.schema.json");
+			validateJson(feedback, EXERCISE_FEEDBACK_SCHEMA);
 		}
 	}
 	
@@ -104,7 +140,7 @@ public class TrainingJsonSchemaValidator {
 	 *             archive schema
 	 */
 	public void validateCourseArchive(JsonNode archive) throws ValidationException {
-		validateNode(archive, SCHEMA_FOLDER + "course-archive.schema.json");
+		validateNode(archive, COURSE_ARCHIVE_SCHEMA);
 	}
 	
 	private void validateJson(String jsonString, String schemaPath) throws ValidationException {
@@ -123,7 +159,7 @@ public class TrainingJsonSchemaValidator {
 	}
 	
 	private void validateNode(JsonNode jsonNode, String schemaPath) throws ValidationException {
-		Validator.Result result = validatorFactory.validate(loadSchema(schemaPath), jsonNode);
+		Validator.Result result = validator.validate(schemaUris.get(schemaPath), jsonNode);
 		if (!result.isValid()) {
 			String errorDetails = result.getErrors().stream()
 			        .map(error -> (error.getInstanceLocation().isEmpty() ? "/" : error.getInstanceLocation()) + ": "
@@ -134,8 +170,8 @@ public class TrainingJsonSchemaValidator {
 		}
 	}
 	
-	private JsonNode loadSchema(String schemaPath) {
-		try (InputStream schemaStream = getClass().getResourceAsStream(schemaPath)) {
+	private static JsonNode loadSchema(String schemaPath) {
+		try (InputStream schemaStream = TrainingJsonSchemaValidator.class.getResourceAsStream(schemaPath)) {
 			if (schemaStream == null) {
 				throw new APIException("training.json.schema.notFound", new Object[] { schemaPath });
 			}

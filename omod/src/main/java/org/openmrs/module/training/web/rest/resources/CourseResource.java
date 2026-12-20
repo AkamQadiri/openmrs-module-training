@@ -127,7 +127,6 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		description.addProperty("name");
 		description.addProperty("description");
 		description.addProperty("estimatedMinutes");
-		description.addProperty("version");
 		description.addProperty("published");
 		description.addProperty("retired");
 	}
@@ -212,8 +211,8 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		model.property("uuid", new StringProperty()).property("display", new StringProperty());
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
 			model.property("name", new StringProperty()).property("description", new StringProperty())
-			        .property("estimatedMinutes", new IntegerProperty()).property("version", new IntegerProperty())
-			        .property("published", new BooleanProperty()).property("retired", new BooleanProperty());
+			        .property("estimatedMinutes", new IntegerProperty()).property("published", new BooleanProperty())
+			        .property("retired", new BooleanProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("modules", new ArrayProperty(new RefProperty("#/definitions/TrainingCourseModuleGet")))

@@ -30,7 +30,6 @@
 				<constraints nullable="false" unique="true" />
 			</column>
 			<column name="estimated_minutes" type="int" />
-			<column name="version" type="int" defaultValueNumeric="1" />
 			<column name="published" type="boolean" defaultValueBoolean="false">
 				<constraints nullable="false" />
 			</column>

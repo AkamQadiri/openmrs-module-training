@@ -116,13 +116,33 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 		        .min(Comparator.comparing(ExerciseAttempt::getAttemptNumber)).map(ExerciseAttempt::getCorrect).orElse(false))
 		        .count();
 		statistics.setFirstTryPassRate(passedFirstTry * 100.0 / attemptsByStudent.size());
-		statistics.setAverageAttempts(attempts.size() / (double) attemptsByStudent.size());
+		statistics.setAverageAttempts(
+		    attemptsByStudent.values().stream().mapToLong(TrainingAnalyticsServiceImpl::countAttemptsUntilPassed).sum()
+		            / (double) attemptsByStudent.size());
 		List<Long> times = attempts.stream().map(ExerciseAttempt::getTimeSpentSeconds).filter(Objects::nonNull).sorted()
 		        .collect(Collectors.toList());
 		if (!times.isEmpty()) {
 			statistics.setMedianTimeSpentMinutes(median(times) / 60);
 		}
 		return statistics;
+	}
+	
+	/**
+	 * Answers after the first correct one are practice, which would otherwise make the exercise look
+	 * harder than it is.
+	 * 
+	 * @return the attempts up to and including the first correct one, or all of them if none was
+	 *         correct
+	 */
+	private static long countAttemptsUntilPassed(List<ExerciseAttempt> studentAttempts) {
+		List<ExerciseAttempt> inOrder = studentAttempts.stream()
+		        .sorted(Comparator.comparing(ExerciseAttempt::getAttemptNumber)).collect(Collectors.toList());
+		for (int i = 0; i < inOrder.size(); i++) {
+			if (Boolean.TRUE.equals(inOrder.get(i).getCorrect())) {
+				return i + 1;
+			}
+		}
+		return inOrder.size();
 	}
 	
 	/**

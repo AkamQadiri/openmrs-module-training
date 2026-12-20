@@ -54,12 +54,12 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	
 	@Test
 	public void getCourseEnrollments_shouldRejectAllUsersWithoutTheAnalyticsPrivilege() {
-		assertThrows(APIAuthenticationException.class, () -> service.getCourseEnrollments(null, null));
+		assertThrows(APIAuthenticationException.class, () -> service.getCourseEnrollments(null, null, null, null, null));
 	}
 	
 	@Test
 	public void getCourseEnrollments_shouldReturnTheStudentsOwnEnrollments() {
-		assertEquals(1, service.getCourseEnrollments(Context.getAuthenticatedUser(), null).size());
+		assertEquals(1, service.getCourseEnrollments(Context.getAuthenticatedUser(), null, null, null, null).size());
 	}
 	
 	@Test
@@ -180,8 +180,15 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	
 	@Test
 	public void enrollInCourse_shouldRejectAnUnpublishedCourse() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
 		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002");
+		Context.removeProxyPrivilege(MANAGE_COURSES);
 		assertThrows(TrainingRuleException.class, () -> service.enrollInCourse(course));
+	}
+	
+	@Test
+	public void enrollInCourse_shouldRejectAMissingCourse() {
+		assertThrows(TrainingRuleException.class, () -> service.enrollInCourse(null));
 	}
 	
 	@Test

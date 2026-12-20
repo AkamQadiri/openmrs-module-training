@@ -162,7 +162,8 @@ public class CourseAnalytics {
 		}
 		
 		/**
-		 * @return the graded attempts per student who answered
+		 * @return the graded attempts per student who answered, counting each student's attempts until the
+		 *         first correct one, or all of them if none was correct
 		 */
 		public Double getAverageAttempts() {
 			return averageAttempts;

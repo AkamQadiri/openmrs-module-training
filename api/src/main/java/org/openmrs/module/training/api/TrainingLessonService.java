@@ -33,7 +33,7 @@ public interface TrainingLessonService extends OpenmrsService {
 	/**
 	 * @return all lessons, oldest first
 	 */
-	@Authorized(GET_COURSES)
+	@Authorized(MANAGE_COURSES)
 	List<Lesson> getAllLessons(boolean includeRetired);
 	
 	/**

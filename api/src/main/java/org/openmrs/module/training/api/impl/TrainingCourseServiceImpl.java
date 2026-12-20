@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 
+import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingCourseService;
@@ -56,7 +57,8 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	@Transactional(readOnly = true)
 	public Course getCourseByUuid(String uuid) {
-		return dao.getCourseByUuid(uuid);
+		Course course = dao.getCourseByUuid(uuid);
+		return course != null && canSee(course) ? course : null;
 	}
 	
 	@Override
@@ -81,10 +83,29 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 		        || Context.hasPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
 	}
 	
+	/**
+	 * A student keeps access to an unpublished course they enrolled in, so that their enrollment still
+	 * shows its course.
+	 */
+	private boolean canSee(Course course) {
+		if (Boolean.TRUE.equals(course.getPublished()) || seesEveryCourse()) {
+			return true;
+		}
+		// Without a user, the enrollment search would look at everyone's enrollments.
+		User user = Context.getAuthenticatedUser();
+		return user != null && !enrollmentDao.getCourseEnrollments(user, course).isEmpty();
+	}
+	
 	@Override
 	public Course saveCourse(Course course) {
-		if (course.getId() != null) {
-			course.setVersion(course.getVersion() + 1);
+		if (Boolean.TRUE.equals(course.getPublished())) {
+			if (course.getId() == null) {
+				throw new TrainingRuleException("training.course.publish.noModules");
+			}
+			dao.lockCourse(course);
+			if (dao.getCourseModulesByCourse(course).isEmpty()) {
+				throw new TrainingRuleException("training.course.publish.noModules");
+			}
 		}
 		return dao.saveCourse(course);
 	}
@@ -129,7 +150,8 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	@Transactional(readOnly = true)
 	public CourseModule getCourseModuleByUuid(String uuid) {
-		return dao.getCourseModuleByUuid(uuid);
+		CourseModule module = dao.getCourseModuleByUuid(uuid);
+		return module != null && canSee(module.getCourse()) ? module : null;
 	}
 	
 	@Override
@@ -146,6 +168,12 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	public CourseModule voidCourseModule(CourseModule courseModule, String reason) {
 		ValidateUtil.validate(courseModule);
+		Course course = courseModule.getCourse();
+		dao.lockCourse(course);
+		if (Boolean.TRUE.equals(course.getPublished())
+		        && dao.getCourseModulesByCourse(course).stream().allMatch(module -> module.equals(courseModule))) {
+			throw new TrainingRuleException("training.course.publish.lastModule");
+		}
 		return dao.saveCourseModule(courseModule);
 	}
 	

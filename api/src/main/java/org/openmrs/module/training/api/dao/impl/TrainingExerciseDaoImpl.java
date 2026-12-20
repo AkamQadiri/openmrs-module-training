@@ -12,6 +12,10 @@ package org.openmrs.module.training.api.dao.impl;
 import java.util.List;
 
 import org.hibernate.Query;
+import org.openmrs.Concept;
+import org.openmrs.Form;
+import org.openmrs.User;
+import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
@@ -108,5 +112,23 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	public ExerciseAttempt saveExerciseAttempt(ExerciseAttempt attempt) {
 		getSession().saveOrUpdate(attempt);
 		return attempt;
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Concept> getConceptsByCreatorAndFullySpecifiedName(User creator, String name) {
+		return getSession()
+		        .createQuery("select distinct n.concept from ConceptName n where n.name = :name"
+		                + " and n.conceptNameType = :type and n.voided = false and n.concept.creator = :creator"
+		                + " and n.concept.retired = false")
+		        .setParameter("name", name).setParameter("type", ConceptNameType.FULLY_SPECIFIED)
+		        .setParameter("creator", creator).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Form> getFormsByCreatorAndName(User creator, String name) {
+		return getSession().createQuery("from Form where name = :name and creator = :creator and retired = false")
+		        .setParameter("name", name).setParameter("creator", creator).list();
 	}
 }

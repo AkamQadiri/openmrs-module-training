@@ -89,6 +89,39 @@ public class TrainingEnrollmentDaoTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void getCourseEnrollments_shouldReturnOnlyThePageAskedFor() {
+		Course course = courseDao.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, null, 0, 1)));
+		assertEquals(ids(1), ids(dao.getCourseEnrollments(null, course, null, 1, 1)));
+		assertEquals(ids(), ids(dao.getCourseEnrollments(null, course, null, 2, 1)));
+		assertEquals(2, dao.getCountOfCourseEnrollments(null, course, null));
+	}
+	
+	@Test
+	public void getCourseEnrollments_shouldFindStudentsByPartOfTheirUsernameOrNameIgnoringCase() {
+		Course course = courseDao.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		assertEquals(ids(1), ids(dao.getCourseEnrollments(null, course, "ADM", null, null)));
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, "otter", null, null)));
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, " bruno  OTTERB ", null, null)));
+		assertEquals(ids(), ids(dao.getCourseEnrollments(null, course, "super bruno", null, null)));
+		assertEquals(1, dao.getCountOfCourseEnrollments(null, course, "otter"));
+	}
+	
+	@Test
+	public void getCourseEnrollments_shouldMatchWildcardCharactersLiterally() {
+		Course course = courseDao.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		user(501).setUsername("b_otter%\\!");
+		Context.flushSession();
+		
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, "_", null, null)));
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, "%", null, null)));
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, "\\", null, null)));
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, "!", null, null)));
+		assertEquals(ids(3), ids(dao.getCourseEnrollments(null, course, "b_o", null, null)));
+		assertEquals(ids(), ids(dao.getCourseEnrollments(null, course, "a_m", null, null)));
+	}
+	
+	@Test
 	public void getModuleProgressByUuid_shouldReturnTheMatchingProgress() {
 		assertEquals(2, dao.getModuleProgressByUuid("p0000000-0000-0000-0000-000000000002").getId());
 	}

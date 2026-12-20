@@ -24,12 +24,26 @@ public class EvaluationResult {
 	
 	private final List<String> errors = new ArrayList<>();
 	
+	private String response;
+	
 	public boolean isCorrect() {
 		return correct;
 	}
 	
 	public void setCorrect(boolean correct) {
 		this.correct = correct;
+	}
+	
+	/**
+	 * @return the response as graded: the student's response, with the uuid of the concept or form that
+	 *         was found by its name
+	 */
+	public String getResponse() {
+		return response;
+	}
+	
+	public void setResponse(String response) {
+		this.response = response;
 	}
 	
 	public List<String> getErrors() {

@@ -11,6 +11,9 @@ package org.openmrs.module.training.api.dao;
 
 import java.util.List;
 
+import org.openmrs.Concept;
+import org.openmrs.Form;
+import org.openmrs.User;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
@@ -62,4 +65,15 @@ public interface TrainingExerciseDao {
 	int getHighestAttemptNumber(CourseEnrollment enrollment, Exercise exercise);
 	
 	ExerciseAttempt saveExerciseAttempt(ExerciseAttempt attempt);
+	
+	/**
+	 * @return the concepts that are not retired, that the user created and that have the fully
+	 *         specified name
+	 */
+	List<Concept> getConceptsByCreatorAndFullySpecifiedName(User creator, String name);
+	
+	/**
+	 * @return the forms that are not retired, that the user created and that have the name
+	 */
+	List<Form> getFormsByCreatorAndName(User creator, String name);
 }

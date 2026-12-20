@@ -158,6 +158,7 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		description.addProperty("correct");
 		description.addProperty("feedback");
 		description.addProperty("allowRetry");
+		description.addProperty("correctAnswer");
 	}
 	
 	@Override
@@ -218,6 +219,15 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		        && !Boolean.TRUE.equals(attempt.getCorrect());
 	}
 	
+	/**
+	 * @return the correct answer in the shape of a response, or null while the student can still try
+	 *         again
+	 */
+	@PropertyGetter("correctAnswer")
+	public Object getCorrectAnswer(ExerciseAttempt attempt) {
+		return TrainingJsonUtil.fromJson(getService().getCorrectAnswer(attempt), Object.class);
+	}
+	
 	@Override
 	public Model getGETModel(Representation rep) {
 		ModelImpl model = (ModelImpl) super.getGETModel(rep);
@@ -230,7 +240,7 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 			        .property("attemptNumber", new IntegerProperty()).property("dateStarted", new DateProperty())
 			        .property("dateCompleted", new DateProperty()).property("timeSpentSeconds", new LongProperty())
 			        .property("correct", new BooleanProperty()).property("feedback", new StringProperty())
-			        .property("allowRetry", new BooleanProperty());
+			        .property("allowRetry", new BooleanProperty()).property("correctAnswer", new ObjectProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("response", new ObjectProperty()).property("enrollment",

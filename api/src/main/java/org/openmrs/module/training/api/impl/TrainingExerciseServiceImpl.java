@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -22,7 +23,6 @@ import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
-import org.openmrs.module.training.api.util.ExerciseResponseEvaluator;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.EvaluationResult;
@@ -41,6 +41,9 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	
 	/** An attempt left open this long is treated as abandoned, so its time spent restarts. */
 	private static final long ABANDONED_ATTEMPT_MILLIS = TimeUnit.HOURS.toMillis(1);
+	
+	/** Far more than any answer needs; the response schemas limit each part of a response as well. */
+	private static final int MAX_RESPONSE_BYTES = 64 * 1024;
 	
 	private TrainingExerciseDao dao;
 	
@@ -158,6 +161,9 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		if (StringUtils.isBlank(response)) {
 			throw new TrainingRuleException("training.attempt.response.required");
 		}
+		if (response.getBytes(StandardCharsets.UTF_8).length > MAX_RESPONSE_BYTES) {
+			throw new TrainingRuleException("training.attempt.response.tooLarge", MAX_RESPONSE_BYTES);
+		}
 		enrollmentDao.lockCourseEnrollment(enrollment);
 		// The attempt may have been loaded before the lock, and changed by another request since.
 		dao.refreshExerciseAttempt(attempt);
@@ -169,7 +175,8 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		ValidateUtil.validate(attempt);
 		
 		Exercise exercise = attempt.getExercise();
-		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response);
+		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response, dao);
+		attempt.setResponse(evaluation.getResponse());
 		attempt.setCorrect(evaluation.isCorrect());
 		attempt.setDateCompleted(new Date());
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
@@ -181,6 +188,30 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 			    getCourseModule(enrollment, exercise));
 		}
 		return new ExerciseSubmissionResult(attempt, evaluation);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public String getCorrectAnswer(ExerciseAttempt attempt) {
+		EnrollmentAccess.requireSelfOrAnalyst(attempt.getEnrollment().getUser());
+		if (attempt.getStatus() != ExerciseAttemptStatus.COMPLETED) {
+			return null;
+		}
+		boolean shown = Boolean.TRUE.equals(attempt.getCorrect()) || cannotAnswerAgain(attempt);
+		return shown ? ExerciseResponseEvaluator.getCorrectAnswer(attempt.getExercise()) : null;
+	}
+	
+	/**
+	 * Retries can be turned off while an attempt is open, and an exercise can be in several courses,
+	 * each of which gives the student a new try.
+	 */
+	private boolean cannotAnswerAgain(ExerciseAttempt attempt) {
+		Exercise exercise = attempt.getExercise();
+		return !exercise.getAllowRetry()
+		        && dao.getExerciseAttempts(attempt.getEnrollment(), exercise).stream()
+		                .noneMatch(a -> a.getStatus() == ExerciseAttemptStatus.IN_PROGRESS)
+		        && courseDao.getCourseModulesByExercise(exercise).stream().allMatch(
+		            module -> module.getVoided() || module.getCourse().equals(attempt.getEnrollment().getCourse()));
 	}
 	
 	/**

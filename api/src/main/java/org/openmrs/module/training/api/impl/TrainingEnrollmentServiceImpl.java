@@ -66,13 +66,25 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<CourseEnrollment> getCourseEnrollments(User user, Course course) {
+	public List<CourseEnrollment> getCourseEnrollments(User user, Course course, String query, Integer startIndex,
+	        Integer limit) {
 		EnrollmentAccess.requireSelfOrAnalyst(user);
-		return dao.getCourseEnrollments(user, course);
+		return dao.getCourseEnrollments(user, course, query, startIndex, limit);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public long getCountOfCourseEnrollments(User user, Course course, String query) {
+		EnrollmentAccess.requireSelfOrAnalyst(user);
+		return dao.getCountOfCourseEnrollments(user, course, query);
 	}
 	
 	@Override
 	public CourseEnrollment enrollInCourse(Course course) {
+		// Without a course, the search below would find the user's enrollments in every course.
+		if (course == null) {
+			throw new TrainingRuleException("training.enrollment.course.required");
+		}
 		User user = Context.getAuthenticatedUser();
 		dao.lockUser(user);
 		List<CourseEnrollment> existing = dao.getCourseEnrollments(user, course);

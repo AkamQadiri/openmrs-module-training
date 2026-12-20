@@ -9,7 +9,7 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
-import java.util.Collections;
+import java.util.List;
 
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
@@ -29,7 +29,8 @@ import org.openmrs.module.webservices.rest.web.representation.Representation;
 import org.openmrs.module.webservices.rest.web.resource.api.PageableResult;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResource;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
-import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
+import org.openmrs.module.webservices.rest.web.resource.impl.AlreadyPaged;
+import org.openmrs.module.webservices.rest.web.resource.impl.EmptySearchResult;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
@@ -95,6 +96,8 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
 		} else if (rep instanceof FullRepresentation) {
 			addEnrollmentProperties(description, Representation.DEFAULT);
+			// Only here, because it takes queries for each enrollment of a list.
+			description.addProperty("nextModule", Representation.DEFAULT);
 			description.addProperty("auditInfo");
 			description.addSelfLink();
 		} else {
@@ -113,7 +116,6 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("dateLastAccessed");
 		description.addProperty("progressPercentage");
 		description.addProperty("lastAccessedModule", nestedRep);
-		description.addProperty("nextModule", nestedRep);
 		description.addProperty("voided");
 	}
 	
@@ -145,17 +147,29 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		return getService().getNextIncompleteModule(enrollment);
 	}
 	
+	/**
+	 * Pages in the database, and counts the enrollments only when the request asks for totalCount.
+	 */
 	@Override
 	protected PageableResult doSearch(RequestContext context) {
 		String userUuid = context.getParameter("user");
 		String courseUuid = context.getParameter("course");
+		String query = context.getParameter("q");
 		User user = userUuid != null ? Context.getUserService().getUserByUuid(userUuid) : null;
 		Course course = courseUuid != null ? Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid)
 		        : null;
 		if ((userUuid != null && user == null) || (courseUuid != null && course == null)) {
-			return new NeedsPaging<>(Collections.emptyList(), context);
+			return new EmptySearchResult();
 		}
-		return new NeedsPaging<>(getService().getCourseEnrollments(user, course), context);
+		// One more than the page shows whether there is a next page.
+		List<CourseEnrollment> enrollments = getService().getCourseEnrollments(user, course, query, context.getStartIndex(),
+		    context.getLimit() + 1);
+		boolean hasMoreResults = enrollments.size() > context.getLimit();
+		Long totalCount = Boolean.parseBoolean(context.getParameter("totalCount"))
+		        ? getService().getCountOfCourseEnrollments(user, course, query)
+		        : null;
+		return new AlreadyPaged<>(context, hasMoreResults ? enrollments.subList(0, context.getLimit()) : enrollments,
+		        hasMoreResults, totalCount);
 	}
 	
 	@Override
@@ -169,8 +183,10 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("dateEnrolled", new DateProperty()).property("dateCompleted", new DateProperty())
 			        .property("dateLastAccessed", new DateProperty()).property("progressPercentage", new IntegerProperty())
 			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
-			        .property("nextModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
 			        .property("voided", new BooleanProperty());
+		}
+		if (rep instanceof FullRepresentation) {
+			model.property("nextModule", new RefProperty("#/definitions/TrainingCourseModuleGet"));
 		}
 		return model;
 	}

@@ -15,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.NoSuchFileException;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -57,6 +56,8 @@ public class TrainingMediaController extends BaseRestController {
 	
 	private static final Logger log = LoggerFactory.getLogger(TrainingMediaController.class);
 	
+	private static final String PDF = "application/pdf";
+	
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseBody
 	@ResponseStatus(HttpStatus.CREATED)
@@ -81,9 +82,12 @@ public class TrainingMediaController extends BaseRestController {
 	/**
 	 * Serves the file, or the one range of it that the request asks for. Safari plays video only from a
 	 * server that answers range requests, and other browsers need them to seek.
+	 * 
+	 * @param download whether the browser should save the file rather than show it
 	 */
 	@RequestMapping(value = "/{uuid}", method = RequestMethod.GET)
 	public void download(@PathVariable("uuid") String uuid,
+	        @RequestParam(value = "download", defaultValue = "false") boolean download,
 	        @RequestHeader(value = HttpHeaders.RANGE, required = false) String range, HttpServletResponse response)
 	        throws IOException {
 		TrainingMedia media = getMedia(uuid);
@@ -106,12 +110,16 @@ public class TrainingMediaController extends BaseRestController {
 			response.setHeader(HttpHeaders.ACCEPT_RANGES, "bytes");
 			response.setContentType(media.getContentType());
 			response.setContentLengthLong(end - start + 1);
-			response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.builder("inline")
-			        .filename(media.getFilename(), StandardCharsets.UTF_8).build().toString());
+			response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+			    ContentDisposition.builder(download ? "attachment" : "inline")
+			            .filename(media.getFilename(), StandardCharsets.UTF_8).build().toString());
 			// The browser keeps to the stored type, so a file uploaded as an image is never run as a page.
 			response.setHeader("X-Content-Type-Options", "nosniff");
-			// A type that can hold script, such as SVG or HTML if an administrator allows it, cannot run it.
-			response.setHeader("Content-Security-Policy", "sandbox");
+			// A type that can hold script, such as SVG or HTML if an administrator allows it, cannot run it. A PDF is
+			// left out because browsers refuse to show a sandboxed PDF, and their viewers keep its scripts from the page.
+			if (!PDF.equals(media.getContentType())) {
+				response.setHeader("Content-Security-Policy", "sandbox");
+			}
 			IOUtils.copyLarge(content, response.getOutputStream(), start, end - start + 1);
 		}
 	}
@@ -154,8 +162,8 @@ public class TrainingMediaController extends BaseRestController {
 			return getMediaService().getTrainingMediaContent(media);
 		}
 		catch (NoSuchFileException e) {
-			log.warn(Context.getMessageSourceService().getMessage("training.media.fileMissing",
-			    new Object[] { media.getFilename(), media.getUuid() }, Locale.ENGLISH));
+			log.warn("The file of the media {} ({}) is missing from the application data directory", media.getFilename(),
+			    media.getUuid(), e);
 			throw new ObjectNotFoundException();
 		}
 	}

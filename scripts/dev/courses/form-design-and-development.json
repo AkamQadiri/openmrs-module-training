@@ -6,10 +6,10 @@
     "fr": "Conception et développement de formulaires"
   },
   "description": {
-    "en": "Learn to design and build forms in OpenMRS. This practical course covers form structure, linking to concepts, field types, validations, and the publishing workflow.",
-    "fr": "Apprenez à concevoir et construire des formulaires dans OpenMRS. Ce cours pratique couvre la structure des formulaires, la liaison aux concepts, les types de champs, les validations et le flux de publication."
+    "en": "Learn to design and build forms in OpenMRS 3 with the Form Builder. This practical course covers form structure, linking questions to concepts, field types, validation, and the publishing workflow.",
+    "fr": "Apprenez à concevoir et à construire des formulaires dans OpenMRS 3 avec l'outil de création de formulaires. Ce cours pratique couvre la structure des formulaires, la liaison des questions aux concepts, les types de champs, la validation et la publication."
   },
-  "estimatedMinutes": 17,
+  "estimatedMinutes": 30,
   "modules": [
     {
       "uuid": "38bec74b-9ebb-49d6-aaa5-a14cb4679671",
@@ -40,7 +40,7 @@
             "type": "paragraph",
             "content": {
               "en": "Forms are structured data entry interfaces that allow healthcare workers to capture patient information consistently and efficiently. In OpenMRS, forms are the primary tool for recording clinical data during patient encounters. Understanding how forms are structured and their connection to the Concept Dictionary is essential for building effective data collection tools.",
-              "fr": "Les formulaires sont des interfaces de saisie de données structurées qui permettent aux professionnels de santé de capturer les informations des patients de manière cohérente et efficace. Dans OpenMRS, les formulaires sont l'outil principal pour enregistrer des données cliniques pendant les rencontres avec les patients. Comprendre comment les formulaires sont structurés et leur connexion au Dictionnaire de concepts est essentiel pour construire des outils de collecte de données efficaces."
+              "fr": "Les formulaires sont des interfaces de saisie structurées qui permettent aux professionnels de santé de recueillir les informations des patients de manière cohérente et efficace. Dans OpenMRS, les formulaires sont l'outil principal pour enregistrer les données cliniques lors des consultations. Comprendre la structure des formulaires et leur lien avec le dictionnaire de concepts est essentiel pour construire des outils de collecte de données efficaces."
             }
           },
           {
@@ -65,19 +65,19 @@
             "items": [
               {
                 "en": "Vital Signs: Record basic measurements like weight, height, temperature, blood pressure, and pulse during patient visits",
-                "fr": "Signes vitaux : Enregistrer les mesures de base comme le poids, la taille, la température, la pression artérielle et le pouls lors des visites de patients"
+                "fr": "Signes vitaux : enregistrer les mesures de base comme le poids, la taille, la température, la pression artérielle et le pouls lors des visites"
               },
               {
                 "en": "Clinical Encounters: Document patient complaints, examinations, diagnoses, and treatment plans during consultations",
-                "fr": "Rencontres cliniques : Documenter les plaintes des patients, les examens, les diagnostics et les plans de traitement pendant les consultations"
+                "fr": "Consultations cliniques : documenter les motifs de consultation, les examens, les diagnostics et les plans de traitement"
               },
               {
                 "en": "Medical History: Collect information about past illnesses, surgeries, allergies, and family medical history",
-                "fr": "Antécédents médicaux : Collecter des informations sur les maladies passées, les chirurgies, les allergies et les antécédents médicaux familiaux"
+                "fr": "Antécédents médicaux : recueillir des informations sur les maladies passées, les interventions chirurgicales, les allergies et les antécédents familiaux"
               },
               {
                 "en": "Lab Orders and Results: Request laboratory tests and record results when they become available",
-                "fr": "Ordres et résultats de laboratoire : Demander des tests de laboratoire et enregistrer les résultats lorsqu'ils sont disponibles"
+                "fr": "Demandes et résultats de laboratoire : demander des examens de laboratoire et enregistrer les résultats lorsqu'ils sont disponibles"
               }
             ],
             "properties": {
@@ -105,16 +105,16 @@
             "type": "list",
             "items": [
               {
-                "en": "Pages: The top level that divides the form into major sections. Use pages for distinct phases of data collection or when forms are very long. Each page is displayed separately during data entry.",
-                "fr": "Pages : Le niveau supérieur qui divise le formulaire en sections principales. Utilisez des pages pour des phases distinctes de collecte de données ou lorsque les formulaires sont très longs. Chaque page s'affiche séparément pendant la saisie de données."
+                "en": "Pages: The top level that divides the form into major parts. Use pages for distinct phases of data collection or when forms are very long. O3 shows all pages in one scrolling form; when a form has several pages and the workspace is wide enough, a sidebar lists them so users can jump between them.",
+                "fr": "Pages : le niveau supérieur, qui divise le formulaire en grandes parties. Utilisez des pages pour des phases distinctes de la collecte de données ou pour les formulaires très longs. O3 affiche toutes les pages dans un seul formulaire qui défile ; si le formulaire a plusieurs pages et que l'espace est assez large, une barre latérale les liste pour passer de l'une à l'autre."
               },
               {
                 "en": "Sections: Subdivisions within a page that group related questions together. Sections typically have headers and can be collapsed/expanded. Use sections to organize questions by topic or clinical area.",
-                "fr": "Sections : Subdivisions au sein d'une page qui regroupent des questions connexes. Les sections ont généralement des en-têtes et peuvent être réduites/développées. Utilisez des sections pour organiser les questions par sujet ou domaine clinique."
+                "fr": "Sections : subdivisions d'une page qui regroupent des questions connexes. Les sections ont généralement un titre et peuvent être réduites ou développées. Utilisez-les pour organiser les questions par sujet ou par domaine clinique."
               },
               {
-                "en": "Questions: Individual data fields that collect specific pieces of information. Each question is linked to a concept from the dictionary, which determines what type of data can be entered.",
-                "fr": "Questions : Champs de données individuels qui collectent des informations spécifiques. Chaque question est liée à un concept du dictionnaire, qui détermine le type de données pouvant être saisi."
+                "en": "Questions: Individual data fields that collect specific pieces of information. Each observation (obs) question is linked to a concept from the dictionary, which determines what type of data can be entered.",
+                "fr": "Questions : champs de données individuels qui recueillent des informations précises. Chaque question d'observation (obs) est liée à un concept du dictionnaire, qui détermine le type de données pouvant être saisi."
               }
             ],
             "properties": {
@@ -125,7 +125,7 @@
             "type": "paragraph",
             "content": {
               "en": "This hierarchical structure keeps forms organized and easy to navigate. A typical vital signs form might have one page with two sections: Basic Vitals (weight, height, temperature) and Blood Pressure (systolic and diastolic). Each measurement is a question linked to its corresponding concept.",
-              "fr": "Cette structure hiérarchique garde les formulaires organisés et faciles à naviguer. Un formulaire typique de signes vitaux pourrait avoir une page avec deux sections : Signes vitaux de base (poids, taille, température) et Pression artérielle (systolique et diastolique). Chaque mesure est une question liée à son concept correspondant."
+              "fr": "Cette structure hiérarchique garde les formulaires organisés et faciles à parcourir. Un formulaire de signes vitaux typique peut avoir une page avec deux sections : « Signes vitaux de base » (poids, taille, température) et « Pression artérielle » (systolique et diastolique). Chaque mesure est une question liée au concept correspondant."
             }
           },
           {
@@ -141,22 +141,22 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The most important aspect of OpenMRS forms is their connection to the Concept Dictionary. Every question in a form must be linked to a concept that defines what data is being collected. This linkage ensures data standardization and enables reporting. When you create a question asking for patient weight, you link it to the Weight concept from the dictionary. That concept defines that weight is a numeric value measured in kilograms, has validation ranges, and may have mappings to international standards.",
-              "fr": "L'aspect le plus important des formulaires OpenMRS est leur connexion au Dictionnaire de concepts. Chaque question dans un formulaire doit être liée à un concept qui définit quelles données sont collectées. Cette liaison garantit la standardisation des données et permet des rapports. Lorsque vous créez une question demandant le poids du patient, vous la liez au concept de Poids du dictionnaire. Ce concept définit que le poids est une valeur numérique mesurée en kilogrammes, a des plages de validation et peut avoir des mappages vers des normes internationales."
+              "en": "The most important aspect of OpenMRS forms is their connection to the Concept Dictionary. Every observation question in a form is linked to a concept that defines what data is being collected. This linkage ensures data standardization and enables reporting. When you create a question asking for patient weight, you link it to the Weight concept from the dictionary. That concept defines that weight is a numeric value measured in kilograms, has validation ranges, and may have mappings to international standards.",
+              "fr": "L'aspect le plus important des formulaires OpenMRS est leur lien avec le dictionnaire de concepts. Chaque question d'observation d'un formulaire est liée à un concept qui définit les données recueillies. Ce lien garantit la standardisation des données et permet les rapports. Lorsque vous créez une question sur le poids du patient, vous la liez au concept Poids du dictionnaire. Ce concept définit que le poids est une valeur numérique mesurée en kilogrammes, qu'il a des plages de validation et qu'il peut être mis en correspondance avec des normes internationales."
             }
           },
           {
             "type": "paragraph",
             "content": {
               "en": "This concept-based approach has major benefits. First, data from different forms that use the same concept is automatically comparable - a Weight value captured in an admission form can be directly compared with one from a follow-up visit form. Second, you do not need to redefine data types, units, or validation rules for each question - the concept carries that information. Third, when concepts have mappings to international standards, your form data automatically becomes interoperable with external systems.",
-              "fr": "Cette approche basée sur les concepts présente des avantages majeurs. Premièrement, les données de différents formulaires qui utilisent le même concept sont automatiquement comparables - une valeur de Poids capturée dans un formulaire d'admission peut être directement comparée avec une provenant d'un formulaire de visite de suivi. Deuxièmement, vous n'avez pas besoin de redéfinir les types de données, les unités ou les règles de validation pour chaque question - le concept contient ces informations. Troisièmement, lorsque les concepts ont des mappages vers des normes internationales, vos données de formulaire deviennent automatiquement interopérables avec des systèmes externes."
+              "fr": "Cette approche fondée sur les concepts présente des avantages majeurs. D'abord, les données de différents formulaires qui utilisent le même concept sont directement comparables : un poids saisi dans un formulaire d'admission peut être comparé à un poids saisi dans un formulaire de suivi. Ensuite, vous n'avez pas à redéfinir les types de données, les unités ou les règles de validation pour chaque question : le concept porte ces informations. Enfin, lorsque les concepts sont mis en correspondance avec des normes internationales, les données de vos formulaires deviennent interopérables avec des systèmes externes."
             }
           },
           {
             "type": "alert",
             "content": {
-              "en": "Important: Before creating forms, ensure you have created the necessary concepts in the Concept Dictionary. You cannot build form questions without concepts to link them to. Plan your concept dictionary first, then build your forms.",
-              "fr": "Important : Avant de créer des formulaires, assurez-vous d'avoir créé les concepts nécessaires dans le Dictionnaire de concepts. Vous ne pouvez pas construire de questions de formulaire sans concepts auxquels les lier. Planifiez d'abord votre dictionnaire de concepts, puis construisez vos formulaires."
+              "en": "Important: Before creating forms, ensure you have created the necessary concepts in the Concept Dictionary. You cannot build observation questions without concepts to link them to. Plan your concept dictionary first, then build your forms.",
+              "fr": "Important : avant de créer des formulaires, assurez-vous que les concepts nécessaires existent dans le dictionnaire de concepts. Vous ne pouvez pas construire de questions d'observation sans concepts auxquels les lier. Planifiez d'abord votre dictionnaire de concepts, puis construisez vos formulaires."
             },
             "properties": {
               "variant": "warning"
@@ -165,8 +165,8 @@
           {
             "type": "heading",
             "content": {
-              "en": "Accessing Form Management",
-              "fr": "Accéder à la gestion des formulaires"
+              "en": "Where to Build and Fill In Forms",
+              "fr": "Où créer et remplir les formulaires"
             },
             "properties": {
               "level": 2
@@ -175,8 +175,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "To manage forms in OpenMRS 3, navigate to the App Menu (top right) → System Administration → Legacy Admin. From there, you can access form management tools to create new forms, edit existing ones, and configure form properties. To fill out forms for patients, use Fast Data Entry from the App Menu, which provides a streamlined interface for clinical data entry.",
-              "fr": "Pour gérer les formulaires dans OpenMRS 3, naviguez vers le Menu d'applications (en haut à droite) → Administration système → Administration héritée. De là, vous pouvez accéder aux outils de gestion des formulaires pour créer de nouveaux formulaires, modifier les existants et configurer les propriétés des formulaires. Pour remplir des formulaires pour les patients, utilisez Saisie rapide de données depuis le Menu d'applications, qui fournit une interface rationalisée pour la saisie de données cliniques."
+              "en": "In OpenMRS 3, you build forms in the Form Builder: open the App menu and go to System Administration, where Form Builder is in the Manage Forms card. The Form Builder saves each form with a JSON schema, which the O3 form engine displays. The Manage Forms page under Legacy Admin can't produce this schema, so don't use it for O3 forms. Clinicians fill in published forms from the patient chart, under Clinical forms, during a visit. Fast Data Entry, in the App menu, is for entering paper forms after the fact.",
+              "fr": "Dans OpenMRS 3, les formulaires se construisent dans l'outil de création de formulaires : ouvrez le menu des applications et allez dans Administration du système, où l'outil de création de formulaires se trouve dans la carte « Gérer les formulaires ». Cet outil enregistre chaque formulaire avec un schéma JSON, que le moteur de formulaires d'O3 affiche. La page « Manage Forms » de l'Administration du module Legacy ne peut pas produire ce schéma : ne l'utilisez pas pour les formulaires O3. Les cliniciens remplissent les formulaires publiés depuis le dossier du patient, sous Formulaires cliniques, pendant une visite. La Saisie rapide de données, dans le menu des applications, sert à saisir après coup des formulaires papier."
             }
           }
         ]
@@ -194,8 +194,8 @@
         "exerciseType": "MULTIPLE_CHOICE",
         "content": {
           "question": {
-            "en": "Which of the following is the PRIMARY benefit of linking every form question to a concept from the Concept Dictionary?",
-            "fr": "Lequel des éléments suivants est l'avantage PRINCIPAL de lier chaque question de formulaire à un concept du Dictionnaire de concepts ?"
+            "en": "Which of the following is the PRIMARY benefit of linking every observation question to a concept from the Concept Dictionary?",
+            "fr": "Quel est l'avantage PRINCIPAL de lier chaque question d'observation à un concept du dictionnaire de concepts ?"
           },
           "options": [
             {
@@ -229,7 +229,7 @@
           ],
           "hint": {
             "en": "Think about why OpenMRS uses concepts rather than letting each form define its own questions independently.",
-            "fr": "Pensez à pourquoi OpenMRS utilise des concepts plutôt que de laisser chaque formulaire définir ses propres questions indépendamment."
+            "fr": "Demandez-vous pourquoi OpenMRS utilise des concepts plutôt que de laisser chaque formulaire définir ses propres questions indépendamment."
           }
         },
         "validation": {
@@ -238,7 +238,7 @@
         "feedback": {
           "correct": {
             "en": "Correct! The primary benefit of linking questions to concepts is data standardization. When multiple forms use the same Weight concept, all weight data across your system is collected with the same units, validation rules, and structure. This makes data comparable and enables meaningful reports. The concept also carries international mappings, making your data interoperable. This is why the Concept Dictionary is so fundamental to OpenMRS - it ensures that everyone in your organization records information the same way.",
-            "fr": "Correct ! L'avantage principal de lier les questions aux concepts est la standardisation des données. Lorsque plusieurs formulaires utilisent le même concept de Poids, toutes les données de poids de votre système sont collectées avec les mêmes unités, règles de validation et structure. Cela rend les données comparables et permet des rapports significatifs. Le concept contient également des mappages internationaux, rendant vos données interopérables. C'est pourquoi le Dictionnaire de concepts est si fondamental pour OpenMRS - il garantit que tout le monde dans votre organisation enregistre les informations de la même manière."
+            "fr": "Correct ! L'avantage principal de lier les questions aux concepts est la standardisation des données. Lorsque plusieurs formulaires utilisent le même concept de Poids, toutes les données de poids de votre système sont collectées avec les mêmes unités, règles de validation et structure. Cela rend les données comparables et permet des rapports significatifs. Le concept porte aussi les correspondances avec les normes internationales, ce qui rend vos données interopérables. C'est pourquoi le Dictionnaire de concepts est si fondamental pour OpenMRS - il garantit que tout le monde dans votre organisation enregistre les informations de la même manière."
           },
           "incorrect": {
             "en": "Not quite. Review the Connection to the Concept Dictionary section. The key benefit is data standardization - when different forms use the same concepts, the data they collect is automatically consistent and comparable. This enables reporting and analysis across your entire system.",
@@ -297,8 +297,8 @@
             {
               "id": "b",
               "text": {
-                "en": "Top-level divisions for distinct phases of data collection, displayed separately",
-                "fr": "Divisions de niveau supérieur pour des phases distinctes de collecte de données, affichées séparément"
+                "en": "Top-level divisions for distinct phases of data collection, listed in a sidebar",
+                "fr": "Divisions de niveau supérieur pour des phases distinctes de la collecte de données, listées dans une barre latérale"
               }
             },
             {
@@ -320,11 +320,11 @@
         "feedback": {
           "correct": {
             "en": "Excellent! You understand the three-level form structure. Pages are the highest level for major divisions, Sections organize questions within pages by topic, and Questions are the actual data fields. This hierarchy helps keep forms organized and user-friendly. When designing forms, think about how to break complex data collection into logical pages and sections, making it easier for clinicians to navigate and ensuring related information is grouped together.",
-            "fr": "Excellent ! Vous comprenez la structure de formulaire à trois niveaux. Les Pages sont le niveau le plus élevé pour les divisions principales, les Sections organisent les questions au sein des pages par sujet, et les Questions sont les champs de données réels. Cette hiérarchie aide à garder les formulaires organisés et conviviaux. Lors de la conception de formulaires, pensez à comment diviser la collecte de données complexes en pages et sections logiques, facilitant la navigation pour les cliniciens et garantissant que les informations connexes sont regroupées."
+            "fr": "Excellent ! Vous comprenez la structure de formulaire à trois niveaux. Les Pages sont le niveau le plus élevé pour les divisions principales, les Sections organisent les questions au sein des pages par sujet, et les Questions sont les champs de données réels. Cette hiérarchie aide à garder les formulaires organisés et conviviaux. Lors de la conception de formulaires, réfléchissez à la façon de diviser la collecte de données complexes en pages et sections logiques, facilitant la navigation pour les cliniciens et garantissant que les informations connexes sont regroupées."
           },
           "incorrect": {
-            "en": "Review the Form Structure Hierarchy section. Remember the three levels from top to bottom: Pages (major divisions, separate displays), Sections (topical groupings within pages), and Questions (individual data fields linked to concepts). Think about how you would organize a multi-part form logically.",
-            "fr": "Révisez la section Hiérarchie de structure de formulaire. Rappelez-vous les trois niveaux du haut vers le bas : Pages (divisions principales, affichages séparés), Sections (regroupements thématiques au sein des pages), et Questions (champs de données individuels liés aux concepts). Pensez à comment vous organiseriez logiquement un formulaire en plusieurs parties."
+            "en": "Review the Form Structure Hierarchy section. Remember the three levels from top to bottom: Pages (major divisions, listed in the sidebar), Sections (topical groupings within pages), and Questions (individual data fields linked to concepts). Think about how you would organize a multi-part form logically.",
+            "fr": "Relisez la section Hiérarchie de structure de formulaire. Rappelez-vous les trois niveaux, du haut vers le bas : les pages (grandes divisions, listées dans la barre latérale), les sections (regroupements thématiques au sein des pages) et les questions (champs de données individuels liés aux concepts). Demandez-vous comment vous organiseriez logiquement un formulaire en plusieurs parties."
           }
         },
         "allowRetry": true
@@ -341,7 +341,7 @@
         },
         "description": {
           "en": "Learn how to link form questions to concepts, how concepts determine data types and validation, and best practices for choosing the right concepts.",
-          "fr": "Apprenez à lier des questions de formulaire aux concepts, comment les concepts déterminent les types de données et la validation, et les meilleures pratiques pour choisir les bons concepts."
+          "fr": "Apprenez à lier des questions de formulaire aux concepts, comment les concepts déterminent les types de données et la validation, et les bonnes pratiques pour choisir les bons concepts."
         },
         "estimatedMinutes": 2,
         "content": [
@@ -384,19 +384,19 @@
             "items": [
               {
                 "en": "Data Type: The concept's datatype constrains available rendering options. Numeric concepts use number inputs, coded concepts can use dropdowns, radio buttons, or checkboxes, and text concepts use text inputs.",
-                "fr": "Type de données : Le type de données du concept limite les options de rendu disponibles. Les concepts numériques utilisent des champs numériques, les concepts codés peuvent utiliser des menus déroulants, des boutons radio ou des cases à cocher, et les concepts texte utilisent des champs de texte."
+                "fr": "Type de données : le type de données du concept limite les options de rendu disponibles. Les concepts numériques utilisent des champs numériques, les concepts codés peuvent utiliser des menus déroulants, des boutons radio ou des cases à cocher, et les concepts texte utilisent des champs de texte."
               },
               {
-                "en": "Validation Rules: Numeric concepts enforce their ranges, coded concepts only accept their defined answers, and all types validate according to their concept configuration.",
-                "fr": "Règles de validation : Les concepts numériques appliquent leurs plages, les concepts codés n'acceptent que leurs réponses définies, et tous les types valident selon leur configuration de concept."
+                "en": "Validation Rules: OpenMRS rejects numeric values outside the concept's absolute range. A coded question offers the answers listed in the form; OpenMRS itself doesn't check that a saved answer is on the concept's answer list.",
+                "fr": "Règles de validation : OpenMRS rejette les valeurs numériques en dehors de la plage absolue du concept. Une question codée propose les réponses listées dans le formulaire ; OpenMRS lui-même ne vérifie pas qu'une réponse enregistrée figure dans la liste des réponses du concept."
               },
               {
                 "en": "Display Properties: Question labels are specified in the form definition, while the concept defines the underlying data structure.",
-                "fr": "Propriétés d'affichage : Les étiquettes des questions sont spécifiées dans la définition du formulaire, tandis que le concept définit la structure de données sous-jacente."
+                "fr": "Propriétés d'affichage : les libellés des questions sont définis dans le formulaire, tandis que le concept définit la structure des données."
               },
               {
                 "en": "Data Storage: All data collected through this question is stored as observations of that concept, enabling reporting and analysis.",
-                "fr": "Stockage des données : Toutes les données collectées via cette question sont stockées comme observations de ce concept, permettant les rapports et l'analyse."
+                "fr": "Stockage des données : toutes les données recueillies par cette question sont stockées comme observations de ce concept, ce qui permet les rapports et l'analyse."
               }
             ],
             "properties": {
@@ -417,21 +417,21 @@
             "type": "paragraph",
             "content": {
               "en": "Selecting the appropriate concept for each question is crucial. Use existing concepts from your dictionary whenever possible - this ensures consistency across forms. If you are creating a weight question, search for \"Weight\" in the concept dictionary and use the existing Weight concept rather than creating a new one. This way, weight data from all forms will be comparable.",
-              "fr": "Sélectionner le concept approprié pour chaque question est crucial. Utilisez les concepts existants de votre dictionnaire autant que possible - cela garantit la cohérence entre les formulaires. Si vous créez une question de poids, recherchez \"Poids\" dans le dictionnaire de concepts et utilisez le concept de Poids existant plutôt que d'en créer un nouveau. De cette façon, les données de poids de tous les formulaires seront comparables."
+              "fr": "Le choix du concept de chaque question est crucial. Utilisez autant que possible les concepts existants de votre dictionnaire : vous garantissez ainsi la cohérence entre les formulaires. Si vous créez une question sur le poids, recherchez « Poids » dans le dictionnaire de concepts et utilisez le concept Poids existant plutôt que d'en créer un nouveau. Ainsi, les données de poids de tous les formulaires seront comparables."
             }
           },
           {
             "type": "paragraph",
             "content": {
               "en": "Only create new concepts when you truly need to capture information that is not covered by existing concepts. Before creating a new concept, search thoroughly using synonyms and alternate terminology. For common clinical measurements, check the CIEL dictionary to see if a standardized concept already exists with proper mappings.",
-              "fr": "Ne créez de nouveaux concepts que lorsque vous devez vraiment capturer des informations qui ne sont pas couvertes par les concepts existants. Avant de créer un nouveau concept, recherchez minutieusement en utilisant des synonymes et une terminologie alternative. Pour les mesures cliniques courantes, vérifiez le dictionnaire CIEL pour voir si un concept standardisé existe déjà avec des mappages appropriés."
+              "fr": "Ne créez de nouveaux concepts que lorsque vous devez vraiment capturer des informations qui ne sont pas couvertes par les concepts existants. Avant de créer un nouveau concept, recherchez minutieusement en utilisant des synonymes et une terminologie alternative. Pour les mesures cliniques courantes, vérifiez le dictionnaire CIEL pour voir si un concept standardisé existe déjà, avec les correspondances appropriées."
             }
           },
           {
             "type": "heading",
             "content": {
-              "en": "Concept Sets in Forms",
-              "fr": "Ensembles de concepts dans les formulaires"
+              "en": "Grouping Related Questions",
+              "fr": "Regrouper des questions connexes"
             },
             "properties": {
               "level": 2
@@ -440,22 +440,22 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Concept sets can be used to group related questions together in forms. For example, a Blood Pressure concept set keeps systolic and diastolic measurements visually organized as a logical unit.",
-              "fr": "Les ensembles de concepts peuvent être utilisés pour regrouper des questions connexes dans les formulaires. Par exemple, un ensemble de concepts de Pression artérielle garde les mesures systolique et diastolique visuellement organisées comme une unité logique."
+              "en": "To keep related questions together, such as systolic and diastolic blood pressure, put them in the same section. When the answers must be stored as one unit, use an obs group (Add a grouped question in the Form Builder): its grouping concept holds the related answers in a single grouped observation.",
+              "fr": "Pour rapprocher des questions connexes, comme la tension systolique et la tension diastolique, placez-les dans la même section. Lorsque les réponses doivent être enregistrées comme un tout, utilisez un groupe d'observations (« Ajouter une question groupée » dans l'outil de création de formulaires) : son concept de regroupement réunit les réponses dans une seule observation groupée."
             }
           },
           {
             "type": "paragraph",
             "content": {
-              "en": "Using concept sets in forms helps organize related measurements and ensures they are collected together, improving data quality and making forms easier to navigate.",
-              "fr": "L'utilisation d'ensembles de concepts dans les formulaires aide à organiser les mesures connexes et garantit qu'elles sont collectées ensemble, améliorant la qualité des données et facilitant la navigation dans les formulaires."
+              "en": "Concept sets don't do this. A set organizes the dictionary, for reports and orders; adding one to a form doesn't display its members together or group their observations.",
+              "fr": "Les ensembles de concepts ne jouent pas ce rôle. Un ensemble organise le dictionnaire, pour les rapports et les prescriptions ; l'ajouter à un formulaire n'affiche pas ses membres ensemble et ne regroupe pas leurs observations."
             }
           },
           {
             "type": "alert",
             "content": {
               "en": "Best Practice: Before starting form development, create all necessary concepts in the dictionary. Then search for and reuse existing concepts when building questions. This concept-first approach ensures data consistency and reduces duplication across your forms.",
-              "fr": "Meilleure pratique : Avant de commencer le développement de formulaires, créez tous les concepts nécessaires dans le dictionnaire. Ensuite, recherchez et réutilisez les concepts existants lors de la construction de questions. Cette approche concept d'abord garantit la cohérence des données et réduit la duplication dans vos formulaires."
+              "fr": "Bonne pratique : avant de commencer à développer des formulaires, créez tous les concepts nécessaires dans le dictionnaire. Ensuite, recherchez et réutilisez les concepts existants lorsque vous construisez les questions. Cette approche « concepts d'abord » garantit la cohérence des données et réduit les doublons dans vos formulaires."
             },
             "properties": {
               "variant": "success"
@@ -474,10 +474,10 @@
           "fr": "Construire et publier des formulaires"
         },
         "description": {
-          "en": "Learn about essential field types, validation rules, testing procedures, and the complete workflow for publishing forms to production.",
-          "fr": "Découvrez les types de champs essentiels, les règles de validation, les procédures de test et le flux de travail complet pour publier des formulaires en production."
+          "en": "Learn about essential field types, validation rules, how to build a form in the Form Builder, testing procedures, and the workflow for publishing forms to production.",
+          "fr": "Découvrez les types de champs essentiels, les règles de validation, la construction d'un formulaire dans l'outil de création de formulaires, les procédures de test et la publication des formulaires en production."
         },
-        "estimatedMinutes": 2,
+        "estimatedMinutes": 5,
         "content": [
           {
             "type": "heading",
@@ -492,8 +492,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Once you understand form structure and concept linking, you are ready to build and deploy forms. This lesson covers the essential field types, validation rules, testing procedures, and the publishing workflow that takes forms from development to production use.",
-              "fr": "Une fois que vous comprenez la structure de formulaire et la liaison de concepts, vous êtes prêt à construire et déployer des formulaires. Cette leçon couvre les types de champs essentiels, les règles de validation, les procédures de test et le flux de publication qui fait passer les formulaires du développement à l'utilisation en production."
+              "en": "Once you understand form structure and concept linking, you are ready to build and deploy forms. This lesson covers the essential field types, validation rules, the steps to build a form in the Form Builder, testing procedures, and the publishing workflow that takes forms from development to production use.",
+              "fr": "Une fois la structure des formulaires et la liaison aux concepts comprises, vous êtes prêt à construire et à déployer des formulaires. Cette leçon couvre les types de champs essentiels, les règles de validation, les étapes de construction d'un formulaire dans l'outil de création de formulaires, les procédures de test et la publication, qui fait passer les formulaires du développement à la production."
             }
           },
           {
@@ -517,24 +517,24 @@
             "type": "list",
             "items": [
               {
-                "en": "Numeric: For measurements with units (weight, temperature, lab values). Automatically validates against absolute ranges defined in the concept.",
-                "fr": "Numérique : Pour les mesures avec unités (poids, température, valeurs de laboratoire). Valide automatiquement contre les plages absolues définies dans le concept."
+                "en": "Numeric: For measurements with units (weight, temperature, lab values). The form checks the question's min and max values, and OpenMRS rejects values outside the concept's absolute range when the form is saved.",
+                "fr": "Numérique : pour les mesures avec unités (poids, température, valeurs de laboratoire). Le formulaire vérifie les valeurs minimale et maximale de la question, et OpenMRS rejette à l'enregistrement les valeurs en dehors de la plage absolue du concept."
               },
               {
-                "en": "Coded: For multiple choice questions (blood type, diagnosis). Can be rendered as dropdown menus, radio buttons, or checkboxes as specified in the form definition. Only accepts predefined answers.",
-                "fr": "Codé : Pour les questions à choix multiples (groupe sanguin, diagnostic). Peut être rendu sous forme de menus déroulants, de boutons radio ou de cases à cocher selon la définition du formulaire. N'accepte que les réponses prédéfinies."
+                "en": "Coded: For multiple choice questions (blood type, diagnosis). Can be rendered as dropdown menus, radio buttons, or checkboxes as specified in the form definition. Offers only the answers listed in the form.",
+                "fr": "Codé : pour les questions à choix multiples (groupe sanguin, diagnostic). Peut s'afficher sous forme de menu déroulant, de boutons radio ou de cases à cocher, selon la définition du formulaire. Ne propose que les réponses listées dans le formulaire."
               },
               {
                 "en": "Text: For free-text entry (patient complaints, clinical notes). Allows flexible input but reduces data standardization. Use sparingly.",
-                "fr": "Texte : Pour la saisie de texte libre (plaintes de patients, notes cliniques). Permet une saisie flexible mais réduit la standardisation des données. À utiliser avec parcimonie."
+                "fr": "Texte : pour la saisie de texte libre (motifs de consultation, notes cliniques). Permet une saisie souple, mais réduit la standardisation des données. À utiliser avec parcimonie."
               },
               {
-                "en": "Date: For dates (visit date, date of birth). Provides calendar picker for easy selection and validates date formats.",
-                "fr": "Date : Pour les dates (date de visite, date de naissance). Fournit un sélecteur de calendrier pour une sélection facile et valide les formats de date."
+                "en": "Date: For dates recorded as observations, such as the last menstrual period or the next appointment date. Provides a calendar picker for easy selection and validates date formats.",
+                "fr": "Date : pour les dates enregistrées comme observations, comme la date des dernières règles ou celle du prochain rendez-vous. Fournit un sélecteur de calendrier et valide le format des dates."
               },
               {
-                "en": "Boolean: For yes/no questions (pregnant?, smoker?). Can be rendered as checkboxes or toggle switches.",
-                "fr": "Booléen : Pour les questions oui/non (enceinte ?, fumeur ?). Peut être rendu sous forme de cases à cocher ou de commutateurs."
+                "en": "Boolean: For true/false values. Can be rendered as checkboxes or toggle switches. CIEL models most yes/no questions, such as whether the patient smokes, as Coded with the answers Yes and No, which leaves room for answers like Unknown.",
+                "fr": "Booléen : pour les valeurs vrai/faux. Peut s'afficher sous forme de case à cocher ou d'interrupteur. CIEL représente la plupart des questions oui/non, par exemple le tabagisme du patient, par des concepts codés (Coded) avec les réponses Oui et Non, ce qui laisse place à d'autres réponses comme Inconnu."
               }
             ],
             "properties": {
@@ -554,8 +554,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Validation rules help ensure data quality by preventing invalid entries. The most important validations are inherited automatically from concepts - numeric ranges, coded answer sets, and data type constraints. You can also add form-level validations:",
-              "fr": "Les règles de validation aident à garantir la qualité des données en empêchant les saisies invalides. Les validations les plus importantes sont héritées automatiquement des concepts - plages numériques, ensembles de réponses codées et contraintes de type de données. Vous pouvez également ajouter des validations au niveau du formulaire :"
+              "en": "Validation rules help ensure data quality by preventing invalid entries. Some come from the concept: OpenMRS enforces its datatype and rejects numeric values outside its absolute range. In the Form Builder, you can add form-level validations:",
+              "fr": "Les règles de validation contribuent à la qualité des données en empêchant les saisies invalides. Certaines viennent du concept : OpenMRS impose son type de données et rejette les valeurs numériques en dehors de sa plage absolue. Dans l'outil de création de formulaires, vous pouvez ajouter des validations au niveau du formulaire :"
             }
           },
           {
@@ -563,19 +563,72 @@
             "items": [
               {
                 "en": "Required Fields: Mark critical questions as required to ensure essential data is collected. Required fields cannot be left blank.",
-                "fr": "Champs requis : Marquez les questions critiques comme requises pour garantir que les données essentielles sont collectées. Les champs requis ne peuvent pas être laissés vides."
+                "fr": "Champs obligatoires : marquez les questions importantes comme obligatoires pour garantir la collecte des données essentielles. Un champ obligatoire ne peut pas être laissé vide."
+              },
+              {
+                "en": "Min and Max Values: Narrow the accepted range of a numeric question. They must lie within the concept's absolute range, because OpenMRS rejects values outside it anyway. For example, CIEL's weight concept accepts 0-250 kg, so a weight question can't usefully allow 500 kg.",
+                "fr": "Valeurs minimale et maximale : restreignent la plage acceptée par une question numérique. Elles doivent rester dans la plage absolue du concept, car OpenMRS rejette de toute façon les valeurs en dehors. Par exemple, le concept de poids de CIEL accepte de 0 à 250 kg : autoriser 500 kg dans une question de poids ne servirait à rien."
               },
               {
                 "en": "Conditional Logic: Show or hide questions based on previous answers. Example: Only show pregnancy-related questions if gender is female.",
-                "fr": "Logique conditionnelle : Afficher ou masquer des questions en fonction des réponses précédentes. Exemple : N'afficher les questions liées à la grossesse que si le sexe est féminin."
-              },
-              {
-                "en": "Range Warnings: Alert users when values fall outside normal ranges while still allowing entry for legitimate abnormal values.",
-                "fr": "Avertissements de plage : Alerter les utilisateurs lorsque les valeurs sortent des plages normales tout en permettant la saisie pour des valeurs anormales légitimes."
+                "fr": "Logique conditionnelle : afficher ou masquer des questions selon les réponses précédentes. Exemple : n'afficher les questions sur la grossesse que si le sexe est féminin."
               }
             ],
             "properties": {
               "ordered": false
+            }
+          },
+          {
+            "type": "heading",
+            "content": {
+              "en": "Building a Form in the Form Builder",
+              "fr": "Construire un formulaire dans l'outil de création de formulaires"
+            },
+            "properties": {
+              "level": 2
+            }
+          },
+          {
+            "type": "paragraph",
+            "content": {
+              "en": "The Form Builder's Interactive Builder lets you build a form without writing JSON. These are the steps for a form with one page, one section, and numeric questions:",
+              "fr": "L'éditeur interactif de l'outil de création de formulaires vous permet de construire un formulaire sans écrire de JSON. Voici les étapes pour un formulaire avec une page, une section et des questions numériques :"
+            }
+          },
+          {
+            "type": "list",
+            "items": [
+              {
+                "en": "Open the App menu, go to System Administration → Form Builder, and click Create a new form.",
+                "fr": "Ouvrez le menu des applications, allez dans Administration du système → Outil de création de formulaires et cliquez sur « Créer un nouveau formulaire »."
+              },
+              {
+                "en": "On the Interactive Builder tab, click Start building, then enter the form name and description.",
+                "fr": "Dans l'onglet « Éditeur interactif », cliquez sur « Commencer la création », puis saisissez le nom et la description du formulaire."
+              },
+              {
+                "en": "Click Add Page and enter the page title.",
+                "fr": "Cliquez sur « Ajouter une page » et saisissez le titre de la page."
+              },
+              {
+                "en": "Click Add Section, enter the section title, and leave Keep section expanded checked if the section should open expanded.",
+                "fr": "Cliquez sur « Ajouter une section », saisissez le titre de la section et laissez « Maintenir la section développée » coché si la section doit s'ouvrir développée."
+              },
+              {
+                "en": "Expand the section and click Add Question. Enter the label and a question ID that is unique within the form, such as weight. Choose whether the question is required, set the question type to obs and the rendering type to number, search for the concept by name and select it without checking a mapping, then enter the min and max values. Save the question.",
+                "fr": "Développez la section et cliquez sur « Ajouter une question ». Saisissez le libellé et un ID de question unique dans le formulaire, par exemple poids. Indiquez si la question est obligatoire, choisissez le type de question obs et le type de rendu number, recherchez le concept par son nom et sélectionnez-le sans cocher de correspondance, puis saisissez les valeurs minimale et maximale. Enregistrez la question."
+              },
+              {
+                "en": "Click Save form. In the dialog, enter the form name, version, encounter type, and description, which are all required, then save.",
+                "fr": "Cliquez sur « Enregistrer le formulaire ». Dans la boîte de dialogue, saisissez le nom, la version, le type de consultation et la description du formulaire, tous obligatoires, puis enregistrez."
+              },
+              {
+                "en": "When the form is tested and ready for clinicians, click Publish form.",
+                "fr": "Lorsque le formulaire est testé et prêt pour les cliniciens, cliquez sur le bouton de publication (« Formulaire publié » dans l'interface française)."
+              }
+            ],
+            "properties": {
+              "ordered": true
             }
           },
           {
@@ -592,7 +645,7 @@
             "type": "paragraph",
             "content": {
               "en": "Always test forms thoroughly in a development environment before publishing to production. Testing should include:",
-              "fr": "Testez toujours minutieusement les formulaires dans un environnement de développement avant de publier en production. Les tests devraient inclure :"
+              "fr": "Testez toujours soigneusement les formulaires dans un environnement de développement avant de les publier en production. Les tests devraient inclure :"
             }
           },
           {
@@ -608,11 +661,11 @@
               },
               {
                 "en": "Submit the form and verify that data appears correctly in the patient chart and database",
-                "fr": "Soumettre le formulaire et vérifier que les données apparaissent correctement dans le dossier patient et la base de données"
+                "fr": "Soumettre le formulaire et vérifier que les données apparaissent correctement dans le dossier du patient et dans la base de données"
               },
               {
-                "en": "Test with different user roles to ensure permissions work as expected",
-                "fr": "Tester avec différents rôles d'utilisateur pour garantir que les autorisations fonctionnent comme prévu"
+                "en": "Test with a user account like the ones clinicians use: access to a form follows the privileges of its encounter type, not settings on the form",
+                "fr": "Tester avec un compte utilisateur semblable à ceux des cliniciens : l'accès à un formulaire dépend des privilèges de son type de consultation, et non de réglages du formulaire"
               }
             ],
             "properties": {
@@ -622,8 +675,8 @@
           {
             "type": "alert",
             "content": {
-              "en": "Critical: Never skip testing, even for simple forms. A small error in a widely-used form can corrupt thousands of patient records and require extensive data cleanup. Always test in development before publishing to production.",
-              "fr": "Critique : Ne sautez jamais les tests, même pour les formulaires simples. Une petite erreur dans un formulaire largement utilisé peut corrompre des milliers de dossiers de patients et nécessiter un nettoyage de données extensif. Testez toujours en développement avant de publier en production."
+              "en": "Critical: Never skip testing, even for simple forms. A small error in a widely used form can record wrong data in thousands of patient records and require extensive data cleanup. Always test in development before publishing to production.",
+              "fr": "Important : ne sautez jamais les tests, même pour les formulaires simples. Une petite erreur dans un formulaire très utilisé peut enregistrer des données erronées dans des milliers de dossiers de patients et exiger un long nettoyage des données. Testez toujours en développement avant de publier en production."
             },
             "properties": {
               "variant": "warning"
@@ -643,7 +696,7 @@
             "type": "paragraph",
             "content": {
               "en": "Once testing is complete, follow this workflow to publish your form to production:",
-              "fr": "Une fois les tests terminés, suivez ce flux de travail pour publier votre formulaire en production :"
+              "fr": "Une fois les tests terminés, suivez ces étapes pour publier votre formulaire en production :"
             }
           },
           {
@@ -651,27 +704,23 @@
             "items": [
               {
                 "en": "Review all questions, validations, and structure one final time",
-                "fr": "Révisez toutes les questions, validations et structure une dernière fois"
+                "fr": "Relisez une dernière fois toutes les questions, les validations et la structure"
               },
               {
-                "en": "Set the form as Published in the form properties to make it available to users",
-                "fr": "Définissez le formulaire comme Publié dans les propriétés du formulaire pour le rendre disponible aux utilisateurs"
+                "en": "Check the encounter type you chose in the save dialog: it determines the encounters the form creates and, through the encounter type's privileges, who can use the form",
+                "fr": "Vérifiez le type de consultation choisi dans la boîte de dialogue d'enregistrement : il détermine les consultations que le formulaire crée et, par les privilèges de ce type de consultation, qui peut utiliser le formulaire"
               },
               {
-                "en": "Configure which encounter types the form is associated with",
-                "fr": "Configurez les types de rencontres auxquels le formulaire est associé"
-              },
-              {
-                "en": "Set appropriate user permissions to control who can use the form",
-                "fr": "Définissez des autorisations utilisateur appropriées pour contrôler qui peut utiliser le formulaire"
+                "en": "Click Publish form in the Form Builder to make the form available in the patient chart",
+                "fr": "Cliquez sur le bouton de publication dans l'outil de création de formulaires pour rendre le formulaire disponible dans le dossier du patient"
               },
               {
                 "en": "Train staff on the new form before widespread deployment",
-                "fr": "Formez le personnel sur le nouveau formulaire avant un déploiement généralisé"
+                "fr": "Formez le personnel au nouveau formulaire avant de le déployer à grande échelle"
               },
               {
                 "en": "Monitor initial usage closely and be ready to make adjustments based on user feedback",
-                "fr": "Surveillez de près l'utilisation initiale et soyez prêt à faire des ajustements basés sur les retours des utilisateurs"
+                "fr": "Surveillez de près les premières utilisations et soyez prêt à faire des ajustements selon les retours des utilisateurs"
               }
             ],
             "properties": {
@@ -681,15 +730,15 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "After publishing, you can create new versions of forms as needs change. OpenMRS maintains version history, allowing you to update forms while preserving data collected with previous versions. This versioning system ensures that historical data remains valid even as your forms evolve.",
-              "fr": "Après publication, vous pouvez créer de nouvelles versions de formulaires à mesure que les besoins changent. OpenMRS maintient un historique de versions, vous permettant de mettre à jour les formulaires tout en préservant les données collectées avec les versions précédentes. Ce système de versionnement garantit que les données historiques restent valides même lorsque vos formulaires évoluent."
+              "en": "After publishing, you can change a form as needs change. Edit it in the Form Builder and save it; the dialog then offers two choices. Update existing version overwrites the form, while Save as a new creates a separate form with its own version number, which you publish before you unpublish the old one with Unpublish form; until then, clinicians see both. OpenMRS keeps no version history of a form's schema, so download the schema before large changes. Observations recorded with earlier versions stay valid, because they are stored against concepts, not form questions.",
+              "fr": "Après la publication, vous pouvez modifier un formulaire selon l'évolution des besoins. Modifiez-le dans l'outil de création de formulaires et enregistrez-le ; la boîte de dialogue propose alors deux choix. « Modifier une version existante » remplace le formulaire, tandis que « Enregistrer comme nouveau » crée un formulaire distinct avec son propre numéro de version, que vous publiez avant de retirer l'ancien de la publication avec « Unpublish form » ; d'ici là, les cliniciens voient les deux. OpenMRS ne conserve pas d'historique des versions du schéma d'un formulaire : téléchargez donc le schéma avant toute modification importante. Les observations enregistrées avec les versions précédentes restent valides, car elles sont stockées par concept, et non par question de formulaire."
             }
           },
           {
             "type": "alert",
             "content": {
               "en": "Tip: Start with simple forms and gradually add complexity. It is better to deploy a basic working form quickly and iterate based on user feedback than to spend weeks building a complex form that may not meet actual user needs.",
-              "fr": "Conseil : Commencez avec des formulaires simples et ajoutez progressivement de la complexité. Il est préférable de déployer rapidement un formulaire de base fonctionnel et d'itérer en fonction des retours utilisateurs que de passer des semaines à construire un formulaire complexe qui pourrait ne pas répondre aux besoins réels des utilisateurs."
+              "fr": "Conseil : commencez par des formulaires simples et ajoutez progressivement de la complexité. Mieux vaut déployer rapidement un formulaire de base qui fonctionne et l'améliorer selon les retours des utilisateurs que de passer des semaines à construire un formulaire complexe qui risque de ne pas répondre à leurs besoins réels."
             },
             "properties": {
               "variant": "info"
@@ -754,8 +803,8 @@
             {
               "id": "a",
               "text": {
-                "en": "Recording the date a patient was admitted to the hospital",
-                "fr": "Enregistrer la date d'admission d'un patient à l'hôpital"
+                "en": "Recording the date of the patient's last menstrual period",
+                "fr": "Enregistrer la date des dernières règles de la patiente"
               }
             },
             {
@@ -768,15 +817,15 @@
             {
               "id": "c",
               "text": {
-                "en": "Capturing a simple yes/no answer to whether the patient is currently a smoker",
-                "fr": "Capturer une réponse simple oui/non indiquant si le patient est actuellement fumeur"
+                "en": "Storing a value that can only be true or false",
+                "fr": "Enregistrer une valeur qui ne peut être que vraie ou fausse"
               }
             },
             {
               "id": "d",
               "text": {
                 "en": "Documenting a patient's chief complaint in their own words",
-                "fr": "Documenter la plainte principale du patient dans ses propres mots"
+                "fr": "Noter le motif de consultation du patient dans ses propres mots"
               }
             },
             {
@@ -799,12 +848,12 @@
         },
         "feedback": {
           "correct": {
-            "en": "Excellent! You understand the five essential datatypes from the lesson. Numeric handles measurements with units, Coded captures answers from a predefined list, Text accepts free-form input, Date stores calendar values, and Boolean records simple yes/no responses. Choosing the right datatype is the first step in form design - it determines how data is stored, validated, and reported. Get this right and your forms produce clean, comparable data automatically.",
-            "fr": "Excellent ! Vous comprenez les cinq types de données essentiels de la leçon. Numérique gère les mesures avec unités, Codé capture les réponses d'une liste prédéfinie, Texte accepte la saisie libre, Date stocke les valeurs de calendrier, et Booléen enregistre les réponses simples oui/non. Choisir le bon type de données est la première étape dans la conception de formulaire - il détermine comment les données sont stockées, validées et rapportées. Faites le bon choix et vos formulaires produisent automatiquement des données propres et comparables."
+            "en": "Excellent! You understand the five essential datatypes from the lesson. Numeric handles measurements with units, Coded captures answers from a predefined list, Text accepts free-form input, Date stores calendar values, and Boolean records true/false values. Choosing the right datatype is the first step in form design - it determines how data is stored, validated, and reported. Get this right and your forms produce clean, comparable data.",
+            "fr": "Excellent ! Vous comprenez les cinq types de données essentiels de la leçon. Numérique gère les mesures avec unités, Codé recueille des réponses dans une liste prédéfinie, Texte accepte la saisie libre, Date stocke des dates et Booléen enregistre des valeurs vrai/faux. Choisir le bon type de données est la première étape de la conception d'un formulaire : il détermine comment les données sont stockées, validées et analysées. Faites le bon choix et vos formulaires produiront des données propres et comparables."
           },
           "incorrect": {
-            "en": "Review the Essential Field Types section in Lesson 3. Each datatype has a distinct purpose: Numeric for measurements, Coded for answers from a fixed list, Text for free-form description, Date for calendar values, and Boolean for yes/no questions. Match each scenario by asking: what kind of value am I storing?",
-            "fr": "Révisez la section Types de champs essentiels dans la Leçon 3. Chaque type de données a un objectif distinct : Numérique pour les mesures, Codé pour les réponses d'une liste fixe, Texte pour la description libre, Date pour les valeurs de calendrier, et Booléen pour les questions oui/non. Associez chaque scénario en vous demandant : quel type de valeur est-ce que je stocke ?"
+            "en": "Review the Essential Field Types section in Lesson 3. Each datatype has a distinct purpose: Numeric for measurements, Coded for answers from a fixed list, Text for free-form description, Date for calendar values, and Boolean for true/false values. Match each scenario by asking: what kind of value am I storing?",
+            "fr": "Relisez la section Types de champs essentiels de la leçon 3. Chaque type de données a un rôle distinct : Numérique pour les mesures, Codé pour les réponses d'une liste fixe, Texte pour la description libre, Date pour les dates et Booléen pour les valeurs vrai/faux. Pour chaque scénario, demandez-vous : quel type de valeur est-ce que je stocke ?"
           }
         },
         "allowRetry": true
@@ -822,8 +871,8 @@
         "exerciseType": "FORM_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a complete Vital Signs form according to the specifications below. This comprehensive exercise demonstrates the entire form creation workflow including structure, concept linking, field types, and validation.",
-            "fr": "Créez un formulaire complet de Signes vitaux selon les spécifications ci-dessous. Cet exercice complet démontre l'ensemble du flux de création de formulaire, y compris la structure, la liaison de concepts, les types de champs et la validation."
+            "en": "Build a Vital Signs form in the Form Builder to the specifications below, following the steps in the Building & Publishing Forms lesson. Link the questions to the existing CIEL concepts Weight (kg), Height (cm), and Temperature (c); each question's min and max lie within its concept's absolute range. Save the form with version 1.0 and the Vitals encounter type, but don't publish it: published forms appear in the Clinical forms list of every patient chart, and this one is only for practice.",
+            "fr": "Construisez un formulaire de signes vitaux dans l'outil de création de formulaires selon les spécifications ci-dessous, en suivant les étapes de la leçon Construire et publier des formulaires. Liez les questions aux concepts CIEL existants Poids (kg), Taille (cm) et Température (c) ; les valeurs minimale et maximale de chaque question restent dans la plage absolue de son concept. Enregistrez le formulaire avec la version 1.0 et le type de consultation Vitals, mais ne le publiez pas : les formulaires publiés apparaissent dans la liste des formulaires cliniques de chaque dossier patient, et celui-ci ne sert qu'à l'exercice."
           },
           "requirements": {
             "name": {
@@ -831,8 +880,8 @@
               "fr": "Formulaire de signes vitaux"
             },
             "description": {
-              "en": "A comprehensive form for recording vital sign measurements during patient encounters",
-              "fr": "Un formulaire complet pour enregistrer les mesures de signes vitaux lors des rencontres avec les patients"
+              "en": "A form for recording vital signs during patient encounters",
+              "fr": "Un formulaire pour enregistrer les signes vitaux lors des consultations"
             },
             "version": "1.0",
             "encounterType": "Vitals",
@@ -872,7 +921,7 @@
                             }
                           },
                           "min": "0",
-                          "max": "500"
+                          "max": "250"
                         }
                       },
                       {
@@ -895,14 +944,14 @@
                               "fr": "Taille (cm)"
                             }
                           },
-                          "min": "0",
-                          "max": "300"
+                          "min": "10",
+                          "max": "272"
                         }
                       },
                       {
                         "id": {
                           "en": "temperature",
-                          "fr": "température"
+                          "fr": "temperature"
                         },
                         "label": {
                           "en": "Temperature (°C)",
@@ -919,8 +968,8 @@
                               "fr": "Température (c)"
                             }
                           },
-                          "min": "30",
-                          "max": "45"
+                          "min": "25",
+                          "max": "43"
                         }
                       }
                     ]
@@ -933,8 +982,8 @@
         "validation": {},
         "feedback": {
           "correct": {
-            "en": "Excellent! You have successfully created a complete, well-structured vital signs form. Your form demonstrates understanding of: (1) The three-level hierarchy with one page containing one section with multiple questions, (2) Proper concept linking for each measurement to standardized concepts, (3) Appropriate field types (numeric rendering for all measurements), (4) Essential validation (required fields and min/max ranges), and (5) User-friendly organization with clear labels. This form is ready for testing in a development environment. Forms like this are fundamental to clinical operations - vital signs are collected at almost every patient visit, so a well-designed vital signs form directly improves care quality and efficiency.",
-            "fr": "Excellent ! Vous avez créé avec succès un formulaire de signes vitaux complet et bien structuré. Votre formulaire démontre la compréhension de : (1) La hiérarchie à trois niveaux avec une page contenant une section avec plusieurs questions, (2) La liaison appropriée de concepts pour chaque mesure à des concepts standardisés, (3) Les types de champs appropriés (rendu numérique pour toutes les mesures), (4) La validation essentielle (champs requis et plages min/max), et (5) L'organisation conviviale avec des étiquettes claires. Ce formulaire est prêt pour les tests dans un environnement de développement. Les formulaires comme celui-ci sont fondamentaux pour les opérations cliniques - les signes vitaux sont collectés à presque chaque visite de patient, donc un formulaire de signes vitaux bien conçu améliore directement la qualité et l'efficacité des soins."
+            "en": "Excellent! You have created a complete, well-structured vital signs form. Your form demonstrates understanding of: (1) The three-level hierarchy with one page containing one section with multiple questions, (2) Proper concept linking for each measurement to standardized concepts, (3) Appropriate field types (numeric rendering for all measurements), (4) Essential validation (required fields, and min/max values within each concept's absolute range), and (5) User-friendly organization with clear labels. This form is ready for testing in a development environment. Forms like this are fundamental to clinical operations - vital signs are collected at almost every patient visit, so a well-designed vital signs form directly improves care quality and efficiency.",
+            "fr": "Excellent ! Vous avez créé un formulaire de signes vitaux complet et bien structuré. Votre formulaire montre que vous maîtrisez : (1) la hiérarchie à trois niveaux, avec une page contenant une section de plusieurs questions, (2) la liaison de chaque mesure à un concept standardisé, (3) les types de champs appropriés (rendu numérique pour toutes les mesures), (4) la validation essentielle (champs obligatoires, et valeurs minimale et maximale dans la plage absolue de chaque concept) et (5) une organisation claire, avec des libellés explicites. Ce formulaire est prêt à être testé dans un environnement de développement. Les formulaires comme celui-ci sont essentiels au travail clinique : les signes vitaux sont relevés à presque chaque visite, et un formulaire bien conçu améliore directement la qualité et l'efficacité des soins."
           }
         },
         "allowRetry": true

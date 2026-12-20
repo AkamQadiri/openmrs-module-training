@@ -38,7 +38,7 @@ public interface TrainingExerciseService extends OpenmrsService {
 	/**
 	 * @return all exercises, oldest first
 	 */
-	@Authorized(GET_COURSES)
+	@Authorized(MANAGE_COURSES)
 	List<Exercise> getAllExercises(boolean includeRetired);
 	
 	/**
@@ -107,11 +107,26 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 * allows no retries, completes the exercise's module.
 	 * 
 	 * @param response the student's answer as JSON
-	 * @throws TrainingRuleException if the response is blank or the attempt is not in progress
+	 * @throws TrainingRuleException if the response is blank or larger than 64 KB, or the attempt is
+	 *             not in progress
 	 * @throws org.openmrs.api.ValidationException if the response does not match the exercise type's
 	 *             schema
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
 	 */
 	@Authorized(TAKE_COURSES)
 	ExerciseSubmissionResult submitExerciseAttempt(ExerciseAttempt attempt, String response);
+	
+	/**
+	 * Gives the correct answer once the attempt is graded and the student cannot answer the exercise
+	 * again: the attempt was correct, or the exercise allows no retries, the student has no other
+	 * attempt at it open and no other course holds it. The answer has the shape of a response to the
+	 * exercise, such as {@code {"selectedOption": "b"}}.
+	 * 
+	 * @return the answer as JSON, or null while the student can still try again and for concept and
+	 *         form creation
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	String getCorrectAnswer(ExerciseAttempt attempt);
 }

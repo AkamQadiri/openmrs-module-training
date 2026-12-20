@@ -10,7 +10,9 @@
 package org.openmrs.module.training.api.dao.impl;
 
 import java.util.List;
+import java.util.Locale;
 
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.LockMode;
 import org.hibernate.LockOptions;
 import org.hibernate.Query;
@@ -45,18 +47,57 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	}
 	
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<CourseEnrollment> getCourseEnrollments(User user, Course course) {
-		String hql = "from CourseEnrollment where voided = false" + (user != null ? " and user = :user" : "")
-		        + (course != null ? " and course = :course" : "") + " order by dateEnrolled desc";
-		Query query = getSession().createQuery(hql);
+		return getCourseEnrollments(user, course, null, null, null);
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseEnrollment> getCourseEnrollments(User user, Course course, String query, Integer startIndex,
+	        Integer limit) {
+		Query enrollments = createEnrollmentQuery("select e", user, course, query,
+		    " order by e.dateEnrolled desc, e.id desc");
+		if (startIndex != null) {
+			enrollments.setFirstResult(startIndex);
+		}
+		if (limit != null) {
+			enrollments.setMaxResults(limit);
+		}
+		return enrollments.list();
+	}
+	
+	@Override
+	public long getCountOfCourseEnrollments(User user, Course course, String query) {
+		return ((Number) createEnrollmentQuery("select count(e)", user, course, query, "").uniqueResult()).longValue();
+	}
+	
+	private Query createEnrollmentQuery(String select, User user, Course course, String query, String orderBy) {
+		StringBuilder hql = new StringBuilder(select).append(" from CourseEnrollment e where e.voided = false");
 		if (user != null) {
-			query.setParameter("user", user);
+			hql.append(" and e.user = :user");
 		}
 		if (course != null) {
-			query.setParameter("course", course);
+			hql.append(" and e.course = :course");
 		}
-		return query.list();
+		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
+		for (int i = 0; i < words.length; i++) {
+			String word = ":word" + i + LikePattern.ESCAPE;
+			hql.append(" and (lower(e.user.username) like ").append(word)
+			        .append(" or exists (select n from PersonName n where n.person = e.user.person and n.voided = false")
+			        .append(" and (lower(n.givenName) like ").append(word).append(" or lower(n.middleName) like ")
+			        .append(word).append(" or lower(n.familyName) like ").append(word).append(")))");
+		}
+		Query enrollments = getSession().createQuery(hql.append(orderBy).toString());
+		if (user != null) {
+			enrollments.setParameter("user", user);
+		}
+		if (course != null) {
+			enrollments.setParameter("course", course);
+		}
+		for (int i = 0; i < words.length; i++) {
+			enrollments.setParameter("word" + i, LikePattern.containing(words[i]));
+		}
+		return enrollments;
 	}
 	
 	@Override

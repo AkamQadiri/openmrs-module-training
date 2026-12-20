@@ -20,7 +20,9 @@ import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.Exercise;
@@ -29,6 +31,7 @@ import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectMismatchException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -43,6 +46,29 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 		assertEquals(1, results.size());
 		assertEquals(COURSE, results.get(0).get("uuid"));
 		assertEquals("Introduction to OpenMRS", results.get(0).get("display"));
+	}
+	
+	@Test
+	public void get_shouldNotFindAnUnpublishedCourseForAStudentWhoIsNotEnrolled() {
+		Context.becomeUser(STUDENT);
+		assertThrows(ObjectNotFoundException.class, () -> get("course/c0000000-0000-0000-0000-000000000002"));
+		assertThrows(ObjectNotFoundException.class, () -> get("course/c0000000-0000-0000-0000-000000000002/module"));
+	}
+	
+	@Test
+	public void getAll_shouldListLessonsAndExercisesOnlyForManagers() throws Exception {
+		assertEquals(1, ((List<?>) get("lesson").get("results")).size());
+		Context.becomeUser(STUDENT);
+		assertThrows(APIAuthenticationException.class, () -> get("lesson"));
+		assertThrows(APIAuthenticationException.class, () -> get("exercise"));
+	}
+	
+	@Test
+	public void update_shouldRefuseToPublishACourseWithoutModulesAsABadRequest() {
+		assertThrows(IllegalRequestException.class,
+		    () -> post("course/c0000000-0000-0000-0000-000000000002", "{\"published\":true}"));
+		assertThrows(IllegalRequestException.class,
+		    () -> post("course", "{\"names\":{\"en\":\"Forms\"},\"published\":true}"));
 	}
 	
 	@Test
@@ -114,6 +140,19 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 		assertThrows(IllegalRequestException.class, () -> delete("course/" + COURSE + "?reason=" + reason));
 		assertThrows(IllegalRequestException.class,
 		    () -> delete("course/" + COURSE + "/module/m0000000-0000-0000-0000-000000000004?reason=" + reason));
+	}
+	
+	@Test
+	public void module_shouldNotBeFoundUnderAnotherCourse() {
+		String module = "course/c0000000-0000-0000-0000-000000000002/module/m0000000-0000-0000-0000-000000000004";
+		
+		assertThrows(ObjectMismatchException.class, () -> get(module));
+		assertThrows(ObjectMismatchException.class, () -> post(module, "{\"sortWeight\":9}"));
+		assertThrows(ObjectMismatchException.class, () -> delete(module + "?reason=Removed"));
+		CourseModule unchanged = Context.getService(TrainingCourseService.class)
+		        .getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004");
+		assertFalse(unchanged.getVoided());
+		assertEquals(3, unchanged.getSortWeight());
 	}
 	
 	@Test

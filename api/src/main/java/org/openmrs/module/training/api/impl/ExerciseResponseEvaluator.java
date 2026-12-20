@@ -7,7 +7,7 @@
  * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
  * graphic logo is a trademark of OpenMRS Inc.
  */
-package org.openmrs.module.training.api.util;
+package org.openmrs.module.training.api.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -24,10 +24,13 @@ import org.openmrs.ConceptAnswer;
 import org.openmrs.ConceptNumeric;
 import org.openmrs.Form;
 import org.openmrs.FormResource;
+import org.openmrs.User;
 import org.openmrs.api.APIException;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.db.ClobDatatypeStorage;
+import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
 
@@ -41,7 +44,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * validation; for practical tasks, the concept or form the student created is compared with the
  * requirements in the exercise's content.
  */
-public final class ExerciseResponseEvaluator {
+final class ExerciseResponseEvaluator {
 	
 	/** Values of a question's {@code min} and {@code max} options that count as not set. */
 	private static final String MIN_DEFAULT = "0";
@@ -54,11 +57,15 @@ public final class ExerciseResponseEvaluator {
 	/**
 	 * Everything the student got wrong in a practical task is reported as a localized message in the
 	 * result's errors. The exercise and the response must match the schemas of the exercise's type,
-	 * which their validators check before they are saved.
+	 * which their validators check before they are saved. A practical task is graded against the
+	 * concept or form whose uuid the response gives or, without one, against the one the student
+	 * created with the name the task requires. The result's response then gives the uuid of the one
+	 * that was found, so that the saved attempt records what was graded.
 	 * 
 	 * @param response the student's answer as JSON
+	 * @param dao finds the concept or form the student created by its name
 	 */
-	public static EvaluationResult evaluateResponse(Exercise exercise, String response) {
+	static EvaluationResult evaluateResponse(Exercise exercise, String response, TrainingExerciseDao dao) {
 		EvaluationResult result = new EvaluationResult();
 		JsonNode responseNode = TrainingJsonUtil.parseJsonNode(response);
 		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(exercise.getContent());
@@ -80,16 +87,68 @@ public final class ExerciseResponseEvaluator {
 				evaluateOrdering(result, responseNode, validationNode);
 				break;
 			case CONCEPT_CREATION:
-				evaluateConceptCreation(result, responseNode, contentNode);
+				evaluateConceptCreation(result, responseNode, contentNode, dao);
 				break;
 			case FORM_CREATION:
-				evaluateFormCreation(result, responseNode, contentNode);
+				evaluateFormCreation(result, responseNode, contentNode, dao);
 				break;
 			default:
 				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
 		}
 		
+		result.setResponse(responseNode.toString());
 		return result;
+	}
+	
+	/**
+	 * Gives the exercise's correct answer in the shape of a response, such as {@code {"selectedOption":
+	 * "b"}} for multiple choice or {@code {"order": ["2", "1"]}} for ordering. A fill-in-blank answer
+	 * is in the user's language when one of the options is the answer in English.
+	 * 
+	 * @return the answer as JSON, or null for concept and form creation, whose requirements the student
+	 *         already sees
+	 */
+	static String getCorrectAnswer(Exercise exercise) {
+		if (!exercise.getExerciseType().isGradedByValidation()) {
+			return null;
+		}
+		JsonNode validation = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
+		ObjectNode answer = JsonNodeFactory.instance.objectNode();
+		switch (exercise.getExerciseType()) {
+			case MULTIPLE_CHOICE:
+				answer.set("selectedOption", validation.get("correctAnswer"));
+				break;
+			case TRUE_FALSE:
+				answer.set("answer", validation.get("correctAnswer"));
+				break;
+			case FILL_IN_BLANK:
+				JsonNode options = TrainingJsonUtil.parseJsonNode(exercise.getContent()).path("options");
+				List<String> userLocales = TrainingJsonUtil.localeKeys();
+				validation.get("correctAnswers").fields().forEachRemaining(blank -> answer.put(blank.getKey(),
+				    localizeAnswer(blank.getValue().asText().trim(), options, userLocales)));
+				break;
+			case MATCHING:
+				answer.setAll((ObjectNode) validation.get("correctMatches"));
+				break;
+			case ORDERING:
+				answer.set("order", validation.get("correctOrder"));
+				break;
+			default:
+				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
+		}
+		return answer.toString();
+	}
+	
+	/**
+	 * The reverse of {@link #normalizeAnswer(String, List, JsonNode)}.
+	 */
+	private static String localizeAnswer(String englishAnswer, JsonNode options, List<String> userLocales) {
+		for (JsonNode option : options) {
+			if (option.path("en").asText("").trim().equalsIgnoreCase(englishAnswer)) {
+				return getLocalizedText(option, userLocales);
+			}
+		}
+		return englishAnswer;
 	}
 	
 	private static void evaluateMultipleChoice(EvaluationResult result, JsonNode response, JsonNode validation) {
@@ -167,23 +226,14 @@ public final class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content) {
-		String conceptUuid = response.path("conceptUuid").asText();
-		Concept concept = Context.getConceptService().getConceptByUuid(conceptUuid);
-		if (concept == null) {
-			result.addError("training.concept.error.notFound");
-			return;
-		}
-		
-		Integer currentUserId = Context.getAuthenticatedUser().getUserId();
-		Integer conceptCreatorId = concept.getCreator().getUserId();
-		if (!currentUserId.equals(conceptCreatorId)) {
-			result.addError("training.concept.error.notCreatedByUser");
-			return;
-		}
-		
+	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content,
+	        TrainingExerciseDao dao) {
 		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
 		List<String> userLocales = TrainingJsonUtil.localeKeys();
+		Concept concept = findConcept(result, response, requirements, userLocales, dao);
+		if (concept == null) {
+			return;
+		}
 		
 		validateConceptBasicProperties(result, concept, requirements);
 		validateConceptNames(result, concept, requirements, userLocales);
@@ -192,6 +242,50 @@ public final class ExerciseResponseEvaluator {
 		validateConceptNumericProperties(result, concept, requirements);
 		validateConceptCodedProperties(result, concept, requirements, userLocales);
 		validateConceptMappings(result, concept, requirements);
+	}
+	
+	/**
+	 * @return the concept to grade, or null after adding the error that says why there is none
+	 */
+	private static Concept findConcept(EvaluationResult result, JsonNode response, JsonNode requirements,
+	        List<String> userLocales, TrainingExerciseDao dao) {
+		User student = Context.getAuthenticatedUser();
+		if (response.hasNonNull("conceptUuid")) {
+			Concept concept = Context.getConceptService().getConceptByUuid(response.get("conceptUuid").asText());
+			if (concept == null) {
+				result.addError("training.concept.error.notFound");
+				return null;
+			}
+			if (!student.getUserId().equals(concept.getCreator().getUserId())) {
+				result.addError("training.concept.error.notCreatedByUser");
+				return null;
+			}
+			return concept;
+		}
+		
+		String primaryName = getLocalizedText(requirements.path("name").path("primary"), userLocales);
+		if (primaryName.isEmpty()) {
+			result.addError("training.concept.error.uuidRequired");
+			return null;
+		}
+		String name = withUsername(primaryName, student);
+		List<Concept> concepts = dao.getConceptsByCreatorAndFullySpecifiedName(student, name);
+		if (concepts.size() != 1) {
+			result.addError(
+			    concepts.isEmpty() ? "training.concept.error.notFoundByName" : "training.concept.error.severalFoundByName",
+			    name);
+			return null;
+		}
+		((ObjectNode) response).put("conceptUuid", concepts.get(0).getUuid());
+		return concepts.get(0);
+	}
+	
+	/**
+	 * Students add their username to the names of what they create, so that several students can do the
+	 * same task on one server.
+	 */
+	private static String withUsername(String name, User user) {
+		return name + " - " + user.getUsername();
 	}
 	
 	private static void validateConceptBasicProperties(EvaluationResult result, Concept concept, JsonNode requirements) {
@@ -252,7 +346,7 @@ public final class ExerciseResponseEvaluator {
 			String primaryName = getLocalizedText(primaryNode, userLocales);
 			
 			if (!primaryName.isEmpty()) {
-				String primaryNameWithUsername = primaryName + " - " + concept.getCreator().getUsername();
+				String primaryNameWithUsername = withUsername(primaryName, concept.getCreator());
 				boolean found = concept.getNames().stream()
 				        .anyMatch(cn -> cn.getName().equals(primaryNameWithUsername) && cn.getConceptNameType() != null
 				                && cn.getConceptNameType().equals(ConceptNameType.FULLY_SPECIFIED));
@@ -529,33 +623,58 @@ public final class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void evaluateFormCreation(EvaluationResult result, JsonNode response, JsonNode content) {
-		String formUuid = response.path("formUuid").asText();
-		Form form = Context.getFormService().getFormByUuid(formUuid);
-		if (form == null) {
-			result.addError("training.form.error.notFound");
-			return;
-		}
-		
-		Integer currentUserId = Context.getAuthenticatedUser().getUserId();
-		Integer formCreatorId = form.getCreator().getUserId();
-		if (!currentUserId.equals(formCreatorId)) {
-			result.addError("training.form.error.notCreatedByUser");
-			return;
-		}
-		
+	private static void evaluateFormCreation(EvaluationResult result, JsonNode response, JsonNode content,
+	        TrainingExerciseDao dao) {
 		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
 		List<String> userLocales = TrainingJsonUtil.localeKeys();
+		Form form = findForm(result, response, requirements, userLocales, dao);
+		if (form == null) {
+			return;
+		}
 		
 		validateFormBasicProperties(result, form, requirements, userLocales);
 		validateFormSchema(result, form, requirements, userLocales);
 	}
 	
+	/**
+	 * @return the form to grade, or null after adding the error that says why there is none
+	 */
+	private static Form findForm(EvaluationResult result, JsonNode response, JsonNode requirements, List<String> userLocales,
+	        TrainingExerciseDao dao) {
+		User student = Context.getAuthenticatedUser();
+		if (response.hasNonNull("formUuid")) {
+			Form form = Context.getFormService().getFormByUuid(response.get("formUuid").asText());
+			if (form == null) {
+				result.addError("training.form.error.notFound");
+				return null;
+			}
+			if (!student.getUserId().equals(form.getCreator().getUserId())) {
+				result.addError("training.form.error.notCreatedByUser");
+				return null;
+			}
+			return form;
+		}
+		
+		String requiredName = getLocalizedText(requirements.path("name"), userLocales);
+		if (requiredName.isEmpty()) {
+			result.addError("training.form.error.uuidRequired");
+			return null;
+		}
+		String name = withUsername(requiredName, student);
+		List<Form> forms = dao.getFormsByCreatorAndName(student, name);
+		if (forms.size() != 1) {
+			result.addError(
+			    forms.isEmpty() ? "training.form.error.notFoundByName" : "training.form.error.severalFoundByName", name);
+			return null;
+		}
+		((ObjectNode) response).put("formUuid", forms.get(0).getUuid());
+		return forms.get(0);
+	}
+	
 	private static void validateFormBasicProperties(EvaluationResult result, Form form, JsonNode requirements,
 	        List<String> userLocales) {
 		if (requirements.has("name")) {
-			String requiredName = getLocalizedText(requirements.get("name"), userLocales) + " - "
-			        + form.getCreator().getUsername();
+			String requiredName = withUsername(getLocalizedText(requirements.get("name"), userLocales), form.getCreator());
 			String actual = form.getName();
 			if (!requiredName.equals(actual)) {
 				result.addError("training.form.error.nameMismatch", actual, requiredName);

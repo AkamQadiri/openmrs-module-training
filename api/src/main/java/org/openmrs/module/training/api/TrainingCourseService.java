@@ -33,7 +33,12 @@ import org.openmrs.module.training.model.CourseModule;
 public interface TrainingCourseService extends OpenmrsService {
 	
 	/**
-	 * @return the course with the given uuid, or null if there is none
+	 * Users with neither the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#MANAGE_COURSES} nor the
+	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS} privilege
+	 * get an unpublished course only if they are enrolled in it.
+	 * 
+	 * @return the course with the given uuid, or null if there is none or the user may not see it
 	 */
 	@Authorized(GET_COURSES)
 	Course getCourseByUuid(String uuid);
@@ -62,9 +67,10 @@ public interface TrainingCourseService extends OpenmrsService {
 	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly);
 	
 	/**
-	 * Saves the course and increments its version when it already exists.
+	 * Saves the course.
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the course is invalid, such as having no name
+	 * @throws TrainingRuleException if the course is published and has no modules that are not voided
 	 */
 	@Authorized(MANAGE_COURSES)
 	Course saveCourse(Course course);
@@ -115,7 +121,8 @@ public interface TrainingCourseService extends OpenmrsService {
 	Course importCourse(InputStream in);
 	
 	/**
-	 * @return the course module with the given uuid, or null if there is none
+	 * @return the course module with the given uuid, or null if there is none or the user may not see
+	 *         its course, as at {@link #getCourseByUuid(String)}
 	 */
 	@Authorized(GET_COURSES)
 	CourseModule getCourseModuleByUuid(String uuid);

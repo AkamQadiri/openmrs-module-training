@@ -12,6 +12,7 @@ package org.openmrs.module.training.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
@@ -23,10 +24,18 @@ import java.util.Locale;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openmrs.Concept;
+import org.openmrs.ConceptName;
+import org.openmrs.User;
+import org.openmrs.api.APIAuthenticationException;
+import org.openmrs.api.ConceptNameType;
+import org.openmrs.api.ConceptService;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
@@ -34,6 +43,7 @@ import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.openmrs.util.PrivilegeConstants;
 
 public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest {
 	
@@ -118,6 +128,115 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, null));
 		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, "  "));
 		assertEquals(ExerciseAttemptStatus.IN_PROGRESS, attempt.getStatus());
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldRejectAResponseLargerThan64KilobytesWithoutGradingIt() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		String padded = "{\"answer\":true" + StringUtils.repeat(" ", 64 * 1024) + "}";
+		
+		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, padded));
+		assertEquals(ExerciseAttemptStatus.IN_PROGRESS, attempt.getStatus());
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldHideTheAnswerWhileTheStudentCanTryAgain() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, retryExercise());
+		assertNull(service.getCorrectAnswer(attempt));
+		
+		service.submitExerciseAttempt(attempt, "{\"answer\":true}");
+		
+		assertFalse(attempt.getCorrect());
+		assertNull(service.getCorrectAnswer(attempt));
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldGiveTheAnswerAfterACorrectAttempt() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, retryExercise());
+		service.submitExerciseAttempt(attempt, "{\"answer\":false}");
+		
+		assertEquals("{\"answer\":false}", service.getCorrectAnswer(attempt));
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldGiveTheAnswerAfterAWrongAttemptWithoutRetries() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		service.submitExerciseAttempt(attempt, "{\"answer\":false}");
+		
+		assertEquals("{\"answer\":true}", service.getCorrectAnswer(attempt));
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldHideTheAnswerWhileAnotherAttemptIsOpen() {
+		ExerciseAttempt wrong = service.startExerciseAttempt(enrollment, retryExercise());
+		service.submitExerciseAttempt(wrong, "{\"answer\":true}");
+		service.startExerciseAttempt(enrollment, retryExercise());
+		// A manager turns retries off while the second attempt is open.
+		retryExercise().setAllowRetry(false);
+		
+		assertNull(service.getCorrectAnswer(wrong));
+	}
+	
+	@Test
+	public void getCorrectAnswer_shouldHideTheAnswerOfAnExerciseThatAnotherCourseHolds() {
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		service.submitExerciseAttempt(attempt, "{\"answer\":false}");
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		CourseModule otherCourseModule = new CourseModule();
+		otherCourseModule.setCourse(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002"));
+		otherCourseModule.setModuleType(CourseModuleType.EXERCISE);
+		otherCourseModule.setExercise(singleTryExercise());
+		otherCourseModule.setSortWeight(0);
+		courseService.saveCourseModule(otherCourseModule);
+		Context.removeProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		assertNull(service.getCorrectAnswer(attempt));
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldSaveTheUuidOfTheConceptFoundByItsName() {
+		User student = Context.getAuthenticatedUser();
+		Context.logout();
+		authenticate();
+		ConceptService conceptService = Context.getConceptService();
+		Concept concept = new Concept();
+		ConceptName name = new ConceptName("Weight - " + student.getUsername(), Locale.ENGLISH);
+		name.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
+		concept.addName(name);
+		concept.setConceptClass(conceptService.getConceptClassByName("Test"));
+		concept.setDatatype(conceptService.getConceptDatatypeByName("Text"));
+		conceptService.saveConcept(concept).setCreator(student);
+		Exercise exercise = newExercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}}}}", "Create a weight concept");
+		service.saveExercise(exercise);
+		CourseModule module = new CourseModule();
+		module.setCourse(enrollment.getCourse());
+		module.setModuleType(CourseModuleType.EXERCISE);
+		module.setExercise(exercise);
+		module.setSortWeight(0);
+		Context.getService(TrainingCourseService.class).saveCourseModule(module);
+		Context.becomeUser(STUDENT);
+		// The student role on a real server can read the concepts its users create.
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, exercise);
+		service.submitExerciseAttempt(attempt, "{}");
+		
+		assertTrue(attempt.getCorrect());
+		assertEquals("{\"conceptUuid\":\"" + concept.getUuid() + "\"}", attempt.getResponse());
+	}
+	
+	@Test
+	public void getAllExercises_shouldRequireTheManagePrivilege() {
+		assertThrows(APIAuthenticationException.class, () -> service.getAllExercises(false));
+	}
+	
+	/**
+	 * @return the exercise whose answer is false and that allows retries
+	 */
+	private Exercise retryExercise() {
+		return service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
 	}
 	
 	private Exercise singleTryExercise() {

@@ -31,6 +31,24 @@ public interface TrainingEnrollmentDao {
 	 */
 	List<CourseEnrollment> getCourseEnrollments(User user, Course course);
 	
+	/**
+	 * @param user the enrolled user, or null for all users
+	 * @param course the course, or null for all courses
+	 * @param query words that must each be in the user's username or in a given, middle or family name
+	 *            of the user, ignoring case; blank for all users
+	 * @param startIndex the index of the first enrollment to return, or null for the first
+	 * @param limit the most enrollments to return, or null for all
+	 * @return the matching enrollments that are not voided, newest first
+	 */
+	List<CourseEnrollment> getCourseEnrollments(User user, Course course, String query, Integer startIndex, Integer limit);
+	
+	/**
+	 * @return the number of enrollments that
+	 *         {@link #getCourseEnrollments(User, Course, String, Integer, Integer)} finds without a
+	 *         start index and a limit
+	 */
+	long getCountOfCourseEnrollments(User user, Course course, String query);
+	
 	CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment);
 	
 	/**

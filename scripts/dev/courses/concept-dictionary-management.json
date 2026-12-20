@@ -6,10 +6,10 @@
     "fr": "Gestion du dictionnaire de concepts"
   },
   "description": {
-    "en": "Learn to create and manage concepts in OpenMRS. This comprehensive course covers numeric concepts, coded concepts, concept sets, and mappings to international standards like SNOMED CT, LOINC, and ICD-10.",
-    "fr": "Apprenez à créer et gérer des concepts dans OpenMRS. Ce cours complet couvre les concepts numériques, les concepts codés, les ensembles de concepts et les mappages vers les normes internationales comme SNOMED CT, LOINC et ICD-10."
+    "en": "Learn to create and manage concepts in OpenMRS. This course covers numeric concepts, coded concepts, concept sets, and mappings to reference terminologies such as SNOMED CT, LOINC, and ICD-10.",
+    "fr": "Apprenez à créer et à gérer des concepts dans OpenMRS. Ce cours couvre les concepts numériques, les concepts codés, les ensembles de concepts et les correspondances avec des terminologies de référence comme SNOMED CT, LOINC et la CIM-10."
   },
-  "estimatedMinutes": 25,
+  "estimatedMinutes": 40,
   "modules": [
     {
       "uuid": "5729f096-5afc-49d7-a965-f3676cb205d5",
@@ -24,7 +24,7 @@
           "en": "Learn what concepts are, why they matter, how to access the Concept Dictionary, and the essential components of creating your first concept.",
           "fr": "Apprenez ce que sont les concepts, pourquoi ils sont importants, comment accéder au dictionnaire de concepts et les composants essentiels de la création de votre premier concept."
         },
-        "estimatedMinutes": 2,
+        "estimatedMinutes": 3,
         "content": [
           {
             "type": "heading",
@@ -39,8 +39,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The Concept Dictionary is central to OpenMRS. It serves as the central repository for all medical and administrative terminology used throughout the system. Every piece of clinical data captured in OpenMRS - from vital signs to diagnoses - is represented by a concept. Understanding how to create and manage concepts is essential for building effective forms and ensuring data quality.",
-              "fr": "Le dictionnaire de concepts est central dans OpenMRS. Il sert de référentiel central pour toute la terminologie médicale et administrative utilisée dans le système. Chaque donnée clinique capturée dans OpenMRS - des signes vitaux aux diagnostics - est représentée par un concept. Comprendre comment créer et gérer des concepts est essentiel pour construire des formulaires efficaces et assurer la qualité des données."
+              "en": "The Concept Dictionary is central to OpenMRS. It serves as the central repository for all medical and administrative terminology used throughout the system. Clinical data captured in OpenMRS - from vital signs to diagnoses - is described by concepts. Understanding how to create and manage concepts is essential for building effective forms and ensuring data quality.",
+              "fr": "Le dictionnaire de concepts est central dans OpenMRS. Il sert de référentiel central pour toute la terminologie médicale et administrative utilisée dans le système. Les données cliniques recueillies dans OpenMRS - des signes vitaux aux diagnostics - sont décrites par des concepts. Comprendre comment créer et gérer des concepts est essentiel pour construire des formulaires efficaces et assurer la qualité des données."
             }
           },
           {
@@ -58,19 +58,19 @@
             "items": [
               {
                 "en": "Data Standardization: Ensures all users record information consistently using the same terminology",
-                "fr": "Standardisation des données : Assure que tous les utilisateurs enregistrent les informations de manière cohérente en utilisant la même terminologie"
+                "fr": "Standardisation des données : tous les utilisateurs enregistrent les informations de manière cohérente, avec la même terminologie"
               },
               {
                 "en": "Form Building: Concepts are the building blocks for creating data collection forms",
-                "fr": "Construction de formulaires : Les concepts sont les éléments de base pour créer des formulaires de collecte de données"
+                "fr": "Construction de formulaires : les concepts sont les éléments de base des formulaires de collecte de données"
               },
               {
                 "en": "Reporting and Analytics: Standardized concepts enable accurate data analysis and report generation",
-                "fr": "Rapports et analyses : Les concepts standardisés permettent une analyse précise des données et la génération de rapports"
+                "fr": "Rapports et analyses : des concepts standardisés permettent une analyse précise des données et la production de rapports"
               },
               {
                 "en": "Interoperability: Mapped concepts allow data exchange with external systems and databases",
-                "fr": "Interopérabilité : Les concepts mappés permettent l'échange de données avec des systèmes et bases de données externes"
+                "fr": "Interopérabilité : les concepts mis en correspondance avec des terminologies de référence permettent l'échange de données avec des systèmes et des bases de données externes"
               }
             ],
             "properties": {
@@ -90,8 +90,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "To create a concept, navigate to System Administration → Legacy Admin → Manage Concepts. Click Add Concept to open the creation form. Every concept requires four essential components:",
-              "fr": "Pour créer un concept, naviguez vers Administration système → Administration héritée → Gérer les concepts. Cliquez sur Ajouter un concept pour ouvrir le formulaire de création. Chaque concept nécessite quatre composants essentiels :"
+              "en": "To create a concept, open the App menu and go to System Administration → Legacy Admin. Click View Concept Dictionary (or the Dictionary tab), then Add new Concept. A concept requires a fully specified name, a class, and a datatype; a description is recommended:",
+              "fr": "Pour créer un concept, ouvrez le menu des applications et allez dans Administration du système → Administration du module Legacy. Cliquez sur « View Concept Dictionary » (ou sur l'onglet « Dictionnaire »), puis sur « Add new Concept ». Ces pages d'administration s'affichent en grande partie en anglais. Un concept exige un nom entièrement spécifié, une classe et un type de données ; une description est recommandée :"
             }
           },
           {
@@ -99,19 +99,19 @@
             "items": [
               {
                 "en": "Names: At least one fully specified name that precisely describes the concept, plus optional synonyms and short names for common usage",
-                "fr": "Noms : Au moins un nom entièrement spécifié qui décrit précisément le concept, plus des synonymes optionnels et des noms courts pour l'usage courant"
+                "fr": "Noms : au moins un nom entièrement spécifié qui décrit précisément le concept, plus des synonymes et un nom court facultatifs pour l'usage courant"
               },
               {
-                "en": "Description: A clear explanation of what the concept represents and when it should be used",
-                "fr": "Description : Une explication claire de ce que le concept représente et quand il doit être utilisé"
+                "en": "Description (recommended): A clear explanation of what the concept represents and when it should be used",
+                "fr": "Description (recommandée) : une explication claire de ce que le concept représente et du moment où l'utiliser"
               },
               {
-                "en": "Class: Categorizes the concept (Finding, Diagnosis, Test, Drug, etc.) to organize the dictionary",
-                "fr": "Classe : Catégorise le concept (Constat, Diagnostic, Test, Médicament, etc.) pour organiser le dictionnaire"
+                "en": "Class: Categorizes the concept (Finding, Diagnosis, Test, Procedure, Drug, etc.) to organize the dictionary",
+                "fr": "Classe : catégorise le concept (Finding, Diagnosis, Test, Procedure, Drug, etc.) pour organiser le dictionnaire"
               },
               {
                 "en": "Datatype: Defines what type of values the concept can accept (Numeric, Coded, Text, Boolean, etc.)",
-                "fr": "Type de données : Définit le type de valeurs que le concept peut accepter (Numérique, Codé, Texte, Booléen, etc.)"
+                "fr": "Type de données : définit le type de valeurs que le concept accepte (Numeric, Coded, Text, Boolean, etc.)"
               }
             ],
             "properties": {
@@ -131,15 +131,15 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The concept class helps organize your dictionary. Common classes include Finding (observable clinical facts), Diagnosis (medical conditions), Test (laboratory or diagnostic procedures), Drug (medications), and Question (items that prompt for answers). The datatype determines how data is stored and validated. Numeric is used for measurements with units, Coded for multiple choice questions, Text for free-text entries, Boolean for yes/no questions, and N/A for concepts that don't store values directly (like concept sets).",
-              "fr": "La classe de concept aide à organiser votre dictionnaire. Les classes courantes incluent Constat (faits cliniques observables), Diagnostic (conditions médicales), Test (procédures de laboratoire ou diagnostiques), Médicament (médicaments) et Question (éléments qui demandent des réponses). Le type de données détermine comment les données sont stockées et validées. Numérique est utilisé pour les mesures avec unités, Codé pour les questions à choix multiples, Texte pour les entrées en texte libre, Booléen pour les questions oui/non, et N/A pour les concepts qui ne stockent pas directement de valeurs (comme les ensembles de concepts)."
+              "en": "The concept class helps organize your dictionary. Common classes include Finding (observable clinical facts), Diagnosis (medical conditions), Test (laboratory or diagnostic tests), Procedure (operations and other interventions), Drug (medications), Question (items that prompt for answers), and ConvSet (sets that group concepts for convenience). The datatype determines how data is stored and validated. Numeric is used for measurements with units, Coded for multiple choice questions, Text for free-text entries, Boolean for true/false values, and N/A for concepts that don't store values directly (like concept sets and answer concepts).",
+              "fr": "La classe aide à organiser votre dictionnaire. Les noms des classes et des types de données s'affichent en anglais dans l'interface. Les classes courantes sont Finding (faits cliniques observables), Diagnosis (affections médicales), Test (examens de laboratoire ou diagnostiques), Procedure (opérations et autres interventions), Drug (médicaments), Question (éléments qui appellent une réponse) et ConvSet (ensembles qui regroupent des concepts par commodité). Le type de données détermine comment les données sont stockées et validées : Numeric pour les mesures avec unités, Coded pour les questions à choix multiples, Text pour le texte libre, Boolean pour les valeurs vrai/faux et N/A pour les concepts qui ne stockent pas directement de valeur (comme les ensembles de concepts et les concepts de réponse)."
             }
           },
           {
             "type": "alert",
             "content": {
-              "en": "Critical Safety Rule: Once a concept is in use by forms and contains patient data, never delete it. Instead, use the Retire function. Retiring a concept preserves historical data while preventing future use. Deleting a concept can corrupt your database and violate data integrity.",
-              "fr": "Règle de sécurité critique : Une fois qu'un concept est utilisé par des formulaires et contient des données de patients, ne le supprimez jamais. Utilisez plutôt la fonction Retirer. Retirer un concept préserve les données historiques tout en empêchant une utilisation future. Supprimer un concept peut corrompre votre base de données et violer l'intégrité des données."
+              "en": "Retire, don't delete: Once a concept is in use, retire it instead of deleting it. OpenMRS refuses to delete a concept that observations use. Forms refer to concepts by UUID or by a mapping code such as CIEL:5089, with no database link, so deleting a concept that a form uses breaks the form without warning. A retired concept can't be chosen for new data, but the patient history that uses it stays readable.",
+              "fr": "Retirer plutôt que supprimer : une fois qu'un concept est utilisé, retirez-le au lieu de le supprimer. OpenMRS refuse de supprimer un concept utilisé par des observations. Les formulaires désignent les concepts par leur UUID ou par un code de correspondance comme CIEL:5089, sans lien dans la base de données : supprimer un concept utilisé par un formulaire casse ce formulaire sans avertissement. Un concept retiré ne peut plus être choisi pour de nouvelles données, mais l'historique des patients qui l'utilise reste lisible."
             },
             "properties": {
               "variant": "warning"
@@ -148,8 +148,8 @@
           {
             "type": "alert",
             "content": {
-              "en": "Critical Constraint: Once a concept has been used to collect patient data, its datatype cannot be changed. Changing a datatype would corrupt existing observations and violate data integrity. If you need a different datatype, you must create a new concept with the correct datatype and retire the old one. This is another reason to plan your concepts carefully before deploying forms.",
-              "fr": "Contrainte critique : Une fois qu'un concept a été utilisé pour collecter des données de patients, son type de données ne peut pas être modifié. Changer un type de données corromprait les observations existantes et violerait l'intégrité des données. Si vous avez besoin d'un type de données différent, vous devez créer un nouveau concept avec le type de données correct et retirer l'ancien. C'est une autre raison de planifier soigneusement vos concepts avant de déployer des formulaires."
+              "en": "Datatype is locked: Once observations use a concept, OpenMRS won't let you change its datatype, because the stored values must keep matching it. The one exception is converting a Boolean concept to Coded. If you need a different datatype, create a new concept with the correct datatype and retire the old one. This is another reason to plan your concepts carefully before deploying forms.",
+              "fr": "Type de données verrouillé : une fois qu'un concept est utilisé par des observations, OpenMRS ne permet plus de changer son type de données, car les valeurs enregistrées doivent continuer à lui correspondre. Seule exception : la conversion d'un concept Boolean en Coded. Si vous avez besoin d'un autre type de données, créez un nouveau concept avec le bon type de données et retirez l'ancien. C'est une raison de plus pour planifier soigneusement vos concepts avant de déployer des formulaires."
             },
             "properties": {
               "variant": "warning"
@@ -159,7 +159,7 @@
             "type": "heading",
             "content": {
               "en": "Best Practices for Concept Names",
-              "fr": "Meilleures pratiques pour les noms de concept"
+              "fr": "Bonnes pratiques pour les noms de concept"
             },
             "properties": {
               "level": 2
@@ -169,7 +169,7 @@
             "type": "paragraph",
             "content": {
               "en": "Use clear, unambiguous fully specified names that include context. For example, use \"Weight (kg)\" instead of just \"Weight\" to clarify the unit of measurement. Add synonyms for common variations healthcare workers might use. Short names are useful for display in constrained spaces like mobile interfaces. Always provide names in the primary language of your implementation, and add translations for multilingual environments.",
-              "fr": "Utilisez des noms entièrement spécifiés clairs et non ambigus qui incluent le contexte. Par exemple, utilisez \"Poids (kg)\" au lieu de simplement \"Poids\" pour clarifier l'unité de mesure. Ajoutez des synonymes pour les variations courantes que les professionnels de santé pourraient utiliser. Les noms courts sont utiles pour l'affichage dans des espaces contraints comme les interfaces mobiles. Fournissez toujours des noms dans la langue principale de votre implémentation et ajoutez des traductions pour les environnements multilingues."
+              "fr": "Utilisez des noms entièrement spécifiés clairs et non ambigus qui incluent le contexte. Par exemple, utilisez « Poids (kg) » plutôt que simplement « Poids » pour préciser l'unité de mesure. Ajoutez des synonymes pour les variantes courantes que les professionnels de santé pourraient utiliser. Les noms courts sont utiles pour l'affichage dans des espaces restreints, comme les interfaces mobiles. Fournissez toujours des noms dans la langue principale de votre site et ajoutez des traductions dans les environnements multilingues."
             }
           }
         ]
@@ -196,12 +196,12 @@
         },
         "feedback": {
           "correct": {
-            "en": "Correct! Never delete concepts that are in use. Deleting a concept that has associated patient data can corrupt your database and violate data integrity. Instead, retire the incorrect concept (which preserves all historical data) and create a new corrected concept for future use. You can add a retire reason explaining the issue, which helps other administrators understand why the concept was retired.",
-            "fr": "Correct ! Ne supprimez jamais les concepts en cours d'utilisation. Supprimer un concept qui a des données de patients associées peut corrompre votre base de données et violer l'intégrité des données. Au lieu de cela, retirez le concept incorrect (ce qui préserve toutes les données historiques) et créez un nouveau concept corrigé pour une utilisation future. Vous pouvez ajouter une raison de retrait expliquant le problème, ce qui aide les autres administrateurs à comprendre pourquoi le concept a été retiré."
+            "en": "Correct! Retire the concept instead. OpenMRS refuses to delete a concept that observations use, and forms that refer to it by UUID would break. Not every error needs a new concept: fix a typo or add a synonym by editing the concept. When the meaning or datatype is wrong, retire the concept with a reason that explains the problem, and create a corrected one.",
+            "fr": "Correct ! Retirez plutôt le concept. OpenMRS refuse de supprimer un concept utilisé par des observations, et les formulaires qui le désignent par son UUID cesseraient de fonctionner. Toute erreur n'exige pas un nouveau concept : corrigez une faute de frappe ou ajoutez un synonyme en modifiant le concept. Si le sens ou le type de données est erroné, retirez le concept en indiquant la raison du retrait, puis créez un concept corrigé."
           },
           "incorrect": {
-            "en": "Incorrect. This is a critical safety rule. Never delete concepts that contain patient data. Review the Critical Safety Rule in the lesson: Always use Retire instead of Delete. Retiring preserves historical data integrity while preventing future use of the problematic concept. This ensures your database remains consistent and patient records remain valid.",
-            "fr": "Incorrect. C'est une règle de sécurité critique. Ne supprimez jamais les concepts qui contiennent des données de patients. Révisez la Règle de sécurité critique dans la leçon : Utilisez toujours Retirer au lieu de Supprimer. Retirer préserve l'intégrité des données historiques tout en empêchant l'utilisation future du concept problématique. Cela garantit que votre base de données reste cohérente et que les dossiers des patients restent valides."
+            "en": "Incorrect. Don't delete a concept that is in use: OpenMRS refuses to delete one that observations use, and forms that refer to it by UUID would break. Review \"Retire, don't delete\" in the lesson. Fix typos and add synonyms by editing the concept; when the meaning or datatype is wrong, retire it and create a new one.",
+            "fr": "Incorrect. Ne supprimez pas un concept en cours d'utilisation : OpenMRS refuse de supprimer un concept utilisé par des observations, et les formulaires qui le désignent par son UUID cesseraient de fonctionner. Relisez « Retirer plutôt que supprimer » dans la leçon. Corrigez les fautes de frappe et ajoutez des synonymes en modifiant le concept ; si le sens ou le type de données est erroné, retirez-le et créez-en un nouveau."
           }
         },
         "allowRetry": true
@@ -220,7 +220,7 @@
         "content": {
           "instructions": {
             "en": "Match each concept example with its correct concept class.",
-            "fr": "Associez chaque exemple de concept à sa classe de concept correcte."
+            "fr": "Associez chaque exemple de concept à sa classe."
           },
           "leftItems": [
             {
@@ -255,7 +255,7 @@
               "id": "5",
               "text": {
                 "en": "Hemoglobin Test",
-                "fr": "Test d'hémoglobine"
+                "fr": "Dosage de l'hémoglobine"
               }
             }
           ],
@@ -271,28 +271,28 @@
               "id": "b",
               "text": {
                 "en": "Finding",
-                "fr": "Constat"
+                "fr": "Finding (constat)"
               }
             },
             {
               "id": "c",
               "text": {
                 "en": "Diagnosis",
-                "fr": "Diagnostic"
+                "fr": "Diagnosis (diagnostic)"
               }
             },
             {
               "id": "d",
               "text": {
                 "en": "Procedure",
-                "fr": "Procédure"
+                "fr": "Procedure (intervention)"
               }
             },
             {
               "id": "e",
               "text": {
                 "en": "Test",
-                "fr": "Test"
+                "fr": "Test (examen)"
               }
             }
           ]
@@ -309,11 +309,11 @@
         "feedback": {
           "correct": {
             "en": "Excellent! You correctly matched all concept examples to their classes. Weight is a Finding, Tuberculosis is a Diagnosis, Appendectomy is a Procedure, fever questions are Questions, and Hemoglobin Test is a Test.",
-            "fr": "Excellent ! Vous avez correctement associé tous les exemples de concepts à leurs classes. Poids est un Constat, Tuberculose est un Diagnostic, Appendicectomie est une Procédure, les questions sur la fièvre sont des Questions, et Test d'hémoglobine est un Test."
+            "fr": "Excellent ! Vous avez associé chaque exemple à sa classe : le poids est un Finding, la tuberculose un Diagnosis, l'appendicectomie une Procedure, la question sur la fièvre une Question et le dosage de l'hémoglobine un Test."
           },
           "incorrect": {
             "en": "Review the concept classes section in the lesson. Think about what each concept represents: observations (Finding), conditions (Diagnosis), interventions (Procedure), data collection (Question), or examinations (Test).",
-            "fr": "Révisez la section des classes de concepts dans la leçon. Pensez à ce que représente chaque concept : observations (Constat), conditions (Diagnostic), interventions (Procédure), collecte de données (Question), ou examens (Test)."
+            "fr": "Relisez la section sur les classes de concepts dans la leçon. Demandez-vous ce que représente chaque concept : une observation (Finding), une affection (Diagnosis), une intervention (Procedure), une question posée (Question) ou un examen (Test)."
           }
         },
         "allowRetry": true
@@ -340,12 +340,12 @@
         },
         "feedback": {
           "correct": {
-            "en": "Correct! Once a concept has been used to collect data, its datatype cannot be changed. This restriction protects data integrity. If you need a different datatype, you must create a new concept.",
-            "fr": "Correct ! Une fois qu'un concept a été utilisé pour collecter des données, son type de données ne peut pas être modifié. Cette restriction protège l'intégrité des données. Si vous avez besoin d'un type de données différent, vous devez créer un nouveau concept."
+            "en": "Correct! Once observations use a concept, OpenMRS locks its datatype; the one exception is converting Boolean to Coded. If you need a different datatype, create a new concept and retire the old one.",
+            "fr": "Correct ! Une fois qu'un concept est utilisé par des observations, OpenMRS verrouille son type de données ; seule exception, la conversion de Boolean en Coded. Si vous avez besoin d'un autre type de données, créez un nouveau concept et retirez l'ancien."
           },
           "incorrect": {
-            "en": "Incorrect. Changing a concept's datatype after data collection would corrupt existing data. OpenMRS prevents this to maintain data integrity. You must create a new concept if you need a different datatype.",
-            "fr": "Incorrect. Changer le type de données d'un concept après la collecte de données corromprait les données existantes. OpenMRS empêche cela pour maintenir l'intégrité des données. Vous devez créer un nouveau concept si vous avez besoin d'un type de données différent."
+            "en": "Incorrect. OpenMRS locks the datatype of a concept that observations use, because the stored values must keep matching it (only Boolean can still be converted to Coded). Create a new concept with the right datatype and retire the old one.",
+            "fr": "Incorrect. OpenMRS verrouille le type de données d'un concept utilisé par des observations, car les valeurs enregistrées doivent continuer à lui correspondre (seul un concept Boolean peut encore être converti en Coded). Créez un nouveau concept avec le bon type de données et retirez l'ancien."
           }
         },
         "allowRetry": true
@@ -396,8 +396,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "When creating a numeric concept, you must specify the unit of measurement (kg, cm, °C, mmHg, etc.). This is not just documentation - it tells clinicians what unit to enter values in and helps ensure consistency. You should also define whether the concept allows decimal values. For example, weight typically allows decimals (72.5 kg), while counts do not (3 children). The display precision determines how many decimal places are shown in reports and forms.",
-              "fr": "Lors de la création d'un concept numérique, vous devez spécifier l'unité de mesure (kg, cm, °C, mmHg, etc.). Ce n'est pas seulement de la documentation - cela indique aux cliniciens dans quelle unité entrer les valeurs et aide à garantir la cohérence. Vous devez également définir si le concept permet des valeurs décimales. Par exemple, le poids permet généralement les décimales (72,5 kg), tandis que les comptages ne le permettent pas (3 enfants). La précision d'affichage détermine combien de décimales sont affichées dans les rapports et les formulaires."
+              "en": "When creating a numeric concept, specify the unit of measurement (kg, cm, °C, mmHg, etc.). This is not just documentation - it tells clinicians what unit to enter values in and helps ensure consistency. You should also define whether the concept allows decimal values. For example, weight typically allows decimals (72.5 kg), while counts do not (3 children). The display precision determines how many decimal places are shown in reports and forms.",
+              "fr": "Lors de la création d'un concept numérique, indiquez l'unité de mesure (kg, cm, °C, mmHg, etc.). Ce n'est pas qu'une information documentaire : elle indique aux cliniciens dans quelle unité saisir les valeurs et contribue à la cohérence. Précisez aussi si le concept accepte les valeurs décimales. Par exemple, le poids accepte généralement les décimales (72,5 kg), alors que les décomptes ne les acceptent pas (3 enfants). La précision d'affichage détermine le nombre de décimales affichées dans les rapports et les formulaires."
             }
           },
           {
@@ -413,24 +413,24 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Numeric concepts support three types of ranges that provide increasingly strict validation:",
-              "fr": "Les concepts numériques prennent en charge trois types de plages qui fournissent une validation de plus en plus stricte :"
+              "en": "Numeric concepts support three ranges, each narrower than the one before:",
+              "fr": "Les concepts numériques prennent en charge trois plages, chacune plus étroite que la précédente :"
             }
           },
           {
             "type": "list",
             "items": [
               {
-                "en": "Absolute Range (Hi/Low Absolute): The physically possible limits. Values outside this range are biologically impossible. Example: Body temperature cannot be below 25°C or above 45°C for a living patient.",
-                "fr": "Plage absolue (Haut/Bas absolu) : Les limites physiquement possibles. Les valeurs en dehors de cette plage sont biologiquement impossibles. Exemple : La température corporelle ne peut pas être inférieure à 25°C ou supérieure à 45°C pour un patient vivant."
+                "en": "Absolute Range (Hi/Low Absolute): The physically possible limits. OpenMRS rejects any value outside this range. Example: CIEL's Weight (kg) concept accepts only values from 0 to 250 kg.",
+                "fr": "Plage absolue (Haut/Bas absolu) : les limites physiquement possibles. OpenMRS rejette toute valeur en dehors de cette plage. Exemple : le concept Poids (kg) de CIEL n'accepte que des valeurs de 0 à 250 kg."
               },
               {
-                "en": "Critical Range (Hi/Low Critical): Values that indicate a medical emergency requiring immediate attention. Example: Body temperature above 40°C or below 35°C requires urgent intervention.",
-                "fr": "Plage critique (Haut/Bas critique) : Valeurs qui indiquent une urgence médicale nécessitant une attention immédiate. Exemple : Une température corporelle supérieure à 40°C ou inférieure à 35°C nécessite une intervention urgente."
+                "en": "Critical Range (Hi/Low Critical): Narrower than the absolute range. Values beyond these limits signal a medical emergency that needs immediate attention. Example: body temperature above 40°C or below 35°C.",
+                "fr": "Plage critique (Haut/Bas critique) : plus étroite que la plage absolue. Les valeurs au-delà de ces limites signalent une urgence médicale qui exige une attention immédiate. Exemple : une température corporelle supérieure à 40 °C ou inférieure à 35 °C."
               },
               {
-                "en": "Normal Range (Hi/Low Normal): The expected healthy range. Values outside are abnormal but not necessarily critical. Example: Normal body temperature is 36.5-37.5°C.",
-                "fr": "Plage normale (Haut/Bas normal) : La plage saine attendue. Les valeurs en dehors sont anormales mais pas nécessairement critiques. Exemple : La température corporelle normale est de 36,5-37,5°C."
+                "en": "Normal Range (Hi/Low Normal): The narrowest range, the expected healthy values. Values outside it are abnormal but not necessarily critical. Example: normal body temperature is 36.5-37.5°C.",
+                "fr": "Plage normale (Haut/Bas normal) : la plage la plus étroite, celle des valeurs saines attendues. Les valeurs en dehors sont anormales, mais pas forcément critiques. Exemple : la température corporelle normale est de 36,5 à 37,5 °C."
               }
             ],
             "properties": {
@@ -440,15 +440,15 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "These ranges work together to validate data entry. The system can warn users when values fall outside the normal range (suggesting double-checking), alert for critical values (requiring confirmation), and reject absolutely impossible values. This progressive validation helps catch data entry errors while allowing legitimate abnormal values.",
-              "fr": "Ces plages fonctionnent ensemble pour valider la saisie des données. Le système peut avertir les utilisateurs lorsque les valeurs sortent de la plage normale (suggérant une vérification), alerter pour les valeurs critiques (nécessitant une confirmation) et rejeter les valeurs absolument impossibles. Cette validation progressive aide à détecter les erreurs de saisie de données tout en permettant des valeurs anormales légitimes."
+              "en": "OpenMRS rejects any value outside the absolute range. It saves other values as entered. Since Platform 2.7, it also records an interpretation, such as low, high, or critically high, on numeric observations whose concept defines the matching normal and critical limits. The O3 vitals form also flags abnormal values on screen; nothing asks for confirmation. This catches data entry errors while still accepting legitimate abnormal values.",
+              "fr": "OpenMRS rejette toute valeur en dehors de la plage absolue. Il enregistre les autres valeurs telles quelles. Depuis la plateforme 2.7, il attribue aussi une interprétation, par exemple basse, élevée ou critique, aux observations numériques dont le concept définit les limites normales et critiques correspondantes. Le formulaire des signes vitaux d'O3 signale aussi à l'écran les valeurs anormales ; aucune confirmation n'est demandée. Les erreurs de saisie sont ainsi repérées, tandis que les valeurs anormales légitimes restent acceptées."
             }
           },
           {
             "type": "alert",
             "content": {
-              "en": "Best Practice: Always set absolute ranges to prevent impossible values. Set normal ranges for common measurements to help catch data entry errors. Critical ranges are optional but valuable for clinical decision support.",
-              "fr": "Meilleure pratique : Définissez toujours des plages absolues pour empêcher les valeurs impossibles. Définissez des plages normales pour les mesures courantes afin d'aider à détecter les erreurs de saisie de données. Les plages critiques sont optionnelles mais précieuses pour l'aide à la décision clinique."
+              "en": "Best Practice: Always set absolute ranges to reject impossible values. Set a normal range only where one range fits all patients: a normal adult weight would flag every child, so CIEL's weight concept has no normal range. Where normal values depend on age or sex, Platform 2.7 and later let you add reference ranges with criteria, as CIEL does for temperature and haemoglobin. Critical ranges are optional but valuable for clinical decision support.",
+              "fr": "Bonne pratique : définissez toujours des plages absolues pour rejeter les valeurs impossibles. Ne définissez une plage normale que si elle convient à tous les patients : une plage de poids normale pour un adulte signalerait tous les enfants, c'est pourquoi le concept de poids de CIEL n'en a pas. Lorsque les valeurs normales dépendent de l'âge ou du sexe, la plateforme 2.7 et les versions suivantes permettent d'ajouter des plages de référence avec des critères, comme CIEL le fait pour la température et l'hémoglobine. Les plages critiques sont facultatives, mais utiles pour l'aide à la décision clinique."
             },
             "properties": {
               "variant": "info"
@@ -469,8 +469,8 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a numeric concept for recording patient weight in kilograms. This is a fundamental vital sign that will be used in many forms.",
-            "fr": "Créez un concept numérique pour enregistrer le poids des patients en kilogrammes. C'est un signe vital fondamental qui sera utilisé dans de nombreux formulaires."
+            "en": "Create a numeric concept for recording patient weight in kilograms. In production you would reuse CIEL's Weight (kg) concept (CIEL 5089); here you build a practice copy. Leave the normal range empty: a healthy weight depends on the patient's age and height.",
+            "fr": "Créez un concept numérique pour enregistrer le poids des patients en kilogrammes. En production, vous réutiliseriez le concept Poids (kg) de CIEL (CIEL 5089) ; ici, vous en créez une copie d'exercice. Laissez la plage normale vide : un poids sain dépend de l'âge et de la taille du patient."
           },
           "requirements": {
             "name": {
@@ -495,7 +495,7 @@
             },
             "description": {
               "en": "Patient body weight measured in kilograms. Used to track growth, calculate medication dosages, and monitor health status.",
-              "fr": "Poids corporel du patient mesuré en kilogrammes. Utilisé pour suivre la croissance, calculer les dosages de médicaments et surveiller l'état de santé."
+              "fr": "Poids corporel du patient mesuré en kilogrammes. Utilisé pour suivre la croissance, calculer les doses de médicaments et surveiller l'état de santé."
             },
             "class": "Finding",
             "datatype": "Numeric",
@@ -504,17 +504,15 @@
               "allowDecimal": true,
               "displayPrecision": 1,
               "hiAbsolute": 250,
-              "lowAbsolute": 0.5,
-              "hiNormal": 100,
-              "lowNormal": 40
+              "lowAbsolute": 0.5
             }
           }
         },
         "validation": {},
         "feedback": {
           "correct": {
-            "en": "Excellent! You have created a properly configured weight concept. Notice how the absolute range (0.5-250 kg) prevents impossible values, while the normal range (40-100 kg) helps identify values that might need verification. The unit specification (kg) ensures consistent data entry, and allowing decimals with one decimal place precision provides appropriate accuracy for this measurement.",
-            "fr": "Excellent ! Vous avez créé un concept de poids correctement configuré. Remarquez comment la plage absolue (0,5-250 kg) empêche les valeurs impossibles, tandis que la plage normale (40-100 kg) aide à identifier les valeurs qui pourraient nécessiter une vérification. La spécification de l'unité (kg) garantit une saisie de données cohérente, et permettre les décimales avec une précision d'une décimale fournit une précision appropriée pour cette mesure."
+            "en": "Excellent! You have created a properly configured weight concept. The absolute range (0.5-250 kg) rejects impossible values. There is no normal range, because one range can't fit both adults and children. The unit (kg) keeps data entry consistent, and allowing decimals with one decimal place gives appropriate precision for this measurement.",
+            "fr": "Excellent ! Vous avez créé un concept de poids correctement configuré. La plage absolue (0,5-250 kg) rejette les valeurs impossibles. Il n'y a pas de plage normale, car une même plage ne peut convenir aux adultes et aux enfants. L'unité (kg) garantit une saisie cohérente, et l'autorisation des décimales avec une décimale affichée donne une précision adaptée à cette mesure."
           }
         },
         "allowRetry": true
@@ -530,10 +528,10 @@
           "fr": "Concepts codés et ensembles de concepts"
         },
         "description": {
-          "en": "Learn to create coded concepts for multiple choice questions and concept sets for grouping related measurements.",
-          "fr": "Apprenez à créer des concepts codés pour les questions à choix multiples et des ensembles de concepts pour regrouper des mesures connexes."
+          "en": "Learn to create coded concepts for multiple choice questions and concept sets for organizing related concepts.",
+          "fr": "Apprenez à créer des concepts codés pour les questions à choix multiples et des ensembles de concepts pour organiser des concepts connexes."
         },
-        "estimatedMinutes": 2,
+        "estimatedMinutes": 3,
         "content": [
           {
             "type": "heading",
@@ -548,8 +546,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Coded concepts enable multiple choice questions where users select from predefined options. Concept sets group related concepts together to organize complex data. Both are essential tools for building structured, user-friendly forms.",
-              "fr": "Les concepts codés permettent des questions à choix multiples où les utilisateurs sélectionnent parmi des options prédéfinies. Les ensembles de concepts regroupent des concepts connexes pour organiser des données complexes. Les deux sont des outils essentiels pour construire des formulaires structurés et conviviaux."
+              "en": "Coded concepts enable multiple choice questions where users select from predefined options. Concept sets group related concepts to organize the dictionary. Coded concepts are the basis of choice questions in forms; concept sets help with reports and orders.",
+              "fr": "Les concepts codés permettent des questions à choix multiples où les utilisateurs choisissent parmi des options prédéfinies. Les ensembles de concepts regroupent des concepts connexes pour organiser le dictionnaire. Les concepts codés sont à la base des questions à choix des formulaires ; les ensembles de concepts servent aux rapports et aux prescriptions."
             }
           },
           {
@@ -565,15 +563,15 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "A coded concept has two components: the question concept itself and its answer concepts. First, create the question concept with datatype Coded. Then, define the possible answers by adding answer concepts to its answer set. Each answer is itself a concept from your dictionary. For example, to create a Blood Type concept, you would create one coded concept for the question, then add concepts like \"A Positive\", \"B Negative\", \"O Positive\", and \"AB Negative\" as the possible answers.",
-              "fr": "Un concept codé a deux composants : le concept de question lui-même et ses concepts de réponse. Tout d'abord, créez le concept de question avec le type de données Codé. Ensuite, définissez les réponses possibles en ajoutant des concepts de réponse à son ensemble de réponses. Chaque réponse est elle-même un concept de votre dictionnaire. Par exemple, pour créer un concept de Groupe sanguin, vous créeriez un concept codé pour la question, puis ajouteriez des concepts comme \"A Positif\", \"B Négatif\", \"O Positif\" et \"AB Négatif\" comme réponses possibles."
+              "en": "A coded concept has two components: the question concept itself and its answer concepts. First, create the question concept with datatype Coded. Then, define the possible answers by adding answer concepts to its answer list. Each answer is itself a concept from your dictionary. For example, to create a Blood Type concept, you would create one coded concept for the question, then add concepts like \"A positive\", \"B negative\", \"O positive\", and \"AB negative\" as the possible answers. These answer concepts already exist in the CIEL dictionary, so you search for them instead of creating them.",
+              "fr": "Un concept codé a deux composants : le concept de question lui-même et ses concepts de réponse. Créez d'abord le concept de question avec le type de données Coded. Définissez ensuite les réponses possibles en ajoutant des concepts de réponse à sa liste de réponses. Chaque réponse est elle-même un concept de votre dictionnaire. Par exemple, pour créer un concept Groupe sanguin, vous créez un concept codé pour la question, puis vous ajoutez comme réponses possibles des concepts comme « A positif », « B négatif », « O positif » et « AB négatif ». Ces concepts de réponse existent déjà dans le dictionnaire CIEL : recherchez-les au lieu de les créer."
             }
           },
           {
             "type": "paragraph",
             "content": {
-              "en": "The answers must exist as concepts before you can add them to the coded concept. This two-step process gives you flexibility - the same answer concepts can be reused in multiple questions. For instance, a \"Yes\" concept can be an answer to many different yes/no questions.",
-              "fr": "Les réponses doivent exister en tant que concepts avant de pouvoir les ajouter au concept codé. Ce processus en deux étapes vous donne de la flexibilité - les mêmes concepts de réponse peuvent être réutilisés dans plusieurs questions. Par exemple, un concept \"Oui\" peut être une réponse à de nombreuses questions oui/non différentes."
+              "en": "The answers must exist as concepts before you can add them to the coded concept. This two-step process gives you flexibility - the same answer concepts can be reused in multiple questions. For instance, a \"Yes\" concept can be an answer to many different yes/no questions. The answer list tells forms which choices to offer; OpenMRS itself doesn't reject a saved answer that isn't on the list.",
+              "fr": "Les réponses doivent exister en tant que concepts avant de pouvoir être ajoutées au concept codé. Ce processus en deux étapes offre de la souplesse : les mêmes concepts de réponse peuvent servir dans plusieurs questions. Par exemple, un concept « Oui » peut répondre à de nombreuses questions oui/non. La liste des réponses indique aux formulaires quels choix proposer ; OpenMRS lui-même ne rejette pas une réponse enregistrée qui ne figure pas dans la liste."
             }
           },
           {
@@ -589,22 +587,22 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Concept sets group related concepts into a single parent concept. This is particularly useful for complex measurements that have multiple components. A classic example is Blood Pressure, which consists of two separate numeric measurements: Systolic and Diastolic pressure. Rather than recording these as independent observations, you create a Blood Pressure concept set that contains both measurements.",
-              "fr": "Les ensembles de concepts regroupent des concepts connexes dans un seul concept parent. C'est particulièrement utile pour les mesures complexes qui ont plusieurs composants. Un exemple classique est la Pression artérielle, qui se compose de deux mesures numériques distinctes : pression Systolique et Diastolique. Plutôt que d'enregistrer celles-ci comme des observations indépendantes, vous créez un ensemble de concepts de Pression artérielle qui contient les deux mesures."
+              "en": "A concept set is a concept whose members are other concepts. Sets organize the dictionary: a report can include every member of a set, an order set or lab panel can list its tests, and a form can use a set as its list of answers. For example, a Blood Pressure set can hold Systolic blood pressure (CIEL 5085) and Diastolic blood pressure (CIEL 5086). Both remain standalone concepts, each recorded as its own observation.",
+              "fr": "Un ensemble de concepts est un concept dont les membres sont d'autres concepts. Les ensembles organisent le dictionnaire : un rapport peut inclure tous les membres d'un ensemble, un ensemble de prescriptions ou un bilan de laboratoire peut lister ses examens, et un formulaire peut utiliser un ensemble comme liste de réponses. Par exemple, un ensemble Pression artérielle peut contenir la tension artérielle systolique (CIEL 5085) et la tension artérielle diastolique (CIEL 5086). Toutes deux restent des concepts indépendants, chacune enregistrée comme sa propre observation."
             }
           },
           {
             "type": "paragraph",
             "content": {
-              "en": "To create a concept set, make a concept with datatype N/A and mark it as a set. Then add the member concepts that belong to the set. Concept sets help organize related measurements and improve reporting by keeping related data logically grouped.",
-              "fr": "Pour créer un ensemble de concepts, créez un concept avec le type de données N/A et marquez-le comme un ensemble. Ensuite, ajoutez les concepts membres qui appartiennent à l'ensemble. Les ensembles de concepts aident à organiser les mesures connexes et améliorent les rapports en gardant les données connexes logiquement regroupées."
+              "en": "A set doesn't group observations, and adding one to a form doesn't display its members together. To keep related questions together in a form, put them in the same section, or use an obs group when their answers must be stored as one unit. To create a concept set, make a concept with the ConvSet class and the N/A datatype, check Is Set, and add the member concepts.",
+              "fr": "Un ensemble ne regroupe pas les observations, et l'ajouter à un formulaire n'affiche pas ses membres ensemble. Pour rapprocher des questions dans un formulaire, placez-les dans la même section, ou utilisez un groupe d'observations (« obs group ») lorsque leurs réponses doivent être enregistrées comme un tout. Pour créer un ensemble de concepts, créez un concept de classe ConvSet et de type de données N/A, cochez « Is Set » et ajoutez les concepts membres."
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Best Practices",
-              "fr": "Meilleures pratiques"
+              "fr": "Bonnes pratiques"
             },
             "properties": {
               "level": 2
@@ -618,8 +616,8 @@
                 "fr": "Pour les concepts codés, créez des options de réponse claires et mutuellement exclusives. Évitez les choix qui se chevauchent et qui pourraient confondre les utilisateurs."
               },
               {
-                "en": "Use concept sets for measurements that are always collected together and are clinically meaningless when separated.",
-                "fr": "Utilisez des ensembles de concepts pour les mesures qui sont toujours collectées ensemble et qui sont cliniquement insignifiantes lorsqu'elles sont séparées."
+                "en": "Use concept sets to organize concepts that are reported or ordered together, such as the tests of a lab panel.",
+                "fr": "Utilisez des ensembles de concepts pour organiser les concepts analysés ou prescrits ensemble, comme les examens d'un bilan de laboratoire."
               },
               {
                 "en": "Keep answer lists reasonably short (under 10 options when possible). Long lists are difficult for users and may indicate the need for a different question structure.",
@@ -637,8 +635,8 @@
           {
             "type": "alert",
             "content": {
-              "en": "Important: The order of answers in a coded concept affects how they display in forms. Arrange answers in a logical order (alphabetical, severity-based, or frequency-based) to make forms easier to use.",
-              "fr": "Important : L'ordre des réponses dans un concept codé affecte la façon dont elles s'affichent dans les formulaires. Organisez les réponses dans un ordre logique (alphabétique, basé sur la gravité ou la fréquence) pour faciliter l'utilisation des formulaires."
+              "en": "Important: When you add a coded question in the Form Builder, it offers the concept's answers in the concept's order, and the form shows them in the order its schema lists them. Arrange answers in a logical order (alphabetical, severity-based, or frequency-based) to make forms easier to use.",
+              "fr": "Important : lorsque vous ajoutez une question codée dans l'outil de création de formulaires, il propose les réponses dans l'ordre du concept, et le formulaire les affiche dans l'ordre de son schéma. Organisez les réponses dans un ordre logique (alphabétique, basé sur la gravité ou la fréquence) pour faciliter l'utilisation des formulaires."
             },
             "properties": {
               "variant": "info"
@@ -659,8 +657,8 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a coded concept for Blood Type with all major blood groups as answer options. This demonstrates creating a multiple choice question.",
-            "fr": "Créez un concept codé pour le Groupe sanguin avec tous les groupes sanguins majeurs comme options de réponse. Cela démontre la création d'une question à choix multiples."
+            "en": "Create a coded concept for Blood Type with the eight ABO and Rh blood groups as answers. In production you would reuse CIEL's Blood typing concept (CIEL 300); here you build a practice copy. The answer concepts (A positive, A negative, and so on) already exist in the dictionary: search for each one and add it as an answer instead of creating it.",
+            "fr": "Créez un concept codé pour le groupe sanguin avec les huit groupes ABO et rhésus comme réponses. En production, vous réutiliseriez le concept de groupe sanguin de CIEL (CIEL 300) ; ici, vous en créez une copie d'exercice. Les concepts de réponse (A positif, A négatif, etc.) existent déjà dans le dictionnaire : recherchez chacun d'eux et ajoutez-le comme réponse au lieu de le créer. Dans CIEL, « AB negatif » s'écrit sans accent."
           },
           "requirements": {
             "name": {
@@ -671,11 +669,11 @@
               "synonyms": [
                 {
                   "en": "Blood Group",
-                  "fr": "Groupe sanguin"
+                  "fr": "Groupe sanguin et rhésus"
                 },
                 {
-                  "en": "ABO Blood Type",
-                  "fr": "Type sanguin ABO"
+                  "en": "ABO-Rh blood group",
+                  "fr": "Groupe ABO-rhésus"
                 }
               ]
             },
@@ -683,7 +681,7 @@
               "en": "Patient ABO and Rh blood type classification. Essential for blood transfusions and medical procedures.",
               "fr": "Classification du groupe sanguin ABO et Rh du patient. Essentiel pour les transfusions sanguines et les procédures médicales."
             },
-            "class": "Finding",
+            "class": "Test",
             "datatype": "Coded",
             "codedProperties": [
               {
@@ -731,7 +729,7 @@
               {
                 "conceptName": {
                   "en": "AB negative",
-                  "fr": "AB négatif"
+                  "fr": "AB negatif"
                 }
               }
             ]
@@ -740,8 +738,8 @@
         "validation": {},
         "feedback": {
           "correct": {
-            "en": "Excellent! You have created a proper coded concept with a complete set of mutually exclusive answers. Notice how each answer is itself a concept that can be reused. The eight options cover all standard blood types, and the logical ordering makes the form easy to use. Coded concepts like this ensure data consistency - everyone records blood type using the same standardized options rather than free text that could vary.",
-            "fr": "Excellent ! Vous avez créé un concept codé approprié avec un ensemble complet de réponses mutuellement exclusives. Remarquez comment chaque réponse est elle-même un concept qui peut être réutilisé. Les huit options couvrent tous les groupes sanguins standard, et l'ordre logique rend le formulaire facile à utiliser. Les concepts codés comme celui-ci garantissent la cohérence des données - tout le monde enregistre le groupe sanguin en utilisant les mêmes options standardisées plutôt que du texte libre qui pourrait varier."
+            "en": "Excellent! You have created a coded concept with a complete set of mutually exclusive answers. Each answer is itself a concept that other questions can reuse, which is why you added the existing ones instead of creating new ones. The eight options cover the ABO and Rh blood groups, and the logical ordering makes the form easy to use. Coded concepts like this keep data consistent - everyone records blood type using the same options rather than free text that could vary.",
+            "fr": "Excellent ! Vous avez créé un concept codé avec un ensemble complet de réponses mutuellement exclusives. Chaque réponse est elle-même un concept que d'autres questions peuvent réutiliser : c'est pourquoi vous avez ajouté les concepts existants au lieu d'en créer de nouveaux. Les huit options couvrent les groupes ABO et rhésus, et l'ordre logique rend le formulaire facile à utiliser. Les concepts codés comme celui-ci garantissent la cohérence des données : tout le monde enregistre le groupe sanguin avec les mêmes options plutôt qu'avec du texte libre qui pourrait varier."
           }
         },
         "allowRetry": true
@@ -759,8 +757,8 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a Blood Pressure concept set containing Systolic and Diastolic pressure measurements. This demonstrates grouping related numeric concepts.",
-            "fr": "Créez un ensemble de concepts de Pression artérielle contenant les mesures de pression Systolique et Diastolique. Cela démontre le regroupement de concepts numériques connexes."
+            "en": "Create a Blood Pressure concept set whose members are the existing CIEL concepts Systolic blood pressure (5085) and Diastolic blood pressure (5086). Use the ConvSet class and the N/A datatype, check Is Set, and add both concepts as set members. This shows how sets organize related concepts in the dictionary.",
+            "fr": "Créez un ensemble de concepts Pression artérielle dont les membres sont les concepts CIEL existants Tension arterielle systolique (5085) et Tension arterielle diastolique (5086), écrits sans accent dans CIEL. Utilisez la classe ConvSet et le type de données N/A, cochez « Is Set » et ajoutez les deux concepts comme membres de l'ensemble. Cet exercice montre comment les ensembles organisent des concepts connexes dans le dictionnaire."
           },
           "requirements": {
             "name": {
@@ -780,23 +778,23 @@
               }
             },
             "description": {
-              "en": "Blood pressure measurement consisting of systolic and diastolic values in mmHg. Critical vital sign for cardiovascular health assessment.",
-              "fr": "Mesure de la pression artérielle composée de valeurs systolique et diastolique en mmHg. Signe vital critique pour l'évaluation de la santé cardiovasculaire."
+              "en": "Organizes the systolic and diastolic blood pressure concepts, both in mmHg, for reports.",
+              "fr": "Regroupe les concepts de tension artérielle systolique et diastolique, tous deux en mmHg, pour les rapports."
             },
-            "class": "Finding",
+            "class": "ConvSet",
             "datatype": "N/A",
             "isSet": true,
             "setMembers": [
               {
                 "conceptName": {
                   "en": "Systolic blood pressure",
-                  "fr": "Pression artérielle systolique"
+                  "fr": "Tension arterielle systolique"
                 }
               },
               {
                 "conceptName": {
                   "en": "Diastolic blood pressure",
-                  "fr": "Pression artérielle diastolique"
+                  "fr": "Tension arterielle diastolique"
                 }
               }
             ]
@@ -805,8 +803,8 @@
         "validation": {},
         "feedback": {
           "correct": {
-            "en": "Perfect! You have created a concept set that groups two related measurements. When this concept set is used in a form, both Systolic and Diastolic pressures will be displayed together, making it clear that they are part of a single blood pressure reading. This improves data quality by ensuring both values are captured together and helps with reporting by maintaining the logical relationship between these measurements. Concept sets are essential for complex vital signs and multi-part observations.",
-            "fr": "Parfait ! Vous avez créé un ensemble de concepts qui regroupe deux mesures connexes. Lorsque cet ensemble de concepts est utilisé dans un formulaire, les pressions Systolique et Diastolique seront affichées ensemble, indiquant clairement qu'elles font partie d'une seule lecture de pression artérielle. Cela améliore la qualité des données en garantissant que les deux valeurs sont capturées ensemble et aide aux rapports en maintenant la relation logique entre ces mesures. Les ensembles de concepts sont essentiels pour les signes vitaux complexes et les observations en plusieurs parties."
+            "en": "Perfect! You have created a concept set that organizes two related concepts. Systolic and diastolic blood pressure remain standalone concepts, each recorded as its own observation; the set lets reports and other tools find both through one concept. A set doesn't change how a form displays questions: in a form, you keep them together with a section or an obs group.",
+            "fr": "Parfait ! Vous avez créé un ensemble de concepts qui organise deux concepts connexes. Les tensions artérielles systolique et diastolique restent des concepts indépendants, chacune enregistrée comme sa propre observation ; l'ensemble permet aux rapports et à d'autres outils de les retrouver toutes les deux à partir d'un seul concept. Un ensemble ne change pas l'affichage des questions dans un formulaire : pour les rapprocher, utilisez une section ou un groupe d'observations."
           }
         },
         "allowRetry": true
@@ -838,7 +836,7 @@
           },
           "incorrect": {
             "en": "Incorrect. Answer concept reusability is a best practice. Common answers like Yes/No, Male/Female should be created once and reused across all applicable questions.",
-            "fr": "Incorrect. La réutilisabilité des concepts de réponse est une bonne pratique. Les réponses courantes comme Oui/Non, Masculin/Féminin doivent être créées une fois et réutilisées dans toutes les questions applicables."
+            "fr": "Incorrect. Réutiliser les concepts de réponse est une bonne pratique. Les réponses courantes comme Oui/Non ou Homme/Femme doivent être créées une seule fois et réutilisées dans toutes les questions concernées."
           }
         },
         "allowRetry": true
@@ -851,19 +849,19 @@
         "uuid": "cff782a9-df4f-4f74-8c41-85eb6e066962",
         "name": {
           "en": "Mappings & Standards",
-          "fr": "Mappages et normes"
+          "fr": "Correspondances et normes"
         },
         "description": {
-          "en": "Learn to map concepts to international standards (SNOMED CT, LOINC, ICD-10) and use the CIEL dictionary for pre-mapped concepts.",
-          "fr": "Apprenez à mapper des concepts vers des normes internationales (SNOMED CT, LOINC, ICD-10) et à utiliser le dictionnaire CIEL pour des concepts pré-mappés."
+          "en": "Learn to map concepts to international standards (SNOMED CT, LOINC, ICD-10) and to use CIEL concepts, which come already mapped.",
+          "fr": "Apprenez à faire correspondre des concepts à des normes internationales (SNOMED CT, LOINC, CIM-10) et à utiliser les concepts CIEL, déjà mis en correspondance."
         },
-        "estimatedMinutes": 2,
+        "estimatedMinutes": 3,
         "content": [
           {
             "type": "heading",
             "content": {
               "en": "Mappings & Standards",
-              "fr": "Mappages et normes"
+              "fr": "Correspondances et normes"
             },
             "properties": {
               "level": 1
@@ -873,14 +871,14 @@
             "type": "paragraph",
             "content": {
               "en": "Concept mappings link your OpenMRS concepts to international medical terminology standards like SNOMED CT, LOINC, and ICD-10. These connections enable data exchange with external systems, support interoperability, and allow you to use globally recognized medical terminologies. Understanding how to create and use mappings is essential for implementations that need to share data or comply with national reporting requirements.",
-              "fr": "Les mappages de concepts lient vos concepts OpenMRS aux normes de terminologie médicale internationales comme SNOMED CT, LOINC et ICD-10. Ces connexions permettent l'échange de données avec des systèmes externes, soutiennent l'interopérabilité et vous permettent d'utiliser des terminologies médicales reconnues mondialement. Comprendre comment créer et utiliser des mappages est essentiel pour les implémentations qui doivent partager des données ou se conformer aux exigences de reporting nationales."
+              "fr": "Les correspondances (« mappings ») relient vos concepts OpenMRS aux normes internationales de terminologie médicale comme SNOMED CT, LOINC et la CIM-10. Elles permettent l'échange de données avec des systèmes externes, favorisent l'interopérabilité et vous donnent accès à des terminologies médicales reconnues dans le monde entier. Savoir créer et utiliser des correspondances est essentiel pour les sites qui doivent partager des données ou répondre aux exigences nationales de déclaration."
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Major Mapping Sources",
-              "fr": "Principales sources de mappage"
+              "fr": "Principales sources de correspondance"
             },
             "properties": {
               "level": 2
@@ -890,23 +888,23 @@
             "type": "paragraph",
             "content": {
               "en": "Three international standards are most commonly used for concept mappings:",
-              "fr": "Trois normes internationales sont les plus couramment utilisées pour les mappages de concepts :"
+              "fr": "Trois normes internationales sont les plus utilisées pour les correspondances :"
             }
           },
           {
             "type": "list",
             "items": [
               {
-                "en": "SNOMED CT: Comprehensive clinical terminology covering diseases, findings, procedures, and body structures. The most extensive medical terminology standard worldwide.",
-                "fr": "SNOMED CT : Terminologie clinique complète couvrant les maladies, les constatations, les procédures et les structures corporelles. La norme de terminologie médicale la plus étendue au monde."
+                "en": "SNOMED CT: Broad clinical terminology covering diseases, findings, procedures, and body structures. The most extensive medical terminology standard worldwide.",
+                "fr": "SNOMED CT : vaste terminologie clinique couvrant les maladies, les constatations, les procédures et les structures anatomiques. C'est la norme de terminologie médicale la plus étendue au monde."
               },
               {
                 "en": "LOINC: Standard for laboratory and clinical observations. Essential for lab results, vital signs, and clinical measurements. If you are mapping lab tests, LOINC is usually the correct choice.",
-                "fr": "LOINC : Norme pour les observations de laboratoire et cliniques. Essentiel pour les résultats de laboratoire, les signes vitaux et les mesures cliniques. Si vous mappez des tests de laboratoire, LOINC est généralement le bon choix."
+                "fr": "LOINC : norme pour les observations de laboratoire et cliniques. Indispensable pour les résultats de laboratoire, les signes vitaux et les mesures cliniques. Pour les examens de laboratoire, LOINC est généralement le bon choix."
               },
               {
-                "en": "ICD-10: International classification of diseases for diagnoses and mortality reporting. Required for health statistics and insurance billing in many countries.",
-                "fr": "ICD-10 : Classification internationale des maladies pour les diagnostics et les rapports de mortalité. Requis pour les statistiques de santé et la facturation d'assurance dans de nombreux pays."
+                "en": "ICD-10: International classification of diseases for diagnoses and mortality reporting. Required for health statistics and insurance billing in many countries. On the server, CIEL's ICD-10 mappings use the ICD-10-WHO source.",
+                "fr": "CIM-10 : Classification internationale des maladies, pour les diagnostics et la déclaration des décès. Exigée pour les statistiques sanitaires et la facturation des assurances dans de nombreux pays. Sur le serveur, les correspondances CIEL vers la CIM-10 utilisent la source ICD-10-WHO."
               }
             ],
             "properties": {
@@ -917,7 +915,7 @@
             "type": "heading",
             "content": {
               "en": "Creating Concept Mappings",
-              "fr": "Créer des mappages de concepts"
+              "fr": "Créer des correspondances"
             },
             "properties": {
               "level": 2
@@ -926,15 +924,15 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "To add a mapping to a concept, you need three pieces of information: the mapping source (SNOMED CT, LOINC, etc.), the code from that source system, and the relationship type. The most common relationship is SAME-AS, indicating that your concept represents exactly the same thing as the code in the external system. Other relationships include NARROWER-THAN (your concept is more specific) and BROADER-THAN (your concept is more general).",
-              "fr": "Pour ajouter un mappage à un concept, vous avez besoin de trois informations : la source de mappage (SNOMED CT, LOINC, etc.), le code de ce système source et le type de relation. La relation la plus courante est SAME-AS, indiquant que votre concept représente exactement la même chose que le code dans le système externe. Les autres relations incluent NARROWER-THAN (votre concept est plus spécifique) et BROADER-THAN (votre concept est plus général)."
+              "en": "To add a mapping, open the concept form and use its Mappings section. Each mapping needs three pieces of information: the relationship (map type), the source (SNOMED CT, LOINC, etc.), and the code from that source. The most common relationship is SAME-AS, indicating that your concept represents exactly the same thing as the code in the external system. Other relationships include NARROWER-THAN (your concept is more specific) and BROADER-THAN (your concept is more general).",
+              "fr": "Pour ajouter une correspondance, ouvrez le formulaire du concept et utilisez sa section « Mappings ». Chaque correspondance nécessite trois informations : la relation (type de correspondance), la source (SNOMED CT, LOINC, etc.) et le code dans cette source. Les types de relation sont des données et s'affichent en anglais. La relation la plus courante est SAME-AS, qui indique que votre concept représente exactement la même chose que le code du système externe. Les autres relations incluent NARROWER-THAN (votre concept est plus spécifique) et BROADER-THAN (votre concept est plus général)."
             }
           },
           {
             "type": "paragraph",
             "content": {
               "en": "You can add multiple mappings to a single concept. For example, a Weight concept might map to both a LOINC code (for the observation itself) and a SNOMED CT code (for the clinical finding). This flexibility allows interoperability with different systems that use different standards.",
-              "fr": "Vous pouvez ajouter plusieurs mappages à un seul concept. Par exemple, un concept de Poids pourrait mapper à la fois un code LOINC (pour l'observation elle-même) et un code SNOMED CT (pour le constat clinique). Cette flexibilité permet une interopérabilité avec différents systèmes qui utilisent différentes normes."
+              "fr": "Vous pouvez ajouter plusieurs correspondances à un même concept. Par exemple, un concept de poids peut correspondre à la fois à un code LOINC (pour l'observation elle-même) et à un code SNOMED CT (pour le constat clinique). Cette souplesse permet l'interopérabilité avec des systèmes qui utilisent des normes différentes."
             }
           },
           {
@@ -950,22 +948,22 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The Columbia International eHealth Laboratory (CIEL) maintains a curated dictionary of over 40,000 pre-mapped OpenMRS concepts. These concepts already have mappings to SNOMED CT, LOINC, ICD-10, and other standards. Before creating a new concept, search CIEL to see if a suitable concept already exists. Using CIEL concepts saves time and ensures your concepts have high-quality, vetted mappings.",
-              "fr": "Le Columbia International eHealth Laboratory (CIEL) maintient un dictionnaire organisé de plus de 40 000 concepts OpenMRS pré-mappés. Ces concepts ont déjà des mappages vers SNOMED CT, LOINC, ICD-10 et d'autres normes. Avant de créer un nouveau concept, recherchez dans CIEL pour voir si un concept approprié existe déjà. L'utilisation de concepts CIEL fait gagner du temps et garantit que vos concepts ont des mappages de haute qualité et vérifiés."
+              "en": "The Columbia International eHealth Laboratory (CIEL) maintains an interface terminology of more than 50,000 OpenMRS concepts. CIEL is not an international standard: its concepts are written for clinical use and mapped to standards such as SNOMED CT, LOINC, and ICD-10. The OpenMRS reference application ships with a subset of CIEL (about 4,000 concepts), and others can be imported from Open Concept Lab (OCL). Before creating a concept, search your dictionary for an existing one. Using CIEL concepts saves time and gives your data vetted mappings. To see how CIEL models a concept, open it in the dictionary: for example, search for Haemoglobin to open concept 21 and review its names, ranges, and mappings.",
+              "fr": "Le Columbia International eHealth Laboratory (CIEL) maintient une terminologie d'interface de plus de 50 000 concepts OpenMRS. CIEL n'est pas une norme internationale : ses concepts sont conçus pour l'usage clinique et mis en correspondance avec des normes comme SNOMED CT, LOINC et la CIM-10. L'application de référence OpenMRS est fournie avec une partie de CIEL (environ 4 000 concepts), et les autres peuvent être importés depuis Open Concept Lab (OCL). Avant de créer un concept, cherchez s'il existe déjà dans votre dictionnaire. Utiliser les concepts CIEL fait gagner du temps et apporte à vos données des correspondances vérifiées. Pour voir comment CIEL modélise un concept, ouvrez-le dans le dictionnaire : par exemple, recherchez Hémoglobine pour ouvrir le concept 21 et examiner ses noms, ses plages et ses correspondances."
             }
           },
           {
             "type": "paragraph",
             "content": {
               "en": "When you do need to create custom concepts, you can still add mappings to make them interoperable. Search the appropriate standard (SNOMED CT, LOINC, etc.) for the matching code, then add it as a mapping. This combines the flexibility of custom concepts with the interoperability benefits of international standards.",
-              "fr": "Lorsque vous devez créer des concepts personnalisés, vous pouvez toujours ajouter des mappages pour les rendre interopérables. Recherchez la norme appropriée (SNOMED CT, LOINC, etc.) pour le code correspondant, puis ajoutez-le en tant que mappage. Cela combine la flexibilité des concepts personnalisés avec les avantages d'interopérabilité des normes internationales."
+              "fr": "Lorsque vous devez créer des concepts personnalisés, vous pouvez quand même leur ajouter des correspondances pour les rendre interopérables. Cherchez le code adéquat dans la norme appropriée (SNOMED CT, LOINC, etc.), puis ajoutez-le comme correspondance. Vous combinez ainsi la souplesse des concepts personnalisés et l'interopérabilité des normes internationales."
             }
           },
           {
             "type": "alert",
             "content": {
               "en": "Best Practice: Start with CIEL concepts when possible for common clinical terms. For specialized or organization-specific concepts, create custom concepts but add mappings to maintain interoperability. Document your mapping decisions to help future administrators understand the choices made.",
-              "fr": "Meilleure pratique : Commencez avec des concepts CIEL lorsque possible pour les termes cliniques courants. Pour les concepts spécialisés ou spécifiques à l'organisation, créez des concepts personnalisés mais ajoutez des mappages pour maintenir l'interopérabilité. Documentez vos décisions de mappage pour aider les futurs administrateurs à comprendre les choix effectués."
+              "fr": "Bonne pratique : partez des concepts CIEL lorsque c'est possible pour les termes cliniques courants. Pour les concepts spécialisés ou propres à votre organisation, créez des concepts personnalisés, mais ajoutez-leur des correspondances pour préserver l'interopérabilité. Documentez vos choix de correspondance pour aider les futurs administrateurs à les comprendre."
             },
             "properties": {
               "variant": "success"
@@ -981,13 +979,13 @@
         "uuid": "140f8f93-67b9-4e1a-9b06-c157603e2bd7",
         "name": {
           "en": "Mapping Sources Understanding",
-          "fr": "Compréhension des sources de mappage"
+          "fr": "Comprendre les sources de correspondance"
         },
         "exerciseType": "MATCHING",
         "content": {
           "instructions": {
-            "en": "Match each international standard with its primary use case. Understanding when to use each standard is important for proper concept mapping.",
-            "fr": "Associez chaque norme internationale à son cas d'utilisation principal. Comprendre quand utiliser chaque norme est important pour un mappage de concepts approprié."
+            "en": "Match each terminology with its primary use. SNOMED CT, LOINC, and ICD-10 are international standards; CIEL is an interface terminology mapped to them.",
+            "fr": "Associez chaque terminologie à son usage principal. SNOMED CT, LOINC et la CIM-10 sont des normes internationales ; CIEL est une terminologie d'interface mise en correspondance avec elles."
           },
           "leftItems": [
             {
@@ -1008,7 +1006,7 @@
               "id": "3",
               "text": {
                 "en": "ICD-10",
-                "fr": "ICD-10"
+                "fr": "CIM-10"
               }
             },
             {
@@ -1024,28 +1022,28 @@
               "id": "a",
               "text": {
                 "en": "Laboratory tests and clinical observations",
-                "fr": "Tests de laboratoire et observations cliniques"
+                "fr": "Examens de laboratoire et observations cliniques"
               }
             },
             {
               "id": "b",
               "text": {
-                "en": "Curated OpenMRS dictionary with pre-mapped concepts",
-                "fr": "Dictionnaire OpenMRS organisé avec concepts pré-mappés"
+                "en": "Interface terminology of ready-to-use OpenMRS concepts, mapped to the standards",
+                "fr": "Terminologie d'interface de concepts OpenMRS prêts à l'emploi, mis en correspondance avec les normes"
               }
             },
             {
               "id": "c",
               "text": {
-                "en": "Comprehensive clinical terminology for findings and procedures",
-                "fr": "Terminologie clinique complète pour les constatations et procédures"
+                "en": "Broad clinical terminology for findings and procedures",
+                "fr": "Vaste terminologie clinique pour les constatations et les procédures"
               }
             },
             {
               "id": "d",
               "text": {
                 "en": "Disease classification for diagnoses and mortality",
-                "fr": "Classification des maladies pour diagnostics et mortalité"
+                "fr": "Classification des maladies pour les diagnostics et la mortalité"
               }
             }
           ]
@@ -1060,12 +1058,12 @@
         },
         "feedback": {
           "correct": {
-            "en": "Perfect! You understand when to use each mapping standard. SNOMED CT is the broadest standard, covering most clinical concepts. LOINC specializes in lab tests and observations like vital signs. ICD-10 is specifically for diagnoses and is often required for billing and statistics. CIEL provides ready-to-use OpenMRS concepts that already have mappings to these standards. When creating new concepts, choose the mapping source that best matches your concept type, and consider using CIEL concepts to get high-quality mappings automatically.",
-            "fr": "Parfait ! Vous comprenez quand utiliser chaque norme de mappage. SNOMED CT est la norme la plus large, couvrant la plupart des concepts cliniques. LOINC se spécialise dans les tests de laboratoire et les observations comme les signes vitaux. ICD-10 est spécifiquement pour les diagnostics et est souvent requis pour la facturation et les statistiques. CIEL fournit des concepts OpenMRS prêts à l'emploi qui ont déjà des mappages vers ces normes. Lors de la création de nouveaux concepts, choisissez la source de mappage qui correspond le mieux à votre type de concept, et envisagez d'utiliser des concepts CIEL pour obtenir automatiquement des mappages de haute qualité."
+            "en": "Perfect! You understand when to use each terminology. SNOMED CT is the broadest standard, covering most clinical concepts. LOINC specializes in lab tests and observations like vital signs. ICD-10 is specifically for diagnoses and is often required for billing and statistics. CIEL provides ready-to-use OpenMRS concepts that already have mappings to these standards. When creating new concepts, choose the mapping source that best matches your concept type, and consider using CIEL concepts to get vetted mappings without extra work.",
+            "fr": "Parfait ! Vous savez quand utiliser chaque terminologie. SNOMED CT est la norme la plus large et couvre la plupart des concepts cliniques. LOINC est spécialisée dans les examens de laboratoire et les observations comme les signes vitaux. La CIM-10 sert spécifiquement aux diagnostics et est souvent exigée pour la facturation et les statistiques. CIEL fournit des concepts OpenMRS prêts à l'emploi, déjà mis en correspondance avec ces normes. Lorsque vous créez de nouveaux concepts, choisissez la source qui correspond le mieux au type de concept, et pensez aux concepts CIEL pour obtenir des correspondances vérifiées sans travail supplémentaire."
           },
           "incorrect": {
-            "en": "Review the Major Mapping Sources section. Remember: SNOMED CT (comprehensive clinical terminology), LOINC (labs and observations), ICD-10 (diagnoses), and CIEL (pre-mapped OpenMRS concepts). Think about what type of medical information each standard specializes in.",
-            "fr": "Révisez la section Principales sources de mappage. Rappel : SNOMED CT (terminologie clinique complète), LOINC (laboratoires et observations), ICD-10 (diagnostics), et CIEL (concepts OpenMRS pré-mappés). Pensez au type d'information médicale dans lequel chaque norme se spécialise."
+            "en": "Review the Major Mapping Sources and Using the CIEL Dictionary sections. Remember: SNOMED CT (broad clinical terminology), LOINC (labs and observations), ICD-10 (diagnoses), and CIEL (ready-to-use OpenMRS concepts mapped to the standards). Think about what type of medical information each terminology specializes in.",
+            "fr": "Relisez les sections Principales sources de correspondance et Utiliser le dictionnaire CIEL. Rappel : SNOMED CT (vaste terminologie clinique), LOINC (laboratoire et observations), CIM-10 (diagnostics) et CIEL (concepts OpenMRS prêts à l'emploi, mis en correspondance avec les normes). Demandez-vous dans quel type d'information médicale chaque terminologie se spécialise."
           }
         },
         "allowRetry": true
@@ -1077,14 +1075,14 @@
       "exercise": {
         "uuid": "6d906f13-adfb-4996-9a28-1a4da9c90295",
         "name": {
-          "en": "Using CIEL Concept",
-          "fr": "Utiliser un concept CIEL"
+          "en": "Model a Concept on CIEL 21",
+          "fr": "Créer un concept sur le modèle de CIEL 21"
         },
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Import or reference the CIEL concept for Hemoglobin measurement. This demonstrates using pre-mapped concepts from CIEL instead of creating everything from scratch.",
-            "fr": "Importez ou référencez le concept CIEL pour la mesure d'Hémoglobine. Cela démontre l'utilisation de concepts pré-mappés de CIEL au lieu de tout créer à partir de zéro."
+            "en": "Open Haemoglobin (CIEL 21) in the Concept Dictionary and review its names, class, datatype, ranges, and mappings. In a real implementation you would use this concept as it is. Here, create your own practice copy named Hemoglobin, with only the names listed below. Give it the same class (Test), datatype (Numeric), units, and values in the Absolute, Critical, and Normal fields as CIEL 21 (not its Reference Ranges table), and leave empty the range and precision fields that CIEL leaves empty. Then copy two of its mappings with the relationships CIEL uses: CIEL 21 as SAME-AS, and LOINC 718-7 as BROADER-THAN, because CIEL's concept is broader than that LOINC code.",
+            "fr": "Ouvrez Hémoglobine (CIEL 21) dans le dictionnaire de concepts et examinez ses noms, sa classe, son type de données, ses plages et ses correspondances. Sur un vrai site, vous utiliseriez ce concept tel quel. Ici, créez votre propre copie d'exercice, nommée Hémoglobine, avec uniquement les noms indiqués ci-dessous. Donnez-lui la même classe (Test), le même type de données (Numeric), la même unité et les mêmes valeurs dans les champs Absolute, Critical et Normal que CIEL 21 (pas son tableau Reference Ranges), et laissez vides les champs de plage et de précision que CIEL laisse vides. Copiez ensuite deux de ses correspondances avec les relations utilisées par CIEL : CIEL 21 en SAME-AS, et LOINC 718-7 en BROADER-THAN, car le concept CIEL est plus général que ce code LOINC."
           },
           "requirements": {
             "name": {
@@ -1099,28 +1097,27 @@
                 },
                 {
                   "en": "Haemoglobin",
-                  "fr": "Hémoglobine"
+                  "fr": "Taux d'hémoglobine"
                 }
               ]
             },
             "description": {
-              "en": "Concentration of hemoglobin in blood, measured in g/dL. Critical lab value for assessing anemia and oxygen-carrying capacity.",
-              "fr": "Concentration d'hémoglobine dans le sang, mesurée en g/dL. Valeur de laboratoire critique pour évaluer l'anémie et la capacité de transport d'oxygène."
+              "en": "Concentration of hemoglobin in blood, measured in g/dL. Used to assess anemia and oxygen-carrying capacity.",
+              "fr": "Concentration d'hémoglobine dans le sang, mesurée en g/dL. Sert à évaluer l'anémie et la capacité de transport de l'oxygène."
             },
             "class": "Test",
             "datatype": "Numeric",
             "numericProperties": {
               "units": "g/dL",
               "allowDecimal": true,
-              "displayPrecision": 1,
-              "hiAbsolute": 25,
-              "lowAbsolute": 2,
-              "hiNormal": 17,
-              "lowNormal": 12
+              "lowAbsolute": 0,
+              "lowCritical": 7,
+              "hiNormal": 17.8,
+              "lowNormal": 10.4
             },
             "mappings": [
               {
-                "relationship": "SAME-AS",
+                "relationship": "BROADER-THAN",
                 "source": "LOINC",
                 "code": "718-7"
               },
@@ -1135,8 +1132,8 @@
         "validation": {},
         "feedback": {
           "correct": {
-            "en": "Excellent! You have successfully used a CIEL concept. Notice that this concept comes with multiple mappings already configured - both LOINC (718-7) for lab interoperability and the CIEL identifier (21). By using CIEL concepts for common clinical terms, you save time on mapping research and benefit from the community's expertise. The CIEL team has already done the work of finding the correct LOINC codes and setting appropriate ranges. This is the recommended approach for standard clinical concepts - use CIEL when available, create custom only when necessary.",
-            "fr": "Excellent ! Vous avez utilisé avec succès un concept CIEL. Remarquez que ce concept vient avec plusieurs mappages déjà configurés - à la fois LOINC (718-7) pour l'interopérabilité des laboratoires et l'identifiant CIEL (21). En utilisant des concepts CIEL pour les termes cliniques courants, vous économisez du temps sur la recherche de mappages et bénéficiez de l'expertise de la communauté. L'équipe CIEL a déjà fait le travail de trouver les codes LOINC corrects et de définir des plages appropriées. C'est l'approche recommandée pour les concepts cliniques standard - utilisez CIEL lorsque disponible, créez du personnalisé uniquement lorsque nécessaire."
+            "en": "Excellent! Your practice copy matches CIEL 21: the same class, datatype, units, ranges, and the mappings you copied. In a real implementation you would skip this work and use CIEL 21 directly; it also carries mappings to SNOMED CT and other sources, maintained by CIEL. Create your own concept only when CIEL has nothing suitable, and add mappings to it as you did here.",
+            "fr": "Excellent ! Votre copie d'exercice correspond à CIEL 21 : même classe, même type de données, même unité, mêmes plages et les correspondances que vous avez copiées. Sur un vrai site, vous vous épargneriez ce travail en utilisant directement CIEL 21, qui comporte aussi des correspondances vers SNOMED CT et d'autres sources, tenues à jour par CIEL. Ne créez votre propre concept que si CIEL n'a rien de convenable, et ajoutez-lui des correspondances comme vous venez de le faire."
           }
         },
         "allowRetry": true
@@ -1149,13 +1146,13 @@
         "uuid": "dc4f72e4-7eed-4b76-8dfc-6beda3eba01c",
         "name": {
           "en": "Mapping Relationship Types",
-          "fr": "Types de relations de mappage"
+          "fr": "Types de relation de correspondance"
         },
         "exerciseType": "FILL_IN_BLANK",
         "content": {
           "instructions": {
             "en": "Complete the description of mapping relationships.",
-            "fr": "Complétez la description des relations de mappage."
+            "fr": "Complétez la description des relations de correspondance."
           },
           "text": {
             "en": "The {1} relationship should be used whenever a perfect semantic match exists between your concept and the standard term. If your concept is more specific than the standard term, use {2}. Conversely, if your concept is more general than the standard term, use {3}.",
@@ -1164,23 +1161,23 @@
           "options": [
             {
               "en": "SAME-AS",
-              "fr": "MÊME-QUE"
+              "fr": "SAME-AS"
             },
             {
               "en": "NARROWER-THAN",
-              "fr": "PLUS-ÉTROIT-QUE"
+              "fr": "NARROWER-THAN"
             },
             {
               "en": "BROADER-THAN",
-              "fr": "PLUS-LARGE-QUE"
+              "fr": "BROADER-THAN"
             },
             {
               "en": "ASSOCIATED",
-              "fr": "ASSOCIÉ"
+              "fr": "ASSOCIATED"
             },
             {
               "en": "Q-AND-A",
-              "fr": "Q-ET-R"
+              "fr": "Q-AND-A"
             }
           ]
         },
@@ -1194,11 +1191,11 @@
         "feedback": {
           "correct": {
             "en": "Excellent! You understand mapping relationships: SAME-AS for exact matches, NARROWER-THAN when your concept is more specific, BROADER-THAN when your concept is more general.",
-            "fr": "Excellent ! Vous comprenez les relations de mappage : MÊME-QUE pour les correspondances exactes, PLUS-ÉTROIT-QUE lorsque votre concept est plus spécifique, PLUS-LARGE-QUE lorsque votre concept est plus général."
+            "fr": "Excellent ! Vous comprenez les relations de correspondance : SAME-AS pour les correspondances exactes, NARROWER-THAN lorsque votre concept est plus spécifique et BROADER-THAN lorsqu'il est plus général."
           },
           "incorrect": {
-            "en": "Review the mapping relationships section. SAME-AS is for exact matches, NARROWER-THAN means your concept is more specific, and BROADER-THAN means your concept is more general.",
-            "fr": "Révisez la section des relations de mappage. MÊME-QUE est pour les correspondances exactes, PLUS-ÉTROIT-QUE signifie que votre concept est plus spécifique, et PLUS-LARGE-QUE signifie que votre concept est plus général."
+            "en": "Review the Creating Concept Mappings section. SAME-AS is for exact matches, NARROWER-THAN means your concept is more specific, and BROADER-THAN means your concept is more general.",
+            "fr": "Relisez la section Créer des correspondances. SAME-AS sert aux correspondances exactes, NARROWER-THAN signifie que votre concept est plus spécifique et BROADER-THAN qu'il est plus général."
           }
         },
         "allowRetry": true

@@ -10,6 +10,8 @@
 package org.openmrs.module.training.web.rest.resources;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
@@ -60,7 +62,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000002\"}");
 		assertEquals(false, progress.get("completed"));
 		
-		SimpleObject enrollment = get("enrollment/" + ENROLLMENT);
+		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=full");
 		Map<String, Object> lastAccessed = enrollment.get("lastAccessedModule");
 		Map<String, Object> next = enrollment.get("nextModule");
 		assertEquals("m0000000-0000-0000-0000-000000000002", lastAccessed.get("uuid"));
@@ -77,6 +79,50 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		assertEquals("COMPLETED", graded.get("status"));
 		assertEquals(false, graded.get("correct"));
 		assertEquals(true, graded.get("allowRetry"));
+	}
+	
+	@Test
+	public void attempt_shouldShowTheCorrectAnswerOnlyOnceTheStudentCannotTryAgain() throws Exception {
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
+		String retryable = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
+		SimpleObject wrong = post(attemptPath + "/" + retryable, "{\"response\":{\"answer\":true}}");
+		assertNull(wrong.get("correctAnswer"));
+		assertNull(get(attemptPath + "/" + retryable + "?v=custom:(uuid,correctAnswer)").get("correctAnswer"));
+		assertNull(get(attemptPath + "/" + retryable + "?v=full").get("correctAnswer"));
+		
+		String correct = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
+		Map<String, Object> correctAnswer = post(attemptPath + "/" + correct, "{\"response\":{\"answer\":false}}")
+		        .get("correctAnswer");
+		assertEquals(false, correctAnswer.get("answer"));
+		
+		// The lesson between the two exercises.
+		post("enrollment/" + ENROLLMENT + "/progress", "{\"courseModule\":\"m0000000-0000-0000-0000-000000000001\"}");
+		String singleTry = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000003\"}").get("uuid");
+		SimpleObject wrongWithoutRetry = post(attemptPath + "/" + singleTry, "{\"response\":{\"answer\":false}}");
+		Map<String, Object> answer = wrongWithoutRetry.get("correctAnswer");
+		assertEquals(true, answer.get("answer"));
+		Map<String, Object> customAnswer = get(attemptPath + "/" + singleTry + "?v=custom:(correctAnswer)")
+		        .get("correctAnswer");
+		assertEquals(true, customAnswer.get("answer"));
+	}
+	
+	@Test
+	public void search_shouldPageTheEnrollmentsOfACourseAndFindStudentsByName() throws Exception {
+		authenticate();
+		String search = "enrollment?course=c0000000-0000-0000-0000-000000000001&v=custom:(uuid)&totalCount=true";
+		
+		SimpleObject firstPage = get(search + "&limit=2");
+		assertEquals(2, ((List<?>) firstPage.get("results")).size());
+		assertEquals(3, ((Number) firstPage.get("totalCount")).intValue());
+		assertNotNull(firstPage.get("links"));
+		List<Map<String, Object>> lastPage = get(search + "&limit=2&startIndex=2").get("results");
+		assertEquals(1, lastPage.size());
+		
+		SimpleObject found = get(search + "&q=hippo");
+		List<Map<String, Object>> results = found.get("results");
+		assertEquals(1, results.size());
+		assertEquals(ENROLLMENT, results.get(0).get("uuid"));
+		assertEquals(1, ((Number) found.get("totalCount")).intValue());
 	}
 	
 	@Test
