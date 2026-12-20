@@ -24,6 +24,8 @@ import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.training.web.rest.controller.TrainingCourseArchiveController.CourseConflictException;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -70,7 +72,10 @@ public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTes
 		        courseJson.getBytes(StandardCharsets.UTF_8));
 		upload("coursearchive", file);
 		
-		assertThrows(CourseConflictException.class, () -> upload("coursearchive", file));
+		CourseConflictException conflict = assertThrows(CourseConflictException.class, () -> upload("coursearchive", file));
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		new BaseRestController().handleException(conflict, new MockHttpServletRequest(), response);
+		assertEquals(409, response.getStatus());
 		
 		SimpleObject copy = upload("coursearchive?asCopy=true", file);
 		assertNotEquals("c9000000-0000-0000-0000-000000000001", copy.get("uuid"));
