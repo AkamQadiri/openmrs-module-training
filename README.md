@@ -141,7 +141,7 @@ A manager can export a course from its page and import one from the course catal
 `scripts/dev` holds sample courses and scripts for development servers.
 
 - `courses/*.json`: Three full courses: an introduction to OpenMRS, concept dictionary management, and form design
-- `test-courses/*.json`: Five small courses that together use every exercise type and every lesson block but audio and file
+- `test-courses/*.json`: Five small courses that together use every exercise type and every lesson block but audio and file. Their image and video link to other sites, so they show only where the server's Content Security Policy allows those sites
 - `import-courses.sh`: Imports course files and publishes each course
 - `truncate-user-data.sql`: Deletes enrollments, progress, attempts and feedback
 - `truncate.sql`: Deletes all of the module's data

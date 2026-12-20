@@ -255,7 +255,7 @@
           {
             "type": "video",
             "properties": {
-              "url": "https://cdn-useast1.kapwing.com/static/templates/rick-roll-video-meme-template-video-1da252ec.mp4",
+              "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
               "caption": {
                 "en": "Tutorial: Basic Navigation",
                 "fr": "Tutoriel : Navigation de base"
