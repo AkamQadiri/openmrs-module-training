@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.CourseAnalytics.AnswerCount;
 import org.openmrs.module.training.model.Exercise;
-import org.openmrs.module.training.model.ExerciseAttempt;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
@@ -33,16 +32,16 @@ final class AnswerDistribution {
 	}
 	
 	/**
-	 * @param attempts graded attempts, one per student
+	 * @param responses the responses of graded attempts, one per student
 	 * @return a count for each answer the exercise allows, in the exercise's order, or null for another
 	 *         type of exercise
 	 */
-	static List<AnswerCount> of(Exercise exercise, List<ExerciseAttempt> attempts) {
+	static List<AnswerCount> of(Exercise exercise, List<String> responses) {
 		List<AnswerCount> counts = new ArrayList<>();
 		switch (exercise.getExerciseType()) {
 			case MULTIPLE_CHOICE: {
 				String correctAnswer = correctAnswer(exercise).asText();
-				Map<String, Long> chosen = count(attempts, response -> response.path("selectedOption").asText());
+				Map<String, Long> chosen = count(responses, response -> response.path("selectedOption").asText());
 				List<String> userLocales = TrainingJsonUtil.localeKeys();
 				for (JsonNode option : parse(exercise.getContent()).path("options")) {
 					String id = option.path("id").asText();
@@ -53,7 +52,7 @@ final class AnswerDistribution {
 			}
 			case TRUE_FALSE: {
 				boolean correctAnswer = correctAnswer(exercise).asBoolean();
-				Map<String, Long> chosen = count(attempts, response -> String.valueOf(response.path("answer").asBoolean()));
+				Map<String, Long> chosen = count(responses, response -> String.valueOf(response.path("answer").asBoolean()));
 				for (boolean answer : new boolean[] { true, false }) {
 					String id = String.valueOf(answer);
 					counts.add(new AnswerCount(id, null, answer == correctAnswer, chosen.getOrDefault(id, 0L)));
@@ -74,8 +73,8 @@ final class AnswerDistribution {
 		return node == null ? MissingNode.getInstance() : node;
 	}
 	
-	private static Map<String, Long> count(List<ExerciseAttempt> attempts, Function<JsonNode, String> answer) {
-		return attempts.stream().map(attempt -> answer.apply(parse(attempt.getResponse())))
+	private static Map<String, Long> count(List<String> responses, Function<JsonNode, String> answer) {
+		return responses.stream().map(response -> answer.apply(parse(response)))
 		        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 	}
 }

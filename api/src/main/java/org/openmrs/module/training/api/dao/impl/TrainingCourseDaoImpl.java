@@ -79,9 +79,21 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
 	@Override
 	public void lockCourse(Course course) {
+		lockCourse(course, false);
+	}
+	
+	@Override
+	public void lockCourseAndOpenEnrollments(Course course) {
+		lockCourse(course, true);
+	}
+	
+	private void lockCourse(Course course, boolean withOpenEnrollments) {
 		DbSession session = getSession();
 		RowLocks.lockUsersAndAuthenticatedUser(session);
 		RowLocks.lockCourse(session, course.getId());
+		if (withOpenEnrollments) {
+			RowLocks.lockOpenCourseEnrollments(session, course.getId());
+		}
 		// Refreshing discards changes that this transaction has not written yet.
 		session.flush();
 		session.refresh(course);

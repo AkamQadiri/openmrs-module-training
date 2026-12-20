@@ -62,12 +62,4 @@ final class EnrollmentScore {
 		long correct = exercises.stream().filter(answeredCorrectly::contains).count();
 		return (int) Math.round(correct * 100.0 / exercises.size());
 	}
-	
-	/**
-	 * @param score the student's score in a completed course, or null if it needs no exercises
-	 * @return whether the score reaches the pass mark; a course without exercises has nothing to fail
-	 */
-	static boolean passed(Integer score, int passMark) {
-		return score == null || score >= passMark;
-	}
 }

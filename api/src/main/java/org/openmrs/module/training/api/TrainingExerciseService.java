@@ -54,10 +54,13 @@ public interface TrainingExerciseService extends OpenmrsService {
 	boolean isExerciseAnswered(Exercise exercise);
 	
 	/**
-	 * Saves the exercise.
+	 * Saves the exercise. The items of an ordering exercise are stored out of their correct order, so
+	 * that the content the students receive doesn't give the answer away.
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the exercise is invalid, such as content that does
 	 *             not match the exercise type's schema
+	 * @throws TrainingRuleException if the type of an exercise that students answered changes, which
+	 *             their answers no longer fit
 	 */
 	@Authorized(MANAGE_COURSES)
 	Exercise saveExercise(Exercise exercise);
@@ -147,12 +150,20 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 * their graded attempts name them, so that course managers can retire them. Only those the student
 	 * created after enrolling are listed, and those that were purged since are left out.
 	 * 
-	 * @param query words that are each in the name, the student's name, the exercise or the course,
-	 *            ignoring case, or null for all
+	 * @param query words that are each in a name of the concept or form, the student, the exercise or
+	 *            the course, ignoring case, or null for all
+	 * @param startIndex the first one to return, or null for the first
+	 * @param limit the most to return, or null for all of them
 	 * @return the concepts and forms, the newest first
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<StudentMetadata> getStudentMetadata(String query);
+	List<StudentMetadata> getStudentMetadata(String query, Integer startIndex, Integer limit);
+	
+	/**
+	 * @return the number of concepts and forms that {@link #getStudentMetadata} finds
+	 */
+	@Authorized(MANAGE_COURSES)
+	long getCountOfStudentMetadata(String query);
 	
 	/**
 	 * Retires a concept or form that a student created in an exercise, which course managers can do

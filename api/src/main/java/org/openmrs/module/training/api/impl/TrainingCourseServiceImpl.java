@@ -20,6 +20,7 @@ import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
@@ -30,6 +31,7 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.validator.ValidateUtil;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -189,29 +191,42 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 		return estimates.isEmpty() ? null : estimates.stream().mapToInt(Integer::intValue).sum();
 	}
 	
+	/**
+	 * Reads what other requests committed, as the progress update does, so that an enrollment it
+	 * completes gets its score from the same attempts.
+	 */
 	@Override
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public CourseModule saveCourseModule(CourseModule courseModule) {
 		Course course = courseModule.getCourse();
-		dao.lockCourse(course);
+		dao.lockCourseAndOpenEnrollments(course);
 		// The validator checked this before the lock, so two requests at once could both have passed it.
 		if (courseModule.getExercise() != null && !Boolean.TRUE.equals(courseModule.getVoided())
 		        && dao.getCourseModulesByCourse(course).stream().anyMatch(
 		            other -> !other.equals(courseModule) && courseModule.getExercise().equals(other.getExercise()))) {
 			throw new TrainingRuleException("training.courseModule.exercise.alreadyInCourse");
 		}
-		return dao.saveCourseModule(courseModule);
+		dao.saveCourseModule(courseModule);
+		Context.getService(TrainingEnrollmentService.class).updateProgressInCourse(course);
+		return courseModule;
 	}
 	
+	/**
+	 * Reads what other requests committed, for the reason given at {@link #saveCourseModule}.
+	 */
 	@Override
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public CourseModule voidCourseModule(CourseModule courseModule, String reason) {
 		ValidateUtil.validate(courseModule);
 		Course course = courseModule.getCourse();
-		dao.lockCourse(course);
+		dao.lockCourseAndOpenEnrollments(course);
 		if (Boolean.TRUE.equals(course.getPublished())
 		        && dao.getCourseModulesByCourse(course).stream().allMatch(module -> module.equals(courseModule))) {
 			throw new TrainingRuleException("training.course.publish.lastModule");
 		}
-		return dao.saveCourseModule(courseModule);
+		dao.saveCourseModule(courseModule);
+		Context.getService(TrainingEnrollmentService.class).updateProgressInCourse(course);
+		return courseModule;
 	}
 	
 	@Override

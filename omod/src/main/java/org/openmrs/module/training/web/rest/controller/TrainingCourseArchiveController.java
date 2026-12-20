@@ -12,6 +12,7 @@ package org.openmrs.module.training.web.rest.controller;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -19,6 +20,8 @@ import java.util.Locale;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.hibernate.exception.ConstraintViolationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.CourseAlreadyImportedException;
 import org.openmrs.module.training.api.TrainingCourseService;
@@ -29,6 +32,7 @@ import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -74,25 +78,43 @@ public class TrainingCourseArchiveController extends BaseRestController {
 	
 	/**
 	 * Imports the course archive in the file. A course that is already here is reported as a conflict,
-	 * so that the client can offer to import it as a copy, with asCopy.
+	 * so that the client can offer to import it as a copy, with asCopy. So is one that another request
+	 * imported at the same time: the database refuses that only when the import is saved, with the same
+	 * error as other broken constraints, so the import is tried once more, which finds the course or
+	 * fails again with the real error. Media files stored by the failed try are deleted with its
+	 * rollback.
 	 */
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseBody
 	@ResponseStatus(HttpStatus.CREATED)
 	public SimpleObject importCourse(@RequestParam("file") MultipartFile file,
-	        @RequestParam(value = "asCopy", defaultValue = "false") boolean asCopy) throws IOException {
-		Course course;
-		try (InputStream in = file.getInputStream()) {
-			course = TrainingResources.asBadRequest(() -> {
-				try {
-					return getCourseService().importCourse(in, asCopy);
+	        @RequestParam(value = "asCopy", defaultValue = "false") boolean asCopy) {
+		Course course = TrainingResources.asBadRequest(() -> {
+			try {
+				return tryImport(file, asCopy);
+			}
+			catch (RuntimeException e) {
+				// A copy has new uuids, which no other request can have taken.
+				if (asCopy || ExceptionUtils.indexOfType(e, ConstraintViolationException.class) < 0
+				        && ExceptionUtils.indexOfType(e, DataIntegrityViolationException.class) < 0) {
+					throw e;
 				}
-				catch (CourseAlreadyImportedException e) {
-					throw new CourseConflictException(e.getMessage());
-				}
-			});
-		}
+				return tryImport(file, false);
+			}
+		});
 		return new SimpleObject().add("uuid", course.getUuid()).add("name", course.getName());
+	}
+	
+	private Course tryImport(MultipartFile file, boolean asCopy) {
+		try (InputStream in = file.getInputStream()) {
+			return getCourseService().importCourse(in, asCopy);
+		}
+		catch (CourseAlreadyImportedException e) {
+			throw new CourseConflictException(e.getMessage());
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 	
 	/**
@@ -115,7 +137,8 @@ public class TrainingCourseArchiveController extends BaseRestController {
 		}
 	}
 	
-	private TrainingCourseService getCourseService() {
+	/** Package-private so that tests can give the controller a service that fails. */
+	TrainingCourseService getCourseService() {
 		return Context.getService(TrainingCourseService.class);
 	}
 }

@@ -41,6 +41,14 @@ public interface TrainingCourseDao {
 	void lockCourse(Course course);
 	
 	/**
+	 * Locks like {@link #lockCourse(Course)}, and also the course's enrollments that are not completed,
+	 * before it writes anything. Changing a module and then the enrollments' progress would otherwise
+	 * deadlock with a student's request, which holds its enrollment's lock while it saves progress that
+	 * refers to the module.
+	 */
+	void lockCourseAndOpenEnrollments(Course course);
+	
+	/**
 	 * Reloads the course without locking it, so that a decision on it sees what other transactions
 	 * committed. Call it first, right after the locks, for the reasons given at
 	 * {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}.

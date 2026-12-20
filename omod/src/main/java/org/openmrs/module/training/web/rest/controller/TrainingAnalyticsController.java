@@ -126,7 +126,8 @@ public class TrainingAnalyticsController extends BaseRestController {
 		        .add("courseName", detail.getCourseName()).add("dateEnrolled", detail.getDateEnrolled())
 		        .add("dateCompleted", detail.getDateCompleted()).add("dateLastAccessed", detail.getDateLastAccessed())
 		        .add("progressPercentage", detail.getProgressPercentage()).add("assigned", detail.isAssigned())
-		        .add("dateDue", detail.getDateDue()).add("test", detail.isTest()).add("score", detail.getScore());
+		        .add("dateDue", detail.getDateDue()).add("test", detail.isTest()).add("score", detail.getScore())
+		        .add("passed", detail.getPassed());
 	}
 	
 	private static void addIfNotNull(SimpleObject object, String key, Object value) {

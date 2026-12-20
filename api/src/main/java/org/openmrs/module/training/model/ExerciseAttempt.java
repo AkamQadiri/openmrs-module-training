@@ -13,6 +13,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
@@ -42,11 +43,11 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	@Column(name = "exercise_attempt_id")
 	private Integer id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "exercise_id", nullable = false)
 	private Exercise exercise;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "course_enrollment_id", nullable = false)
 	private CourseEnrollment enrollment;
 	
@@ -63,6 +64,14 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	
 	@Column(name = "correct")
 	private Boolean correct;
+	
+	/**
+	 * The uuid of the concept or form that a graded concept or form creation attempt was graded
+	 * against, which the response also gives; kept apart so that the student's concepts and forms can
+	 * be found without reading every response.
+	 */
+	@Column(name = "metadata_uuid", length = 38)
+	private String metadataUuid;
 	
 	@Column(name = "date_started", nullable = false)
 	@Temporal(TemporalType.TIMESTAMP)
@@ -116,6 +125,14 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	
 	public void setResponse(String response) {
 		this.response = response;
+	}
+	
+	public String getMetadataUuid() {
+		return metadataUuid;
+	}
+	
+	public void setMetadataUuid(String metadataUuid) {
+		this.metadataUuid = metadataUuid;
 	}
 	
 	public Boolean getCorrect() {

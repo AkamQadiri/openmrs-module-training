@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.EnumMap;
 import java.util.List;
@@ -19,10 +21,13 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.FlushMode;
 import org.hibernate.Query;
+import org.hibernate.SQLQuery;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
+import org.openmrs.module.training.api.dao.EnrollmentTotals;
+import org.openmrs.module.training.api.dao.ProgressRecord;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -39,10 +44,15 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	private static final Map<EnrollmentStatus, String> STATUS_CONDITIONS = new EnumMap<>(EnrollmentStatus.class);
 	
 	static {
-		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_STARTED, " and e.dateCompleted is null and e.lastAccessedModule is null");
+		String notOverdue = " and (e.dateDue is null or e.dateDue >= :now)";
+		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_STARTED,
+		    " and e.dateCompleted is null and e.lastAccessedModule is null" + notOverdue);
 		STATUS_CONDITIONS.put(EnrollmentStatus.IN_PROGRESS,
-		    " and e.dateCompleted is null and e.lastAccessedModule is not null");
-		STATUS_CONDITIONS.put(EnrollmentStatus.COMPLETED, " and e.dateCompleted is not null");
+		    " and e.dateCompleted is null and e.lastAccessedModule is not null" + notOverdue);
+		// See CourseEnrollment.getPassed().
+		STATUS_CONDITIONS.put(EnrollmentStatus.COMPLETED,
+		    " and e.dateCompleted is not null and (e.passMark is null or e.score is null or e.score >= e.passMark)");
+		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_PASSED, " and e.dateCompleted is not null and e.score < e.passMark");
 		STATUS_CONDITIONS.put(EnrollmentStatus.OVERDUE, " and e.dateCompleted is null and e.dateDue < :now");
 	}
 	
@@ -165,9 +175,49 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		if (assigned != null && assigned.role != null) {
 			enrollments.setParameter("role", assigned.role);
 		}
-		if (assigned != null && assigned.status == EnrollmentStatus.OVERDUE) {
+		if (assigned != null && STATUS_CONDITIONS.getOrDefault(assigned.status, "").contains(":now")) {
 			enrollments.setParameter("now", new Date());
 		}
+		return enrollments;
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Role> getRoles(Collection<String> excluded) {
+		return getSession().createQuery("from Role r where r.role not in (:excluded) order by r.role")
+		        .setParameterList("excluded", excluded).list();
+	}
+	
+	@Override
+	public void updateProgressInCourse(Course course, List<CourseModule> countedModules) {
+		DbSession session = getSession();
+		// Writes the changes of this transaction first, which the statement would otherwise not see.
+		session.flush();
+		String progress = countedModules.isEmpty() ? "0"
+		        : "(select floor(count(*) * 100 / :size) from training_module_progress p"
+		                + " where p.course_enrollment_id = training_course_enrollment.course_enrollment_id"
+		                + " and p.completed = true and p.voided = false and p.course_module_id in (:modules))";
+		SQLQuery update = session.createSQLQuery("update training_course_enrollment set progress_percentage = " + progress
+		        + " where course_id = :course and voided = false and date_completed is null");
+		// Names the table it changes, which otherwise makes Hibernate clear its whole second-level cache.
+		update.addSynchronizedEntityClass(CourseEnrollment.class).setParameter("course", course.getId());
+		if (!countedModules.isEmpty()) {
+			update.setParameter("size", countedModules.size()).setParameterList("modules",
+			    countedModules.stream().map(CourseModule::getId).collect(Collectors.toList()));
+		}
+		update.executeUpdate();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseEnrollment> getCourseEnrollmentsToComplete(Course course) {
+		DbSession session = getSession();
+		List<CourseEnrollment> enrollments = session
+		        .createQuery("from CourseEnrollment e where e.course = :course and e.voided = false"
+		                + " and e.dateCompleted is null and e.progressPercentage = 100")
+		        .setParameter("course", course).list();
+		// The update above leaves the enrollments that this session had already loaded as they were.
+		enrollments.forEach(session::refresh);
 		return enrollments;
 	}
 	
@@ -207,12 +257,30 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	public void lockCourseEnrollment(CourseEnrollment enrollment) {
+		lockCourseEnrollments(Collections.singletonList(enrollment));
+	}
+	
+	@Override
+	public void lockCourseEnrollments(List<CourseEnrollment> enrollments) {
+		if (enrollments.isEmpty()) {
+			return;
+		}
 		DbSession session = getSession();
-		RowLocks.lockUsersAndAuthenticatedUser(session, enrollment.getUser());
-		RowLocks.lockCourseEnrollment(session, enrollment.getId());
+		RowLocks.lockUsersAndAuthenticatedUser(session,
+		    enrollments.stream().map(CourseEnrollment::getUser).toArray(User[]::new));
+		RowLocks.lockCourseEnrollments(session,
+		    enrollments.stream().map(CourseEnrollment::getId).collect(Collectors.toList()));
 		// Refreshing discards changes that this transaction has not written yet.
 		session.flush();
-		session.refresh(enrollment);
+		enrollments.forEach(session::refresh);
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseEnrollment> getCourseEnrollments(Course course, Collection<User> users) {
+		return getSession()
+		        .createQuery("from CourseEnrollment e where e.voided = false and e.course = :course and e.user in (:users)")
+		        .setParameter("course", course).setParameterList("users", users).list();
 	}
 	
 	@Override
@@ -243,11 +311,25 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ModuleProgress> getModuleProgressInCourse(Course course) {
+	public List<ProgressRecord> getProgressRecordsInCourse(Course course) {
 		return getSession()
-		        .createQuery("from ModuleProgress p where p.voided = false and p.enrollment.voided = false"
-		                + " and p.enrollment.test = false and p.enrollment.course = :course")
+		        .createQuery("select new " + ProgressRecord.class.getName()
+		                + "(e.id, p.courseModule.id, p.completed, p.dateStarted) from ModuleProgress p join p.enrollment e"
+		                + " where p.voided = false and e.voided = false and e.test = false and e.course = :course")
 		        .setParameter("course", course).list();
+	}
+	
+	@Override
+	public EnrollmentTotals getEnrollmentTotals(Course course, Date now) {
+		return (EnrollmentTotals) getSession().createQuery("select new " + EnrollmentTotals.class.getName() + "(count(e),"
+		        + " sum(case when e.dateCompleted is not null then 1 else 0 end),"
+		        + " sum(case when e.dateCompleted is null and e.lastAccessedModule is null then 1 else 0 end),"
+		        + " sum(case when e.assignedBy is not null then 1 else 0 end),"
+		        + " sum(case when e.dateCompleted is null and e.dateDue < :now then 1 else 0 end),"
+		        + " sum(case when e.passMark is not null and (e.score is null or e.score >= e.passMark) then 1 else 0 end),"
+		        + " avg(e.score))"
+		        + " from CourseEnrollment e where e.voided = false and e.test = false and e.course = :course")
+		        .setParameter("course", course).setParameter("now", now).uniqueResult();
 	}
 	
 	@Override

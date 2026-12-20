@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.api.dao;
 
+import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
 import org.openmrs.Role;
@@ -63,6 +65,27 @@ public interface TrainingEnrollmentDao {
 	CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment);
 	
 	/**
+	 * @param excluded the names of the roles to leave out
+	 * @return the other roles, by name
+	 */
+	List<Role> getRoles(Collection<String> excluded);
+	
+	/**
+	 * Sets the progress of the course's enrollments that are not completed or voided to the share of
+	 * the counted modules they completed. Lock the course first, so that its modules don't change
+	 * meanwhile.
+	 * 
+	 * @param countedModules the modules that completing the course needs
+	 */
+	void updateProgressInCourse(Course course, List<CourseModule> countedModules);
+	
+	/**
+	 * @return the course's enrollments that are not completed or voided, with all the counted modules
+	 *         completed, read again from the database
+	 */
+	List<CourseEnrollment> getCourseEnrollmentsToComplete(Course course);
+	
+	/**
 	 * @return whether anyone enrolled in the course, counting voided enrollments too but not test
 	 *         enrollments
 	 */
@@ -84,6 +107,18 @@ public interface TrainingEnrollmentDao {
 	 * committed.
 	 */
 	void lockCourseEnrollment(CourseEnrollment enrollment);
+	
+	/**
+	 * Locks the enrollments as {@link #lockCourseEnrollment(CourseEnrollment)} does, with their users
+	 * locked first.
+	 */
+	void lockCourseEnrollments(List<CourseEnrollment> enrollments);
+	
+	/**
+	 * @param users at most a few hundred, which the query lists
+	 * @return the users' enrollments in the course that are not voided, test enrollments included
+	 */
+	List<CourseEnrollment> getCourseEnrollments(Course course, Collection<User> users);
 	
 	/**
 	 * Locks the users' rows and the authenticated user's until the transaction ends, so that requests
@@ -108,7 +143,13 @@ public interface TrainingEnrollmentDao {
 	 * @return the progress that is not voided, of the enrollments in the course that are not voided or
 	 *         tests
 	 */
-	List<ModuleProgress> getModuleProgressInCourse(Course course);
+	List<ProgressRecord> getProgressRecordsInCourse(Course course);
+	
+	/**
+	 * @param now the time after which a due date has passed
+	 * @return the counts of the course's enrollments that are not voided or tests
+	 */
+	EnrollmentTotals getEnrollmentTotals(Course course, Date now);
 	
 	ModuleProgress saveModuleProgress(ModuleProgress moduleProgress);
 	

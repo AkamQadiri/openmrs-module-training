@@ -192,18 +192,21 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 	public void getCourseAnalytics_shouldGiveTheAverageScoreAndTheStudentsWhoPassed() {
 		Context.getService(TrainingCourseService.class).getCourseByUuid(COURSE_1).setPassMark(80);
 		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
-		enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001").setDateCompleted(new Date());
-		enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003").setDateCompleted(new Date());
-		// The first enrollment's later wrong answer doesn't lower its score, which comes from the first attempt.
-		grade("a0000000-0000-0000-0000-000000000001", true, null);
-		grade("a0000000-0000-0000-0000-000000000002", false, null);
-		grade("a0000000-0000-0000-0000-000000000003", false, null);
+		// Each passes by the pass mark it was completed with, which the course's has since replaced.
+		complete(enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001"), 70, 60);
+		complete(enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003"), 30, 60);
 		
 		CourseAnalytics analytics = courseAnalytics(COURSE_1);
 		
 		assertEquals(50.0, analytics.getAverageScore());
 		assertEquals(80, analytics.getPassMark());
 		assertEquals(1L, analytics.getPassedEnrollments());
+	}
+	
+	private static void complete(CourseEnrollment enrollment, int score, int passMark) {
+		enrollment.setDateCompleted(new Date());
+		enrollment.setScore(score);
+		enrollment.setPassMark(passMark);
 	}
 	
 	@Test

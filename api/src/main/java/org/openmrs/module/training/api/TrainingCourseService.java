@@ -197,7 +197,7 @@ public interface TrainingCourseService extends OpenmrsService {
 	CourseFeedback getCourseFeedbackByEnrollment(CourseEnrollment enrollment);
 	
 	/**
-	 * Saves feedback on a completed course. A student can give feedback once per enrollment, and only
+	 * Saves feedback on a completed course. A student can give feedback once per completion, and only
 	 * on their own enrollment.
 	 * 
 	 * @throws TrainingRuleException if the course is not completed or the feedback was already given

@@ -10,9 +10,7 @@
 package org.openmrs.module.training.api.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -44,17 +42,6 @@ public class EnrollmentScoreTest {
 	@Test
 	public void of_shouldGiveNoScoreToACourseWithoutExercises() {
 		assertNull(EnrollmentScore.of(Collections.emptyList(), Collections.emptyList()));
-	}
-	
-	@Test
-	public void passed_shouldPassACourseWithoutExercisesToFail() {
-		assertTrue(EnrollmentScore.passed(null, 80));
-	}
-	
-	@Test
-	public void passed_shouldPassAScoreThatReachesThePassMark() {
-		assertTrue(EnrollmentScore.passed(80, 80));
-		assertFalse(EnrollmentScore.passed(79, 80));
 	}
 	
 	private static CourseModule exerciseModule(Exercise exercise) {

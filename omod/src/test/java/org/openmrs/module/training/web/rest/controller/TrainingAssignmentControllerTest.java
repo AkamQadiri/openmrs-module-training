@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
@@ -36,6 +37,17 @@ public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
 		SimpleObject enrollment = get(ENROLLMENT);
 		assertEquals(true, enrollment.get("assigned"));
 		assertNotNull(enrollment.get("dateDue"));
+	}
+	
+	@Test
+	public void assignCourse_shouldAssignARoleWithoutThePrivilegeToGetRoles() throws Exception {
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		SimpleObject result = post("assignment", "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE + "\"}");
+		
+		Context.removeProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		assertEquals(1, (int) result.get("assigned"));
 	}
 	
 	@Test

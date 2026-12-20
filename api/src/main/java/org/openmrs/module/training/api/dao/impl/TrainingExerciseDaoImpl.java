@@ -10,13 +10,13 @@
 package org.openmrs.module.training.api.dao.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.FlushMode;
 import org.hibernate.Query;
 import org.openmrs.Concept;
 import org.openmrs.Form;
@@ -24,6 +24,7 @@ import org.openmrs.User;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
+import org.openmrs.module.training.api.dao.AttemptRecord;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -95,6 +96,16 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	}
 	
 	@Override
+	public ExerciseType getSavedExerciseType(Exercise exercise) {
+		if (exercise.getId() == null) {
+			return null;
+		}
+		Object type = getSession().createSQLQuery("select exercise_type from training_exercise where exercise_id = :id")
+		        .setParameter("id", exercise.getId()).setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
+		return type == null ? null : ExerciseType.valueOf(type.toString());
+	}
+	
+	@Override
 	public boolean hasExerciseAttempts(Exercise exercise) {
 		return ((Number) getSession().createQuery("select count(*) from ExerciseAttempt where exercise = :exercise")
 		        .setParameter("exercise", exercise).uniqueResult()).longValue() > 0;
@@ -120,24 +131,74 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course) {
+	public List<AttemptRecord> getGradedAttemptRecordsInCourse(Course course) {
 		return getSession()
-		        .createQuery("from ExerciseAttempt a where a.voided = false and a.enrollment.voided = false"
-		                + " and a.enrollment.test = false and a.enrollment.course = :course")
+		        .createQuery("select new " + AttemptRecord.class.getName()
+		                + "(e.id, a.exercise.id, a.attemptNumber, a.correct, a.dateStarted, a.dateCompleted, a.response)"
+		                + " from ExerciseAttempt a join a.enrollment e where a.voided = false and a.correct is not null"
+		                + " and e.voided = false and e.test = false and e.course = :course")
 		        .setParameter("course", course).list();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ExerciseAttempt> getGradedCreationAttempts(String namedUuid) {
-		Query query = getSession()
-		        .createQuery("from ExerciseAttempt a where a.exercise.exerciseType in (:types) and a.correct is not null"
-		                + (namedUuid != null ? " and a.response like :pattern" : "") + " order by a.dateCompleted desc")
-		        .setParameterList("types", Arrays.asList(ExerciseType.CONCEPT_CREATION, ExerciseType.FORM_CREATION));
-		if (namedUuid != null) {
-			query.setParameter("pattern", "%" + namedUuid + "%");
+	public List<ExerciseAttempt> getStudentMetadataAttempts(String uuid, String query, Integer startIndex, Integer limit) {
+		Query attempts = createStudentMetadataQuery("select a", uuid, query, " order by a.dateCompleted desc, a.id desc");
+		if (startIndex != null) {
+			attempts.setFirstResult(startIndex);
 		}
-		return query.list();
+		if (limit != null) {
+			attempts.setMaxResults(limit);
+		}
+		return attempts.list();
+	}
+	
+	@Override
+	public long getCountOfStudentMetadataAttempts(String query) {
+		return ((Number) createStudentMetadataQuery("select count(a)", null, query, "").uniqueResult()).longValue();
+	}
+	
+	/**
+	 * Finds, for each concept or form a student created, the latest graded attempt that names it as
+	 * that student's work. A student created one if they are its creator and it is no older than their
+	 * enrollment. That leaves out one the student only named, such as a clinical concept named in a
+	 * wrong answer, which course managers must not be able to retire.
+	 */
+	private Query createStudentMetadataQuery(String select, String uuid, String query, String orderBy) {
+		StringBuilder hql = new StringBuilder(select).append(" from ExerciseAttempt a join a.enrollment e")
+		        .append(" where a.metadataUuid is not null")
+		        .append(" and a.id = (select max(b.id) from ExerciseAttempt b join b.enrollment be")
+		        .append(" where b.metadataUuid = a.metadataUuid and b.correct is not null")
+		        .append(" and (exists (select c.id from Concept c where c.uuid = b.metadataUuid")
+		        .append(" and c.creator = be.user and c.dateCreated >= be.dateEnrolled)")
+		        .append(" or exists (select f.id from Form f where f.uuid = b.metadataUuid")
+		        .append(" and f.creator = be.user and f.dateCreated >= be.dateEnrolled)))");
+		if (uuid != null) {
+			hql.append(" and a.metadataUuid = :uuid");
+		}
+		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
+		for (int i = 0; i < words.length; i++) {
+			String word = ":word" + i + LikePattern.ESCAPE;
+			hql.append(" and (exists (select n.id from ConceptName n where n.concept.uuid = a.metadataUuid")
+			        .append(" and n.voided = false and lower(n.name) like ").append(word).append(")")
+			        .append(" or exists (select f.id from Form f where f.uuid = a.metadataUuid and lower(f.name) like ")
+			        .append(word).append(")")
+			        .append(" or exists (select p.id from PersonName p where p.person = e.user.person and p.voided = false")
+			        .append(" and (lower(p.givenName) like ").append(word).append(" or lower(p.middleName) like ")
+			        .append(word).append(" or lower(p.familyName) like ").append(word).append("))")
+			        .append(" or exists (select x.id from ExerciseName x where x.exercise = a.exercise and x.voided = false")
+			        .append(" and lower(x.name) like ").append(word).append(")")
+			        .append(" or exists (select k.id from CourseName k where k.course = e.course and k.voided = false")
+			        .append(" and lower(k.name) like ").append(word).append("))");
+		}
+		Query attempts = getSession().createQuery(hql.append(orderBy).toString());
+		if (uuid != null) {
+			attempts.setParameter("uuid", uuid);
+		}
+		for (int i = 0; i < words.length; i++) {
+			attempts.setParameter("word" + i, LikePattern.containing(words[i]));
+		}
+		return attempts;
 	}
 	
 	@Override

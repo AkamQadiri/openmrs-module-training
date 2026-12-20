@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -17,6 +20,14 @@ jobs:
     secrets:
       MAVEN_REPO_USERNAME: ${{ secrets.MAVEN_REPO_USERNAME }}
       MAVEN_REPO_API_KEY: ${{ secrets.MAVEN_REPO_API_KEY }}
+
+  # The newest platform, which runs on Java 21 only.
+  build-platform-2-8:
+    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/build-backend-module.yml@main
+    with:
+      java_versions: '[21]'
+      maven_args: clean install -DopenmrsPlatformVersion=2.8.10 -DwebservicesRestVersion=3.6.0
+      deploy_snapshots: false
 
   owasp-dependency-check:
     if: ${{ github.event_name != 'pull_request' }}

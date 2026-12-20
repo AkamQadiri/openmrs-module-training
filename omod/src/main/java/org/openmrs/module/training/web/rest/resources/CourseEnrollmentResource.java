@@ -147,6 +147,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("dateDue");
 		description.addProperty("test");
 		description.addProperty("score");
+		description.addProperty("passMark");
 		description.addProperty("passed");
 		description.addProperty("voided");
 	}
@@ -180,16 +181,6 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	@PropertyGetter("assigned")
 	public boolean getAssigned(CourseEnrollment enrollment) {
 		return enrollment.getAssignedBy() != null;
-	}
-	
-	@PropertyGetter("score")
-	public Integer getScore(CourseEnrollment enrollment) {
-		return getService().getScore(enrollment);
-	}
-	
-	@PropertyGetter("passed")
-	public Boolean getPassed(CourseEnrollment enrollment) {
-		return getService().isPassed(enrollment);
 	}
 	
 	/**
@@ -263,7 +254,8 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
 			        .property("assigned", new BooleanProperty()).property("dateDue", new DateProperty())
 			        .property("test", new BooleanProperty()).property("score", new IntegerProperty())
-			        .property("passed", new BooleanProperty()).property("voided", new BooleanProperty());
+			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty())
+			        .property("voided", new BooleanProperty());
 		}
 		return model;
 	}

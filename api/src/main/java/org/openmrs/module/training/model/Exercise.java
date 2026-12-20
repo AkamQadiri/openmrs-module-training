@@ -16,6 +16,7 @@ import java.util.Set;
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
@@ -88,7 +89,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Column(name = "estimated_minutes")
 	private Integer estimatedMinutes;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "creator")
 	private User creator;
 	
@@ -96,7 +97,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateCreated;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "changed_by")
 	private User changedBy;
 	
@@ -107,7 +108,7 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Column(name = "retired", nullable = false)
 	private Boolean retired = Boolean.FALSE;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "retired_by")
 	private User retiredBy;
 	

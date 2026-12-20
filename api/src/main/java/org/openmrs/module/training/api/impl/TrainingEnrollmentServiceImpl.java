@@ -10,14 +10,18 @@
 package org.openmrs.module.training.api.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.openmrs.BaseChangeableOpenmrsData;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
@@ -30,9 +34,10 @@ import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
-import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.ModuleProgress;
@@ -48,6 +53,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements TrainingEnrollmentService {
 	
 	private static final String RESET_REASON = "Reset by a course manager";
+	
+	/** Users whose enrollments one query looks up, few enough to list in it. */
+	private static final int ASSIGNMENT_BATCH_SIZE = 500;
 	
 	private TrainingEnrollmentDao dao;
 	
@@ -140,33 +148,37 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public List<CourseEnrollment> assignCourse(Course course, Collection<User> users, Date dateDue) {
 		User assigner = Context.getAuthenticatedUser();
-		dao.lockUsers(users.toArray(new User[0]));
+		List<User> sortedUsers = users.stream().distinct().sorted(Comparator.comparing(User::getUserId))
+		        .collect(Collectors.toList());
+		dao.lockUsers(sortedUsers.toArray(new User[0]));
 		// So that the course cannot be unpublished, retired or deleted meanwhile.
 		courseDao.lockCourse(course);
 		requireOpen(course);
-		for (User user : users) {
+		for (User user : sortedUsers) {
 			if (Boolean.TRUE.equals(user.getRetired()) || !canTakeCourses(user)) {
 				throw new TrainingRuleException("training.assignment.user.cannotTakeCourses", user.getUsername());
 			}
 		}
 		
 		List<CourseEnrollment> enrollments = new ArrayList<>();
-		for (User user : users.stream().distinct().sorted(Comparator.comparing(User::getUserId))
-		        .collect(Collectors.toList())) {
-			List<CourseEnrollment> existing = dao.getCourseEnrollments(user, course);
-			CourseEnrollment enrollment;
-			if (existing.isEmpty()) {
-				enrollment = newEnrollment(user, course);
-			} else {
-				enrollment = existing.get(0);
-				// Saving writes every column, so the student's progress must be read under the lock.
-				dao.lockCourseEnrollment(enrollment);
+		for (int from = 0; from < sortedUsers.size(); from += ASSIGNMENT_BATCH_SIZE) {
+			List<User> batch = sortedUsers.subList(from, Math.min(from + ASSIGNMENT_BATCH_SIZE, sortedUsers.size()));
+			List<CourseEnrollment> existing = dao.getCourseEnrollments(course, batch);
+			// Saving writes every column, so the students' progress must be read under the lock.
+			dao.lockCourseEnrollments(existing);
+			Map<Integer, CourseEnrollment> existingByUser = existing.stream()
+			        .collect(Collectors.toMap(e -> e.getUser().getUserId(), Function.identity(), (first, second) -> first));
+			for (User user : batch) {
+				CourseEnrollment enrollment = existingByUser.get(user.getUserId());
+				if (enrollment == null) {
+					enrollment = newEnrollment(user, course);
+				}
+				// An assignment is real work, even for a manager who tried the course out before it was published.
+				enrollment.setTest(false);
+				enrollment.setAssignedBy(assigner);
+				enrollment.setDateDue(dateDue);
+				enrollments.add(dao.saveCourseEnrollment(enrollment));
 			}
-			// An assignment is real work, even for a manager who tried the course out before it was published.
-			enrollment.setTest(false);
-			enrollment.setAssignedBy(assigner);
-			enrollment.setDateDue(dateDue);
-			enrollments.add(dao.saveCourseEnrollment(enrollment));
 		}
 		return enrollments;
 	}
@@ -222,7 +234,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 			}
 		}
 		if (EnrollmentScore.countedModules(modules).contains(courseModule)) {
-			enrollment.setDateCompleted(null);
+			reopen(enrollment);
 		}
 		updateProgress(enrollment, modules);
 	}
@@ -236,28 +248,15 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		for (ExerciseAttempt attempt : exerciseDao.getExerciseAttempts(enrollment, null)) {
 			exerciseDao.saveExerciseAttempt(voidForReset(attempt));
 		}
+		// So that the student can give feedback again once they complete the course again.
+		CourseFeedback feedback = courseDao.getCourseFeedbackByEnrollment(enrollment);
+		if (feedback != null) {
+			courseDao.saveCourseFeedback(voidForReset(feedback));
+		}
 		enrollment.setProgressPercentage(0);
-		enrollment.setDateCompleted(null);
+		reopen(enrollment);
 		enrollment.setLastAccessedModule(null);
 		return dao.saveCourseEnrollment(enrollment);
-	}
-	
-	@Override
-	@Transactional(readOnly = true)
-	public Integer getScore(CourseEnrollment enrollment) {
-		EnrollmentAccess.requireSelfOrAnalyst(enrollment.getUser());
-		return EnrollmentScore.of(courseDao.getCourseModulesByCourse(enrollment.getCourse()),
-		    exerciseDao.getExerciseAttempts(enrollment, null));
-	}
-	
-	@Override
-	@Transactional(readOnly = true)
-	public Boolean isPassed(CourseEnrollment enrollment) {
-		Integer passMark = enrollment.getCourse().getPassMark();
-		if (passMark == null || enrollment.getDateCompleted() == null) {
-			return null;
-		}
-		return EnrollmentScore.passed(getScore(enrollment), passMark);
 	}
 	
 	/**
@@ -277,12 +276,32 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		return enrollment;
 	}
 	
-	private static ExerciseAttempt voidForReset(ExerciseAttempt attempt) {
-		attempt.setVoided(true);
-		attempt.setVoidedBy(Context.getAuthenticatedUser());
-		attempt.setDateVoided(new Date());
-		attempt.setVoidReason(RESET_REASON);
-		return attempt;
+	private static <T extends BaseChangeableOpenmrsData> T voidForReset(T data) {
+		data.setVoided(true);
+		data.setVoidedBy(Context.getAuthenticatedUser());
+		data.setDateVoided(new Date());
+		data.setVoidReason(RESET_REASON);
+		return data;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<Role> getAssignableRoles() {
+		return dao.getRoles(Arrays.asList(RoleConstants.ANONYMOUS, RoleConstants.AUTHENTICATED));
+	}
+	
+	/**
+	 * Doesn't lock each enrollment first, as {@link #startModule} does: the update already holds them,
+	 * and locking their users after them could deadlock with a student who locked their user first.
+	 */
+	@Override
+	public void updateProgressInCourse(Course course) {
+		List<CourseModule> modules = courseDao.getCourseModulesByCourse(course);
+		dao.updateProgressInCourse(course, EnrollmentScore.countedModules(modules));
+		for (CourseEnrollment enrollment : dao.getCourseEnrollmentsToComplete(course)) {
+			complete(enrollment, modules);
+			dao.saveCourseEnrollment(enrollment);
+		}
 	}
 	
 	@Override
@@ -409,9 +428,25 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		enrollment
 		        .setProgressPercentage(countedModules.isEmpty() ? 0 : (int) (completedCount * 100 / countedModules.size()));
 		if (!countedModules.isEmpty() && completedCount == countedModules.size() && enrollment.getDateCompleted() == null) {
-			enrollment.setDateCompleted(new Date());
+			complete(enrollment, modules);
 		}
 		dao.saveCourseEnrollment(enrollment);
+	}
+	
+	/**
+	 * Completes the course and keeps the student's result, which later changes to the course's
+	 * exercises or pass mark then leave as it was.
+	 */
+	private void complete(CourseEnrollment enrollment, List<CourseModule> modules) {
+		enrollment.setDateCompleted(new Date());
+		enrollment.setScore(EnrollmentScore.of(modules, exerciseDao.getExerciseAttempts(enrollment, null)));
+		enrollment.setPassMark(enrollment.getCourse().getPassMark());
+	}
+	
+	private static void reopen(CourseEnrollment enrollment) {
+		enrollment.setDateCompleted(null);
+		enrollment.setScore(null);
+		enrollment.setPassMark(null);
 	}
 	
 	private static ModuleProgress newProgress(CourseEnrollment enrollment, CourseModule courseModule) {

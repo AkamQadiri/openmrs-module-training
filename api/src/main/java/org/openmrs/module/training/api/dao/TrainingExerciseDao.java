@@ -19,6 +19,7 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.ExerciseType;
 
 /**
  * Database access for exercises and exercise attempts.
@@ -36,6 +37,12 @@ public interface TrainingExerciseDao {
 	boolean isExerciseAnswered(Exercise exercise);
 	
 	Exercise saveExercise(Exercise exercise);
+	
+	/**
+	 * @return the exercise's type as the database holds it, without writing the changes made to the
+	 *         exercise, or null if it was never saved
+	 */
+	ExerciseType getSavedExerciseType(Exercise exercise);
 	
 	/**
 	 * Deletes the exercise with its names.
@@ -56,17 +63,29 @@ public interface TrainingExerciseDao {
 	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise);
 	
 	/**
-	 * @return the attempts that are not voided, by the enrollments in the course that are not voided or
-	 *         tests
+	 * @return the graded attempts that are not voided, by the enrollments in the course that are not
+	 *         voided or tests
 	 */
-	List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course);
+	List<AttemptRecord> getGradedAttemptRecordsInCourse(Course course);
 	
 	/**
-	 * @param namedUuid a uuid that the attempts' responses contain, or null for all of them
-	 * @return the graded attempts at concept and form creation exercises, voided ones and those of test
-	 *         enrollments included, since what the student created stays, newest first
+	 * Finds the concepts and forms that students created after enrolling, through the latest graded
+	 * attempt that names each, voided ones and those of test enrollments included, since what the
+	 * student created stays.
+	 * 
+	 * @param uuid the uuid of the concept or form, or null for all of them
+	 * @param query words that are each in a name of the concept or form, the student, the exercise or
+	 *            the course, ignoring case, or null for all
+	 * @param startIndex the first attempt to return, or null for the first
+	 * @param limit the most attempts to return, or null for all of them
+	 * @return the attempts, the newest first
 	 */
-	List<ExerciseAttempt> getGradedCreationAttempts(String namedUuid);
+	List<ExerciseAttempt> getStudentMetadataAttempts(String uuid, String query, Integer startIndex, Integer limit);
+	
+	/**
+	 * @return the number of attempts that {@link #getStudentMetadataAttempts} finds for all uuids
+	 */
+	long getCountOfStudentMetadataAttempts(String query);
 	
 	/**
 	 * @return the concepts with the given uuids, retired ones included

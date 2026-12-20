@@ -284,57 +284,57 @@
           },
           "items": [
             {
-              "id": "1",
-              "text": {
-                "en": "Install required dependencies",
-                "fr": "Installer les dépendances requises"
-              }
-            },
-            {
-              "id": "2",
+              "id": "4037",
               "text": {
                 "en": "Download OpenMRS",
                 "fr": "Télécharger OpenMRS"
               }
             },
             {
-              "id": "3",
+              "id": "8339",
               "text": {
                 "en": "Configure database connection",
                 "fr": "Configurer la connexion à la base de données"
               }
             },
             {
-              "id": "4",
+              "id": "9524",
+              "text": {
+                "en": "Configure global properties",
+                "fr": "Configurer les propriétés globales"
+              }
+            },
+            {
+              "id": "3038",
               "text": {
                 "en": "Run initial setup wizard",
                 "fr": "Exécuter l'assistant de configuration initiale"
               }
             },
             {
-              "id": "5",
+              "id": "4990",
               "text": {
-                "en": "Create admin user",
-                "fr": "Créer un utilisateur administrateur"
+                "en": "Install required dependencies",
+                "fr": "Installer les dépendances requises"
               }
             },
             {
-              "id": "6",
+              "id": "6284",
               "text": {
-                "en": "Configure global properties",
-                "fr": "Configurer les propriétés globales"
+                "en": "Create admin user",
+                "fr": "Créer un utilisateur administrateur"
               }
             }
           ]
         },
         "validation": {
           "correctOrder": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6"
+            "4990",
+            "4037",
+            "8339",
+            "3038",
+            "6284",
+            "9524"
           ]
         },
         "feedback": {

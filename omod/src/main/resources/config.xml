@@ -59,6 +59,8 @@
 		<property>training.media.maxFileSize</property>
 		<defaultValue>52428800</defaultValue>
 		<description>Largest media file, in bytes, that can be uploaded for lessons</description>
+		<datatypeClassname>org.openmrs.customdatatype.datatype.RegexValidatedTextDatatype</datatypeClassname>
+		<datatypeConfig>[1-9][0-9]{0,11}</datatypeConfig>
 	</globalProperty>
 	<globalProperty>
 		<property>training.media.allowedMimeTypes</property>

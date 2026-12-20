@@ -828,4 +828,71 @@
 			referencedTableName="users" referencedColumnNames="user_id" />
 	</changeSet>
 
+	<changeSet id="training-20261220-0001" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_course_enrollment" columnName="score" />
+			</not>
+		</preConditions>
+		<comment>Keeping the score and the pass of a completed course</comment>
+		<addColumn tableName="training_course_enrollment">
+			<column name="score" type="int" />
+			<column name="pass_mark" type="int" />
+		</addColumn>
+	</changeSet>
+
+	<changeSet id="training-20261220-0002" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_exercise_attempt" columnName="metadata_uuid" />
+			</not>
+		</preConditions>
+		<comment>Keeping the uuid of the concept or form that a creation attempt was graded against</comment>
+		<addColumn tableName="training_exercise_attempt">
+			<column name="metadata_uuid" type="char(38)" />
+		</addColumn>
+		<createIndex tableName="training_exercise_attempt" indexName="training_exercise_attempt_metadata_uuid_idx">
+			<column name="metadata_uuid" />
+		</createIndex>
+	</changeSet>
+
+	<changeSet id="training-20261220-0003" author="akamqadiri" dbms="postgresql">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<indexExists tableName="training_course_enrollment" indexName="training_course_enrollment_course_id_idx" />
+			</not>
+		</preConditions>
+		<comment>Indexing the foreign keys that queries filter by, which MySQL indexes by itself and PostgreSQL does not</comment>
+		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_course_id_idx">
+			<column name="course_id" />
+		</createIndex>
+		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_last_accessed_module_id_idx">
+			<column name="last_accessed_module_id" />
+		</createIndex>
+		<createIndex tableName="training_course_module" indexName="training_course_module_lesson_id_idx">
+			<column name="lesson_id" />
+		</createIndex>
+		<createIndex tableName="training_course_module" indexName="training_course_module_exercise_id_idx">
+			<column name="exercise_id" />
+		</createIndex>
+		<createIndex tableName="training_exercise_attempt" indexName="training_exercise_attempt_exercise_id_idx">
+			<column name="exercise_id" />
+		</createIndex>
+		<createIndex tableName="training_module_progress" indexName="training_module_progress_course_module_id_idx">
+			<column name="course_module_id" />
+		</createIndex>
+	</changeSet>
+
+	<changeSet id="training-20261220-0004" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<indexExists tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx" />
+		</preConditions>
+		<comment>Allowing new feedback after a reset voids the old feedback of an enrollment</comment>
+		<!-- MySQL needs an index on the foreign key column while the unique one is dropped. -->
+		<createIndex tableName="training_course_feedback" indexName="training_course_feedback_enrollment_idx">
+			<column name="course_enrollment_id" />
+		</createIndex>
+		<dropIndex tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx" />
+	</changeSet>
+
 </databaseChangeLog>

@@ -14,17 +14,25 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
 import java.util.zip.ZipInputStream;
 
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.CourseAlreadyImportedException;
+import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.training.web.rest.controller.TrainingCourseArchiveController.CourseConflictException;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
@@ -81,5 +89,60 @@ public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTes
 		SimpleObject copy = upload("coursearchive?asCopy=true", file);
 		assertNotEquals("c9000000-0000-0000-0000-000000000001", copy.get("uuid"));
 		assertEquals("Imported", copy.get("name"));
+	}
+	
+	@Test
+	public void importCourse_shouldReportACourseAnotherRequestImportedMeanwhileAsAConflict() {
+		List<Boolean> asCopyPerTry = new ArrayList<>();
+		TrainingCourseArchiveController controller = controllerWhoseImports(asCopyPerTry,
+		    new DataIntegrityViolationException("Duplicate uuid"), new CourseAlreadyImportedException("c9"));
+		
+		assertThrows(CourseConflictException.class, () -> controller.importCourse(courseFile(), false));
+		assertEquals(Arrays.asList(false, false), asCopyPerTry);
+	}
+	
+	@Test
+	public void importCourse_shouldLetThroughAConstraintErrorThatTryingAgainDoesNotExplain() {
+		DataIntegrityViolationException error = new DataIntegrityViolationException("Column cannot be null");
+		TrainingCourseArchiveController controller = controllerWhoseImports(new ArrayList<>(), error, error);
+		
+		assertEquals(error,
+		    assertThrows(DataIntegrityViolationException.class, () -> controller.importCourse(courseFile(), false)));
+	}
+	
+	@Test
+	public void importCourse_shouldNotTryACopyAgain() {
+		List<Boolean> asCopyPerTry = new ArrayList<>();
+		TrainingCourseArchiveController controller = controllerWhoseImports(asCopyPerTry,
+		    new DataIntegrityViolationException("Column cannot be null"));
+		
+		assertThrows(DataIntegrityViolationException.class, () -> controller.importCourse(courseFile(), true));
+		assertEquals(Arrays.asList(true), asCopyPerTry);
+	}
+	
+	/** A controller whose service fails each import with the next of the errors. */
+	private static TrainingCourseArchiveController controllerWhoseImports(List<Boolean> asCopyPerTry,
+	        RuntimeException... errors) {
+		Iterator<RuntimeException> nextError = Arrays.asList(errors).iterator();
+		TrainingCourseService service = (TrainingCourseService) Proxy.newProxyInstance(
+		    TrainingCourseService.class.getClassLoader(), new Class<?>[] { TrainingCourseService.class },
+		    (proxy, method, args) -> {
+			    if (!method.getName().equals("importCourse")) {
+				    throw new UnsupportedOperationException(method.getName());
+			    }
+			    asCopyPerTry.add((Boolean) args[1]);
+			    throw nextError.next();
+		    });
+		return new TrainingCourseArchiveController() {
+			
+			@Override
+			TrainingCourseService getCourseService() {
+				return service;
+			}
+		};
+	}
+	
+	private static MockMultipartFile courseFile() {
+		return new MockMultipartFile("file", "course.json", "application/json", "{}".getBytes(StandardCharsets.UTF_8));
 	}
 }

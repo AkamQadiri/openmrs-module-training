@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.EnrollmentStatus;
@@ -87,6 +89,8 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		CourseEnrollment completed = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
 		completed.setAssignedBy(assigner);
 		completed.setDateCompleted(new Date());
+		completed.setScore(80);
+		completed.setPassMark(80);
 		Role provider = Context.getUserService().getRole(RoleConstants.PROVIDER);
 		completed.getUser().addRole(provider);
 		
@@ -95,15 +99,40 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		assertEquals(2, service.getCountOfAssignedEnrollments(null, null, null, null));
 		assertEquals(Collections.singletonList(overdue),
 		    service.getAssignedEnrollments(null, null, EnrollmentStatus.OVERDUE, null, null, null));
-		assertEquals(Collections.singletonList(overdue),
+		// Each enrollment has one status, as the report's status column shows it.
+		assertEquals(Collections.emptyList(),
 		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_STARTED, null, null, null));
 		assertEquals(Collections.emptyList(),
 		    service.getAssignedEnrollments(null, null, EnrollmentStatus.IN_PROGRESS, null, null, null));
 		assertEquals(Collections.singletonList(completed),
 		    service.getAssignedEnrollments(null, null, EnrollmentStatus.COMPLETED, null, null, null));
+		assertEquals(Collections.emptyList(),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_PASSED, null, null, null));
+		completed.setScore(79);
+		assertEquals(Collections.singletonList(completed),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_PASSED, null, null, null));
+		assertEquals(Collections.emptyList(),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.COMPLETED, null, null, null));
 		assertEquals(Collections.singletonList(completed),
 		    service.getAssignedEnrollments(null, provider, null, null, null, null));
 		assertEquals(1, service.getCountOfAssignedEnrollments(null, provider, null, null));
+	}
+	
+	@Test
+	public void getAssignableRoles_shouldListTheRolesWithoutThePrivilegeToManageRoles() {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		List<String> names = service.getAssignableRoles().stream().map(Role::getName).collect(Collectors.toList());
+		Context.removeProxyPrivilege(VIEW_ANALYTICS);
+		
+		assertTrue(names.contains("Training Test Student"));
+		assertFalse(names.contains(RoleConstants.AUTHENTICATED));
+		assertFalse(names.contains(RoleConstants.ANONYMOUS));
+		assertEquals(names.stream().sorted().collect(Collectors.toList()), names);
+	}
+	
+	@Test
+	public void getAssignableRoles_shouldRejectAStudent() {
+		assertThrows(APIAuthenticationException.class, () -> service.getAssignableRoles());
 	}
 	
 	@Test
@@ -354,13 +383,52 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void getScore_shouldGiveTheShareOfRequiredExercisesAnsweredCorrectly() {
+	public void submitExerciseAttempt_shouldKeepTheScoreAndPassMarkTheCourseWasCompletedWith() {
+		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
 		CourseEnrollment enrollment = studentEnrollment();
-		assertEquals(0, service.getScore(enrollment));
+		enrollment.getCourse().setPassMark(40);
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		exerciseService.submitExerciseAttempt(exerciseService.startExerciseAttempt(enrollment,
+		    exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000003")), "{\"answer\":true}");
+		enrollment.getCourse().setPassMark(60);
 		
+		// Exercise 1 was completed without a graded attempt.
+		assertNotNull(enrollment.getDateCompleted());
+		assertEquals(50, enrollment.getScore());
+		assertEquals(40, enrollment.getPassMark());
+		assertTrue(enrollment.getPassed());
+	}
+	
+	@Test
+	public void saveCourseModule_shouldUpdateTheProgressOfEnrollmentsNotCompleted() {
+		CourseEnrollment enrollment = studentEnrollment();
 		markExerciseOneDone(enrollment);
+		assertEquals(33, enrollment.getProgressPercentage());
 		
-		assertEquals(50, service.getScore(enrollment));
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004");
+		exercise.setRequired(false);
+		courseService.saveCourseModule(exercise);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		Context.refreshEntity(enrollment);
+		
+		assertEquals(50, enrollment.getProgressPercentage());
+		assertNull(enrollment.getDateCompleted());
+	}
+	
+	@Test
+	public void voidCourseModule_shouldCompleteTheEnrollmentsThatHaveEveryModuleLeft() {
+		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		courseService.voidCourseModule(courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004"),
+		    "Removed");
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		CourseEnrollment enrollment = studentEnrollment();
+		Context.refreshEntity(enrollment);
+		assertEquals(100, enrollment.getProgressPercentage());
+		assertNotNull(enrollment.getDateCompleted());
+		assertEquals(0, enrollment.getScore());
 	}
 	
 	@Test
@@ -375,11 +443,27 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		service.resetModule(enrollment, exercise);
 		Context.removeProxyPrivilege(MANAGE_COURSES);
 		
-		assertEquals(0, service.getScore(enrollment));
 		assertEquals(0, enrollment.getProgressPercentage());
 		assertFalse(service.getModuleProgress(enrollment).stream().anyMatch(p -> p.getCourseModule().equals(exercise)));
-		markExerciseOneDone(enrollment);
-		assertEquals(50, service.getScore(enrollment));
+		assertTrue(Context.getService(TrainingExerciseService.class).getExerciseAttempts(enrollment).isEmpty());
+	}
+	
+	@Test
+	public void resetModule_shouldClearTheResultOfACompletedCourse() {
+		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
+		CourseEnrollment enrollment = studentEnrollment();
+		enrollment.getCourse().setPassMark(40);
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		exerciseService.submitExerciseAttempt(exerciseService.startExerciseAttempt(enrollment,
+		    exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000003")), "{\"answer\":true}");
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.resetModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004"));
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		assertNull(enrollment.getDateCompleted());
+		assertNull(enrollment.getScore());
+		assertNull(enrollment.getPassMark());
 	}
 	
 	@Test
@@ -395,9 +479,36 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		assertEquals(0, enrollment.getProgressPercentage());
 		assertNull(enrollment.getLastAccessedModule());
 		assertTrue(service.getModuleProgress(enrollment).isEmpty());
-		assertEquals(0, service.getScore(enrollment));
-		markExerciseOneDone(enrollment);
-		assertEquals(50, service.getScore(enrollment));
+		assertTrue(Context.getService(TrainingExerciseService.class).getExerciseAttempts(enrollment).isEmpty());
+	}
+	
+	@Test
+	public void resetEnrollment_shouldLetTheStudentGiveFeedbackAgain() {
+		CourseEnrollment enrollment = studentEnrollment();
+		enrollment.setDateCompleted(new Date());
+		courseService.saveCourseFeedback(feedback(enrollment));
+		Context.flushSession();
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.resetEnrollment(enrollment);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		assertNull(courseService.getCourseFeedbackByEnrollment(enrollment));
+		
+		enrollment.setDateCompleted(new Date());
+		CourseFeedback feedback = feedback(enrollment);
+		courseService.saveCourseFeedback(feedback);
+		Context.flushSession();
+		assertEquals(feedback, courseService.getCourseFeedbackByEnrollment(enrollment));
+	}
+	
+	private static CourseFeedback feedback(CourseEnrollment enrollment) {
+		CourseFeedback feedback = new CourseFeedback();
+		feedback.setEnrollment(enrollment);
+		feedback.setClarityRating(4);
+		feedback.setDifficultyRating(2);
+		feedback.setUsefulnessRating(4);
+		feedback.setOverallRating(4);
+		return feedback;
 	}
 	
 	@Test

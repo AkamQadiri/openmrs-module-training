@@ -35,6 +35,7 @@ import org.openmrs.api.ConceptService;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
@@ -50,11 +51,16 @@ import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 import org.openmrs.util.PrivilegeConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest {
 	
 	private TrainingExerciseService service;
 	
 	private static final String TRUE_FALSE_CONTENT = "{\"statement\":{\"en\":\"OpenMRS is open source.\"}}";
+	
+	private static final String ORDERING_CONTENT = "{\"instructions\":{\"en\":\"Order the steps.\"},\"items\":["
+	        + "{\"id\":\"1\",\"text\":{\"en\":\"First\"}},{\"id\":\"2\",\"text\":{\"en\":\"Second\"}}]}";
 	
 	private CourseEnrollment enrollment;
 	
@@ -233,6 +239,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		
 		assertTrue(attempt.getCorrect());
 		assertEquals("{\"conceptUuid\":\"" + concept.getUuid() + "\"}", attempt.getResponse());
+		assertEquals(concept.getUuid(), attempt.getMetadataUuid());
 	}
 	
 	@Test
@@ -271,6 +278,32 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
+	public void saveExercise_shouldStoreTheItemsOfAnOrderingExerciseOutOfTheirCorrectOrder() {
+		Exercise exercise = newExercise(ExerciseType.ORDERING, ORDERING_CONTENT, "Order the steps");
+		exercise.setValidation("{\"correctOrder\":[\"1\",\"2\"]}");
+		
+		service.saveExercise(exercise);
+		
+		JsonNode items = TrainingJsonUtil.parseJsonNode(exercise.getContent()).get("items");
+		assertEquals("2", items.get(0).get("id").asText());
+		assertEquals("Second", items.get(0).get("text").get("en").asText());
+		assertEquals("1", items.get(1).get("id").asText());
+	}
+	
+	@Test
+	public void saveExercise_shouldRefuseToChangeTheTypeOfAnAnsweredExercise() {
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		Exercise answered = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		answered.setExerciseType(ExerciseType.ORDERING);
+		answered.setContent(ORDERING_CONTENT);
+		answered.setValidation("{\"correctOrder\":[\"1\",\"2\"]}");
+		answered.getNames().addAll(newExercise(ExerciseType.ORDERING, ORDERING_CONTENT, "Order the steps").getNames());
+		answered.getNames().forEach(name -> name.setExercise(answered));
+		
+		assertThrows(TrainingRuleException.class, () -> service.saveExercise(answered));
+	}
+	
+	@Test
 	public void saveExercise_shouldRejectANameLongerThanItsColumn() {
 		Exercise exercise = newExercise(ExerciseType.TRUE_FALSE, TRUE_FALSE_CONTENT, StringUtils.repeat("x", 256));
 		exercise.setValidation("{\"correctAnswer\":true}");
@@ -302,14 +335,16 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		submitCreatedConcept(concept.getUuid());
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
-		List<StudentMetadata> metadata = service.getStudentMetadata(null);
+		List<StudentMetadata> metadata = service.getStudentMetadata(null, null, null);
 		assertEquals(1, metadata.size());
 		assertEquals(StudentMetadata.Type.CONCEPT, metadata.get(0).getType());
 		assertEquals(concept.getUuid(), metadata.get(0).getUuid());
 		assertFalse(metadata.get(0).isRetired());
 		
-		assertEquals(1, service.getStudentMetadata("CREATE a").size());
-		assertTrue(service.getStudentMetadata("another word").isEmpty());
+		assertEquals(1, service.getCountOfStudentMetadata(null));
+		assertTrue(service.getStudentMetadata(null, 1, 10).isEmpty());
+		assertEquals(1, service.getStudentMetadata("CREATE a", null, null).size());
+		assertTrue(service.getStudentMetadata("another word", null, null).isEmpty());
 		
 		service.retireStudentMetadata(concept.getUuid(), "Practice");
 		
@@ -324,7 +359,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		submitCreatedConcept(uuid);
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
-		assertTrue(service.getStudentMetadata(null).isEmpty());
+		assertTrue(service.getStudentMetadata(null, null, null).isEmpty());
 		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
 	}
 	
@@ -337,8 +372,29 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
 	}
 	
-	/** Records a graded attempt at a concept creation exercise that names the concept. */
+	@Test
+	public void getStudentMetadata_shouldListAConceptAnotherStudentNamedLater() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Concept concept = Context.getConceptService().getConcept(3);
+		concept.setCreator(enrollment.getUser());
+		concept.setDateCreated(new Date());
+		submitCreatedConcept(concept.getUuid());
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		submitCreatedConcept(concept.getUuid(), Context.getService(TrainingEnrollmentService.class)
+		        .getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003"));
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		List<StudentMetadata> metadata = service.getStudentMetadata(null, null, null);
+		assertEquals(1, metadata.size());
+		assertEquals(enrollment.getUser().getPersonName().getFullName(), metadata.get(0).getStudentName());
+	}
+	
 	private void submitCreatedConcept(String conceptUuid) {
+		submitCreatedConcept(conceptUuid, enrollment);
+	}
+	
+	/** Records a graded attempt at a concept creation exercise that names the concept. */
+	private void submitCreatedConcept(String conceptUuid, CourseEnrollment enrollment) {
 		Exercise exercise = newExercise(ExerciseType.CONCEPT_CREATION, "{}", "Create a concept");
 		exerciseDao.saveExercise(exercise);
 		ExerciseAttempt attempt = new ExerciseAttempt();
@@ -349,6 +405,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		attempt.setDateStarted(new Date());
 		attempt.setDateCompleted(new Date());
 		attempt.setResponse("{\"conceptUuid\":\"" + conceptUuid + "\"}");
+		attempt.setMetadataUuid(conceptUuid);
 		attempt.setCorrect(false);
 		exerciseDao.saveExerciseAttempt(attempt);
 	}

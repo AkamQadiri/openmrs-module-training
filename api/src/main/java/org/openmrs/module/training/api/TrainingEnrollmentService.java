@@ -145,7 +145,8 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	
 	/**
 	 * Lets the student start the course over: deletes the progress of every module and voids every
-	 * attempt. The enrollment, its assignment and its feedback stay.
+	 * attempt and the feedback, which the student can give again once they complete the course again.
+	 * The enrollment and its assignment stay.
 	 * 
 	 * @return the enrollment
 	 */
@@ -153,25 +154,22 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	CourseEnrollment resetEnrollment(CourseEnrollment enrollment);
 	
 	/**
-	 * The share of the exercises the course needs, the required ones or all of them in a course without
-	 * required modules, that the student answered correctly at the first graded attempt; retries don't
-	 * raise it.
-	 * 
-	 * @return the score in percent, or null if the course needs no exercises
-	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
-	 *             the caller cannot view analytics
+	 * Brings the progress of the course's enrollments that are not completed in line with its modules,
+	 * after modules were added, removed or made required or optional, and completes those that now have
+	 * every module the course needs. Lock the course first, so that its modules don't change meanwhile.
 	 */
-	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
-	Integer getScore(CourseEnrollment enrollment);
+	@Authorized(MANAGE_COURSES)
+	void updateProgressInCourse(Course course);
 	
 	/**
-	 * @return whether the student completed the course with a score that reaches its pass mark, or null
-	 *         until the course is completed and when it has no pass mark
-	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
-	 *             the caller cannot view analytics
+	 * Lists the roles that a course can be assigned to and the assigned training report can be filtered
+	 * by, without the privilege to manage roles that listing them through the user service needs. Every
+	 * user has the Anonymous and Authenticated roles, which are left out.
+	 * 
+	 * @return the roles, by name
 	 */
-	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
-	Boolean isPassed(CourseEnrollment enrollment);
+	@Authorized({ MANAGE_COURSES, VIEW_ANALYTICS })
+	List<Role> getAssignableRoles();
 	
 	/**
 	 * @return the module progress with the given uuid, or null if there is none

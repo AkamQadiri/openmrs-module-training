@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,7 @@ import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
@@ -144,6 +146,20 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void search_shouldFilterTheAssignedEnrollmentsByRoleWithoutThePrivilegeToGetRoles() throws Exception {
+		authenticate();
+		Context.getService(TrainingEnrollmentService.class).getCourseEnrollmentByUuid(ENROLLMENT)
+		        .setAssignedBy(Context.getAuthenticatedUser());
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		
+		SimpleObject found = get("enrollment?assigned=true&role=d1000000-0000-0000-0000-000000000001&v=custom:(uuid)");
+		
+		Context.removeProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		assertEquals(1, ((List<?>) found.get("results")).size());
+	}
+	
+	@Test
 	public void get_shouldRejectPropertyPathsThatReachTheAnswers() throws Exception {
 		post("enrollment/" + ENROLLMENT + "/attempt", "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}");
 		
@@ -241,7 +257,6 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
 		String attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
 		post(attemptPath + "/" + attempt, "{\"response\":{\"answer\":false}}");
-		assertEquals(50, (int) get("enrollment/" + ENROLLMENT + "?v=custom:(score)").get("score"));
 		String progress = (String) get("enrollment/" + ENROLLMENT + "/progress").<List<Map<String, Object>>> get("results")
 		        .get(0).get("uuid");
 		authenticate();
@@ -249,7 +264,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		assertThrows(ObjectNotFoundException.class,
 		    () -> delete("enrollment/n0000000-0000-0000-0000-000000000001/progress/" + progress));
 		delete("enrollment/" + ENROLLMENT + "/progress/" + progress);
-		assertEquals(0, (int) get("enrollment/" + ENROLLMENT + "?v=custom:(score)").get("score"));
+		assertTrue(get("enrollment/" + ENROLLMENT + "/progress").<List<?>> get("results").isEmpty());
 		
 		post("enrollment/" + ENROLLMENT, "{\"reset\":true}");
 		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=full");
@@ -258,7 +273,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
-	public void get_shouldTellWhetherTheStudentPassedOnlyOnceTheCourseIsCompleted() throws Exception {
+	public void get_shouldGiveTheScoreAndPassOnlyOnceTheCourseIsCompleted() throws Exception {
 		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
 		String attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
 		post(attemptPath + "/" + attempt, "{\"response\":{\"answer\":false}}");
@@ -268,8 +283,9 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		course.setPassMark(50);
 		courseService.saveCourse(course);
 		
-		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=custom:(score,passed)");
-		assertEquals(50, (int) enrollment.get("score"));
+		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=custom:(score,passMark,passed)");
+		assertNull(enrollment.get("score"));
+		assertNull(enrollment.get("passMark"));
 		assertNull(enrollment.get("passed"));
 	}
 	

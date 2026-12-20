@@ -11,21 +11,22 @@ package org.openmrs.module.training.model;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 
 import org.openmrs.BaseChangeableOpenmrsData;
 
 /**
- * A student's ratings of a completed course. An enrollment has at most one.
+ * A student's ratings of a completed course. An enrollment has at most one that is not voided; a
+ * reset voids it, so that the student can rate the course again.
  */
 @Entity
-@Table(name = "training_course_feedback", uniqueConstraints = @UniqueConstraint(columnNames = "course_enrollment_id"))
+@Table(name = "training_course_feedback")
 public class CourseFeedback extends BaseChangeableOpenmrsData {
 	
 	private static final long serialVersionUID = 1L;
@@ -41,7 +42,7 @@ public class CourseFeedback extends BaseChangeableOpenmrsData {
 	@Column(name = "course_feedback_id")
 	private Integer id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "course_enrollment_id", nullable = false)
 	private CourseEnrollment enrollment;
 	

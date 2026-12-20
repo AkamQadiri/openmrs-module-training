@@ -30,6 +30,8 @@ import org.openmrs.api.db.hibernate.DbSession;
  */
 final class RowLocks {
 	
+	private static final int CHUNK_SIZE = 1000;
+	
 	private RowLocks() {
 	}
 	
@@ -48,13 +50,27 @@ final class RowLocks {
 		    Collections.singletonList(courseId));
 	}
 	
-	static void lockCourseEnrollment(DbSession session, Integer enrollmentId) {
+	static void lockCourseEnrollments(DbSession session, List<Integer> enrollmentIds) {
 		lock(session,
-		    "select course_enrollment_id from training_course_enrollment where course_enrollment_id in (:ids) for update",
-		    Collections.singletonList(enrollmentId));
+		    "select course_enrollment_id from training_course_enrollment where course_enrollment_id in (:ids)"
+		            + " order by course_enrollment_id for update",
+		    enrollmentIds.stream().sorted().collect(Collectors.toList()));
 	}
 	
+	static void lockOpenCourseEnrollments(DbSession session, Integer courseId) {
+		session.createSQLQuery("select course_enrollment_id from training_course_enrollment where course_id = :course"
+		        + " and voided = false and date_completed is null order by course_enrollment_id for update")
+		        .setParameter("course", courseId).setHibernateFlushMode(FlushMode.MANUAL).list();
+	}
+	
+	/**
+	 * Locks the rows in statements of at most {@link #CHUNK_SIZE} ids, fewer than the parameters that
+	 * databases allow in one statement, which keep the order of the ids.
+	 */
 	private static void lock(DbSession session, String sql, List<Integer> ids) {
-		session.createSQLQuery(sql).setParameterList("ids", ids).setHibernateFlushMode(FlushMode.MANUAL).list();
+		for (int from = 0; from < ids.size(); from += CHUNK_SIZE) {
+			session.createSQLQuery(sql).setParameterList("ids", ids.subList(from, Math.min(from + CHUNK_SIZE, ids.size())))
+			        .setHibernateFlushMode(FlushMode.MANUAL).list();
+		}
 	}
 }

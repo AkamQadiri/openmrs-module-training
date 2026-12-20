@@ -13,6 +13,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -41,11 +42,11 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	@Column(name = "course_enrollment_id")
 	private Integer id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id", nullable = false)
 	private User user;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "course_id", nullable = false)
 	private Course course;
 	
@@ -61,7 +62,7 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateLastAccessed;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "last_accessed_module_id")
 	private CourseModule lastAccessedModule;
 	
@@ -71,7 +72,7 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	/**
 	 * Who assigned the course to the student, or null if the student enrolled on their own.
 	 */
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "assigned_by")
 	private User assignedBy;
 	
@@ -88,6 +89,22 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	 */
 	@Column(name = "test", nullable = false)
 	private Boolean test = false;
+	
+	/**
+	 * The share in percent of the exercises the course needs, the required ones or all of them in a
+	 * course without required modules, that the student answered correctly at the first graded attempt;
+	 * retries don't raise it. Kept from when the course was completed, so that later changes to the
+	 * course leave it as it was; null before then and in a course without exercises.
+	 */
+	@Column(name = "score")
+	private Integer score;
+	
+	/**
+	 * The course's pass mark when the course was completed, which later changes to the course leave as
+	 * it was; null before then and in a course without a pass mark.
+	 */
+	@Column(name = "pass_mark")
+	private Integer passMark;
 	
 	@Override
 	public Integer getId() {
@@ -185,5 +202,34 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	
 	public void setTest(Boolean test) {
 		this.test = test;
+	}
+	
+	public Integer getScore() {
+		return score;
+	}
+	
+	public void setScore(Integer score) {
+		this.score = score;
+	}
+	
+	public Integer getPassMark() {
+		return passMark;
+	}
+	
+	public void setPassMark(Integer passMark) {
+		this.passMark = passMark;
+	}
+	
+	/**
+	 * A course without exercises has no score, and is passed by completing it.
+	 * 
+	 * @return whether the completed course's score reached its pass mark, or null until the course is
+	 *         completed and when it has no pass mark
+	 */
+	public Boolean getPassed() {
+		if (passMark == null) {
+			return null;
+		}
+		return score == null || score >= passMark;
 	}
 }

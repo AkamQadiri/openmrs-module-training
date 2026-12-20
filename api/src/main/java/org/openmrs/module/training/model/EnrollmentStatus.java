@@ -10,15 +10,18 @@
 package org.openmrs.module.training.model;
 
 /**
- * Where a student stands in an assigned course, for finding the enrollments in each state. An
- * overdue enrollment is also in progress or not started.
+ * Where a student stands in an assigned course, for finding the enrollments in each state. Each
+ * enrollment is in one state.
  */
 public enum EnrollmentStatus {
-	/** See {@link CourseEnrollment#isNotStarted()}. */
+	/** See {@link CourseEnrollment#isNotStarted()}, and not overdue. */
 	NOT_STARTED,
-	/** Opened a module, without completing the course. */
+	/** Opened a module, without completing the course, and not overdue. */
 	IN_PROGRESS,
+	/** Completed, and passed if the course had a pass mark. */
 	COMPLETED,
+	/** Completed with a score below the pass mark. */
+	NOT_PASSED,
 	/** Not completed by the due date. */
 	OVERDUE
 }

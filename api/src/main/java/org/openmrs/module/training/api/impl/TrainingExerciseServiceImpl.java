@@ -11,23 +11,16 @@ package org.openmrs.module.training.api.impl;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.apache.commons.lang3.StringUtils;
-import org.openmrs.Auditable;
 import org.openmrs.Concept;
 import org.openmrs.Form;
 import org.openmrs.api.context.Context;
@@ -53,6 +46,7 @@ import org.openmrs.validator.ValidateUtil;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Default implementation of {@link TrainingExerciseService}.
@@ -118,7 +112,36 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	
 	@Override
 	public Exercise saveExercise(Exercise exercise) {
+		ExerciseType savedType = dao.getSavedExerciseType(exercise);
+		if (savedType != null && savedType != exercise.getExerciseType() && dao.hasExerciseAttempts(exercise)) {
+			throw new TrainingRuleException("training.exercise.type.answered");
+		}
+		if (exercise.getExerciseType() == ExerciseType.ORDERING) {
+			exercise.setContent(withItemsOutOfOrder(exercise.getContent(), exercise.getValidation()));
+		}
 		return dao.saveExercise(exercise);
+	}
+	
+	/**
+	 * Shuffles the items, and swaps the first two if the shuffle left them in the correct order.
+	 */
+	private static String withItemsOutOfOrder(String content, String validation) {
+		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(content);
+		JsonNode validationNode = TrainingJsonUtil.parseJsonNode(validation);
+		if (contentNode == null || validationNode == null || !contentNode.path("items").isArray()) {
+			return content;
+		}
+		List<JsonNode> items = new ArrayList<>();
+		contentNode.path("items").forEach(items::add);
+		Collections.shuffle(items);
+		List<String> correctOrder = new ArrayList<>();
+		validationNode.path("correctOrder").forEach(id -> correctOrder.add(id.asText()));
+		if (items.size() > 1
+		        && items.stream().map(item -> item.path("id").asText()).collect(Collectors.toList()).equals(correctOrder)) {
+			Collections.swap(items, 0, 1);
+		}
+		((ObjectNode) contentNode).putArray("items").addAll(items);
+		return TrainingJsonUtil.toJson(contentNode);
 	}
 	
 	@Override
@@ -219,6 +242,7 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		Exercise exercise = attempt.getExercise();
 		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response, dao);
 		attempt.setResponse(evaluation.getResponse());
+		attempt.setMetadataUuid(getMetadataUuid(exercise.getExerciseType(), evaluation.getResponse()));
 		attempt.setCorrect(evaluation.isCorrect());
 		attempt.setDateCompleted(new Date());
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
@@ -257,17 +281,20 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<StudentMetadata> getStudentMetadata(String query) {
-		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
-		return toStudentMetadata(dao.getGradedCreationAttempts(null)).stream().filter(item -> matchesAll(item, words))
-		        .collect(Collectors.toList());
+	public List<StudentMetadata> getStudentMetadata(String query, Integer startIndex, Integer limit) {
+		return toStudentMetadata(dao.getStudentMetadataAttempts(null, query, startIndex, limit));
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public long getCountOfStudentMetadata(String query) {
+		return dao.getCountOfStudentMetadataAttempts(query);
 	}
 	
 	@Override
 	public void retireStudentMetadata(String uuid, String reason) {
-		StudentMetadata metadata = toStudentMetadata(dao.getGradedCreationAttempts(uuid)).stream()
-		        .filter(item -> item.getUuid().equals(uuid)).findFirst()
-		        .orElseThrow(() -> new TrainingRuleException("training.studentMetadata.notFound"));
+		StudentMetadata metadata = toStudentMetadata(dao.getStudentMetadataAttempts(uuid, null, null, null)).stream()
+		        .findFirst().orElseThrow(() -> new TrainingRuleException("training.studentMetadata.notFound"));
 		if (metadata.isRetired()) {
 			return;
 		}
@@ -282,67 +309,44 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		});
 	}
 	
-	private static boolean matchesAll(StudentMetadata item, String[] words) {
-		String text = Stream.of(item.getName(), item.getStudentName(), item.getExerciseName(), item.getCourseName())
-		        .filter(Objects::nonNull).collect(Collectors.joining(" ")).toLowerCase(Locale.ROOT);
-		return Arrays.stream(words).allMatch(text::contains);
-	}
-	
 	/**
-	 * @param attempts graded attempts at concept and form creation exercises, newest first, so that
-	 *            each concept or form shows its latest attempt
+	 * @param attempts the attempts that {@link TrainingExerciseDao#getStudentMetadataAttempts} found
 	 */
 	private List<StudentMetadata> toStudentMetadata(List<ExerciseAttempt> attempts) {
 		return withProxyPrivileges(READ_METADATA_PRIVILEGES, () -> {
-			Map<ExerciseAttempt, String> namedUuids = new LinkedHashMap<>();
-			Set<String> conceptUuids = new HashSet<>();
-			Set<String> formUuids = new HashSet<>();
+			Map<String, Concept> concepts = dao
+			        .getConceptsByUuids(attempts.stream().map(ExerciseAttempt::getMetadataUuid).collect(Collectors.toSet()))
+			        .stream().collect(Collectors.toMap(Concept::getUuid, Function.identity()));
+			Map<String, Form> forms = dao
+			        .getFormsByUuids(attempts.stream().map(ExerciseAttempt::getMetadataUuid).collect(Collectors.toSet()))
+			        .stream().collect(Collectors.toMap(Form::getUuid, Function.identity()));
+			List<StudentMetadata> found = new ArrayList<>();
 			for (ExerciseAttempt attempt : attempts) {
-				boolean isConcept = attempt.getExercise().getExerciseType() == ExerciseType.CONCEPT_CREATION;
-				String uuid = TrainingJsonUtil.parseJsonNode(attempt.getResponse())
-				        .path(isConcept ? "conceptUuid" : "formUuid").asText(null);
-				if (uuid != null) {
-					namedUuids.put(attempt, uuid);
-					(isConcept ? conceptUuids : formUuids).add(uuid);
+				String uuid = attempt.getMetadataUuid();
+				Concept concept = concepts.get(uuid);
+				Form form = forms.get(uuid);
+				if (concept != null) {
+					String name = concept.getName() != null ? concept.getName().getName() : uuid;
+					found.add(new StudentMetadata(StudentMetadata.Type.CONCEPT, uuid, name, concept.getRetired(), attempt));
+				} else if (form != null) {
+					found.add(
+					    new StudentMetadata(StudentMetadata.Type.FORM, uuid, form.getName(), form.getRetired(), attempt));
 				}
 			}
-			Map<String, Concept> concepts = dao.getConceptsByUuids(conceptUuids).stream()
-			        .collect(Collectors.toMap(Concept::getUuid, Function.identity()));
-			Map<String, Form> forms = dao.getFormsByUuids(formUuids).stream()
-			        .collect(Collectors.toMap(Form::getUuid, Function.identity()));
-			
-			Map<String, StudentMetadata> found = new LinkedHashMap<>();
-			namedUuids.forEach((attempt, uuid) -> {
-				if (found.containsKey(uuid)) {
-					return;
-				}
-				if (attempt.getExercise().getExerciseType() == ExerciseType.CONCEPT_CREATION) {
-					Concept concept = concepts.get(uuid);
-					if (concept != null && isStudentWork(concept, attempt)) {
-						String name = concept.getName() != null ? concept.getName().getName() : uuid;
-						found.put(uuid,
-						    new StudentMetadata(StudentMetadata.Type.CONCEPT, uuid, name, concept.getRetired(), attempt));
-					}
-				} else {
-					Form form = forms.get(uuid);
-					if (form != null && isStudentWork(form, attempt)) {
-						found.put(uuid, new StudentMetadata(StudentMetadata.Type.FORM, uuid, form.getName(),
-						        form.getRetired(), attempt));
-					}
-				}
-			});
-			return new ArrayList<>(found.values());
+			return found;
 		});
 	}
 	
 	/**
-	 * Keeps out the concepts and forms a student named but did not create, such as clinical ones named
-	 * in a wrong answer, which course managers must not be able to retire.
+	 * @return the uuid of the concept or form that a creation attempt with this response was graded
+	 *         against, or null for another type of exercise or when the student created none
 	 */
-	private static boolean isStudentWork(Auditable item, ExerciseAttempt attempt) {
-		CourseEnrollment enrollment = attempt.getEnrollment();
-		return enrollment.getUser().equals(item.getCreator()) && item.getDateCreated() != null
-		        && !item.getDateCreated().before(enrollment.getDateEnrolled());
+	private static String getMetadataUuid(ExerciseType type, String response) {
+		if (type != ExerciseType.CONCEPT_CREATION && type != ExerciseType.FORM_CREATION) {
+			return null;
+		}
+		return TrainingJsonUtil.parseJsonNode(response)
+		        .path(type == ExerciseType.CONCEPT_CREATION ? "conceptUuid" : "formUuid").asText(null);
 	}
 	
 	private static <T> T withProxyPrivileges(String[] privileges, Supplier<T> action) {

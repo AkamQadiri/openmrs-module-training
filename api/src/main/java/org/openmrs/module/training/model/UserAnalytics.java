@@ -69,10 +69,9 @@ public class UserAnalytics {
 		
 		private final Integer score;
 		
-		/**
-		 * @param score the enrollment's score, or null if the course needs no exercises
-		 */
-		public CourseDetail(CourseEnrollment enrollment, Integer score) {
+		private final Boolean passed;
+		
+		public CourseDetail(CourseEnrollment enrollment) {
 			this.enrollmentUuid = enrollment.getUuid();
 			this.courseUuid = enrollment.getCourse().getUuid();
 			this.courseName = enrollment.getCourse().getName();
@@ -83,7 +82,8 @@ public class UserAnalytics {
 			this.assigned = enrollment.getAssignedBy() != null;
 			this.dateDue = enrollment.getDateDue();
 			this.test = Boolean.TRUE.equals(enrollment.getTest());
-			this.score = score;
+			this.score = enrollment.getScore();
+			this.passed = enrollment.getPassed();
 		}
 		
 		public String getCourseUuid() {
@@ -139,10 +139,19 @@ public class UserAnalytics {
 		}
 		
 		/**
-		 * @return the user's score in percent, or null if the course needs no exercises
+		 * @return the user's score in percent, kept from when they completed the course, or null before
+		 *         then and if the course needs no exercises
 		 */
 		public Integer getScore() {
 			return score;
+		}
+		
+		/**
+		 * @return whether the user passed the completed course, or null before then and if it has no pass
+		 *         mark
+		 */
+		public Boolean getPassed() {
+			return passed;
 		}
 	}
 }
