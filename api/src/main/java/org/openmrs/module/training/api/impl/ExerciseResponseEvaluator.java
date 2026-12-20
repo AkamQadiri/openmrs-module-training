@@ -289,10 +289,11 @@ final class ExerciseResponseEvaluator {
 	
 	/**
 	 * Students add their username to the names of what they create, so that several students can do the
-	 * same task on one server.
+	 * same task on one server. A user without a username, such as the admin account, signs in with the
+	 * system ID, so that one stands in.
 	 */
 	private static String withUsername(String name, User user) {
-		return name + " - " + user.getUsername();
+		return name + " - " + StringUtils.defaultIfBlank(user.getUsername(), user.getSystemId());
 	}
 	
 	private static void validateConceptBasicProperties(EvaluationResult result, Concept concept, JsonNode requirements) {

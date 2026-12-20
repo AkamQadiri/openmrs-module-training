@@ -205,6 +205,20 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void evaluateResponse_shouldExpectTheSystemIdOfAUserWithoutAUsername() {
+		User student = Context.getAuthenticatedUser();
+		student.setUsername("");
+		Concept concept = saveConcept("Weight - " + student.getSystemId(), student);
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"class\":\"Test\",\"datatype\":\"Text\",\"name\":{\"primary\":{\"en\":\"Weight\"}}}}",
+		    null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
+	}
+	
+	@Test
 	public void evaluateResponse_shouldReportEachUnmetConceptRequirement() {
 		Concept concept = saveConcept("Height - " + Context.getAuthenticatedUser().getUsername(),
 		    Context.getAuthenticatedUser());
