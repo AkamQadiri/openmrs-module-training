@@ -75,15 +75,6 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	CourseEnrollment enrollInCourse(Course course);
 	
 	/**
-	 * @return the first module of the course that the enrollment has not completed, or null when all
-	 *         are completed
-	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
-	 *             the caller cannot view analytics
-	 */
-	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
-	CourseModule getNextIncompleteModule(CourseEnrollment enrollment);
-	
-	/**
 	 * @return the module progress with the given uuid, or null if there is none
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
 	 *             the caller cannot view analytics

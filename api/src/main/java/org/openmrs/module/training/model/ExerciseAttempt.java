@@ -72,9 +72,6 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateCompleted;
 	
-	@Column(name = "time_spent_seconds")
-	private Long timeSpentSeconds;
-	
 	@Column(name = "status", nullable = false, length = 20)
 	@Enumerated(EnumType.STRING)
 	private ExerciseAttemptStatus status;
@@ -143,14 +140,6 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	
 	public void setDateCompleted(Date dateCompleted) {
 		this.dateCompleted = dateCompleted;
-	}
-	
-	public Long getTimeSpentSeconds() {
-		return timeSpentSeconds;
-	}
-	
-	public void setTimeSpentSeconds(Long timeSpentSeconds) {
-		this.timeSpentSeconds = timeSpentSeconds;
 	}
 	
 	public ExerciseAttemptStatus getStatus() {

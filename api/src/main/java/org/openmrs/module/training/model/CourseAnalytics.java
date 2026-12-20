@@ -174,7 +174,7 @@ public class CourseAnalytics {
 		}
 		
 		/**
-		 * @return the median time of the graded attempts, or null if none has a time
+		 * @return the median time of the graded attempts, or null if none is graded
 		 */
 		public Double getMedianTimeSpentMinutes() {
 			return medianTimeSpentMinutes;

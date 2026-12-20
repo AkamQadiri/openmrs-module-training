@@ -6,7 +6,7 @@
   "required": ["requirements"],
   "properties": {
     "instructions": {
-      "$ref": "#/definitions/localizedText",
+      "$ref": "localized-text.schema.json",
       "description": "Detailed step-by-step instructions"
     },
     "requirements": {
@@ -14,10 +14,10 @@
       "required": ["name", "description", "version", "encounterType", "pages"],
       "properties": {
         "name": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "description": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "version": {
           "type": "string"
@@ -37,26 +37,16 @@
       }
     },
     "hint": {
-      "$ref": "#/definitions/localizedText"
+      "$ref": "localized-text.schema.json"
     }
   },
   "definitions": {
-    "localizedText": {
-      "type": "object",
-      "patternProperties": {
-        "^[a-z]{2}(-[A-Z]{2})?$": {
-          "type": "string"
-        }
-      },
-      "required": ["en"],
-      "additionalProperties": false
-    },
     "page": {
       "type": "object",
       "required": ["label", "sections"],
       "properties": {
         "label": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "sections": {
           "type": "array",
@@ -71,7 +61,7 @@
       "required": ["label", "questions"],
       "properties": {
         "label": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "isExpanded": {
           "type": "boolean"
@@ -89,10 +79,10 @@
       "required": ["id", "label", "type", "questionOptions"],
       "properties": {
         "id": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "label": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "required": {
           "type": "boolean"
@@ -120,7 +110,7 @@
               "type": "string"
             },
             "name": {
-              "$ref": "#/definitions/localizedText"
+              "$ref": "localized-text.schema.json"
             }
           }
         },

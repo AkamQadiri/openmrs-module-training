@@ -33,7 +33,6 @@ import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.BooleanProperty;
 import io.swagger.models.properties.DateProperty;
-import io.swagger.models.properties.LongProperty;
 import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 
@@ -126,7 +125,6 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 		description.addProperty("completed");
 		description.addProperty("dateStarted");
 		description.addProperty("dateCompleted");
-		description.addProperty("timeSpentSeconds");
 	}
 	
 	@Override
@@ -162,8 +160,7 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 			model.property("courseModule",
 			    new RefProperty(rep instanceof FullRepresentation ? "#/definitions/TrainingCourseModuleGet"
 			            : "#/definitions/TrainingCourseModuleGetRef"))
-			        .property("dateStarted", new DateProperty()).property("dateCompleted", new DateProperty())
-			        .property("timeSpentSeconds", new LongProperty());
+			        .property("dateStarted", new DateProperty()).property("dateCompleted", new DateProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("enrollment", new RefProperty("#/definitions/TrainingEnrollmentGet"));

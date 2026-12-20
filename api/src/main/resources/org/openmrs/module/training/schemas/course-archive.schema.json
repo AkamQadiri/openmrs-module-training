@@ -21,15 +21,12 @@
       "description": "Files the lessons refer to by uuid. Each is stored in the archive as media/<uuid>.",
       "items": {
         "type": "object",
-        "required": ["uuid", "filename"],
+        "required": ["uuid", "filename", "contentType"],
         "additionalProperties": false,
         "properties": {
           "uuid": { "$ref": "#/definitions/uuid" },
           "filename": { "type": "string", "pattern": "^[^/\\\\\\u0000-\\u001f]{1,255}$" },
-          "contentType": {
-            "type": "string",
-            "description": "The file's MIME type. Without it, as in older archives, the type comes from the filename's extension."
-          }
+          "contentType": { "type": "string", "description": "The file's MIME type." }
         }
       }
     }
@@ -46,7 +43,7 @@
     },
     "localizedText": {
       "type": "object",
-      "description": "Text by locale, such as {\"en\": \"...\", \"fr\": \"...\"}.",
+      "description": "Names and descriptions by Java locale, such as {\"en\": \"...\", \"fr_FR\": \"...\"}, as the module stores them. English is not required.",
       "minProperties": 1,
       "patternProperties": {
         "^[a-z]{2,3}(_[A-Z]{2})?$": { "type": "string" }

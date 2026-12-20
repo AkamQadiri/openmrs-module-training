@@ -15,7 +15,6 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
@@ -119,7 +118,8 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 		statistics.setAverageAttempts(
 		    attemptsByStudent.values().stream().mapToLong(TrainingAnalyticsServiceImpl::countAttemptsUntilPassed).sum()
 		            / (double) attemptsByStudent.size());
-		List<Long> times = attempts.stream().map(ExerciseAttempt::getTimeSpentSeconds).filter(Objects::nonNull).sorted()
+		List<Long> times = attempts.stream().filter(attempt -> attempt.getDateCompleted() != null)
+		        .map(attempt -> (attempt.getDateCompleted().getTime() - attempt.getDateStarted().getTime()) / 1000).sorted()
 		        .collect(Collectors.toList());
 		if (!times.isEmpty()) {
 			statistics.setMedianTimeSpentMinutes(median(times) / 60);

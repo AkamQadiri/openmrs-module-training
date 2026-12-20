@@ -22,9 +22,7 @@ import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
 import org.openmrs.module.training.model.UserAnalytics;
 import org.openmrs.module.training.model.UserAnalytics.CourseDetail;
 import org.openmrs.module.webservices.rest.SimpleObject;
-import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RestConstants;
-import org.openmrs.module.webservices.rest.web.representation.Representation;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.stereotype.Controller;
@@ -58,9 +56,7 @@ public class TrainingAnalyticsController extends BaseRestController {
 		if (user == null) {
 			throw new ObjectNotFoundException();
 		}
-		SimpleObject analytics = toSimpleObject(getAnalyticsService().getUserAnalytics(user));
-		analytics.add("user", ConversionUtil.convertToRepresentation(user, Representation.REF));
-		return analytics;
+		return toSimpleObject(getAnalyticsService().getUserAnalytics(user));
 	}
 	
 	private static SimpleObject toSimpleObject(CourseAnalytics analytics) {

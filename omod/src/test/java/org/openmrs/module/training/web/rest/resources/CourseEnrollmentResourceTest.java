@@ -58,16 +58,14 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
-	public void createProgress_shouldStartTheModuleAndSetItAsNextAndLastAccessed() throws Exception {
+	public void createProgress_shouldStartTheModuleAndSetItAsLastAccessed() throws Exception {
 		SimpleObject progress = post("enrollment/" + ENROLLMENT + "/progress",
 		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000002\"}");
 		assertEquals(false, progress.get("completed"));
 		
 		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=full");
 		Map<String, Object> lastAccessed = enrollment.get("lastAccessedModule");
-		Map<String, Object> next = enrollment.get("nextModule");
 		assertEquals("m0000000-0000-0000-0000-000000000002", lastAccessed.get("uuid"));
-		assertEquals("m0000000-0000-0000-0000-000000000002", next.get("uuid"));
 	}
 	
 	@Test
@@ -79,7 +77,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		SimpleObject graded = post(attemptPath + "/" + attempt.get("uuid"), "{\"response\":{\"answer\":true}}");
 		assertEquals("COMPLETED", graded.get("status"));
 		assertEquals(false, graded.get("correct"));
-		assertEquals(true, graded.get("allowRetry"));
+		assertEquals(true, graded.get("canRetry"));
 	}
 	
 	@Test

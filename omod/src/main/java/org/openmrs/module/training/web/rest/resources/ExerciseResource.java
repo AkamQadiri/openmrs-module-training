@@ -11,7 +11,6 @@ package org.openmrs.module.training.web.rest.resources;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import org.openmrs.api.APIAuthenticationException;
@@ -188,11 +187,6 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	@PropertyGetter("display")
 	public String getDisplay(Exercise exercise) {
 		return exercise.getName();
-	}
-	
-	@PropertySetter("exerciseType")
-	public void setExerciseType(Exercise exercise, String exerciseType) {
-		exercise.setExerciseType(ExerciseType.valueOf(exerciseType.toUpperCase(Locale.ROOT).replace(' ', '_')));
 	}
 	
 	@PropertyGetter("content")

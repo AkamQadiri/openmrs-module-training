@@ -105,15 +105,6 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	@Override
 	@Transactional(readOnly = true)
-	public CourseModule getNextIncompleteModule(CourseEnrollment enrollment) {
-		EnrollmentAccess.requireSelfOrAnalyst(enrollment.getUser());
-		Set<CourseModule> completedModules = getCompletedModules(enrollment);
-		return courseDao.getCourseModulesByCourse(enrollment.getCourse()).stream()
-		        .filter(module -> !completedModules.contains(module)).findFirst().orElse(null);
-	}
-	
-	@Override
-	@Transactional(readOnly = true)
 	public ModuleProgress getModuleProgressByUuid(String uuid) {
 		ModuleProgress progress = dao.getModuleProgressByUuid(uuid);
 		if (progress != null) {
@@ -216,8 +207,6 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		if (!progress.getCompleted()) {
 			progress.setCompleted(true);
 			progress.setDateCompleted(new Date());
-			progress.setTimeSpentSeconds(
-			    (progress.getDateCompleted().getTime() - progress.getDateStarted().getTime()) / 1000);
 			dao.saveModuleProgress(progress);
 		}
 		return progress;

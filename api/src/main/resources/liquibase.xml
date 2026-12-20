@@ -599,7 +599,6 @@
 				<constraints nullable="false" />
 			</column>
 			<column name="date_completed" type="datetime" />
-			<column name="time_spent_seconds" type="bigint" />
 			<column name="creator" type="int">
 				<constraints nullable="false" />
 			</column>
@@ -667,7 +666,6 @@
 				<constraints nullable="false" />
 			</column>
 			<column name="date_completed" type="datetime" />
-			<column name="time_spent_seconds" type="bigint" />
 			<column name="status" type="varchar(20)">
 				<constraints nullable="false" />
 			</column>

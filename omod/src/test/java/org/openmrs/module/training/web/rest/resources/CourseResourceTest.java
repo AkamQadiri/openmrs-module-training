@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
@@ -24,9 +23,6 @@ import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.CourseModule;
-import org.openmrs.module.training.model.CourseModuleType;
-import org.openmrs.module.training.model.Exercise;
-import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestUtil;
@@ -231,24 +227,6 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	public void createModule_shouldRejectAnUnknownModuleTypeAsABadRequest() {
 		assertThrows(ConversionException.class, () -> post("course/" + COURSE + "/module",
 		    "{\"moduleType\":\"QUIZ\",\"lesson\":\"l0000000-0000-0000-0000-000000000001\",\"sortWeight\":9}"));
-	}
-	
-	@Test
-	public void setTypes_shouldIgnoreCaseWhateverTheDefaultLocale() {
-		Locale defaultLocale = Locale.getDefault();
-		Locale.setDefault(new Locale("tr", "TR"));
-		try {
-			CourseModule module = new CourseModule();
-			new CourseModuleSubResource().setModuleType(module, "exercise");
-			assertEquals(CourseModuleType.EXERCISE, module.getModuleType());
-			
-			Exercise exercise = new Exercise();
-			new ExerciseResource().setExerciseType(exercise, "fill in blank");
-			assertEquals(ExerciseType.FILL_IN_BLANK, exercise.getExerciseType());
-		}
-		finally {
-			Locale.setDefault(defaultLocale);
-		}
 	}
 	
 	@Test

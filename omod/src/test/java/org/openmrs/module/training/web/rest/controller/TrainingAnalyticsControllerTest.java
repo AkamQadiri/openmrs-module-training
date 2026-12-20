@@ -60,7 +60,7 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 	public void getUserAnalytics_shouldSendTheDatesAsEpochMillisecondsAndTheMissingOnesAsNull() throws Exception {
 		SimpleObject analytics = get("analytics/user/" + Context.getUserService().getUser(1).getUuid());
 		
-		assertEquals(keys("totalCoursesEnrolled", "coursesCompleted", "coursesInProgress", "courseDetails", "user"),
+		assertEquals(keys("totalCoursesEnrolled", "coursesCompleted", "coursesInProgress", "courseDetails"),
 		    analytics.keySet());
 		List<Map<String, Object>> courseDetails = analytics.get("courseDetails");
 		assertEquals(2, courseDetails.size());

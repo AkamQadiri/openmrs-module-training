@@ -9,8 +9,6 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
-import java.util.Locale;
-
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.Course;
@@ -20,7 +18,6 @@ import org.openmrs.module.webservices.docs.swagger.core.property.EnumProperty;
 import org.openmrs.module.webservices.rest.web.RequestContext;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.annotation.PropertyGetter;
-import org.openmrs.module.webservices.rest.web.annotation.PropertySetter;
 import org.openmrs.module.webservices.rest.web.annotation.SubResource;
 import org.openmrs.module.webservices.rest.web.representation.DefaultRepresentation;
 import org.openmrs.module.webservices.rest.web.representation.FullRepresentation;
@@ -158,11 +155,6 @@ public class CourseModuleSubResource extends DelegatingSubResource<CourseModule,
 			return courseModule.getLesson().getName();
 		}
 		return courseModule.getExercise() != null ? courseModule.getExercise().getName() : null;
-	}
-	
-	@PropertySetter("moduleType")
-	public void setModuleType(CourseModule courseModule, String moduleType) {
-		courseModule.setModuleType(CourseModuleType.valueOf(moduleType.toUpperCase(Locale.ROOT)));
 	}
 	
 	@Override

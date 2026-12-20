@@ -180,7 +180,6 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		attempt.setCorrect(evaluation.isCorrect());
 		attempt.setDateCompleted(new Date());
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
-		attempt.setTimeSpentSeconds((attempt.getDateCompleted().getTime() - attempt.getDateStarted().getTime()) / 1000);
 		dao.saveExerciseAttempt(attempt);
 		
 		if (evaluation.isCorrect() || !exercise.getAllowRetry()) {

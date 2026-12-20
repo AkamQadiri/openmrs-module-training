@@ -60,9 +60,6 @@ public class ModuleProgress extends BaseChangeableOpenmrsData {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateCompleted;
 	
-	@Column(name = "time_spent_seconds")
-	private Long timeSpentSeconds;
-	
 	@Override
 	public Integer getId() {
 		return id;
@@ -111,13 +108,5 @@ public class ModuleProgress extends BaseChangeableOpenmrsData {
 	
 	public void setDateCompleted(Date dateCompleted) {
 		this.dateCompleted = dateCompleted;
-	}
-	
-	public Long getTimeSpentSeconds() {
-		return timeSpentSeconds;
-	}
-	
-	public void setTimeSpentSeconds(Long timeSpentSeconds) {
-		this.timeSpentSeconds = timeSpentSeconds;
 	}
 }

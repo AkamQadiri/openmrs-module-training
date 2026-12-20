@@ -17,7 +17,6 @@ import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
-import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.webservices.rest.web.RequestContext;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.annotation.PropertyGetter;
@@ -96,8 +95,6 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			description.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
 		} else if (rep instanceof FullRepresentation) {
 			addEnrollmentProperties(description, Representation.DEFAULT);
-			// Only here, because it takes queries for each enrollment of a list.
-			description.addProperty("nextModule", Representation.DEFAULT);
 			description.addProperty("auditInfo");
 			description.addSelfLink();
 		} else {
@@ -142,11 +139,6 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		return enrollment.getCourse().getName();
 	}
 	
-	@PropertyGetter("nextModule")
-	public CourseModule getNextModule(CourseEnrollment enrollment) {
-		return getService().getNextIncompleteModule(enrollment);
-	}
-	
 	/**
 	 * Pages in the database, and counts the enrollments only when the request asks for totalCount.
 	 */
@@ -184,9 +176,6 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("dateLastAccessed", new DateProperty()).property("progressPercentage", new IntegerProperty())
 			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
 			        .property("voided", new BooleanProperty());
-		}
-		if (rep instanceof FullRepresentation) {
-			model.property("nextModule", new RefProperty("#/definitions/TrainingCourseModuleGet"));
 		}
 		return model;
 	}

@@ -44,7 +44,6 @@ import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.BooleanProperty;
 import io.swagger.models.properties.DateProperty;
 import io.swagger.models.properties.IntegerProperty;
-import io.swagger.models.properties.LongProperty;
 import io.swagger.models.properties.ObjectProperty;
 import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
@@ -87,7 +86,7 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 			throw new ObjectNotFoundException();
 		}
 		Object response = propertiesToUpdate.get("response");
-		String responseJson = response instanceof String ? (String) response : TrainingJsonUtil.toJson(response);
+		String responseJson = TrainingJsonUtil.toJson(response);
 		
 		ExerciseSubmissionResult result = TrainingResources
 		        .asBadRequest(() -> getService().submitExerciseAttempt(attempt, responseJson));
@@ -154,10 +153,9 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		description.addProperty("status");
 		description.addProperty("dateStarted");
 		description.addProperty("dateCompleted");
-		description.addProperty("timeSpentSeconds");
 		description.addProperty("correct");
 		description.addProperty("feedback");
-		description.addProperty("allowRetry");
+		description.addProperty("canRetry");
 		description.addProperty("correctAnswer");
 	}
 	
@@ -213,8 +211,8 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	/**
 	 * @return whether the student can try again after this attempt
 	 */
-	@PropertyGetter("allowRetry")
-	public boolean getAllowRetry(ExerciseAttempt attempt) {
+	@PropertyGetter("canRetry")
+	public boolean getCanRetry(ExerciseAttempt attempt) {
 		return attempt.getStatus() == ExerciseAttemptStatus.COMPLETED && attempt.getExercise().getAllowRetry()
 		        && !Boolean.TRUE.equals(attempt.getCorrect());
 	}
@@ -238,9 +236,9 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 			    new RefProperty(rep instanceof FullRepresentation ? "#/definitions/TrainingExerciseGet"
 			            : "#/definitions/TrainingExerciseGetRef"))
 			        .property("attemptNumber", new IntegerProperty()).property("dateStarted", new DateProperty())
-			        .property("dateCompleted", new DateProperty()).property("timeSpentSeconds", new LongProperty())
-			        .property("correct", new BooleanProperty()).property("feedback", new StringProperty())
-			        .property("allowRetry", new BooleanProperty()).property("correctAnswer", new ObjectProperty());
+			        .property("dateCompleted", new DateProperty()).property("correct", new BooleanProperty())
+			        .property("feedback", new StringProperty()).property("canRetry", new BooleanProperty())
+			        .property("correctAnswer", new ObjectProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("response", new ObjectProperty()).property("enrollment",

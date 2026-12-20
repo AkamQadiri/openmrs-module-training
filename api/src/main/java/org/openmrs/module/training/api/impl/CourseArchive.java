@@ -14,7 +14,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URLConnection;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -90,26 +89,6 @@ final class CourseArchive {
 	private static final int MAX_MEDIA_SIZE_IN_FILES = 20;
 	
 	private static final byte[] ZIP_SIGNATURE = { 'P', 'K', 3, 4 };
-	
-	/**
-	 * The types of media whose archive entry has no content type, as archives written before it was
-	 * stored, come from the file name's extension. These cover the types media accepts by default.
-	 */
-	private static final Map<String, String> MEDIA_TYPES = new HashMap<>();
-	
-	static {
-		MEDIA_TYPES.put("jpg", "image/jpeg");
-		MEDIA_TYPES.put("jpeg", "image/jpeg");
-		MEDIA_TYPES.put("png", "image/png");
-		MEDIA_TYPES.put("gif", "image/gif");
-		MEDIA_TYPES.put("webp", "image/webp");
-		MEDIA_TYPES.put("mp4", "video/mp4");
-		MEDIA_TYPES.put("webm", "video/webm");
-		MEDIA_TYPES.put("pdf", "application/pdf");
-		MEDIA_TYPES.put("mp3", "audio/mpeg");
-		MEDIA_TYPES.put("m4a", "audio/mp4");
-		MEDIA_TYPES.put("ogg", "audio/ogg");
-	}
 	
 	private static final List<String> MEDIA_BLOCK_TYPES = Arrays.asList("image", "video", "audio", "file");
 	
@@ -261,8 +240,7 @@ final class CourseArchive {
 				throw new TrainingRuleException("training.course.archive.mediaTooLarge", maxTotalSize);
 			}
 			String filename = media.get("filename").asText();
-			String contentType = media.hasNonNull("contentType") ? media.get("contentType").asText()
-			        : getMediaType(filename);
+			String contentType = media.get("contentType").asText();
 			newMediaUuids.put(uuid, mediaService.uploadTrainingMedia(data, filename, contentType).getUuid());
 		}
 		for (String uuid : mediaNodes.keySet()) {
@@ -503,14 +481,6 @@ final class CourseArchive {
 			}
 		}
 		return items;
-	}
-	
-	private static String getMediaType(String filename) {
-		String type = MEDIA_TYPES.get(StringUtils.substringAfterLast(filename, ".").toLowerCase(Locale.ROOT));
-		if (type == null) {
-			type = URLConnection.guessContentTypeFromName(filename);
-		}
-		return type != null ? type : "application/octet-stream";
 	}
 	
 	private static byte[] readAtMost(InputStream in, long maxSize, Supplier<TrainingRuleException> tooLarge)

@@ -9,16 +9,6 @@
     "$ref": "#/definitions/contentBlock"
   },
   "definitions": {
-    "localizedText": {
-      "type": "object",
-      "patternProperties": {
-        "^[a-z]{2}(-[A-Z]{2})?$": {
-          "type": "string"
-        }
-      },
-      "required": ["en"],
-      "additionalProperties": false
-    },
     "contentBlock": {
       "type": "object",
       "required": ["type"],
@@ -41,12 +31,12 @@
           "type": "object"
         },
         "content": {
-          "$ref": "#/definitions/localizedText"
+          "$ref": "localized-text.schema.json"
         },
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/localizedText"
+            "$ref": "localized-text.schema.json"
           }
         }
       },
@@ -162,11 +152,11 @@
                     "description": "External URL to image."
                   },
                   "alt": {
-                    "$ref": "#/definitions/localizedText",
+                    "$ref": "localized-text.schema.json",
                     "description": "Alt text for accessibility. Describe the image content for screen readers."
                   },
                   "caption": {
-                    "$ref": "#/definitions/localizedText",
+                    "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the image. Use format 'Figure N: Description'."
                   }
                 },
@@ -195,7 +185,7 @@
                     "description": "URL to video file"
                   },
                   "caption": {
-                    "$ref": "#/definitions/localizedText",
+                    "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the video."
                   }
                 },
@@ -224,7 +214,7 @@
                     "description": "URL to audio file"
                   },
                   "caption": {
-                    "$ref": "#/definitions/localizedText",
+                    "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the audio player."
                   }
                 },
@@ -249,7 +239,7 @@
                     "description": "UUID reference to a file, such as a PDF, stored in the OpenMRS system. Students can open and download it."
                   },
                   "title": {
-                    "$ref": "#/definitions/localizedText",
+                    "$ref": "localized-text.schema.json",
                     "description": "Title shown for the file. Without it, the file name is shown."
                   }
                 }
@@ -270,19 +260,19 @@
                 "properties": {
                   "headers": {
                     "type": "array",
-                    "items": { "$ref": "#/definitions/localizedText" },
+                    "items": { "$ref": "localized-text.schema.json" },
                     "description": "Column headers for the table"
                   },
                   "rows": {
                     "type": "array",
                     "items": {
                       "type": "array",
-                      "items": { "$ref": "#/definitions/localizedText" }
+                      "items": { "$ref": "localized-text.schema.json" }
                     },
                     "description": "Table rows, each containing cells matching the number of headers"
                   },
                   "caption": {
-                    "$ref": "#/definitions/localizedText",
+                    "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the table. Use format 'Table N: Description'."
                   }
                 }

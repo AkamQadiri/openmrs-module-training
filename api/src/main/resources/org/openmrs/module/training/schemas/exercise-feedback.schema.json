@@ -5,25 +5,13 @@
   "type": "object",
   "properties": {
     "correct": {
-      "$ref": "#/definitions/localizedText",
+      "$ref": "localized-text.schema.json",
       "description": "Shown after a correct answer"
     },
     "incorrect": {
-      "$ref": "#/definitions/localizedText",
+      "$ref": "localized-text.schema.json",
       "description": "Shown after a wrong answer"
     }
   },
-  "additionalProperties": false,
-  "definitions": {
-    "localizedText": {
-      "type": "object",
-      "patternProperties": {
-        "^[a-z]{2}(-[A-Z]{2})?$": {
-          "type": "string"
-        }
-      },
-      "required": ["en"],
-      "additionalProperties": false
-    }
-  }
+  "additionalProperties": false
 }

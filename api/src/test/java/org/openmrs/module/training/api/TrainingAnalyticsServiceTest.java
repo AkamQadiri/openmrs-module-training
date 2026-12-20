@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -147,10 +148,12 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		    analytics.getCourseDetails().stream().map(CourseDetail::getCourseUuid).collect(Collectors.toSet()));
 	}
 	
-	private static void grade(String attemptUuid, Boolean correct, Long timeSpentSeconds) {
+	/** Grades an attempt as answered in the given seconds, or as not answered when they are null. */
+	private static void grade(String attemptUuid, Boolean correct, Long secondsSpent) {
 		ExerciseAttempt attempt = Context.getService(TrainingExerciseService.class).getExerciseAttemptByUuid(attemptUuid);
 		attempt.setCorrect(correct);
-		attempt.setTimeSpentSeconds(timeSpentSeconds);
+		attempt.setDateCompleted(
+		    secondsSpent == null ? null : new Date(attempt.getDateStarted().getTime() + secondsSpent * 1000));
 	}
 	
 	private static List<ModuleStatistics> moduleStatistics(String courseUuid) {

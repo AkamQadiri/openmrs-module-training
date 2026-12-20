@@ -6,19 +6,7 @@
   "required": ["statement"],
   "properties": {
     "statement": {
-      "$ref": "#/definitions/localizedText"
-    }
-  },
-  "definitions": {
-    "localizedText": {
-      "type": "object",
-      "patternProperties": {
-        "^[a-z]{2}(-[A-Z]{2})?$": {
-          "type": "string"
-        }
-      },
-      "required": ["en"],
-      "additionalProperties": false
+      "$ref": "localized-text.schema.json"
     }
   }
 }

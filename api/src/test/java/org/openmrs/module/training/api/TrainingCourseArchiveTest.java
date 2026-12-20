@@ -229,7 +229,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		Map<String, byte[]> files = new LinkedHashMap<>();
 		for (int i = 0; i < 21; i++) {
 			String uuid = UUID.randomUUID().toString();
-			media.addObject().put("uuid", uuid).put("filename", "chart" + i + ".png");
+			media.addObject().put("uuid", uuid).put("filename", "chart" + i + ".png").put("contentType", "image/png");
 			files.put("media/" + uuid, IMAGE);
 		}
 		entries.put("course.json", MAPPER.writeValueAsBytes(course));
@@ -265,17 +265,6 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		
 		assertEquals("image/png", roundTrip(image).getContentType());
 		assertEquals("audio/webm", roundTrip(audio).getContentType());
-	}
-	
-	@Test
-	public void importCourse_shouldTakeTheContentTypeFromTheExtensionWhenTheArchiveHasNone() throws IOException {
-		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
-		Map<String, byte[]> entries = export(createCourse(mediaUuid));
-		ObjectNode course = (ObjectNode) MAPPER.readTree(withNewUuids(entries.get("course.json")));
-		((ObjectNode) course.get("media").get(0)).remove("contentType");
-		entries.put("course.json", MAPPER.writeValueAsBytes(course));
-		
-		assertEquals("image/png", importMedia(entries).getContentType());
 	}
 	
 	@Test
