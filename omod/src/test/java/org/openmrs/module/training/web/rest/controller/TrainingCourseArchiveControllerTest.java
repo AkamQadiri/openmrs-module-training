@@ -7,7 +7,7 @@
  * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
  * graphic logo is a trademark of OpenMRS Inc.
  */
-package org.openmrs.module.training.web.rest.resources;
+package org.openmrs.module.training.web.rest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,11 +19,12 @@ import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 
-public class CourseArchiveControllerTest extends BaseTrainingResourceTest {
+public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTest {
 	
 	private static final String COURSE = "c0000000-0000-0000-0000-000000000001";
 	

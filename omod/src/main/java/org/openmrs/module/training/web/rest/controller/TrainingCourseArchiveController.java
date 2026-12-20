@@ -27,6 +27,8 @@ import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -59,7 +61,8 @@ public class TrainingCourseArchiveController extends BaseRestController {
 				getCourseService().exportCourse(course, out);
 			}
 			response.setContentType("application/zip");
-			response.setHeader("Content-Disposition", "attachment; filename=\"" + getArchiveName(course) + "\"");
+			response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+			    ContentDisposition.attachment().filename(getArchiveName(course)).build().toString());
 			Files.copy(archive, response.getOutputStream());
 		}
 		finally {

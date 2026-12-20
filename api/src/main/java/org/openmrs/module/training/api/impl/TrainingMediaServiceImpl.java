@@ -30,7 +30,7 @@ import org.openmrs.module.training.api.util.TrainingMediaConstants;
 import org.openmrs.module.training.model.TrainingMedia;
 import org.openmrs.util.OpenmrsUtil;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -116,7 +116,7 @@ public class TrainingMediaServiceImpl extends BaseOpenmrsService implements Trai
 		if (!TransactionSynchronizationManager.isSynchronizationActive()) {
 			return;
 		}
-		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 			
 			@Override
 			public void afterCompletion(int status) {

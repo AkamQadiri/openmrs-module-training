@@ -27,6 +27,7 @@ import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
@@ -92,7 +93,7 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	@Test
 	public void getExercise_shouldNotGiveStudentsTheAnswers() throws Exception {
 		Context.becomeUser(STUDENT);
-		assertThrows(ConversionException.class,
+		assertThrows(APIAuthenticationException.class,
 		    () -> get("exercise/e0000000-0000-0000-0000-000000000003?v=custom:(uuid,validation)"));
 	}
 	

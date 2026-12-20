@@ -7,7 +7,7 @@
  * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
  * graphic logo is a trademark of OpenMRS Inc.
  */
-package org.openmrs.module.training.web.rest.resources;
+package org.openmrs.module.training.web.rest;
 
 import java.util.List;
 
@@ -30,10 +30,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * Sends requests through the REST module's controllers, with the api module's test data loaded.
  */
-abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensitiveTest {
+public abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensitiveTest {
 	
 	/** The system id of user 502, a student in the service dataset. */
-	static final String STUDENT = "3-4";
+	protected static final String STUDENT = "3-4";
 	
 	@Autowired
 	private RequestMappingHandlerAdapter handlerAdapter;
@@ -47,33 +47,33 @@ abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensitiveTes
 		executeDataSet("org/openmrs/module/training/include/TrainingServiceTestDataset.xml");
 	}
 	
-	SimpleObject get(String path) throws Exception {
+	protected SimpleObject get(String path) throws Exception {
 		return handle(new MockHttpServletRequest("GET", "/rest/v1/training/" + path));
 	}
 	
-	SimpleObject post(String path, String json) throws Exception {
+	protected SimpleObject post(String path, String json) throws Exception {
 		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/rest/v1/training/" + path);
 		request.setContentType("application/json");
 		request.setContent(json.getBytes("UTF-8"));
 		return handle(request);
 	}
 	
-	SimpleObject delete(String path) throws Exception {
+	protected SimpleObject delete(String path) throws Exception {
 		return handle(new MockHttpServletRequest("DELETE", "/rest/v1/training/" + path));
 	}
 	
-	SimpleObject upload(String path, MockMultipartFile file) throws Exception {
+	protected SimpleObject upload(String path, MockMultipartFile file) throws Exception {
 		MockMultipartHttpServletRequest request = new MockMultipartHttpServletRequest();
 		request.setRequestURI("/rest/v1/training/" + path);
 		request.addFile(file);
 		return handle(request);
 	}
 	
-	MockHttpServletResponse download(String path) throws Exception {
+	protected MockHttpServletResponse download(String path) throws Exception {
 		return respond(new MockHttpServletRequest("GET", "/rest/v1/training/" + path));
 	}
 	
-	MockHttpServletResponse download(String path, String range) throws Exception {
+	protected MockHttpServletResponse download(String path, String range) throws Exception {
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/rest/v1/training/" + path);
 		request.addHeader("Range", range);
 		return respond(request);

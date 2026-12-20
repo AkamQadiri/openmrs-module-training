@@ -23,7 +23,7 @@
 
 	<activator>org.openmrs.module.training.TrainingModuleActivator</activator>
 
-	<require_version>${openmrsPlatformVersion}</require_version>
+	<require_version>${openmrsPlatformVersion} - 2.*</require_version>
 
 	<require_modules>
 		<require_module version="${webservicesRestVersion}">

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingExerciseService;
 import org.openmrs.module.training.api.util.LocalizedTextUtil;
@@ -164,7 +165,8 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		TrainingResources.requireSingleProperty(propertyName);
 		if (MANAGER_ONLY_PROPERTIES.contains(propertyName)
 		        && !Context.hasPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES)) {
-			throw new ConversionException(propertyName + " is readable only by course managers");
+			throw new APIAuthenticationException(Context.getMessageSourceService().getMessage("error.privilegesRequired",
+			    new Object[] { TrainingPrivilegeConstants.MANAGE_COURSES }, Context.getLocale()));
 		}
 		return super.getProperty(exercise, propertyName);
 	}
