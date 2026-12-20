@@ -80,7 +80,7 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 6,
-                    "description": "Heading level (1-6). Use level 1 for main lesson title, level 2 for major sections, level 3+ for subsections."
+                    "description": "Heading level (1-6). The lesson's name is its level 1 heading, so content starts at level 2 for major sections and level 3+ for subsections; a level 1 heading is shown as level 2."
                   }
                 }
               }
