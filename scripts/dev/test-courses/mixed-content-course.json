@@ -20,21 +20,11 @@
           "fr": "Introduction à OpenMRS"
         },
         "description": {
-          "en": "Tests rendering of basic content blocks: heading (level 1), paragraph, heading (level 2), unordered list, and info alert.",
-          "fr": "Teste le rendu des blocs de contenu de base : titre (niveau 1), paragraphe, titre (niveau 2), liste non ordonnée et alerte info."
+          "en": "Tests rendering of basic content blocks: paragraph, heading, unordered list, and info alert.",
+          "fr": "Teste le rendu des blocs de contenu de base : paragraphe, titre, liste non ordonnée et alerte info."
         },
         "estimatedMinutes": 30,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Introduction to OpenMRS",
-              "fr": "Introduction à OpenMRS"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {

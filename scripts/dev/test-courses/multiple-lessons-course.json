@@ -20,21 +20,11 @@
           "fr": "Introduction à OpenMRS"
         },
         "description": {
-          "en": "Tests rendering of basic content blocks: heading (level 1), paragraph, heading (level 2), unordered list, and info alert.",
-          "fr": "Teste le rendu des blocs de contenu de base : titre (niveau 1), paragraphe, titre (niveau 2), liste non ordonnée et alerte info."
+          "en": "Tests rendering of basic content blocks: paragraph, heading, unordered list, and info alert.",
+          "fr": "Teste le rendu des blocs de contenu de base : paragraphe, titre, liste non ordonnée et alerte info."
         },
         "estimatedMinutes": 30,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Introduction to OpenMRS",
-              "fr": "Introduction à OpenMRS"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
@@ -99,21 +89,11 @@
           "fr": "Configuration du système"
         },
         "description": {
-          "en": "Tests rendering of heading (level 1), paragraph, ordered list, and warning alert.",
-          "fr": "Teste le rendu de titre (niveau 1), paragraphe, liste ordonnée et alerte d'avertissement."
+          "en": "Tests rendering of paragraph, ordered list, and warning alert.",
+          "fr": "Teste le rendu de paragraphe, liste ordonnée et alerte d'avertissement."
         },
         "estimatedMinutes": 20,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "System Configuration",
-              "fr": "Configuration du système"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
@@ -164,21 +144,11 @@
           "fr": "Travailler avec du contenu visuel"
         },
         "description": {
-          "en": "Tests rendering of heading, paragraph, URL-based image with caption, and success alert.",
-          "fr": "Teste le rendu de titre, paragraphe, image basée sur URL avec légende et alerte de succès."
+          "en": "Tests rendering of paragraph, URL-based image with caption, and success alert.",
+          "fr": "Teste le rendu de paragraphe, image basée sur URL avec légende et alerte de succès."
         },
         "estimatedMinutes": 15,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Working with Visual Content",
-              "fr": "Travailler avec du contenu visuel"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
@@ -230,21 +200,11 @@
           "fr": "Ressources d'apprentissage multimédia"
         },
         "description": {
-          "en": "Tests rendering of heading (level 1), paragraph, URL-based video with caption, heading (level 2), and unordered list.",
-          "fr": "Teste le rendu de titre (niveau 1), paragraphe, vidéo basée sur URL avec légende, titre (niveau 2) et liste non ordonnée."
+          "en": "Tests rendering of paragraph, URL-based video with caption, heading, and unordered list.",
+          "fr": "Teste le rendu de paragraphe, vidéo basée sur URL avec légende, titre et liste non ordonnée."
         },
         "estimatedMinutes": 25,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Multimedia Learning Resources",
-              "fr": "Ressources d'apprentissage multimédia"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
@@ -305,21 +265,11 @@
           "fr": "Comprendre les structures de données"
         },
         "description": {
-          "en": "Tests rendering of heading, paragraph, table with headers and multiple rows, and info alert.",
-          "fr": "Teste le rendu de titre, paragraphe, tableau avec en-têtes et plusieurs lignes, et alerte info."
+          "en": "Tests rendering of paragraph, table with headers and multiple rows, and info alert.",
+          "fr": "Teste le rendu de paragraphe, tableau avec en-têtes et plusieurs lignes, et alerte info."
         },
         "estimatedMinutes": 20,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Understanding Data Structures",
-              "fr": "Comprendre les structures de données"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
@@ -417,21 +367,11 @@
           "fr": "Mise en œuvre avancée"
         },
         "description": {
-          "en": "Tests rendering of heading (level 1), paragraph, heading (level 2), ordered list, error alert, and additional paragraph.",
-          "fr": "Teste le rendu de titre (niveau 1), paragraphe, titre (niveau 2), liste ordonnée, alerte d'erreur et paragraphe supplémentaire."
+          "en": "Tests rendering of paragraph, heading, ordered list, error alert, and additional paragraph.",
+          "fr": "Teste le rendu de paragraphe, titre, liste ordonnée, alerte d'erreur et paragraphe supplémentaire."
         },
         "estimatedMinutes": 30,
         "content": [
-          {
-            "type": "heading",
-            "content": {
-              "en": "Advanced Implementation",
-              "fr": "Mise en œuvre avancée"
-            },
-            "properties": {
-              "level": 1
-            }
-          },
           {
             "type": "paragraph",
             "content": {
