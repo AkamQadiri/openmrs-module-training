@@ -20,12 +20,14 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.CourseAlreadyImportedException;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
+import org.openmrs.module.webservices.rest.web.response.ResponseException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -70,13 +72,25 @@ public class TrainingCourseArchiveController extends BaseRestController {
 		}
 	}
 	
+	/**
+	 * Imports the course archive in the file. A course that is already here is reported as a conflict,
+	 * so that the client can offer to import it as a copy, with asCopy.
+	 */
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseBody
 	@ResponseStatus(HttpStatus.CREATED)
-	public SimpleObject importCourse(@RequestParam("file") MultipartFile file) throws IOException {
+	public SimpleObject importCourse(@RequestParam("file") MultipartFile file,
+	        @RequestParam(value = "asCopy", defaultValue = "false") boolean asCopy) throws IOException {
 		Course course;
 		try (InputStream in = file.getInputStream()) {
-			course = TrainingResources.asBadRequest(() -> getCourseService().importCourse(in));
+			course = TrainingResources.asBadRequest(() -> {
+				try {
+					return getCourseService().importCourse(in, asCopy);
+				}
+				catch (CourseAlreadyImportedException e) {
+					throw new CourseConflictException(e.getMessage());
+				}
+			});
 		}
 		return new SimpleObject().add("uuid", course.getUuid()).add("name", course.getName());
 	}
@@ -88,6 +102,17 @@ public class TrainingCourseArchiveController extends BaseRestController {
 		String name = StringUtils.defaultString(course.getName()).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
 		name = StringUtils.left(StringUtils.strip(name, "-"), 80);
 		return (name.isEmpty() ? "course" : name) + ".zip";
+	}
+	
+	/** Sent as 409 Conflict, which REST takes from the annotation. */
+	@ResponseStatus(HttpStatus.CONFLICT)
+	static class CourseConflictException extends ResponseException {
+		
+		private static final long serialVersionUID = 1L;
+		
+		CourseConflictException(String message) {
+			super(message);
+		}
 	}
 	
 	private TrainingCourseService getCourseService() {

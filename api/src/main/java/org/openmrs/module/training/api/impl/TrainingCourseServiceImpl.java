@@ -147,11 +147,11 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	}
 	
 	@Override
-	public Course importCourse(InputStream in) {
+	public Course importCourse(InputStream in, boolean asCopy) {
 		// Before the first insert, for the reason given at duplicateCourse.
 		enrollmentDao.lockUsers();
 		try {
-			return CourseArchive.read(in, jsonSchemaValidator);
+			return CourseArchive.read(in, jsonSchemaValidator, asCopy);
 		}
 		catch (IOException e) {
 			// Mostly a ZIP file that is broken or not a ZIP file at all.

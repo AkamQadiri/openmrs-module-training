@@ -10,6 +10,7 @@
 package org.openmrs.module.training.web.rest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
+import org.openmrs.module.training.web.rest.controller.TrainingCourseArchiveController.CourseConflictException;
+import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
@@ -55,5 +58,22 @@ public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTes
 		MockMultipartFile otherJson = new MockMultipartFile("file", "course.json", "application/json",
 		        "{\"formatVersion\": 2}".getBytes(StandardCharsets.UTF_8));
 		assertThrows(IllegalRequestException.class, () -> upload("coursearchive", otherJson));
+	}
+	
+	@Test
+	public void importCourse_shouldReportACourseThatIsAlreadyHereAsAConflictAndImportItAsACopy() throws Exception {
+		String courseJson = "{\"formatVersion\": 1, \"uuid\": \"c9000000-0000-0000-0000-000000000001\","
+		        + " \"name\": {\"en\": \"Imported\"}, \"modules\": [{\"uuid\": \"c9000000-0000-0000-0000-000000000002\","
+		        + " \"required\": true, \"lesson\": {\"uuid\": \"c9000000-0000-0000-0000-000000000003\","
+		        + " \"name\": {\"en\": \"Welcome\"}, \"content\": [{\"type\": \"paragraph\", \"content\": {\"en\": \"Hello\"}}]}}]}";
+		MockMultipartFile file = new MockMultipartFile("file", "course.json", "application/json",
+		        courseJson.getBytes(StandardCharsets.UTF_8));
+		upload("coursearchive", file);
+		
+		assertThrows(CourseConflictException.class, () -> upload("coursearchive", file));
+		
+		SimpleObject copy = upload("coursearchive?asCopy=true", file);
+		assertNotEquals("c9000000-0000-0000-0000-000000000001", copy.get("uuid"));
+		assertEquals("Imported", copy.get("name"));
 	}
 }

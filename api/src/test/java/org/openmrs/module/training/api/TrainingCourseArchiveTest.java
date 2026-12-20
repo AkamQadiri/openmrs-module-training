@@ -107,7 +107,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		Map<String, byte[]> entries = export(createCourse(mediaUuid));
 		entries.put("course.json", withNewUuids(entries.get("course.json")));
 		
-		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)));
+		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)), false);
 		
 		assertEquals("Registering patients", imported.getName());
 		assertFalse(imported.getPublished());
@@ -151,7 +151,39 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	public void importCourse_shouldRejectACourseThatWasImportedBefore() throws IOException {
 		byte[] archive = zip(export(createCourse(null)));
 		
-		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+		assertThrows(CourseAlreadyImportedException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(archive), false));
+	}
+	
+	@Test
+	public void importCourse_shouldImportACourseThatWasImportedBeforeAsACopyUnderNewUuids() throws IOException {
+		Course course = createCourse(null);
+		List<CourseModule> modules = courseService.getCourseModulesByCourse(course);
+		byte[] archive = zip(export(course));
+		
+		Course copy = courseService.importCourse(new ByteArrayInputStream(archive), true);
+		
+		assertNotEquals(course.getUuid(), copy.getUuid());
+		assertEquals(course.getName(), copy.getName());
+		assertFalse(copy.getPublished());
+		List<CourseModule> copiedModules = courseService.getCourseModulesByCourse(copy);
+		assertEquals(modules.size(), copiedModules.size());
+		assertNotEquals(modules.get(0).getUuid(), copiedModules.get(0).getUuid());
+		assertNotEquals(modules.get(0).getLesson().getUuid(), copiedModules.get(0).getLesson().getUuid());
+		assertNotEquals(modules.get(1).getExercise().getUuid(), copiedModules.get(1).getExercise().getUuid());
+		assertEquals(modules.size(), courseService.getCourseModulesByCourse(course).size());
+	}
+	
+	@Test
+	public void importCourse_shouldRejectAnExerciseThatTheFileRepeatsWhenImportingAsACopy() throws IOException {
+		ObjectNode course = (ObjectNode) MAPPER.readTree(export(createCourse(null)).get("course.json"));
+		ObjectNode exerciseRepeat = course.get("modules").get(1).deepCopy();
+		exerciseRepeat.put("uuid", UUID.randomUUID().toString());
+		((ArrayNode) course.get("modules")).add(exerciseRepeat);
+		byte[] courseJson = MAPPER.writeValueAsBytes(course);
+		
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(courseJson), true));
 	}
 	
 	@Test
@@ -162,14 +194,15 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		entries.remove("media/" + mediaUuid);
 		byte[] archive = zip(entries);
 		
-		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(archive), false));
 	}
 	
 	@Test
 	public void importCourse_shouldAcceptCourseJsonOnItsOwnForACourseWithoutMedia() throws IOException {
 		byte[] courseJson = withNewUuids(export(createCourse(null)).get("course.json"));
 		
-		Course imported = courseService.importCourse(new ByteArrayInputStream(courseJson));
+		Course imported = courseService.importCourse(new ByteArrayInputStream(courseJson), false);
 		
 		assertEquals(2, courseService.getCourseModulesByCourse(imported).size());
 	}
@@ -177,13 +210,15 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	@Test
 	public void importCourse_shouldRejectAFileThatIsNotACourseArchive() {
 		byte[] text = "Not a course".getBytes(StandardCharsets.UTF_8);
-		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(text)));
+		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(text), false));
 		
 		byte[] brokenZip = { 'P', 'K', 3, 4, 0, 0 };
-		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(brokenZip)));
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(brokenZip), false));
 		
 		byte[] otherJson = "{\"formatVersion\": 2}".getBytes(StandardCharsets.UTF_8);
-		assertThrows(ValidationException.class, () -> courseService.importCourse(new ByteArrayInputStream(otherJson)));
+		assertThrows(ValidationException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(otherJson), false));
 	}
 	
 	@Test
@@ -194,7 +229,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		repeat.put("uuid", UUID.randomUUID().toString());
 		modules.add(repeat);
 		
-		Course imported = courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(course)));
+		Course imported = courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(course)), false);
 		
 		List<CourseModule> importedModules = courseService.getCourseModulesByCourse(imported);
 		assertEquals(importedModules.get(0).getLesson(), importedModules.get(2).getLesson());
@@ -204,19 +239,19 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		((ObjectNode) changedRepeat.get("lesson")).put("estimatedMinutes", 9);
 		changedRepeat.put("uuid", UUID.randomUUID().toString());
 		assertThrows(TrainingRuleException.class,
-		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(otherLesson))));
+		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(otherLesson)), false));
 		
 		ObjectNode repeatedExercise = (ObjectNode) MAPPER.readTree(withNewUuids(MAPPER.writeValueAsBytes(course)));
 		ObjectNode exerciseRepeat = repeatedExercise.get("modules").get(1).deepCopy();
 		exerciseRepeat.put("uuid", UUID.randomUUID().toString());
 		((ArrayNode) repeatedExercise.get("modules")).add(exerciseRepeat);
 		assertThrows(TrainingRuleException.class,
-		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(repeatedExercise))));
+		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(repeatedExercise)), false));
 		
 		ObjectNode sameModule = (ObjectNode) MAPPER.readTree(withNewUuids(MAPPER.writeValueAsBytes(course)));
 		((ArrayNode) sameModule.get("modules")).add(sameModule.get("modules").get(0).deepCopy());
 		assertThrows(TrainingRuleException.class,
-		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(sameModule))));
+		    () -> courseService.importCourse(new ByteArrayInputStream(MAPPER.writeValueAsBytes(sameModule)), false));
 	}
 	
 	@Test
@@ -236,7 +271,8 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		entries.putAll(files);
 		byte[] archive = zip(entries);
 		
-		assertThrows(TrainingRuleException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+		assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(archive), false));
 	}
 	
 	@Test
@@ -248,7 +284,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		    courseJson.replace("\"chart.png\"", "\"../../chart.png\"").getBytes(StandardCharsets.UTF_8));
 		byte[] archive = zip(entries);
 		
-		assertThrows(ValidationException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive)));
+		assertThrows(ValidationException.class, () -> courseService.importCourse(new ByteArrayInputStream(archive), false));
 	}
 	
 	@Test
@@ -306,19 +342,19 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		withNotes.put("notes.txt", IMAGE);
 		byte[] archiveWithNotes = zip(withNotes);
 		assertThrows(TrainingRuleException.class,
-		    () -> courseService.importCourse(new ByteArrayInputStream(archiveWithNotes)));
+		    () -> courseService.importCourse(new ByteArrayInputStream(archiveWithNotes), false));
 		
 		Map<String, byte[]> withUnlistedMedia = new LinkedHashMap<>(entries);
 		withUnlistedMedia.put("media/" + UUID.randomUUID(), IMAGE);
 		byte[] archiveWithUnlistedMedia = zip(withUnlistedMedia);
 		assertThrows(TrainingRuleException.class,
-		    () -> courseService.importCourse(new ByteArrayInputStream(archiveWithUnlistedMedia)));
+		    () -> courseService.importCourse(new ByteArrayInputStream(archiveWithUnlistedMedia), false));
 		
 		Map<String, byte[]> withFolder = new LinkedHashMap<>();
 		withFolder.put("course.json", entries.get("course.json"));
 		withFolder.put("media/", new byte[0]);
 		withFolder.put("media/" + mediaUuid, entries.get("media/" + mediaUuid));
-		assertNotNull(courseService.importCourse(new ByteArrayInputStream(zip(withFolder))));
+		assertNotNull(courseService.importCourse(new ByteArrayInputStream(zip(withFolder)), false));
 	}
 	
 	@Test
@@ -348,7 +384,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	private TrainingMedia importMedia(Map<String, byte[]> entries) throws IOException {
-		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)));
+		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)), false);
 		Lesson lesson = courseService.getCourseModulesByCourse(imported).get(0).getLesson();
 		String uuid = MAPPER.readTree(lesson.getContent()).get(0).get("properties").get("uuid").asText();
 		return mediaService.getTrainingMediaByUuid(uuid);

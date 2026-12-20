@@ -39,6 +39,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseOpenmrsData;
 import org.openmrs.api.APIException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.CourseAlreadyImportedException;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingExerciseService;
 import org.openmrs.module.training.api.TrainingLessonService;
@@ -142,19 +143,26 @@ final class CourseArchive {
 	 */
 	static Course copy(Course course, List<CourseModule> modules) {
 		ObjectNode root = toCourseNode(course, modules, new HashMap<>());
-		Map<String, String> newUuids = new HashMap<>();
-		root.put("uuid", UUID.randomUUID().toString());
-		for (JsonNode module : root.get("modules")) {
-			((ObjectNode) module).put("uuid", UUID.randomUUID().toString());
-			// A lesson in two modules stays one lesson in the copy.
-			ObjectNode item = (ObjectNode) (module.has("lesson") ? module.get("lesson") : module.get("exercise"));
-			item.put("uuid", newUuids.computeIfAbsent(item.get("uuid").asText(), uuid -> UUID.randomUUID().toString()));
-		}
+		giveNewUuids(root);
 		ObjectNode names = (ObjectNode) root.get("name");
 		names.fields().forEachRemaining(
 		    name -> names.put(name.getKey(), Context.getMessageSourceService().getMessage("training.course.copyName",
 		        new Object[] { name.getValue().asText() }, LocaleUtility.fromSpecification(name.getKey()))));
 		return save(root, Collections.emptyMap());
+	}
+	
+	/**
+	 * Gives the course, its modules, lessons and exercises new uuids. A lesson in two modules stays one
+	 * lesson.
+	 */
+	private static void giveNewUuids(ObjectNode course) {
+		Map<String, String> newUuids = new HashMap<>();
+		course.put("uuid", UUID.randomUUID().toString());
+		for (JsonNode module : course.get("modules")) {
+			((ObjectNode) module).put("uuid", UUID.randomUUID().toString());
+			ObjectNode item = (ObjectNode) (module.has("lesson") ? module.get("lesson") : module.get("exercise"));
+			item.put("uuid", newUuids.computeIfAbsent(item.get("uuid").asText(), uuid -> UUID.randomUUID().toString()));
+		}
 	}
 	
 	private static ObjectNode toCourseNode(Course course, List<CourseModule> modules, Map<String, TrainingMedia> media) {
@@ -222,17 +230,21 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * Creates the course as an unpublished draft. Its modules, lessons and exercises keep their uuids;
-	 * its media files are stored again, under new uuids that the lessons then show.
+	 * Creates the course as an unpublished draft. Its modules, lessons and exercises keep their uuids,
+	 * unless it is read as a copy; its media files are stored again, under new uuids that the lessons
+	 * then show.
 	 *
-	 * @throws TrainingRuleException if the file is not a course archive, a uuid in it is taken, or a
-	 *             media file is missing, too large or of a type that is not allowed
+	 * @param asCopy whether to give the course, its modules, lessons and exercises new uuids
+	 * @throws CourseAlreadyImportedException if a uuid in the file is taken and it is not read as a
+	 *             copy
+	 * @throws TrainingRuleException if the file is not a course archive, or a media file is missing,
+	 *             too large or of a type that is not allowed
 	 * @throws org.openmrs.api.ValidationException if course.json, or something in it, is invalid
 	 */
-	static Course read(InputStream in, TrainingJsonSchemaValidator validator) throws IOException {
+	static Course read(InputStream in, TrainingJsonSchemaValidator validator, boolean asCopy) throws IOException {
 		BufferedInputStream buffered = new BufferedInputStream(in);
 		if (!startsWithZipSignature(buffered)) {
-			JsonNode course = readCourseJson(buffered, validator);
+			JsonNode course = readCourseJson(buffered, validator, asCopy);
 			requireNoMedia(course);
 			return save(course, new HashMap<>());
 		}
@@ -242,7 +254,7 @@ final class CourseArchive {
 		if (entry == null || !COURSE_ENTRY.equals(entry.getName())) {
 			throw invalid("the first entry must be " + COURSE_ENTRY);
 		}
-		JsonNode course = readCourseJson(zip, validator);
+		JsonNode course = readCourseJson(zip, validator, asCopy);
 		
 		Map<String, JsonNode> mediaNodes = new HashMap<>();
 		for (JsonNode media : course.path("media")) {
@@ -321,7 +333,8 @@ final class CourseArchive {
 		return read == start.length && Arrays.equals(start, ZIP_SIGNATURE);
 	}
 	
-	private static JsonNode readCourseJson(InputStream in, TrainingJsonSchemaValidator validator) throws IOException {
+	private static JsonNode readCourseJson(InputStream in, TrainingJsonSchemaValidator validator, boolean asCopy)
+	        throws IOException {
 		byte[] json = readAtMost(in, MAX_COURSE_JSON_SIZE,
 		    () -> invalid(COURSE_ENTRY + " is larger than " + MAX_COURSE_JSON_SIZE + " bytes"));
 		JsonNode course;
@@ -335,7 +348,10 @@ final class CourseArchive {
 			throw invalid(COURSE_ENTRY + " is empty");
 		}
 		validator.validateCourseArchive(course);
-		requireUnusedUuids(course);
+		requireUnusedUuids(course, !asCopy);
+		if (asCopy) {
+			giveNewUuids((ObjectNode) course);
+		}
 		return course;
 	}
 	
@@ -346,22 +362,23 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * Requires each uuid to be new to the server and to be used once in the file. A lesson that several
-	 * modules share, as an export writes it, is the same object each time it appears, so it may repeat.
-	 * An exercise may not, because a course can hold each exercise once.
+	 * Requires each uuid to be used once in the file and, if asked, to be new to the server. A lesson
+	 * that several modules share, as an export writes it, is the same object each time it appears, so
+	 * it may repeat. An exercise may not, because a course can hold each exercise once.
 	 */
-	private static void requireUnusedUuids(JsonNode course) {
+	private static void requireUnusedUuids(JsonNode course, boolean newToServer) {
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		Function<String, ?> noLookUp = uuid -> null;
 		Map<String, JsonNode> seen = new HashMap<>();
-		requireUnused(course, false, seen, courseService::getCourseByUuid);
+		requireUnused(course, false, seen, newToServer ? courseService::getCourseByUuid : noLookUp);
 		for (JsonNode module : course.get("modules")) {
-			requireUnused(module, false, seen, courseService::getCourseModuleByUuid);
+			requireUnused(module, false, seen, newToServer ? courseService::getCourseModuleByUuid : noLookUp);
 			if (module.has("lesson")) {
 				requireUnused(module.get("lesson"), true, seen,
-				    Context.getService(TrainingLessonService.class)::getLessonByUuid);
+				    newToServer ? Context.getService(TrainingLessonService.class)::getLessonByUuid : noLookUp);
 			} else {
 				requireUnused(module.get("exercise"), false, seen,
-				    Context.getService(TrainingExerciseService.class)::getExerciseByUuid);
+				    newToServer ? Context.getService(TrainingExerciseService.class)::getExerciseByUuid : noLookUp);
 			}
 		}
 	}
@@ -378,7 +395,7 @@ final class CourseArchive {
 			throw invalid("the uuid " + uuid + " is used for more than one thing");
 		}
 		if (lookUp.apply(uuid) != null) {
-			throw new TrainingRuleException("training.course.archive.uuidTaken", uuid);
+			throw new CourseAlreadyImportedException(uuid);
 		}
 	}
 	

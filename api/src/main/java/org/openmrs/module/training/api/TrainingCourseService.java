@@ -110,16 +110,19 @@ public interface TrainingCourseService extends OpenmrsService {
 	/**
 	 * Creates the course in a course archive, or in a course.json on its own when the course has no
 	 * media files, as an unpublished draft. The course, its modules, lessons and exercises keep their
-	 * uuids; the media files are stored again under new ones.
+	 * uuids, unless it is imported as a copy; the media files are stored again under new ones.
 	 *
+	 * @param asCopy whether to give the course, its modules, lessons and exercises new uuids, so that a
+	 *            course imported before, such as an earlier version of it, can be imported again
 	 * @return the new course
-	 * @throws TrainingRuleException if the file is not a course archive or cannot be read, a uuid in it
-	 *             is already used here, or a media file is missing, too large or of a type that is not
-	 *             allowed
+	 * @throws CourseAlreadyImportedException if a uuid in the file is already used here and the course
+	 *             is not imported as a copy
+	 * @throws TrainingRuleException if the file is not a course archive or cannot be read, or a media
+	 *             file is missing, too large or of a type that is not allowed
 	 * @throws org.openmrs.api.ValidationException if the course, or something in it, is invalid
 	 */
 	@Authorized(MANAGE_COURSES)
-	Course importCourse(InputStream in);
+	Course importCourse(InputStream in, boolean asCopy);
 	
 	/**
 	 * Creates an unpublished copy of the course, with copies of its lessons and exercises, so that it
