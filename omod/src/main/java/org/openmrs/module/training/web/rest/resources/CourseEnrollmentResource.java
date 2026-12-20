@@ -17,6 +17,8 @@ import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RequestContext;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.annotation.PropertyGetter;
@@ -32,7 +34,9 @@ import org.openmrs.module.webservices.rest.web.resource.impl.AlreadyPaged;
 import org.openmrs.module.webservices.rest.web.resource.impl.EmptySearchResult;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
@@ -46,7 +50,9 @@ import io.swagger.models.properties.StringProperty;
  * {@link CourseEnrollment} at {@code training/enrollment}. Creating one enrolls the authenticated
  * user in the given course, or returns the enrollment the user already has. Search with
  * {@code user} and {@code course} uuids; reading other users' enrollments needs the analytics
- * privilege.
+ * privilege. A course manager can update an enrollment with {@code assigned: false}, which takes
+ * the assignment off, or with {@code reset: true}, which resets it so that the student starts the
+ * course over. Courses are assigned at {@code training/assignment}.
  */
 @Resource(name = RestConstants.VERSION_1
         + "/training/enrollment", supportedClass = CourseEnrollment.class, supportedOpenmrsVersions = { "2.6.* - 2.*" })
@@ -72,6 +78,27 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		return TrainingResources.asBadRequest(() -> getService().enrollInCourse(enrollment.getCourse()));
 	}
 	
+	@Override
+	public Object update(String uuid, SimpleObject propertiesToUpdate, RequestContext context) throws ResponseException {
+		CourseEnrollment enrollment = getByUniqueId(uuid);
+		if (enrollment == null) {
+			throw new ObjectNotFoundException();
+		}
+		CourseEnrollment updated;
+		if (propertiesToUpdate.size() == 1 && Boolean.FALSE.equals(propertiesToUpdate.get("assigned"))) {
+			updated = getService().unassignCourse(enrollment);
+		} else if (propertiesToUpdate.size() == 1 && Boolean.TRUE.equals(propertiesToUpdate.get("reset"))) {
+			updated = getService().resetEnrollment(enrollment);
+		} else {
+			throw new IllegalRequestException(
+			        Context.getMessageSourceService().getMessage("training.enrollment.update.invalid"));
+		}
+		return ConversionUtil.convertToRepresentation(updated, context.getRepresentation());
+	}
+	
+	/**
+	 * A student has one enrollment in a course, so it is reset instead, through an update.
+	 */
 	@Override
 	protected void delete(CourseEnrollment enrollment, String reason, RequestContext context) {
 		throw new ResourceDoesNotSupportOperationException();
@@ -113,6 +140,11 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("dateLastAccessed");
 		description.addProperty("progressPercentage");
 		description.addProperty("lastAccessedModule", nestedRep);
+		description.addProperty("assigned");
+		description.addProperty("dateDue");
+		description.addProperty("test");
+		description.addProperty("score");
+		description.addProperty("passed");
 		description.addProperty("voided");
 	}
 	
@@ -125,7 +157,10 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	
 	@Override
 	public DelegatingResourceDescription getUpdatableProperties() {
-		throw new ResourceDoesNotSupportOperationException();
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		description.addProperty("assigned");
+		description.addProperty("reset");
+		return description;
 	}
 	
 	@Override
@@ -137,6 +172,21 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	@PropertyGetter("display")
 	public String getDisplay(CourseEnrollment enrollment) {
 		return enrollment.getCourse().getName();
+	}
+	
+	@PropertyGetter("assigned")
+	public boolean getAssigned(CourseEnrollment enrollment) {
+		return enrollment.getAssignedBy() != null;
+	}
+	
+	@PropertyGetter("score")
+	public Integer getScore(CourseEnrollment enrollment) {
+		return getService().getScore(enrollment);
+	}
+	
+	@PropertyGetter("passed")
+	public Boolean getPassed(CourseEnrollment enrollment) {
+		return getService().isPassed(enrollment);
 	}
 	
 	/**
@@ -175,7 +225,9 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("dateEnrolled", new DateProperty()).property("dateCompleted", new DateProperty())
 			        .property("dateLastAccessed", new DateProperty()).property("progressPercentage", new IntegerProperty())
 			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
-			        .property("voided", new BooleanProperty());
+			        .property("assigned", new BooleanProperty()).property("dateDue", new DateProperty())
+			        .property("test", new BooleanProperty()).property("score", new IntegerProperty())
+			        .property("passed", new BooleanProperty()).property("voided", new BooleanProperty());
 		}
 		return model;
 	}
@@ -183,6 +235,11 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	@Override
 	public Model getCREATEModel(Representation rep) {
 		return new ModelImpl().property("course", new StringProperty().example("uuid")).required("course");
+	}
+	
+	@Override
+	public Model getUPDATEModel(Representation rep) {
+		return new ModelImpl().property("assigned", new BooleanProperty()).property("reset", new BooleanProperty());
 	}
 	
 	private TrainingEnrollmentService getService() {

@@ -9,6 +9,30 @@
     "$ref": "#/definitions/contentBlock"
   },
   "definitions": {
+    "cellText": {
+      "type": "object",
+      "description": "The text of a table cell or header by language, which can be empty: {} for an empty cell.",
+      "patternProperties": {
+        "^[a-z]{2}(-[A-Z]{2})?$": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "captionFiles": {
+      "type": "array",
+      "description": "WebVTT caption files of a video or audio block, at most one per language, which the player offers as captions.",
+      "items": {
+        "type": "object",
+        "required": ["language", "uuid"],
+        "additionalProperties": false,
+        "properties": {
+          "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+          "uuid": {
+            "type": "string",
+            "description": "UUID reference to a WebVTT file stored in the OpenMRS system."
+          }
+        }
+      }
+    },
     "contentBlock": {
       "type": "object",
       "required": ["type"],
@@ -187,7 +211,8 @@
                   "caption": {
                     "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the video."
-                  }
+                  },
+                  "captionFiles": { "$ref": "#/definitions/captionFiles" }
                 },
                 "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
               }
@@ -216,7 +241,8 @@
                   "caption": {
                     "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the audio player."
-                  }
+                  },
+                  "captionFiles": { "$ref": "#/definitions/captionFiles" }
                 },
                 "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
               }
@@ -260,14 +286,14 @@
                 "properties": {
                   "headers": {
                     "type": "array",
-                    "items": { "$ref": "localized-text.schema.json" },
+                    "items": { "$ref": "#/definitions/cellText" },
                     "description": "Column headers for the table"
                   },
                   "rows": {
                     "type": "array",
                     "items": {
                       "type": "array",
-                      "items": { "$ref": "localized-text.schema.json" }
+                      "items": { "$ref": "#/definitions/cellText" }
                     },
                     "description": "Table rows, each containing cells matching the number of headers"
                   },

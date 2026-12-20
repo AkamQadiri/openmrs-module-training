@@ -282,6 +282,21 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void exportCourse_shouldWriteTheCaptionFilesOfAVideo() throws IOException {
+		String videoUuid = mediaService.uploadTrainingMedia(IMAGE, "talk.mp4", "video/mp4").getUuid();
+		String captionsUuid = mediaService
+		        .uploadTrainingMedia("WEBVTT\n".getBytes(StandardCharsets.UTF_8), "talk.fr.vtt", "text/vtt").getUuid();
+		Course course = createCourse(null);
+		Lesson lesson = courseService.getCourseModulesByCourse(course).get(0).getLesson();
+		lesson.setContent("[{\"type\":\"video\",\"properties\":{\"uuid\":\"" + videoUuid
+		        + "\",\"captionFiles\":[{\"language\":\"fr\",\"uuid\":\"" + captionsUuid + "\"}]}}]");
+		Context.getService(TrainingLessonService.class).saveLesson(lesson);
+		
+		assertEquals(Arrays.asList("course.json", "media/" + videoUuid, "media/" + captionsUuid),
+		    new ArrayList<>(export(course).keySet()));
+	}
+	
+	@Test
 	public void importCourse_shouldRejectAnEntryThatIsNotAMediaFileOfTheCourseOrAFolder() throws IOException {
 		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
 		Map<String, byte[]> entries = export(createCourse(mediaUuid));
@@ -342,6 +357,32 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	/**
 	 * Creates a course with a lesson, which shows the media if one is given, and an optional exercise.
 	 */
+	@Test
+	public void duplicateCourse_shouldCopyTheLessonsAndExercisesUnderNewUuidsShowingTheSameMedia() {
+		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
+		Course course = createCourse(mediaUuid);
+		course.setPublished(true);
+		courseService.saveCourse(course);
+		CourseModule sharedLesson = module(course, 2, courseService.getCourseModulesByCourse(course).get(0).getLesson(),
+		    null, true);
+		courseService.saveCourseModule(sharedLesson);
+		
+		Course copy = courseService.duplicateCourse(course);
+		
+		assertNotEquals(course.getUuid(), copy.getUuid());
+		assertEquals("Registering patients (copy)", copy.getName());
+		assertFalse(copy.getPublished());
+		List<CourseModule> modules = courseService.getCourseModulesByCourse(course);
+		List<CourseModule> copiedModules = courseService.getCourseModulesByCourse(copy);
+		assertEquals(3, copiedModules.size());
+		assertNotEquals(modules.get(0).getLesson(), copiedModules.get(0).getLesson());
+		assertEquals(copiedModules.get(0).getLesson(), copiedModules.get(2).getLesson());
+		assertNotEquals(modules.get(1).getExercise(), copiedModules.get(1).getExercise());
+		assertEquals("{\"correctAnswer\":true}", copiedModules.get(1).getExercise().getValidation());
+		assertFalse(copiedModules.get(1).getRequired());
+		assertEquals(modules.get(0).getLesson().getContent(), copiedModules.get(0).getLesson().getContent());
+	}
+	
 	private Course createCourse(String mediaUuid) {
 		Lesson lesson = new Lesson();
 		LessonName lessonName = new LessonName();

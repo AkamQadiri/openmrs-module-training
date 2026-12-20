@@ -9,7 +9,6 @@
     "en": "Tests course rendering with mixed content: one lesson followed by one exercise.",
     "fr": "Teste le rendu de cours avec contenu mixte : une leçon suivie d'un exercice."
   },
-  "estimatedMinutes": 60,
   "modules": [
     {
       "uuid": "9a31f4b4-de62-4313-908c-900403c3e3d1",
@@ -153,7 +152,8 @@
             "fr": "Pas tout à fait. Consultez la leçon d'introduction pour la bonne réponse."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     }
   ]

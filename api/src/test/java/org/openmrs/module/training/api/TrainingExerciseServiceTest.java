@@ -19,6 +19,8 @@ import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATA
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.STUDENT;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
@@ -32,6 +34,7 @@ import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.ConceptService;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
@@ -42,8 +45,10 @@ import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.module.training.model.StudentMetadata;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 import org.openmrs.util.PrivilegeConstants;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest {
 	
@@ -52,6 +57,9 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	private static final String TRUE_FALSE_CONTENT = "{\"statement\":{\"en\":\"OpenMRS is open source.\"}}";
 	
 	private CourseEnrollment enrollment;
+	
+	@Autowired
+	private TrainingExerciseDao exerciseDao;
 	
 	@BeforeEach
 	public void setUp() {
@@ -283,6 +291,63 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	@Test
 	public void getMaximumPropertyLength_shouldAllowAttemptResponsesLongerThanTheDefaultColumnLength() {
 		assertTrue(Context.getAdministrationService().getMaximumPropertyLength(ExerciseAttempt.class, "response") > 65535);
+	}
+	
+	@Test
+	public void getStudentMetadata_shouldListTheConceptAStudentSubmittedAndRetireIt() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Concept concept = Context.getConceptService().getConcept(3);
+		concept.setCreator(enrollment.getUser());
+		concept.setDateCreated(new Date());
+		submitCreatedConcept(concept.getUuid());
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		List<StudentMetadata> metadata = service.getStudentMetadata();
+		assertEquals(1, metadata.size());
+		assertEquals(StudentMetadata.Type.CONCEPT, metadata.get(0).getType());
+		assertEquals(concept.getUuid(), metadata.get(0).getUuid());
+		assertFalse(metadata.get(0).isRetired());
+		
+		service.retireStudentMetadata(concept.getUuid(), "Practice");
+		
+		assertTrue(concept.getRetired());
+		assertEquals("Practice", concept.getRetireReason());
+	}
+	
+	@Test
+	public void getStudentMetadata_shouldLeaveOutAConceptTheStudentDidNotCreate() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		String uuid = Context.getConceptService().getConcept(3).getUuid();
+		submitCreatedConcept(uuid);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		assertTrue(service.getStudentMetadata().isEmpty());
+		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
+	}
+	
+	@Test
+	public void retireStudentMetadata_shouldRefuseAConceptNoStudentSubmitted() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		String uuid = Context.getConceptService().getConcept(3).getUuid();
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
+	}
+	
+	/** Records a graded attempt at a concept creation exercise that names the concept. */
+	private void submitCreatedConcept(String conceptUuid) {
+		Exercise exercise = newExercise(ExerciseType.CONCEPT_CREATION, "{}", "Create a concept");
+		exerciseDao.saveExercise(exercise);
+		ExerciseAttempt attempt = new ExerciseAttempt();
+		attempt.setExercise(exercise);
+		attempt.setEnrollment(enrollment);
+		attempt.setAttemptNumber(1);
+		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
+		attempt.setDateStarted(new Date());
+		attempt.setDateCompleted(new Date());
+		attempt.setResponse("{\"conceptUuid\":\"" + conceptUuid + "\"}");
+		attempt.setCorrect(false);
+		exerciseDao.saveExerciseAttempt(attempt);
 	}
 	
 	private static Exercise newExercise(ExerciseType type, String content, String englishName) {

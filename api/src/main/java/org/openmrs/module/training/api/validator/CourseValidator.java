@@ -18,8 +18,8 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
 /**
- * Validates a {@link Course}: it needs a name that is not voided, its estimated minutes must not be
- * negative, and its texts must fit their columns.
+ * Validates a {@link Course}: it needs a name that is not voided, its pass mark must be a
+ * percentage from 1 to 100, and its texts must fit their columns.
  */
 @Handler(supports = { Course.class }, order = 50)
 public class CourseValidator implements Validator {
@@ -42,8 +42,8 @@ public class CourseValidator implements Validator {
 			errors.rejectValue("names", "training.course.name.required");
 		}
 		
-		if (course.getEstimatedMinutes() != null && course.getEstimatedMinutes() < 0) {
-			errors.rejectValue("estimatedMinutes", "training.course.estimatedMinutes.invalid");
+		if (course.getPassMark() != null && (course.getPassMark() < 1 || course.getPassMark() > 100)) {
+			errors.rejectValue("passMark", "training.course.passMark.invalid");
 		}
 		
 		LocalizedTextLengths.validate(errors, "names", course.getNames(), CourseName.class, "name", CourseName::getName,

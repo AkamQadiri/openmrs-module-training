@@ -9,11 +9,15 @@
  */
 package org.openmrs.module.training.api;
 
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
+import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
+import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
@@ -65,14 +69,82 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	long getCountOfCourseEnrollments(User user, Course course, String query);
 	
 	/**
-	 * Enrolls the authenticated user in the course.
+	 * Enrolls the authenticated user in the course. A user who can manage courses can enroll in an
+	 * unpublished course to try it out, which makes a test enrollment.
 	 * 
 	 * @return the new enrollment, or the existing one if the user is already enrolled
 	 * @throws TrainingRuleException if the course is null, or the user is not enrolled yet and the
-	 *             course is not published or is retired
+	 *             course is retired, or is not published and the user cannot manage courses
 	 */
 	@Authorized(TAKE_COURSES)
 	CourseEnrollment enrollInCourse(Course course);
+	
+	/**
+	 * Assigns the course to the users, enrolling those who are not enrolled yet. Assigning it again
+	 * changes the due date.
+	 * 
+	 * @param dateDue when the course is due, or null for no due date
+	 * @return the users' enrollments
+	 * @throws TrainingRuleException if the course is not published or is retired, or a user is retired
+	 *             or cannot take courses
+	 */
+	@Authorized(MANAGE_COURSES)
+	List<CourseEnrollment> assignCourse(Course course, Collection<User> users, Date dateDue);
+	
+	/**
+	 * Assigns the course to the users who have the role now and can take courses, as
+	 * {@link #assignCourse(Course, Collection, Date)} does. Users who get the role later are not
+	 * assigned. Finding the users needs the Get Users privilege.
+	 * 
+	 * @return the users' enrollments
+	 * @throws TrainingRuleException if the course is not published or is retired
+	 */
+	@Authorized(MANAGE_COURSES)
+	List<CourseEnrollment> assignCourseToRole(Course course, Role role, Date dateDue);
+	
+	/**
+	 * Takes the assignment and its due date off the enrollment, which stays.
+	 * 
+	 * @return the enrollment
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseEnrollment unassignCourse(CourseEnrollment enrollment);
+	
+	/**
+	 * Lets the student do the module again: deletes its progress, voids the attempts at its exercise,
+	 * and reopens a completed course if the module is one it needs.
+	 */
+	@Authorized(MANAGE_COURSES)
+	void resetModule(CourseEnrollment enrollment, CourseModule courseModule);
+	
+	/**
+	 * Lets the student start the course over: deletes the progress of every module and voids every
+	 * attempt. The enrollment, its assignment and its feedback stay.
+	 * 
+	 * @return the enrollment
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseEnrollment resetEnrollment(CourseEnrollment enrollment);
+	
+	/**
+	 * The share of the exercises the course needs, the required ones or all of them in a course without
+	 * required modules, that the student answered correctly, retries included.
+	 * 
+	 * @return the score in percent, or null if the course needs no exercises
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	Integer getScore(CourseEnrollment enrollment);
+	
+	/**
+	 * @return whether the student completed the course with a score that reaches its pass mark, or null
+	 *         until the course is completed and when it has no pass mark
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot view analytics
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	Boolean isPassed(CourseEnrollment enrollment);
 	
 	/**
 	 * @return the module progress with the given uuid, or null if there is none

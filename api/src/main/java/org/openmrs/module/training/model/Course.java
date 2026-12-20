@@ -27,6 +27,7 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 
 import org.openmrs.Auditable;
 import org.openmrs.BaseOpenmrsObject;
@@ -40,6 +41,8 @@ import org.openmrs.User;
 @Entity
 @Table(name = "training_course")
 @BatchSize(size = 50)
+// Two managers saving the same course then lose only each other's changes to the same fields.
+@DynamicUpdate
 public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	private static final long serialVersionUID = 1L;
@@ -57,11 +60,14 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	@BatchSize(size = 50)
 	private Set<CourseDescription> descriptions = new HashSet<>();
 	
-	@Column(name = "estimated_minutes")
-	private Integer estimatedMinutes;
-	
 	@Column(name = "published", nullable = false)
 	private Boolean published = false;
+	
+	/**
+	 * The score in percent that a student needs to pass, or null if the course has none.
+	 */
+	@Column(name = "pass_mark")
+	private Integer passMark;
 	
 	@ManyToOne
 	@JoinColumn(name = "creator")
@@ -129,20 +135,20 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 		this.descriptions = descriptions;
 	}
 	
-	public Integer getEstimatedMinutes() {
-		return estimatedMinutes;
-	}
-	
-	public void setEstimatedMinutes(Integer estimatedMinutes) {
-		this.estimatedMinutes = estimatedMinutes;
-	}
-	
 	public Boolean getPublished() {
 		return published;
 	}
 	
 	public void setPublished(Boolean published) {
 		this.published = published;
+	}
+	
+	public Integer getPassMark() {
+		return passMark;
+	}
+	
+	public void setPassMark(Integer passMark) {
+		this.passMark = passMark;
 	}
 	
 	@Override

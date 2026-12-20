@@ -162,6 +162,23 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void evaluateResponse_shouldSayHowManyAnswersAreWrongWithoutNamingThem() {
+		Exercise matching = exercise(ExerciseType.MATCHING, MATCHING, "{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\"}}");
+		assertEquals(Collections.singletonList("Wrong matches: 2 of 2."),
+		    evaluate(matching, "{\"1\":\"b\",\"2\":\"a\"}").getErrors());
+		
+		Exercise ordering = exercise(ExerciseType.ORDERING, ORDERING, "{\"correctOrder\":[\"1\",\"2\",\"3\"]}");
+		assertEquals(Collections.singletonList("Items in the wrong place: 2 of 3."),
+		    evaluate(ordering, "{\"order\":[\"2\",\"1\",\"3\"]}").getErrors());
+		
+		Exercise blanks = exercise(ExerciseType.FILL_IN_BLANK,
+		    "{\"text\":{\"en\":\"A ___ is filled in on a ___.\"},\"options\":[{\"en\":\"Concept\"},{\"en\":\"Form\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Concept\",\"2\":\"Form\"}}");
+		assertEquals(Collections.singletonList("Wrong blanks: 1 of 2."),
+		    evaluate(blanks, "{\"1\":\"concept\",\"2\":\"encounter\"}").getErrors());
+	}
+	
+	@Test
 	public void evaluateResponse_shouldRejectAConceptThatDoesNotExist() {
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{}}", null);
 		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"" + NO_SUCH_UUID + "\"}"));

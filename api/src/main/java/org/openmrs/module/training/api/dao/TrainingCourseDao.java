@@ -33,13 +33,26 @@ public interface TrainingCourseDao {
 	Course saveCourse(Course course);
 	
 	/**
-	 * Locks the course's row until the transaction ends and reloads the course, so that requests that
-	 * publish the course or change its modules run one after the other. Call it before any other
-	 * database access in the transaction, for the reason given at
-	 * {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}. Writes the session's
-	 * pending changes first, since the reload would discard them.
+	 * Locks the rows of the authenticated user and the course until the transaction ends, then writes
+	 * the session's pending changes and reloads the course, so that requests that change the course,
+	 * its modules or who takes it run one after the other. Call it before any other database access,
+	 * for the reasons given at {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}.
 	 */
 	void lockCourse(Course course);
+	
+	/**
+	 * Reloads the course without locking it, so that a decision on it sees what other transactions
+	 * committed. Call it first, right after the locks, for the reasons given at
+	 * {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}.
+	 */
+	void refreshCourse(Course course);
+	
+	/**
+	 * Whether the course has modules that are not voided, read with a lock so that it sees what other
+	 * transactions committed even when a plain read came first, as explained at
+	 * {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}.
+	 */
+	boolean hasCourseModules(Course course);
 	
 	/**
 	 * Deletes the course with its names, descriptions and modules, voided ones included.
@@ -72,7 +85,7 @@ public interface TrainingCourseDao {
 	CourseFeedback getCourseFeedbackByEnrollment(CourseEnrollment enrollment);
 	
 	/**
-	 * @return the feedback that is not voided, newest first
+	 * @return the feedback that is not voided and not from a test enrollment, newest first
 	 */
 	List<CourseFeedback> getCourseFeedbacksByCourse(Course course);
 	

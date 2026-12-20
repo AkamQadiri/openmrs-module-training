@@ -9,7 +9,6 @@
     "en": "Tests single lesson course rendering and basic navigation.",
     "fr": "Teste le rendu de cours à leçon unique et la navigation de base."
   },
-  "estimatedMinutes": 30,
   "modules": [
     {
       "uuid": "98f1f4cd-58b8-47cc-97d9-633fd144662d",

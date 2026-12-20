@@ -17,6 +17,7 @@ import java.io.OutputStream;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -104,28 +106,8 @@ final class CourseArchive {
 	 * @throws IOException if a media file cannot be read from the disk
 	 */
 	static void write(Course course, List<CourseModule> modules, OutputStream out) throws IOException {
-		ObjectNode root = MAPPER.createObjectNode();
-		root.put("formatVersion", FORMAT_VERSION);
-		root.put("uuid", course.getUuid());
-		root.set("name", toTexts(course.getNames(), CourseName::getLocale, CourseName::getName));
-		putTexts(root, "description",
-		    toTexts(course.getDescriptions(), CourseDescription::getLocale, CourseDescription::getDescription));
-		if (course.getEstimatedMinutes() != null) {
-			root.put("estimatedMinutes", course.getEstimatedMinutes());
-		}
-		
 		Map<String, TrainingMedia> media = new LinkedHashMap<>();
-		ArrayNode moduleNodes = root.putArray("modules");
-		for (CourseModule module : modules) {
-			ObjectNode moduleNode = moduleNodes.addObject();
-			moduleNode.put("uuid", module.getUuid());
-			moduleNode.put("required", module.getRequired());
-			if (module.getModuleType() == CourseModuleType.LESSON) {
-				moduleNode.set("lesson", toLessonNode(module.getLesson(), media));
-			} else {
-				moduleNode.set("exercise", toExerciseNode(module.getExercise()));
-			}
-		}
+		ObjectNode root = toCourseNode(course, modules, media);
 		ArrayNode mediaNodes = root.putArray("media");
 		for (TrainingMedia file : media.values()) {
 			mediaNodes.addObject().put("uuid", file.getUuid()).put("filename", file.getFilename()).put("contentType",
@@ -148,6 +130,55 @@ final class CourseArchive {
 			zip.closeEntry();
 		}
 		zip.finish();
+	}
+	
+	/**
+	 * Creates an unpublished copy of the course, with copies of its lessons and exercises under new
+	 * uuids. The copy's names add the word for a copy in each language; its lessons show the same media
+	 * files.
+	 *
+	 * @throws org.openmrs.api.ValidationException if the copy is invalid, such as when a name with the
+	 *             added word is too long
+	 */
+	static Course copy(Course course, List<CourseModule> modules) {
+		ObjectNode root = toCourseNode(course, modules, new HashMap<>());
+		Map<String, String> newUuids = new HashMap<>();
+		root.put("uuid", UUID.randomUUID().toString());
+		for (JsonNode module : root.get("modules")) {
+			((ObjectNode) module).put("uuid", UUID.randomUUID().toString());
+			// A lesson in two modules stays one lesson in the copy.
+			ObjectNode item = (ObjectNode) (module.has("lesson") ? module.get("lesson") : module.get("exercise"));
+			item.put("uuid", newUuids.computeIfAbsent(item.get("uuid").asText(), uuid -> UUID.randomUUID().toString()));
+		}
+		ObjectNode names = (ObjectNode) root.get("name");
+		names.fields().forEachRemaining(
+		    name -> names.put(name.getKey(), Context.getMessageSourceService().getMessage("training.course.copyName",
+		        new Object[] { name.getValue().asText() }, LocaleUtility.fromSpecification(name.getKey()))));
+		return save(root, Collections.emptyMap());
+	}
+	
+	private static ObjectNode toCourseNode(Course course, List<CourseModule> modules, Map<String, TrainingMedia> media) {
+		ObjectNode root = MAPPER.createObjectNode();
+		root.put("formatVersion", FORMAT_VERSION);
+		root.put("uuid", course.getUuid());
+		root.set("name", toTexts(course.getNames(), CourseName::getLocale, CourseName::getName));
+		putTexts(root, "description",
+		    toTexts(course.getDescriptions(), CourseDescription::getLocale, CourseDescription::getDescription));
+		if (course.getPassMark() != null) {
+			root.put("passMark", course.getPassMark());
+		}
+		ArrayNode moduleNodes = root.putArray("modules");
+		for (CourseModule module : modules) {
+			ObjectNode moduleNode = moduleNodes.addObject();
+			moduleNode.put("uuid", module.getUuid());
+			moduleNode.put("required", module.getRequired());
+			if (module.getModuleType() == CourseModuleType.LESSON) {
+				moduleNode.set("lesson", toLessonNode(module.getLesson(), media));
+			} else {
+				moduleNode.set("exercise", toExerciseNode(module.getExercise()));
+			}
+		}
+		return root;
 	}
 	
 	private static ObjectNode toLessonNode(Lesson lesson, Map<String, TrainingMedia> media) {
@@ -184,6 +215,9 @@ final class CourseArchive {
 			node.set("feedback", TrainingJsonUtil.parseJsonNode(exercise.getFeedback()));
 		}
 		node.put("allowRetry", exercise.getAllowRetry());
+		if (exercise.getEstimatedMinutes() != null) {
+			node.put("estimatedMinutes", exercise.getEstimatedMinutes());
+		}
 		return node;
 	}
 	
@@ -361,8 +395,8 @@ final class CourseArchive {
 			description.setCourse(course);
 			return description;
 		}, CourseDescription::setLocale, CourseDescription::setDescription));
-		if (node.has("estimatedMinutes")) {
-			course.setEstimatedMinutes(node.get("estimatedMinutes").asInt());
+		if (node.has("passMark")) {
+			course.setPassMark(node.get("passMark").asInt());
 		}
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
 		courseService.saveCourse(course);
@@ -437,11 +471,15 @@ final class CourseArchive {
 		if (node.has("allowRetry")) {
 			exercise.setAllowRetry(node.get("allowRetry").asBoolean());
 		}
+		if (node.has("estimatedMinutes")) {
+			exercise.setEstimatedMinutes(node.get("estimatedMinutes").asInt());
+		}
 		return Context.getService(TrainingExerciseService.class).saveExercise(exercise);
 	}
 	
 	/**
-	 * @return the properties of the blocks that show a stored media file
+	 * @return the objects that name a stored media file by its uuid: the properties of the blocks that
+	 *         show one, and their caption files
 	 */
 	private static List<ObjectNode> mediaProperties(JsonNode content) {
 		List<ObjectNode> properties = new ArrayList<>();
@@ -450,6 +488,9 @@ final class CourseArchive {
 			JsonNode blockProperties = block.path("properties");
 			if (MEDIA_BLOCK_TYPES.contains(type) && blockProperties.hasNonNull("uuid")) {
 				properties.add((ObjectNode) blockProperties);
+			}
+			for (JsonNode captionFile : blockProperties.path("captionFiles")) {
+				properties.add((ObjectNode) captionFile);
 			}
 		}
 		return properties;

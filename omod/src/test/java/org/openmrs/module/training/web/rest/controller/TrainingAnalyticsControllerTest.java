@@ -36,7 +36,7 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 		SimpleObject analytics = get("analytics/course/" + COURSE);
 		
 		assertEquals(keys("totalEnrollments", "inProgressEnrollments", "completedEnrollments", "completionRate",
-		    "moduleStatistics", "feedbackSummary"), analytics.keySet());
+		    "assignedEnrollments", "overdueEnrollments", "moduleStatistics", "feedbackSummary"), analytics.keySet());
 		assertEquals(3, (int) analytics.get("totalEnrollments"));
 		assertEquals(0.0, (double) analytics.get("completionRate"));
 		
@@ -65,9 +65,8 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 		List<Map<String, Object>> courseDetails = analytics.get("courseDetails");
 		assertEquals(2, courseDetails.size());
 		Map<String, Object> detail = courseDetails.get(0);
-		assertEquals(
-		    keys("courseUuid", "courseName", "dateEnrolled", "dateCompleted", "dateLastAccessed", "progressPercentage"),
-		    detail.keySet());
+		assertEquals(keys("enrollmentUuid", "courseUuid", "courseName", "dateEnrolled", "dateCompleted", "dateLastAccessed",
+		    "progressPercentage", "assigned", "dateDue", "test", "score"), detail.keySet());
 		assertTrue(detail.get("dateEnrolled") instanceof Number);
 		assertNull(detail.get("dateCompleted"));
 	}

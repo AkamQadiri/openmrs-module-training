@@ -17,14 +17,19 @@ import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATA
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.STUDENT;
 
+import java.util.Date;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.Lesson;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Unretiring and purging courses, lessons and exercises.
@@ -50,6 +55,9 @@ public class TrainingUnretireAndPurgeTest extends BaseModuleContextSensitiveTest
 	private TrainingLessonService lessonService;
 	
 	private TrainingExerciseService exerciseService;
+	
+	@Autowired
+	private TrainingEnrollmentDao enrollmentDao;
 	
 	@BeforeEach
 	public void setUp() {
@@ -102,6 +110,24 @@ public class TrainingUnretireAndPurgeTest extends BaseModuleContextSensitiveTest
 		assertNull(courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000007"));
 		assertNotNull(lessonService.getLessonByUuid(RETIRED_LESSON));
 		assertNotNull(exerciseService.getExerciseByUuid(RETIRED_EXERCISE));
+	}
+	
+	@Test
+	public void purgeCourse_shouldDeleteTheTestEnrollmentsOfManagersWhoTriedTheCourse() {
+		Course course = courseService.getCourseByUuid(RETIRED_COURSE);
+		CourseEnrollment tryOut = new CourseEnrollment();
+		tryOut.setUser(Context.getAuthenticatedUser());
+		tryOut.setCourse(course);
+		tryOut.setDateEnrolled(new Date());
+		tryOut.setTest(true);
+		enrollmentDao.saveCourseEnrollment(tryOut);
+		
+		courseService.purgeCourse(course);
+		Context.flushSession();
+		Context.clearSession();
+		
+		assertNull(courseService.getCourseByUuid(RETIRED_COURSE));
+		assertNull(enrollmentDao.getCourseEnrollmentByUuid(tryOut.getUuid()));
 	}
 	
 	@Test

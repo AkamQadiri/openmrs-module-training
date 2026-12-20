@@ -25,14 +25,14 @@ public interface TrainingEnrollmentDao {
 	CourseEnrollment getCourseEnrollmentByUuid(String uuid);
 	
 	/**
-	 * @param user the enrolled user, or null for all users
+	 * @param user the enrolled user, or null for all users but test enrollments
 	 * @param course the course, or null for all courses
 	 * @return the enrollments that are not voided, newest first
 	 */
 	List<CourseEnrollment> getCourseEnrollments(User user, Course course);
 	
 	/**
-	 * @param user the enrolled user, or null for all users
+	 * @param user the enrolled user, or null for all users but test enrollments
 	 * @param course the course, or null for all courses
 	 * @param query words that must each be in the user's username or in a given, middle or family name
 	 *            of the user, ignoring case; blank for all users
@@ -52,25 +52,37 @@ public interface TrainingEnrollmentDao {
 	CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment);
 	
 	/**
-	 * @return whether anyone enrolled in the course, counting voided enrollments too
+	 * @return whether anyone enrolled in the course, counting voided enrollments too but not test
+	 *         enrollments
 	 */
 	boolean hasCourseEnrollments(Course course);
 	
 	/**
-	 * Locks the enrollment's row until the transaction ends and reloads the enrollment, so that
-	 * requests that change the same enrollment run one after the other. Call it before any other
-	 * database access in the transaction: on MySQL a transaction reads from the snapshot taken at its
-	 * first read, which would not show what the request it waited for committed. Writes the session's
-	 * pending changes first, since the reload would discard them.
+	 * Deletes the test enrollments in the course, with their progress, attempts and feedback. Lock the
+	 * course first, so that no test enrollment is added meanwhile.
+	 */
+	void deleteTestEnrollments(Course course);
+	
+	/**
+	 * Locks the rows of the enrollment's user, the authenticated user and the enrollment until the
+	 * transaction ends, then writes the session's pending changes and reloads the enrollment, so that
+	 * requests that change the same enrollment run one after the other. Locks are always taken in the
+	 * order users, courses, enrollments. Call it before any other database access, including reads
+	 * since the last commit, which OpenMRS makes in a transaction too: on MySQL a transaction reads
+	 * from the snapshot taken at its first read, which would not show what the request it waited for
+	 * committed.
 	 */
 	void lockCourseEnrollment(CourseEnrollment enrollment);
 	
 	/**
-	 * Locks the user's row until the transaction ends, so that requests that enroll the same user run
-	 * one after the other. Call it before any other database access in the transaction, for the reason
-	 * given at {@link #lockCourseEnrollment(CourseEnrollment)}.
+	 * Locks the users' rows and the authenticated user's until the transaction ends, so that requests
+	 * that enroll the same users run one after the other. Without users it locks the authenticated
+	 * user's row alone, before inserts that will be followed by a course lock: each insert reads that
+	 * row as its creator, and taking the lock only afterwards could deadlock. Call it before any other
+	 * database access in the transaction, for the reasons given at
+	 * {@link #lockCourseEnrollment(CourseEnrollment)}.
 	 */
-	void lockUser(User user);
+	void lockUsers(User... users);
 	
 	ModuleProgress getModuleProgressByUuid(String uuid);
 	
@@ -82,11 +94,18 @@ public interface TrainingEnrollmentDao {
 	List<ModuleProgress> getModuleProgressByEnrollment(CourseEnrollment enrollment);
 	
 	/**
-	 * @return the progress that is not voided, of the enrollments in the course that are not voided
+	 * @return the progress that is not voided, of the enrollments in the course that are not voided or
+	 *         tests
 	 */
 	List<ModuleProgress> getModuleProgressInCourse(Course course);
 	
 	ModuleProgress saveModuleProgress(ModuleProgress moduleProgress);
+	
+	/**
+	 * Deletes progress that a reset undoes. A module has one progress row per enrollment, voided or
+	 * not, so a voided row would keep the student from starting the module again.
+	 */
+	void deleteModuleProgress(ModuleProgress moduleProgress);
 	
 	/**
 	 * @return whether any enrollment has progress in the module, voided progress included, or last

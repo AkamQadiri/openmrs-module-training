@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
@@ -98,14 +100,11 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	
 	@Override
 	public Course saveCourse(Course course) {
-		if (Boolean.TRUE.equals(course.getPublished())) {
-			if (course.getId() == null) {
-				throw new TrainingRuleException("training.course.publish.noModules");
-			}
+		if (course.getId() != null) {
 			dao.lockCourse(course);
-			if (dao.getCourseModulesByCourse(course).isEmpty()) {
-				throw new TrainingRuleException("training.course.publish.noModules");
-			}
+		}
+		if (Boolean.TRUE.equals(course.getPublished()) && (course.getId() == null || !dao.hasCourseModules(course))) {
+			throw new TrainingRuleException("training.course.publish.noModules");
 		}
 		return dao.saveCourse(course);
 	}
@@ -113,20 +112,32 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	public Course retireCourse(Course course, String reason) {
 		ValidateUtil.validate(course);
+		dao.lockCourse(course);
 		return dao.saveCourse(course);
 	}
 	
 	@Override
 	public Course unretireCourse(Course course) {
+		dao.lockCourse(course);
 		return dao.saveCourse(course);
 	}
 	
 	@Override
 	public void purgeCourse(Course course) {
+		// So that nobody tries the course out while its test enrollments are deleted.
+		dao.lockCourse(course);
 		if (enrollmentDao.hasCourseEnrollments(course)) {
 			throw new TrainingRuleException("training.course.purge.hasEnrollments");
 		}
+		enrollmentDao.deleteTestEnrollments(course);
 		dao.deleteCourse(course);
+	}
+	
+	@Override
+	public Course duplicateCourse(Course course) {
+		// Before the copy's first insert, which reads the user's row: saving the modules locks that row later.
+		enrollmentDao.lockUsers();
+		return CourseArchive.copy(course, dao.getCourseModulesByCourse(course));
 	}
 	
 	@Override
@@ -137,6 +148,8 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	
 	@Override
 	public Course importCourse(InputStream in) {
+		// Before the first insert, for the reason given at duplicateCourse.
+		enrollmentDao.lockUsers();
 		try {
 			return CourseArchive.read(in, jsonSchemaValidator);
 		}
@@ -161,7 +174,31 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	}
 	
 	@Override
+	@Transactional(readOnly = true)
+	public List<String> getCourseLanguages(Course course) {
+		return CourseLanguages.of(course, dao.getCourseModulesByCourse(course));
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public Integer getEstimatedMinutes(Course course) {
+		List<Integer> estimates = dao.getCourseModulesByCourse(course).stream()
+		        .map(module -> module.getLesson() != null ? module.getLesson().getEstimatedMinutes()
+		                : module.getExercise().getEstimatedMinutes())
+		        .filter(Objects::nonNull).collect(Collectors.toList());
+		return estimates.isEmpty() ? null : estimates.stream().mapToInt(Integer::intValue).sum();
+	}
+	
+	@Override
 	public CourseModule saveCourseModule(CourseModule courseModule) {
+		Course course = courseModule.getCourse();
+		dao.lockCourse(course);
+		// The validator checked this before the lock, so two requests at once could both have passed it.
+		if (courseModule.getExercise() != null && !Boolean.TRUE.equals(courseModule.getVoided())
+		        && dao.getCourseModulesByCourse(course).stream().anyMatch(
+		            other -> !other.equals(courseModule) && courseModule.getExercise().equals(other.getExercise()))) {
+			throw new TrainingRuleException("training.courseModule.exercise.alreadyInCourse");
+		}
 		return dao.saveCourseModule(courseModule);
 	}
 	

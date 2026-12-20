@@ -60,14 +60,20 @@ public class TrainingAnalyticsController extends BaseRestController {
 	}
 	
 	private static SimpleObject toSimpleObject(CourseAnalytics analytics) {
-		return new SimpleObject().add("totalEnrollments", analytics.getTotalEnrollments())
+		SimpleObject object = new SimpleObject().add("totalEnrollments", analytics.getTotalEnrollments())
 		        .add("inProgressEnrollments", analytics.getInProgressEnrollments())
 		        .add("completedEnrollments", analytics.getCompletedEnrollments())
 		        .add("completionRate", analytics.getCompletionRate())
+		        .add("assignedEnrollments", analytics.getAssignedEnrollments())
+		        .add("overdueEnrollments", analytics.getOverdueEnrollments())
 		        .add("moduleStatistics",
 		            analytics.getModuleStatistics().stream().map(TrainingAnalyticsController::toSimpleObject)
 		                    .collect(Collectors.toList()))
 		        .add("feedbackSummary", toSimpleObject(analytics.getFeedbackSummary()));
+		addIfNotNull(object, "averageScore", analytics.getAverageScore());
+		addIfNotNull(object, "passMark", analytics.getPassMark());
+		addIfNotNull(object, "passedEnrollments", analytics.getPassedEnrollments());
+		return object;
 	}
 	
 	/**
@@ -83,6 +89,14 @@ public class TrainingAnalyticsController extends BaseRestController {
 		addIfNotNull(object, "firstTryPassRate", statistics.getFirstTryPassRate());
 		addIfNotNull(object, "averageAttempts", statistics.getAverageAttempts());
 		addIfNotNull(object, "medianTimeSpentMinutes", statistics.getMedianTimeSpentMinutes());
+		if (statistics.getAnswerDistribution() != null) {
+			object.add("answerDistribution", statistics.getAnswerDistribution().stream().map(answer -> {
+				SimpleObject answerObject = new SimpleObject().add("answer", answer.getAnswer())
+				        .add("correct", answer.isCorrect()).add("count", answer.getCount());
+				addIfNotNull(answerObject, "label", answer.getLabel());
+				return answerObject;
+			}).collect(Collectors.toList()));
+		}
 		return object;
 	}
 	
@@ -104,13 +118,14 @@ public class TrainingAnalyticsController extends BaseRestController {
 	}
 	
 	/**
-	 * Keeps the dates of a course not yet completed or accessed as null.
+	 * Keeps the dates of a course not yet completed, accessed or due, and a missing score, as null.
 	 */
 	private static SimpleObject toSimpleObject(CourseDetail detail) {
-		return new SimpleObject().add("courseUuid", detail.getCourseUuid()).add("courseName", detail.getCourseName())
-		        .add("dateEnrolled", detail.getDateEnrolled()).add("dateCompleted", detail.getDateCompleted())
-		        .add("dateLastAccessed", detail.getDateLastAccessed())
-		        .add("progressPercentage", detail.getProgressPercentage());
+		return new SimpleObject().add("enrollmentUuid", detail.getEnrollmentUuid()).add("courseUuid", detail.getCourseUuid())
+		        .add("courseName", detail.getCourseName()).add("dateEnrolled", detail.getDateEnrolled())
+		        .add("dateCompleted", detail.getDateCompleted()).add("dateLastAccessed", detail.getDateLastAccessed())
+		        .add("progressPercentage", detail.getProgressPercentage()).add("assigned", detail.isAssigned())
+		        .add("dateDue", detail.getDateDue()).add("test", detail.isTest()).add("score", detail.getScore());
 	}
 	
 	private static void addIfNotNull(SimpleObject object, String key, Object value) {

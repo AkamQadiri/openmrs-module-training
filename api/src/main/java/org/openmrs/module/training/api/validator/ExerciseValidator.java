@@ -71,6 +71,10 @@ public class ExerciseValidator implements Validator {
 			}
 		}
 		
+		if (exercise.getEstimatedMinutes() != null && exercise.getEstimatedMinutes() < 0) {
+			errors.rejectValue("estimatedMinutes", "training.exercise.estimatedMinutes.invalid");
+		}
+		
 		try {
 			TrainingJsonSchemaValidator.get().validateExerciseFeedback(exercise.getFeedback());
 		}

@@ -193,7 +193,6 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		service.saveCourse(course);
 		Context.flushSession();
 		
-		course.setEstimatedMinutes(42);
 		course.getNames().iterator().next().setName("Registering patients");
 		course.setPublished(true);
 		service.saveCourse(course);
@@ -202,7 +201,6 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		
 		Course saved = service.getCourseByUuid(COURSE);
 		assertTrue(saved.getPublished());
-		assertEquals(42, saved.getEstimatedMinutes());
 		assertEquals("Registering patients", saved.getNames().iterator().next().getName());
 	}
 	
@@ -227,6 +225,15 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	@Test
 	public void saveCourse_shouldRejectANameLongerThanItsColumn() {
 		Course course = newCourse(StringUtils.repeat("x", 256), Locale.ENGLISH);
+		assertThrows(ValidationException.class, () -> service.saveCourse(course));
+	}
+	
+	@Test
+	public void saveCourse_shouldRejectAPassMarkThatIsNotAPercentage() {
+		Course course = newCourse("Forms", Locale.ENGLISH);
+		course.setPassMark(0);
+		assertThrows(ValidationException.class, () -> service.saveCourse(course));
+		course.setPassMark(101);
 		assertThrows(ValidationException.class, () -> service.saveCourse(course));
 	}
 	

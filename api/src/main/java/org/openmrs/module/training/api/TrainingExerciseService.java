@@ -23,6 +23,7 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
+import org.openmrs.module.training.model.StudentMetadata;
 
 /**
  * Manages exercises and the attempts students make at them.
@@ -129,4 +130,25 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 */
 	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
 	String getCorrectAnswer(ExerciseAttempt attempt);
+	
+	/**
+	 * Lists the concepts and forms that students created in concept and form creation exercises, as
+	 * their graded attempts name them, so that course managers can retire them. Only those the student
+	 * created after enrolling are listed, and those that were purged since are left out.
+	 * 
+	 * @return the concepts and forms, the newest first
+	 */
+	@Authorized(MANAGE_COURSES)
+	List<StudentMetadata> getStudentMetadata();
+	
+	/**
+	 * Retires a concept or form that a student created in an exercise, which course managers can do
+	 * without the privileges to manage concepts and forms.
+	 * 
+	 * @param reason why it is retired, or null for a default reason
+	 * @throws TrainingRuleException if no graded attempt at a concept or form creation exercise names
+	 *             it
+	 */
+	@Authorized(MANAGE_COURSES)
+	void retireStudentMetadata(String uuid, String reason);
 }

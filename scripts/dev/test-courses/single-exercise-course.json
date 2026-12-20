@@ -9,7 +9,6 @@
     "en": "Tests single exercise course rendering and exercise submission flow.",
     "fr": "Teste le rendu de cours à exercice unique et le flux de soumission d'exercice."
   },
-  "estimatedMinutes": 15,
   "modules": [
     {
       "uuid": "86e37a8d-56f0-4845-b712-b3d1022d4185",
@@ -40,7 +39,8 @@
             "fr": "Incorrect. OpenMRS est en fait open-source et collaboratif."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     }
   ]

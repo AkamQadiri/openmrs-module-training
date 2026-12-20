@@ -22,7 +22,10 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.model.CourseAnalytics;
+import org.openmrs.module.training.model.CourseAnalytics.AnswerCount;
 import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
+import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
@@ -139,6 +142,56 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 	}
 	
 	@Test
+	public void getCourseAnalytics_shouldCountTheAnswerEachStudentGaveFirst() {
+		Context.getService(TrainingExerciseService.class).getExerciseByUuid("e0000000-0000-0000-0000-000000000001")
+		        .setValidation("{\"correctAnswer\":false}");
+		answer("a0000000-0000-0000-0000-000000000001", "{\"answer\":true}", false);
+		answer("a0000000-0000-0000-0000-000000000002", "{\"answer\":false}", true);
+		answer("a0000000-0000-0000-0000-000000000003", "{\"answer\":true}", false);
+		
+		List<AnswerCount> distribution = exerciseStatistics(COURSE_1).getAnswerDistribution();
+		
+		assertEquals(Arrays.asList("true", "false"),
+		    distribution.stream().map(AnswerCount::getAnswer).collect(Collectors.toList()));
+		assertEquals(Arrays.asList(2L, 0L), distribution.stream().map(AnswerCount::getCount).collect(Collectors.toList()));
+		assertEquals(Arrays.asList(false, true),
+		    distribution.stream().map(AnswerCount::isCorrect).collect(Collectors.toList()));
+	}
+	
+	@Test
+	public void getCourseAnalytics_shouldCountTheAssignedAndOverdueEnrollments() {
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
+		CourseEnrollment overdue = enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		overdue.setAssignedBy(Context.getAuthenticatedUser());
+		overdue.setDateDue(new Date(0));
+		CourseEnrollment assigned = enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
+		assigned.setAssignedBy(Context.getAuthenticatedUser());
+		assigned.setDateDue(new Date(System.currentTimeMillis() + 86400000L));
+		
+		CourseAnalytics analytics = courseAnalytics(COURSE_1);
+		
+		assertEquals(2, analytics.getAssignedEnrollments());
+		assertEquals(1, analytics.getOverdueEnrollments());
+	}
+	
+	@Test
+	public void getCourseAnalytics_shouldGiveTheAverageScoreAndTheStudentsWhoPassed() {
+		Context.getService(TrainingCourseService.class).getCourseByUuid(COURSE_1).setPassMark(80);
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
+		enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001").setDateCompleted(new Date());
+		enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003").setDateCompleted(new Date());
+		grade("a0000000-0000-0000-0000-000000000001", false, null);
+		grade("a0000000-0000-0000-0000-000000000002", true, null);
+		grade("a0000000-0000-0000-0000-000000000003", false, null);
+		
+		CourseAnalytics analytics = courseAnalytics(COURSE_1);
+		
+		assertEquals(50.0, analytics.getAverageScore());
+		assertEquals(80, analytics.getPassMark());
+		assertEquals(1L, analytics.getPassedEnrollments());
+	}
+	
+	@Test
 	public void getUserAnalytics_shouldNameTheCourseOfEachEnrollment() {
 		UserAnalytics analytics = Context.getService(TrainingAnalyticsService.class)
 		        .getUserAnalytics(Context.getUserService().getUser(1));
@@ -156,10 +209,20 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		    secondsSpent == null ? null : new Date(attempt.getDateStarted().getTime() + secondsSpent * 1000));
 	}
 	
-	private static List<ModuleStatistics> moduleStatistics(String courseUuid) {
+	/** Grades an attempt with the given response. */
+	private static void answer(String attemptUuid, String response, boolean correct) {
+		ExerciseAttempt attempt = Context.getService(TrainingExerciseService.class).getExerciseAttemptByUuid(attemptUuid);
+		attempt.setResponse(response);
+		attempt.setCorrect(correct);
+	}
+	
+	private static CourseAnalytics courseAnalytics(String courseUuid) {
 		return Context.getService(TrainingAnalyticsService.class)
-		        .getCourseAnalytics(Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid))
-		        .getModuleStatistics();
+		        .getCourseAnalytics(Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid));
+	}
+	
+	private static List<ModuleStatistics> moduleStatistics(String courseUuid) {
+		return courseAnalytics(courseUuid).getModuleStatistics();
 	}
 	
 	/**

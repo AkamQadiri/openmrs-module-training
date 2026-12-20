@@ -43,6 +43,7 @@ import org.openmrs.module.webservices.rest.web.response.ResponseException;
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.BooleanProperty;
+import io.swagger.models.properties.IntegerProperty;
 import io.swagger.models.properties.MapProperty;
 import io.swagger.models.properties.ObjectProperty;
 import io.swagger.models.properties.StringProperty;
@@ -132,6 +133,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		description.addProperty("name");
 		description.addProperty("exerciseType");
 		description.addProperty("allowRetry");
+		description.addProperty("estimatedMinutes");
 		description.addProperty("retired");
 	}
 	
@@ -144,6 +146,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		description.addProperty("validation");
 		description.addProperty("feedback");
 		description.addProperty("allowRetry");
+		description.addProperty("estimatedMinutes");
 		return description;
 	}
 	
@@ -156,6 +159,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		description.addProperty("validation");
 		description.addProperty("feedback");
 		description.addProperty("allowRetry");
+		description.addProperty("estimatedMinutes");
 		return description;
 	}
 	
@@ -230,8 +234,8 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		model.property("uuid", new StringProperty()).property("display", new StringProperty()).property("exerciseType",
 		    new EnumProperty(ExerciseType.class));
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
-			model.property("name", new StringProperty()).property("allowRetry", new BooleanProperty()).property("retired",
-			    new BooleanProperty());
+			model.property("name", new StringProperty()).property("allowRetry", new BooleanProperty())
+			        .property("estimatedMinutes", new IntegerProperty()).property("retired", new BooleanProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("content", new ObjectProperty()).property("names", new MapProperty(new StringProperty()));
@@ -249,7 +253,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		return new ModelImpl().property("names", new MapProperty(new StringProperty()))
 		        .property("exerciseType", new EnumProperty(ExerciseType.class)).property("content", new ObjectProperty())
 		        .property("validation", new ObjectProperty()).property("feedback", new ObjectProperty())
-		        .property("allowRetry", new BooleanProperty());
+		        .property("allowRetry", new BooleanProperty()).property("estimatedMinutes", new IntegerProperty());
 	}
 	
 	private TrainingExerciseService getService() {

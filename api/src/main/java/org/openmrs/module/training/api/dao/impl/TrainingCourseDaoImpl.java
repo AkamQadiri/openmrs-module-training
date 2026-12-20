@@ -14,8 +14,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.LockMode;
-import org.hibernate.LockOptions;
+import org.hibernate.FlushMode;
 import org.hibernate.Query;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
@@ -81,8 +80,11 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	@Override
 	public void lockCourse(Course course) {
 		DbSession session = getSession();
+		RowLocks.lockUsersAndAuthenticatedUser(session);
+		RowLocks.lockCourse(session, course.getId());
+		// Refreshing discards changes that this transaction has not written yet.
 		session.flush();
-		session.refresh(course, new LockOptions(LockMode.PESSIMISTIC_WRITE));
+		session.refresh(course);
 	}
 	
 	@Override
@@ -112,6 +114,19 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		return getSession()
 		        .createQuery("from CourseModule where course = :course and voided = false order by sortWeight, id")
 		        .setParameter("course", course).list();
+	}
+	
+	@Override
+	public void refreshCourse(Course course) {
+		getSession().refresh(course);
+	}
+	
+	@Override
+	public boolean hasCourseModules(Course course) {
+		return !getSession().createSQLQuery(
+		    "select course_module_id from training_course_module where course_id = :course and voided = :voided for update")
+		        .setParameter("course", course.getId()).setParameter("voided", false).setHibernateFlushMode(FlushMode.MANUAL)
+		        .list().isEmpty();
 	}
 	
 	@Override
@@ -154,8 +169,10 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CourseFeedback> getCourseFeedbacksByCourse(Course course) {
-		return getSession().createQuery("from CourseFeedback f where f.enrollment.course = :course and f.voided = false"
-		        + " order by f.dateCreated desc").setParameter("course", course).list();
+		return getSession()
+		        .createQuery("from CourseFeedback f where f.enrollment.course = :course and f.voided = false"
+		                + " and f.enrollment.test = false order by f.dateCreated desc")
+		        .setParameter("course", course).list();
 	}
 	
 	@Override

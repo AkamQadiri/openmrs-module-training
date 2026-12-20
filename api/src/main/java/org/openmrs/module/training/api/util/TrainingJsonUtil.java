@@ -101,4 +101,22 @@ public final class TrainingJsonUtil {
 		String languageTag = Context.getLocale().toLanguageTag();
 		return Arrays.asList(languageTag, languageTag.split("-")[0], "en");
 	}
+	
+	/**
+	 * @return the text in the user's language, falling back to English, or an empty string if the node
+	 *         is missing or not localized text
+	 */
+	public static String getLocalizedText(JsonNode localizedNode, List<String> userLocales) {
+		if (localizedNode == null || !localizedNode.isObject()) {
+			return "";
+		}
+		
+		for (String locale : userLocales) {
+			String text = localizedNode.path(locale).asText("");
+			if (!text.isEmpty()) {
+				return text.trim();
+			}
+		}
+		return "";
+	}
 }

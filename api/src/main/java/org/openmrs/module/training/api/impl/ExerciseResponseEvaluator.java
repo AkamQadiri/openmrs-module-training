@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import static org.openmrs.module.training.api.util.TrainingJsonUtil.getLocalizedText;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -169,17 +171,26 @@ final class ExerciseResponseEvaluator {
 		List<String> userLocales = TrainingJsonUtil.localeKeys();
 		JsonNode options = content.path("options");
 		
+		int wrong = 0;
 		Iterator<Map.Entry<String, JsonNode>> blankEntries = correctAnswers.fields();
 		while (blankEntries.hasNext()) {
 			Map.Entry<String, JsonNode> entry = blankEntries.next();
 			String blankId = entry.getKey();
 			String correctAnswer = entry.getValue().asText().trim();
 			String userAnswer = normalizeAnswer(response.path(blankId).asText("").trim(), userLocales, options);
-			
 			if (!userAnswer.equalsIgnoreCase(correctAnswer)) {
-				result.setCorrect(false);
-				return;
+				wrong++;
 			}
+		}
+		addWrongCount(result, "training.fillInBlank.error.wrongCount", wrong, correctAnswers.size());
+	}
+	
+	/**
+	 * Says how many answers are wrong, but not which, so that a retry still asks the student to think.
+	 */
+	private static void addWrongCount(EvaluationResult result, String messageKey, int wrong, int total) {
+		if (wrong > 0) {
+			result.addError(messageKey, wrong, total);
 		}
 	}
 	
@@ -196,34 +207,30 @@ final class ExerciseResponseEvaluator {
 	
 	private static void evaluateMatching(EvaluationResult result, JsonNode response, JsonNode validation) {
 		JsonNode correctMatches = validation.path("correctMatches");
+		int wrong = 0;
 		Iterator<Map.Entry<String, JsonNode>> matches = correctMatches.fields();
 		while (matches.hasNext()) {
 			Map.Entry<String, JsonNode> match = matches.next();
-			String itemId = match.getKey();
-			String correctMatch = match.getValue().asText();
-			String userMatch = response.path(itemId).asText("");
-			
-			if (!userMatch.equals(correctMatch)) {
-				result.setCorrect(false);
-				return;
+			if (!response.path(match.getKey()).asText("").equals(match.getValue().asText())) {
+				wrong++;
 			}
 		}
+		addWrongCount(result, "training.matching.error.wrongCount", wrong, correctMatches.size());
 	}
 	
 	private static void evaluateOrdering(EvaluationResult result, JsonNode response, JsonNode validation) {
 		JsonNode userOrder = response.path("order");
 		JsonNode correctOrder = validation.path("correctOrder");
-		if (userOrder.size() != correctOrder.size()) {
-			result.setCorrect(false);
-			return;
-		}
-		
+		int wrong = 0;
 		for (int i = 0; i < correctOrder.size(); i++) {
-			if (!userOrder.get(i).asText().equals(correctOrder.get(i).asText())) {
-				result.setCorrect(false);
-				return;
+			if (!userOrder.path(i).asText("").equals(correctOrder.get(i).asText())) {
+				wrong++;
 			}
 		}
+		if (userOrder.size() != correctOrder.size()) {
+			result.setCorrect(false);
+		}
+		addWrongCount(result, "training.ordering.error.wrongCount", wrong, correctOrder.size());
 	}
 	
 	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content,
@@ -1011,24 +1018,6 @@ final class ExerciseResponseEvaluator {
 	private static boolean isEmpty(JsonNode node) {
 		return node.isNull() || (node.isTextual() && node.asText().trim().isEmpty())
 		        || (node.isContainerNode() && node.size() == 0);
-	}
-	
-	/**
-	 * @return the text in the user's language, falling back to English, or an empty string if the node
-	 *         is missing or not localized text
-	 */
-	private static String getLocalizedText(JsonNode localizedNode, List<String> userLocales) {
-		if (localizedNode == null || !localizedNode.isObject()) {
-			return "";
-		}
-		
-		for (String locale : userLocales) {
-			String text = localizedNode.path(locale).asText("");
-			if (!text.isEmpty()) {
-				return text.trim();
-			}
-		}
-		return "";
 	}
 	
 	private static JsonNode findNode(JsonNode nodes, String field, String value) {

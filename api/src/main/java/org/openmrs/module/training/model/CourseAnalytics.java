@@ -24,6 +24,16 @@ public class CourseAnalytics {
 	
 	private final FeedbackSummary feedbackSummary;
 	
+	private long assignedEnrollments;
+	
+	private long overdueEnrollments;
+	
+	private Double averageScore;
+	
+	private Integer passMark;
+	
+	private Long passedEnrollments;
+	
 	public CourseAnalytics(int totalEnrollments, long completedEnrollments, List<ModuleStatistics> moduleStatistics,
 	    FeedbackSummary feedbackSummary) {
 		this.totalEnrollments = totalEnrollments;
@@ -63,6 +73,63 @@ public class CourseAnalytics {
 	}
 	
 	/**
+	 * @return the enrollments that a course manager assigned
+	 */
+	public long getAssignedEnrollments() {
+		return assignedEnrollments;
+	}
+	
+	public void setAssignedEnrollments(long assignedEnrollments) {
+		this.assignedEnrollments = assignedEnrollments;
+	}
+	
+	/**
+	 * @return the enrollments that are past their due date and not completed
+	 */
+	public long getOverdueEnrollments() {
+		return overdueEnrollments;
+	}
+	
+	public void setOverdueEnrollments(long overdueEnrollments) {
+		this.overdueEnrollments = overdueEnrollments;
+	}
+	
+	/**
+	 * @return the average score in percent of the completed enrollments, or null if none is completed
+	 *         or the course needs no exercises
+	 */
+	public Double getAverageScore() {
+		return averageScore;
+	}
+	
+	public void setAverageScore(Double averageScore) {
+		this.averageScore = averageScore;
+	}
+	
+	/**
+	 * @return the score in percent that a student needs to pass, or null if the course has none
+	 */
+	public Integer getPassMark() {
+		return passMark;
+	}
+	
+	public void setPassMark(Integer passMark) {
+		this.passMark = passMark;
+	}
+	
+	/**
+	 * @return the completed enrollments whose score reaches the pass mark, or null if the course has no
+	 *         pass mark
+	 */
+	public Long getPassedEnrollments() {
+		return passedEnrollments;
+	}
+	
+	public void setPassedEnrollments(Long passedEnrollments) {
+		this.passedEnrollments = passedEnrollments;
+	}
+	
+	/**
 	 * How many students started and completed a course module and, for an exercise, how the students
 	 * who answered it did. The answer statistics are null for a lesson, and for an exercise nobody
 	 * answered, where they have no value.
@@ -90,6 +157,8 @@ public class CourseAnalytics {
 		private Double averageAttempts;
 		
 		private Double medianTimeSpentMinutes;
+		
+		private List<AnswerCount> answerDistribution;
 		
 		/**
 		 * @param name the name of the module's lesson or exercise
@@ -182,6 +251,61 @@ public class CourseAnalytics {
 		
 		public void setMedianTimeSpentMinutes(Double medianTimeSpentMinutes) {
 			this.medianTimeSpentMinutes = medianTimeSpentMinutes;
+		}
+		
+		/**
+		 * @return how many students gave each answer on their first attempt, for a multiple choice or a
+		 *         true or false exercise that someone answered, otherwise null
+		 */
+		public List<AnswerCount> getAnswerDistribution() {
+			return answerDistribution;
+		}
+		
+		public void setAnswerDistribution(List<AnswerCount> answerDistribution) {
+			this.answerDistribution = answerDistribution;
+		}
+	}
+	
+	/**
+	 * How many students gave an answer to an exercise.
+	 */
+	public static class AnswerCount {
+		
+		private final String answer;
+		
+		private final String label;
+		
+		private final boolean correct;
+		
+		private final long count;
+		
+		public AnswerCount(String answer, String label, boolean correct, long count) {
+			this.answer = answer;
+			this.label = label;
+			this.correct = correct;
+			this.count = count;
+		}
+		
+		/**
+		 * @return the answer as the response gives it: an option id, or true or false
+		 */
+		public String getAnswer() {
+			return answer;
+		}
+		
+		/**
+		 * @return the text of a multiple choice option in the user's language, or null for true or false
+		 */
+		public String getLabel() {
+			return label;
+		}
+		
+		public boolean isCorrect() {
+			return correct;
+		}
+		
+		public long getCount() {
+			return count;
 		}
 	}
 	

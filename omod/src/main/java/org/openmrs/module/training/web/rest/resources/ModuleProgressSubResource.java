@@ -27,7 +27,9 @@ import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingSubResour
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
@@ -39,7 +41,8 @@ import io.swagger.models.properties.StringProperty;
 /**
  * {@link ModuleProgress} at {@code training/enrollment/{uuid}/progress}. Posting a course module
  * records that the student opened it; posting it with {@code completed: true} completes it. Either
- * returns the module's progress, which is created on the first post.
+ * returns the module's progress, which is created on the first post. A course manager can delete a
+ * module's progress, which resets the module so that the student does it again.
  */
 @SubResource(parent = CourseEnrollmentResource.class, path = "progress", supportedClass = ModuleProgress.class, supportedOpenmrsVersions = {
         "2.6.* - 2.*" })
@@ -71,8 +74,20 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 	}
 	
 	@Override
+	public void delete(String parentUniqueId, String uuid, String reason, RequestContext context) throws ResponseException {
+		ModuleProgress progress = getByUniqueId(uuid);
+		if (progress == null || !progress.getEnrollment().getUuid().equals(parentUniqueId)) {
+			throw new ObjectNotFoundException();
+		}
+		delete(progress, reason, context);
+	}
+	
+	@Override
 	protected void delete(ModuleProgress progress, String reason, RequestContext context) {
-		throw new ResourceDoesNotSupportOperationException();
+		TrainingResources.asBadRequest(() -> {
+			getService().resetModule(progress.getEnrollment(), progress.getCourseModule());
+			return null;
+		});
 	}
 	
 	@Override

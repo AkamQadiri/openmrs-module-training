@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.hibernate.Query;
@@ -23,6 +24,7 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.ExerciseType;
 
 /**
  * Hibernate implementation of {@link TrainingExerciseDao}.
@@ -90,8 +92,19 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course) {
-		return getSession().createQuery("from ExerciseAttempt a where a.voided = false and a.enrollment.voided = false"
-		        + " and a.enrollment.course = :course").setParameter("course", course).list();
+		return getSession()
+		        .createQuery("from ExerciseAttempt a where a.voided = false and a.enrollment.voided = false"
+		                + " and a.enrollment.test = false and a.enrollment.course = :course")
+		        .setParameter("course", course).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<ExerciseAttempt> getGradedCreationAttempts() {
+		return getSession()
+		        .createQuery("from ExerciseAttempt a where a.exercise.exerciseType in (:types) and a.correct is not null"
+		                + " order by a.dateCompleted desc")
+		        .setParameterList("types", Arrays.asList(ExerciseType.CONCEPT_CREATION, ExerciseType.FORM_CREATION)).list();
 	}
 	
 	@Override

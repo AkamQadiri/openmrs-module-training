@@ -11,10 +11,10 @@ package org.openmrs.module.training.api.dao.impl;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.LockMode;
-import org.hibernate.LockOptions;
+import org.hibernate.FlushMode;
 import org.hibernate.Query;
 import org.openmrs.User;
 import org.openmrs.api.db.hibernate.DbSession;
@@ -75,6 +75,8 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		StringBuilder hql = new StringBuilder(select).append(" from CourseEnrollment e where e.voided = false");
 		if (user != null) {
 			hql.append(" and e.user = :user");
+		} else {
+			hql.append(" and e.test = false");
 		}
 		if (course != null) {
 			hql.append(" and e.course = :course");
@@ -108,20 +110,45 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	public boolean hasCourseEnrollments(Course course) {
-		return count("select count(*) from CourseEnrollment where course = :course", "course", course) > 0;
+		return count("select count(*) from CourseEnrollment where course = :course and test = false", "course", course) > 0;
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public void deleteTestEnrollments(Course course) {
+		// Ids first, since MariaDB runs a delete with a subquery as a scan that locks every row of the table.
+		// Locked before their attempts and progress, in the order used everywhere else.
+		List<Number> lockedIds = getSession().createSQLQuery(
+		    "select course_enrollment_id from training_course_enrollment where course_id = :course and test = :test for update")
+		        .setParameter("course", course.getId()).setParameter("test", true).setHibernateFlushMode(FlushMode.MANUAL)
+		        .list();
+		List<Integer> ids = lockedIds.stream().map(Number::intValue).collect(Collectors.toList());
+		if (ids.isEmpty()) {
+			return;
+		}
+		getSession().createQuery("delete from ExerciseAttempt where enrollment.id in (:ids)").setParameterList("ids", ids)
+		        .executeUpdate();
+		getSession().createQuery("delete from ModuleProgress where enrollment.id in (:ids)").setParameterList("ids", ids)
+		        .executeUpdate();
+		getSession().createQuery("delete from CourseFeedback where enrollment.id in (:ids)").setParameterList("ids", ids)
+		        .executeUpdate();
+		getSession().createQuery("delete from CourseEnrollment where id in (:ids)").setParameterList("ids", ids)
+		        .executeUpdate();
 	}
 	
 	@Override
 	public void lockCourseEnrollment(CourseEnrollment enrollment) {
 		DbSession session = getSession();
+		RowLocks.lockUsersAndAuthenticatedUser(session, enrollment.getUser());
+		RowLocks.lockCourseEnrollment(session, enrollment.getId());
 		// Refreshing discards changes that this transaction has not written yet.
 		session.flush();
-		session.refresh(enrollment, new LockOptions(LockMode.PESSIMISTIC_WRITE));
+		session.refresh(enrollment);
 	}
 	
 	@Override
-	public void lockUser(User user) {
-		getSession().get(User.class, user.getUserId(), new LockOptions(LockMode.PESSIMISTIC_WRITE));
+	public void lockUsers(User... users) {
+		RowLocks.lockUsersAndAuthenticatedUser(getSession(), users);
 	}
 	
 	@Override
@@ -148,14 +175,21 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ModuleProgress> getModuleProgressInCourse(Course course) {
-		return getSession().createQuery("from ModuleProgress p where p.voided = false and p.enrollment.voided = false"
-		        + " and p.enrollment.course = :course").setParameter("course", course).list();
+		return getSession()
+		        .createQuery("from ModuleProgress p where p.voided = false and p.enrollment.voided = false"
+		                + " and p.enrollment.test = false and p.enrollment.course = :course")
+		        .setParameter("course", course).list();
 	}
 	
 	@Override
 	public ModuleProgress saveModuleProgress(ModuleProgress moduleProgress) {
 		getSession().saveOrUpdate(moduleProgress);
 		return moduleProgress;
+	}
+	
+	@Override
+	public void deleteModuleProgress(ModuleProgress moduleProgress) {
+		getSession().delete(moduleProgress);
 	}
 	
 	@Override

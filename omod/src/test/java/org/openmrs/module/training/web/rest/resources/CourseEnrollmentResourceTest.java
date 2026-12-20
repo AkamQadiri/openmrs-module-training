@@ -21,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
@@ -200,11 +202,77 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
-	public void update_shouldNotBeSupportedForEnrollmentsProgressOrFeedback() {
+	public void update_shouldTakeTheAssignmentOff() throws Exception {
+		String studentUuid = Context.getAuthenticatedUser().getUuid();
+		authenticate();
+		post("assignment", "{\"course\":\"c0000000-0000-0000-0000-000000000001\",\"users\":[\"" + studentUuid
+		        + "\"],\"dateDue\":\"2027-01-31T00:00:00.000+0000\"}");
+		assertEquals(true, get("enrollment/" + ENROLLMENT).get("assigned"));
+		
+		SimpleObject unassigned = post("enrollment/" + ENROLLMENT, "{\"assigned\":false}");
+		assertEquals(false, unassigned.get("assigned"));
+		assertNull(unassigned.get("dateDue"));
+	}
+	
+	@Test
+	public void update_shouldRequireTheManagePrivilege() {
+		assertThrows(APIAuthenticationException.class, () -> post("enrollment/" + ENROLLMENT, "{\"assigned\":false}"));
+	}
+	
+	@Test
+	public void update_shouldResetTheEnrollmentAndDeleteProgressShouldResetTheModule() throws Exception {
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
+		String attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
+		post(attemptPath + "/" + attempt, "{\"response\":{\"answer\":false}}");
+		assertEquals(50, (int) get("enrollment/" + ENROLLMENT + "?v=custom:(score)").get("score"));
+		String progress = (String) get("enrollment/" + ENROLLMENT + "/progress").<List<Map<String, Object>>> get("results")
+		        .get(0).get("uuid");
+		authenticate();
+		
+		assertThrows(ObjectNotFoundException.class,
+		    () -> delete("enrollment/n0000000-0000-0000-0000-000000000001/progress/" + progress));
+		delete("enrollment/" + ENROLLMENT + "/progress/" + progress);
+		assertEquals(0, (int) get("enrollment/" + ENROLLMENT + "?v=custom:(score)").get("score"));
+		
+		post("enrollment/" + ENROLLMENT, "{\"reset\":true}");
+		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=full");
+		assertEquals(0, (int) enrollment.get("progressPercentage"));
+		assertEquals(false, enrollment.get("voided"));
+	}
+	
+	@Test
+	public void get_shouldTellWhetherTheStudentPassedOnlyOnceTheCourseIsCompleted() throws Exception {
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
+		String attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
+		post(attemptPath + "/" + attempt, "{\"response\":{\"answer\":false}}");
+		authenticate();
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		course.setPassMark(50);
+		courseService.saveCourse(course);
+		
+		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=custom:(score,passed)");
+		assertEquals(50, (int) enrollment.get("score"));
+		assertNull(enrollment.get("passed"));
+	}
+	
+	@Test
+	public void update_shouldRejectAnythingButTakingTheAssignmentOffOrAReset() {
 		authenticate();
 		String enrollment = "enrollment/n0000000-0000-0000-0000-000000000001";
-		assertThrows(ResourceDoesNotSupportOperationException.class,
+		assertThrows(IllegalRequestException.class,
 		    () -> post(enrollment, "{\"course\":\"c0000000-0000-0000-0000-000000000002\"}"));
+		assertThrows(IllegalRequestException.class,
+		    () -> post(enrollment, "{\"dateDue\":\"2027-01-31T00:00:00.000+0000\"}"));
+		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"dateDue\":null,\"assigned\":false}"));
+		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"reset\":true,\"assigned\":false}"));
+		assertThrows(ResourceDoesNotSupportOperationException.class, () -> delete("enrollment/" + ENROLLMENT));
+	}
+	
+	@Test
+	public void update_shouldNotBeSupportedForProgressOrFeedback() {
+		authenticate();
+		String enrollment = "enrollment/n0000000-0000-0000-0000-000000000001";
 		assertThrows(ResourceDoesNotSupportOperationException.class,
 		    () -> post(enrollment + "/progress/p0000000-0000-0000-0000-000000000002", "{\"completed\":true}"));
 		assertThrows(ResourceDoesNotSupportOperationException.class,

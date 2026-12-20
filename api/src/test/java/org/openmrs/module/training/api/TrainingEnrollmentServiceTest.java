@@ -10,17 +10,26 @@
 package org.openmrs.module.training.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.STUDENT;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MANAGE_COURSES;
+import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
+
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openmrs.Role;
+import org.openmrs.User;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.model.Course;
@@ -28,8 +37,11 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ModuleProgress;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.openmrs.util.PrivilegeConstants;
+import org.openmrs.util.RoleConstants;
 
 public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTest {
 	
@@ -202,6 +214,190 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
 		course.setPublished(false);
 		assertEquals(studentEnrollment(), service.enrollInCourse(course));
+	}
+	
+	@Test
+	public void enrollInCourse_shouldGiveAManagerATestEnrollmentInAnUnpublishedCourseThatAnalyticsLeaveOut() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002");
+		
+		CourseEnrollment enrollment = service.enrollInCourse(course);
+		
+		assertTrue(enrollment.getTest());
+		assertFalse(service.getCourseEnrollments(null, course, null, null, null).contains(enrollment));
+	}
+	
+	@Test
+	public void assignCourse_shouldAssignTheExistingEnrollmentWithTheDueDate() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		User student = Context.getAuthenticatedUser();
+		Date dateDue = new Date(1798761600000L);
+		
+		List<CourseEnrollment> enrollments = service.assignCourse(
+		    courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"), Collections.singletonList(student),
+		    dateDue);
+		
+		assertEquals(Collections.singletonList(studentEnrollment()), enrollments);
+		assertEquals(student, enrollments.get(0).getAssignedBy());
+		assertEquals(dateDue.getTime(), enrollments.get(0).getDateDue().getTime());
+	}
+	
+	@Test
+	public void assignCourse_shouldRejectAUserWhoCannotTakeCourses() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		User noTrainingRole = Context.getUserService().getUser(501);
+		noTrainingRole.setRetired(false);
+		
+		assertThrows(TrainingRuleException.class,
+		    () -> service.assignCourse(course, Collections.singletonList(noTrainingRole), null));
+	}
+	
+	@Test
+	public void assignCourse_shouldAssignAUserWhoTakesCoursesThroughTheAuthenticatedRole() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Context.addProxyPrivilege(PrivilegeConstants.GET_ROLES);
+		Context.addProxyPrivilege(PrivilegeConstants.MANAGE_ROLES);
+		Context.addProxyPrivilege(PrivilegeConstants.GET_PRIVILEGES);
+		Role authenticated = Context.getUserService().getRole(RoleConstants.AUTHENTICATED);
+		authenticated.addPrivilege(Context.getUserService().getPrivilege(TAKE_COURSES));
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		User withoutTrainingRole = Context.getUserService().getUser(501);
+		withoutTrainingRole.setRetired(false);
+		
+		assertEquals(1, service.assignCourse(course, Collections.singletonList(withoutTrainingRole), null).size());
+	}
+	
+	@Test
+	public void assignCourse_shouldMakeATestEnrollmentReal() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		CourseEnrollment enrollment = studentEnrollment();
+		enrollment.setTest(true);
+		
+		service.assignCourse(enrollment.getCourse(), Collections.singletonList(enrollment.getUser()), null);
+		
+		assertFalse(enrollment.getTest());
+	}
+	
+	@Test
+	public void assignCourse_shouldRejectAnUnpublishedCourse() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002");
+		
+		assertThrows(TrainingRuleException.class,
+		    () -> service.assignCourse(course, Collections.singletonList(Context.getAuthenticatedUser()), null));
+	}
+	
+	@Test
+	public void assignCourseToRole_shouldAssignTheUsersWhoHaveTheRole() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Context.addProxyPrivilege(PrivilegeConstants.GET_ROLES);
+		
+		List<CourseEnrollment> enrollments = service.assignCourseToRole(
+		    courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
+		    Context.getUserService().getRole("Training Test Student"), null);
+		
+		assertEquals(Collections.singletonList(studentEnrollment()), enrollments);
+		assertNotNull(enrollments.get(0).getAssignedBy());
+	}
+	
+	@Test
+	public void unassignCourse_shouldTakeTheAssignmentAndDueDateOff() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		CourseEnrollment enrollment = service
+		        .assignCourse(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
+		            Collections.singletonList(Context.getAuthenticatedUser()), new Date())
+		        .get(0);
+		
+		service.unassignCourse(enrollment);
+		
+		assertNull(enrollment.getAssignedBy());
+		assertNull(enrollment.getDateDue());
+	}
+	
+	@Test
+	public void getScore_shouldGiveTheShareOfRequiredExercisesAnsweredCorrectly() {
+		CourseEnrollment enrollment = studentEnrollment();
+		assertEquals(0, service.getScore(enrollment));
+		
+		markExerciseOneDone(enrollment);
+		
+		assertEquals(50, service.getScore(enrollment));
+	}
+	
+	@Test
+	public void resetModule_shouldLetTheStudentDoTheExerciseAgain() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		markExerciseOneDone(enrollment);
+		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"));
+		assertEquals(33, enrollment.getProgressPercentage());
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.resetModule(enrollment, exercise);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		assertEquals(0, service.getScore(enrollment));
+		assertEquals(0, enrollment.getProgressPercentage());
+		assertFalse(service.getModuleProgress(enrollment).stream().anyMatch(p -> p.getCourseModule().equals(exercise)));
+		markExerciseOneDone(enrollment);
+		assertEquals(50, service.getScore(enrollment));
+	}
+	
+	@Test
+	public void resetEnrollment_shouldLetTheStudentStartTheCourseOver() {
+		CourseEnrollment enrollment = studentEnrollment();
+		markExerciseOneDone(enrollment);
+		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"));
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.resetEnrollment(enrollment);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		assertEquals(0, enrollment.getProgressPercentage());
+		assertNull(enrollment.getLastAccessedModule());
+		assertTrue(service.getModuleProgress(enrollment).isEmpty());
+		assertEquals(0, service.getScore(enrollment));
+		markExerciseOneDone(enrollment);
+		assertEquals(50, service.getScore(enrollment));
+	}
+	
+	@Test
+	public void unassignCourse_shouldKeepProgressAnotherRequestSavedMeanwhile() {
+		CourseEnrollment enrollment = studentEnrollment();
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.assignCourse(enrollment.getCourse(), Collections.singletonList(enrollment.getUser()), null);
+		Context.flushSession();
+		Context.addProxyPrivilege(PrivilegeConstants.SQL_LEVEL_ACCESS);
+		// The student's progress, saved by another request after this one loaded the enrollment.
+		Context.getAdministrationService().executeSQL(
+		    "update training_course_enrollment set progress_percentage = 77 where course_enrollment_id = 5", false);
+		
+		service.unassignCourse(enrollment);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		Context.flushSession();
+		
+		List<List<Object>> rows = Context.getAdministrationService().executeSQL(
+		    "select progress_percentage from training_course_enrollment where course_enrollment_id = 5", true);
+		assertEquals(77, ((Number) rows.get(0).get(0)).intValue());
+	}
+	
+	@Test
+	public void resetEnrollment_shouldRefuseAnAttemptStartedBeforeTheReset() {
+		CourseEnrollment enrollment = studentEnrollment();
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		ExerciseAttempt attempt = exerciseService.startExerciseAttempt(enrollment,
+		    exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000001"));
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.resetEnrollment(enrollment);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		TrainingRuleException refused = assertThrows(TrainingRuleException.class,
+		    () -> exerciseService.submitExerciseAttempt(attempt, "{\"answer\":false}"));
+		assertEquals(Context.getMessageSourceService().getMessage("training.exercise.attempt.notInProgress"),
+		    refused.getMessage());
 	}
 	
 	private void markExerciseOneDone(CourseEnrollment enrollment) {

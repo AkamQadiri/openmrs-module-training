@@ -57,6 +57,12 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	}
 	
 	@Test
+	public void validateLessonContent_shouldAcceptEmptyTableCells() {
+		assertDoesNotThrow(() -> validator.validateLessonContent(
+		    "[{\"type\":\"table\",\"properties\":{\"headers\":[{\"en\":\"Name\"},{}],\"rows\":[[{},{\"fr\":\"Oui\"}]]}}]"));
+	}
+	
+	@Test
 	public void validateLessonContent_shouldAcceptAudioFromAStoredFileOrAUrl() {
 		assertDoesNotThrow(() -> validator.validateLessonContent(
 		    "[{\"type\":\"audio\",\"properties\":{\"uuid\":\"" + MEDIA + "\",\"caption\":{\"en\":\"Interview\"}}},"

@@ -9,7 +9,6 @@
     "en": "Learn to design and build forms in OpenMRS 3 with the Form Builder. This practical course covers form structure, linking questions to concepts, field types, validation, and the publishing workflow.",
     "fr": "Apprenez à concevoir et à construire des formulaires dans OpenMRS 3 avec l'outil de création de formulaires. Ce cours pratique couvre la structure des formulaires, la liaison des questions aux concepts, les types de champs, la validation et la publication."
   },
-  "estimatedMinutes": 30,
   "modules": [
     {
       "uuid": "38bec74b-9ebb-49d6-aaa5-a14cb4679671",
@@ -245,7 +244,8 @@
             "fr": "Pas tout à fait. Révisez la section Connexion au Dictionnaire de concepts. L'avantage clé est la standardisation des données - lorsque différents formulaires utilisent les mêmes concepts, les données qu'ils collectent sont automatiquement cohérentes et comparables. Cela permet des rapports et analyses dans tout votre système."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -327,7 +327,8 @@
             "fr": "Relisez la section Hiérarchie de structure de formulaire. Rappelez-vous les trois niveaux, du haut vers le bas : les pages (grandes divisions, listées dans la barre latérale), les sections (regroupements thématiques au sein des pages) et les questions (champs de données individuels liés aux concepts). Demandez-vous comment vous organiseriez logiquement un formulaire en plusieurs parties."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -383,8 +384,8 @@
             "type": "list",
             "items": [
               {
-                "en": "Data Type: The concept's datatype constrains available rendering options. Numeric concepts use number inputs, coded concepts can use dropdowns, radio buttons, or checkboxes, and text concepts use text inputs.",
-                "fr": "Type de données : le type de données du concept limite les options de rendu disponibles. Les concepts numériques utilisent des champs numériques, les concepts codés peuvent utiliser des menus déroulants, des boutons radio ou des cases à cocher, et les concepts texte utilisent des champs de texte."
+                "en": "Data Type: The concept's datatype determines which rendering types fit the question. Numeric concepts use number inputs, coded concepts can use dropdowns, radio buttons, or checkboxes, and text concepts use text inputs.",
+                "fr": "Type de données : le type de données du concept détermine les types de rendu adaptés à la question. Les concepts numériques utilisent des champs numériques, les concepts codés peuvent utiliser des menus déroulants, des boutons radio ou des cases à cocher, et les concepts texte utilisent des champs de texte."
               },
               {
                 "en": "Validation Rules: OpenMRS rejects numeric values outside the concept's absolute range. A coded question offers the answers listed in the form; OpenMRS itself doesn't check that a saved answer is on the concept's answer list.",
@@ -440,8 +441,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "To keep related questions together, such as systolic and diastolic blood pressure, put them in the same section. When the answers must be stored as one unit, use an obs group (Add a grouped question in the Form Builder): its grouping concept holds the related answers in a single grouped observation.",
-              "fr": "Pour rapprocher des questions connexes, comme la tension systolique et la tension diastolique, placez-les dans la même section. Lorsque les réponses doivent être enregistrées comme un tout, utilisez un groupe d'observations (« Ajouter une question groupée » dans l'outil de création de formulaires) : son concept de regroupement réunit les réponses dans une seule observation groupée."
+              "en": "To keep related questions together, such as systolic and diastolic blood pressure, put them in the same section. When the answers must be stored as one unit, use an obs group. In the Form Builder, set the question type to obsGroup, select the grouping concept, and add each member question with Add a grouped question. The answers are then saved as members of one observation of the grouping concept.",
+              "fr": "Pour rapprocher des questions connexes, comme la tension systolique et la tension diastolique, placez-les dans la même section. Lorsque les réponses doivent être enregistrées comme un tout, utilisez un groupe d'observations. Dans l'outil de création de formulaires, choisissez le type de question obsGroup, sélectionnez le concept de regroupement et ajoutez chaque question membre avec « Ajouter une question groupée ». Les réponses sont alors enregistrées comme membres d'une seule observation du concept de regroupement."
             }
           },
           {
@@ -521,8 +522,8 @@
                 "fr": "Numérique : pour les mesures avec unités (poids, température, valeurs de laboratoire). Le formulaire vérifie les valeurs minimale et maximale de la question, et OpenMRS rejette à l'enregistrement les valeurs en dehors de la plage absolue du concept."
               },
               {
-                "en": "Coded: For multiple choice questions (blood type, diagnosis). Can be rendered as dropdown menus, radio buttons, or checkboxes as specified in the form definition. Offers only the answers listed in the form.",
-                "fr": "Codé : pour les questions à choix multiples (groupe sanguin, diagnostic). Peut s'afficher sous forme de menu déroulant, de boutons radio ou de cases à cocher, selon la définition du formulaire. Ne propose que les réponses listées dans le formulaire."
+                "en": "Coded: For multiple choice questions (blood type, diagnosis). Can be rendered as a dropdown or radio buttons for one answer, or as checkboxes to allow several answers, as specified in the form definition. Offers only the answers listed in the form.",
+                "fr": "Codé : pour les questions à choix multiples (groupe sanguin, diagnostic). Peut s'afficher sous forme de menu déroulant ou de boutons radio pour une seule réponse, ou de cases à cocher pour en permettre plusieurs, selon la définition du formulaire. Ne propose que les réponses listées dans le formulaire."
               },
               {
                 "en": "Text: For free-text entry (patient complaints, clinical notes). Allows flexible input but reduces data standardization. Use sparingly.",
@@ -533,8 +534,8 @@
                 "fr": "Date : pour les dates enregistrées comme observations, comme la date des dernières règles ou celle du prochain rendez-vous. Fournit un sélecteur de calendrier et valide le format des dates."
               },
               {
-                "en": "Boolean: For true/false values. Can be rendered as checkboxes or toggle switches. CIEL models most yes/no questions, such as whether the patient smokes, as Coded with the answers Yes and No, which leaves room for answers like Unknown.",
-                "fr": "Booléen : pour les valeurs vrai/faux. Peut s'afficher sous forme de case à cocher ou d'interrupteur. CIEL représente la plupart des questions oui/non, par exemple le tabagisme du patient, par des concepts codés (Coded) avec les réponses Oui et Non, ce qui laisse place à d'autres réponses comme Inconnu."
+                "en": "Boolean: For true/false values. Can be rendered as a toggle switch, radio buttons, or a dropdown. CIEL models most yes/no questions, such as whether the patient smokes, as Coded with the answers Yes and No, which leaves room for answers like Unknown.",
+                "fr": "Booléen : pour les valeurs vrai/faux. Peut s'afficher sous forme d'interrupteur, de boutons radio ou de menu déroulant. CIEL représente la plupart des questions oui/non, par exemple le tabagisme du patient, par des concepts codés (Coded) avec les réponses Oui et Non, ce qui laisse place à d'autres réponses comme Inconnu."
               }
             ],
             "properties": {
@@ -554,8 +555,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Validation rules help ensure data quality by preventing invalid entries. Some come from the concept: OpenMRS enforces its datatype and rejects numeric values outside its absolute range. In the Form Builder, you can add form-level validations:",
-              "fr": "Les règles de validation contribuent à la qualité des données en empêchant les saisies invalides. Certaines viennent du concept : OpenMRS impose son type de données et rejette les valeurs numériques en dehors de sa plage absolue. Dans l'outil de création de formulaires, vous pouvez ajouter des validations au niveau du formulaire :"
+              "en": "Validation rules help ensure data quality by preventing invalid entries. Some come from the concept: OpenMRS enforces its datatype and rejects numeric values outside its absolute range. In the Form Builder, you can add these rules to questions:",
+              "fr": "Les règles de validation contribuent à la qualité des données en empêchant les saisies invalides. Certaines viennent du concept : OpenMRS impose son type de données et rejette les valeurs numériques en dehors de sa plage absolue. Dans l'outil de création de formulaires, vous pouvez ajouter ces règles aux questions :"
             }
           },
           {
@@ -566,12 +567,12 @@
                 "fr": "Champs obligatoires : marquez les questions importantes comme obligatoires pour garantir la collecte des données essentielles. Un champ obligatoire ne peut pas être laissé vide."
               },
               {
-                "en": "Min and Max Values: Narrow the accepted range of a numeric question. They must lie within the concept's absolute range, because OpenMRS rejects values outside it anyway. For example, CIEL's weight concept accepts 0-250 kg, so a weight question can't usefully allow 500 kg.",
-                "fr": "Valeurs minimale et maximale : restreignent la plage acceptée par une question numérique. Elles doivent rester dans la plage absolue du concept, car OpenMRS rejette de toute façon les valeurs en dehors. Par exemple, le concept de poids de CIEL accepte de 0 à 250 kg : autoriser 500 kg dans une question de poids ne servirait à rien."
+                "en": "Min and Max Values: Narrow the accepted range of a numeric question. Keep them within the concept's absolute range, because OpenMRS rejects values outside it anyway. For example, CIEL's weight concept accepts 0-250 kg, so a weight question can't usefully allow 500 kg.",
+                "fr": "Valeurs minimale et maximale : restreignent la plage acceptée par une question numérique. Gardez-les dans la plage absolue du concept, car OpenMRS rejette de toute façon les valeurs en dehors. Par exemple, le concept de poids de CIEL accepte de 0 à 250 kg : autoriser 500 kg dans une question de poids ne servirait à rien."
               },
               {
-                "en": "Conditional Logic: Show or hide questions based on previous answers. Example: Only show pregnancy-related questions if gender is female.",
-                "fr": "Logique conditionnelle : afficher ou masquer des questions selon les réponses précédentes. Exemple : n'afficher les questions sur la grossesse que si le sexe est féminin."
+                "en": "Conditional Logic: Hide questions based on other answers or on patient data, with a hide expression (hideWhenExpression) that you add in the Schema editor. Example: hide pregnancy-related questions unless the patient is female.",
+                "fr": "Logique conditionnelle : masquer des questions selon d'autres réponses ou selon les données du patient, avec une expression de masquage (hideWhenExpression) que vous ajoutez dans l'éditeur de schéma. Exemple : masquer les questions sur la grossesse sauf si le patient est de sexe féminin."
               }
             ],
             "properties": {
@@ -603,8 +604,8 @@
                 "fr": "Ouvrez le menu des applications, allez dans Administration du système → Outil de création de formulaires et cliquez sur « Créer un nouveau formulaire »."
               },
               {
-                "en": "On the Interactive Builder tab, click Start building, then enter the form name and description.",
-                "fr": "Dans l'onglet « Éditeur interactif », cliquez sur « Commencer la création », puis saisissez le nom et la description du formulaire."
+                "en": "On the Interactive Builder tab, click Start building, enter the form name and description, and click Create Form.",
+                "fr": "Dans l'onglet « Éditeur interactif », cliquez sur « Commencer la création », saisissez le nom et la description du formulaire, puis cliquez sur « Créer un formulaire »."
               },
               {
                 "en": "Click Add Page and enter the page title.",
@@ -856,7 +857,8 @@
             "fr": "Relisez la section Types de champs essentiels de la leçon 3. Chaque type de données a un rôle distinct : Numérique pour les mesures, Codé pour les réponses d'une liste fixe, Texte pour la description libre, Date pour les dates et Booléen pour les valeurs vrai/faux. Pour chaque scénario, demandez-vous : quel type de valeur est-ce que je stocke ?"
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -986,7 +988,8 @@
             "fr": "Excellent ! Vous avez créé un formulaire de signes vitaux complet et bien structuré. Votre formulaire montre que vous maîtrisez : (1) la hiérarchie à trois niveaux, avec une page contenant une section de plusieurs questions, (2) la liaison de chaque mesure à un concept standardisé, (3) les types de champs appropriés (rendu numérique pour toutes les mesures), (4) la validation essentielle (champs obligatoires, et valeurs minimale et maximale dans la plage absolue de chaque concept) et (5) une organisation claire, avec des libellés explicites. Ce formulaire est prêt à être testé dans un environnement de développement. Les formulaires comme celui-ci sont essentiels au travail clinique : les signes vitaux sont relevés à presque chaque visite, et un formulaire bien conçu améliore directement la qualité et l'efficacité des soins."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 15
       }
     }
   ]

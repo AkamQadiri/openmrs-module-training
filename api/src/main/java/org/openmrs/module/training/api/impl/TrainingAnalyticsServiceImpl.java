@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
@@ -67,19 +68,42 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	@Override
 	public CourseAnalytics getCourseAnalytics(Course course) {
 		List<CourseEnrollment> enrollments = enrollmentDao.getCourseEnrollments(null, course);
-		long completed = enrollments.stream().filter(e -> e.getDateCompleted() != null).count();
+		List<CourseEnrollment> completed = enrollments.stream().filter(e -> e.getDateCompleted() != null)
+		        .collect(Collectors.toList());
 		
 		Map<CourseModule, List<ModuleProgress>> progressByModule = enrollmentDao.getModuleProgressInCourse(course).stream()
 		        .collect(Collectors.groupingBy(ModuleProgress::getCourseModule));
 		// An exercise can be in several courses, and its attempts in other courses don't count here.
-		Map<Exercise, List<ExerciseAttempt>> gradedAttemptsByExercise = exerciseDao.getExerciseAttemptsInCourse(course)
-		        .stream().filter(a -> a.getCorrect() != null).collect(Collectors.groupingBy(ExerciseAttempt::getExercise));
+		List<ExerciseAttempt> gradedAttempts = exerciseDao.getExerciseAttemptsInCourse(course).stream()
+		        .filter(a -> a.getCorrect() != null).collect(Collectors.toList());
+		Map<Exercise, List<ExerciseAttempt>> gradedAttemptsByExercise = gradedAttempts.stream()
+		        .collect(Collectors.groupingBy(ExerciseAttempt::getExercise));
+		List<CourseModule> modules = courseDao.getCourseModulesByCourse(course);
 		List<ModuleStatistics> moduleStatistics = new ArrayList<>();
-		for (CourseModule module : courseDao.getCourseModulesByCourse(course)) {
+		for (CourseModule module : modules) {
 			moduleStatistics.add(getModuleStatistics(module, progressByModule.getOrDefault(module, Collections.emptyList()),
 			    gradedAttemptsByExercise.getOrDefault(module.getExercise(), Collections.emptyList())));
 		}
-		return new CourseAnalytics(enrollments.size(), completed, moduleStatistics, getFeedbackSummary(course));
+		CourseAnalytics analytics = new CourseAnalytics(enrollments.size(), completed.size(), moduleStatistics,
+		        getFeedbackSummary(course));
+		
+		Date now = new Date();
+		analytics.setAssignedEnrollments(enrollments.stream().filter(e -> e.getAssignedBy() != null).count());
+		analytics.setOverdueEnrollments(enrollments.stream()
+		        .filter(e -> e.getDateDue() != null && e.getDateCompleted() == null && e.getDateDue().before(now)).count());
+		Map<CourseEnrollment, List<ExerciseAttempt>> attemptsByEnrollment = gradedAttempts.stream()
+		        .collect(Collectors.groupingBy(ExerciseAttempt::getEnrollment));
+		// A course without exercises gives each completed enrollment a null score.
+		List<Integer> scores = completed.stream()
+		        .map(e -> EnrollmentScore.of(modules, attemptsByEnrollment.getOrDefault(e, Collections.emptyList())))
+		        .collect(Collectors.toList());
+		scores.stream().filter(Objects::nonNull).mapToInt(Integer::intValue).average().ifPresent(analytics::setAverageScore);
+		Integer passMark = course.getPassMark();
+		analytics.setPassMark(passMark);
+		if (passMark != null) {
+			analytics.setPassedEnrollments(scores.stream().filter(score -> EnrollmentScore.passed(score, passMark)).count());
+		}
+		return analytics;
 	}
 	
 	/**
@@ -111,9 +135,10 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 			return statistics;
 		}
 		
-		long passedFirstTry = attemptsByStudent.values().stream().filter(studentAttempts -> studentAttempts.stream()
-		        .min(Comparator.comparing(ExerciseAttempt::getAttemptNumber)).map(ExerciseAttempt::getCorrect).orElse(false))
-		        .count();
+		List<ExerciseAttempt> firstAttempts = attemptsByStudent.values().stream().map(
+		    studentAttempts -> studentAttempts.stream().min(Comparator.comparing(ExerciseAttempt::getAttemptNumber)).get())
+		        .collect(Collectors.toList());
+		long passedFirstTry = firstAttempts.stream().filter(ExerciseAttempt::getCorrect).count();
 		statistics.setFirstTryPassRate(passedFirstTry * 100.0 / attemptsByStudent.size());
 		statistics.setAverageAttempts(
 		    attemptsByStudent.values().stream().mapToLong(TrainingAnalyticsServiceImpl::countAttemptsUntilPassed).sum()
@@ -124,6 +149,7 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 		if (!times.isEmpty()) {
 			statistics.setMedianTimeSpentMinutes(median(times) / 60);
 		}
+		statistics.setAnswerDistribution(AnswerDistribution.of(module.getExercise(), firstAttempts));
 		return statistics;
 	}
 	
@@ -157,8 +183,13 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	@Override
 	public UserAnalytics getUserAnalytics(User user) {
 		EnrollmentAccess.requireSelfOrAnalyst(user);
-		return new UserAnalytics(
-		        enrollmentDao.getCourseEnrollments(user, null).stream().map(CourseDetail::new).collect(Collectors.toList()));
+		List<CourseDetail> details = new ArrayList<>();
+		for (CourseEnrollment enrollment : enrollmentDao.getCourseEnrollments(user, null)) {
+			details.add(
+			    new CourseDetail(enrollment, EnrollmentScore.of(courseDao.getCourseModulesByCourse(enrollment.getCourse()),
+			        exerciseDao.getExerciseAttempts(enrollment, null))));
+		}
+		return new UserAnalytics(details);
 	}
 	
 	private FeedbackSummary getFeedbackSummary(Course course) {

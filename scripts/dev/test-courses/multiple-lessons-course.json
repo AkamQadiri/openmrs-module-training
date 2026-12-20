@@ -9,7 +9,6 @@
     "en": "Tests course navigation with multiple lessons. Covers all lesson content block types: heading, paragraph, list, alert, image, video, and table.",
     "fr": "Teste la navigation de cours avec plusieurs leçons. Couvre tous les types de blocs de contenu : titre, paragraphe, liste, alerte, image, vidéo et tableau."
   },
-  "estimatedMinutes": 90,
   "modules": [
     {
       "uuid": "1a9c166b-ff91-4ea7-9954-c06bbf0c1d64",

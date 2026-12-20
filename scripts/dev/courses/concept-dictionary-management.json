@@ -9,7 +9,6 @@
     "en": "Learn to create and manage concepts in OpenMRS. This course covers numeric concepts, coded concepts, concept sets, and mappings to reference terminologies such as SNOMED CT, LOINC, and ICD-10.",
     "fr": "Apprenez à créer et à gérer des concepts dans OpenMRS. Ce cours couvre les concepts numériques, les concepts codés, les ensembles de concepts et les correspondances avec des terminologies de référence comme SNOMED CT, LOINC et la CIM-10."
   },
-  "estimatedMinutes": 40,
   "modules": [
     {
       "uuid": "5729f096-5afc-49d7-a965-f3676cb205d5",
@@ -138,8 +137,8 @@
           {
             "type": "alert",
             "content": {
-              "en": "Retire, don't delete: Once a concept is in use, retire it instead of deleting it. OpenMRS refuses to delete a concept that observations use. Forms refer to concepts by UUID or by a mapping code such as CIEL:5089, with no database link, so deleting a concept that a form uses breaks the form without warning. A retired concept can't be chosen for new data, but the patient history that uses it stays readable.",
-              "fr": "Retirer plutôt que supprimer : une fois qu'un concept est utilisé, retirez-le au lieu de le supprimer. OpenMRS refuse de supprimer un concept utilisé par des observations. Les formulaires désignent les concepts par leur UUID ou par un code de correspondance comme CIEL:5089, sans lien dans la base de données : supprimer un concept utilisé par un formulaire casse ce formulaire sans avertissement. Un concept retiré ne peut plus être choisi pour de nouvelles données, mais l'historique des patients qui l'utilise reste lisible."
+              "en": "Retire, don't delete: Once a concept is in use, retire it instead of deleting it. OpenMRS refuses to delete a concept that observations use. O3 forms refer to concepts by UUID or by a mapping code such as CIEL:5089, with no database link, so deleting a concept that a form uses breaks the form without warning. A retired concept no longer appears in concept searches, but the patient history that uses it stays readable. Forms that already use it keep working and keep recording it, so update them to use its replacement.",
+              "fr": "Retirer plutôt que supprimer : une fois qu'un concept est utilisé, retirez-le au lieu de le supprimer. OpenMRS refuse de supprimer un concept utilisé par des observations. Les formulaires O3 désignent les concepts par leur UUID ou par un code de correspondance comme CIEL:5089, sans lien dans la base de données : supprimer un concept utilisé par un formulaire casse ce formulaire sans avertissement. Un concept retiré n'apparaît plus dans les recherches de concepts, mais l'historique des patients qui l'utilise reste lisible. Les formulaires qui l'utilisent déjà continuent de fonctionner et de l'enregistrer : modifiez-les pour qu'ils utilisent le concept qui le remplace."
             },
             "properties": {
               "variant": "warning"
@@ -196,15 +195,16 @@
         },
         "feedback": {
           "correct": {
-            "en": "Correct! Retire the concept instead. OpenMRS refuses to delete a concept that observations use, and forms that refer to it by UUID would break. Not every error needs a new concept: fix a typo or add a synonym by editing the concept. When the meaning or datatype is wrong, retire the concept with a reason that explains the problem, and create a corrected one.",
-            "fr": "Correct ! Retirez plutôt le concept. OpenMRS refuse de supprimer un concept utilisé par des observations, et les formulaires qui le désignent par son UUID cesseraient de fonctionner. Toute erreur n'exige pas un nouveau concept : corrigez une faute de frappe ou ajoutez un synonyme en modifiant le concept. Si le sens ou le type de données est erroné, retirez le concept en indiquant la raison du retrait, puis créez un concept corrigé."
+            "en": "Correct! Retire the concept instead. OpenMRS refuses to delete a concept that observations use, and forms that refer to it by UUID would break. Not every error needs a new concept: fix a typo or add a synonym by editing the concept. When the meaning or datatype is wrong, retire the concept with a reason that explains the problem, create a corrected one, and update the forms to use it.",
+            "fr": "Correct ! Retirez plutôt le concept. OpenMRS refuse de supprimer un concept utilisé par des observations, et les formulaires qui le désignent par son UUID cesseraient de fonctionner. Toute erreur n'exige pas un nouveau concept : corrigez une faute de frappe ou ajoutez un synonyme en modifiant le concept. Si le sens ou le type de données est erroné, retirez le concept en indiquant la raison du retrait, créez un concept corrigé et modifiez les formulaires pour qu'ils l'utilisent."
           },
           "incorrect": {
             "en": "Incorrect. Don't delete a concept that is in use: OpenMRS refuses to delete one that observations use, and forms that refer to it by UUID would break. Review \"Retire, don't delete\" in the lesson. Fix typos and add synonyms by editing the concept; when the meaning or datatype is wrong, retire it and create a new one.",
             "fr": "Incorrect. Ne supprimez pas un concept en cours d'utilisation : OpenMRS refuse de supprimer un concept utilisé par des observations, et les formulaires qui le désignent par son UUID cesseraient de fonctionner. Relisez « Retirer plutôt que supprimer » dans la leçon. Corrigez les fautes de frappe et ajoutez des synonymes en modifiant le concept ; si le sens ou le type de données est erroné, retirez-le et créez-en un nouveau."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -316,7 +316,8 @@
             "fr": "Relisez la section sur les classes de concepts dans la leçon. Demandez-vous ce que représente chaque concept : une observation (Finding), une affection (Diagnosis), une intervention (Procedure), une question posée (Question) ou un examen (Test)."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -348,7 +349,8 @@
             "fr": "Incorrect. OpenMRS verrouille le type de données d'un concept utilisé par des observations, car les valeurs enregistrées doivent continuer à lui correspondre (seul un concept Boolean peut encore être converti en Coded). Créez un nouveau concept avec le bon type de données et retirez l'ancien."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -396,8 +398,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "When creating a numeric concept, specify the unit of measurement (kg, cm, °C, mmHg, etc.). This is not just documentation - it tells clinicians what unit to enter values in and helps ensure consistency. You should also define whether the concept allows decimal values. For example, weight typically allows decimals (72.5 kg), while counts do not (3 children). The display precision determines how many decimal places are shown in reports and forms.",
-              "fr": "Lors de la création d'un concept numérique, indiquez l'unité de mesure (kg, cm, °C, mmHg, etc.). Ce n'est pas qu'une information documentaire : elle indique aux cliniciens dans quelle unité saisir les valeurs et contribue à la cohérence. Précisez aussi si le concept accepte les valeurs décimales. Par exemple, le poids accepte généralement les décimales (72,5 kg), alors que les décomptes ne les acceptent pas (3 enfants). La précision d'affichage détermine le nombre de décimales affichées dans les rapports et les formulaires."
+              "en": "When creating a numeric concept, specify the unit of measurement (kg, cm, °C, mmHg, etc.). This is not just documentation - it tells clinicians what unit to enter values in and helps ensure consistency. You should also define whether the concept allows decimal values. For example, weight typically allows decimals (72.5 kg), while counts do not (3 children). OpenMRS rejects a decimal value for a concept that doesn't allow decimals. When decimals are allowed, you can also set the display precision, the number of decimal places a value should be shown with. It is only a hint for display: OpenMRS stores values as entered and doesn't round them to it.",
+              "fr": "Lors de la création d'un concept numérique, indiquez l'unité de mesure (kg, cm, °C, mmHg, etc.). Ce n'est pas qu'une information documentaire : elle indique aux cliniciens dans quelle unité saisir les valeurs et contribue à la cohérence. Précisez aussi si le concept accepte les valeurs décimales. Par exemple, le poids accepte généralement les décimales (72,5 kg), alors que les décomptes ne les acceptent pas (3 enfants). OpenMRS rejette une valeur décimale pour un concept qui n'accepte pas les décimales. Lorsque les décimales sont acceptées, vous pouvez aussi définir la précision d'affichage (« Display Precision »), le nombre de décimales avec lequel afficher une valeur. Ce n'est qu'une indication d'affichage : OpenMRS enregistre les valeurs telles quelles et ne les arrondit pas."
             }
           },
           {
@@ -421,16 +423,16 @@
             "type": "list",
             "items": [
               {
-                "en": "Absolute Range (Hi/Low Absolute): The physically possible limits. OpenMRS rejects any value outside this range. Example: CIEL's Weight (kg) concept accepts only values from 0 to 250 kg.",
-                "fr": "Plage absolue (Haut/Bas absolu) : les limites physiquement possibles. OpenMRS rejette toute valeur en dehors de cette plage. Exemple : le concept Poids (kg) de CIEL n'accepte que des valeurs de 0 à 250 kg."
+                "en": "Absolute Range (Absolute High/Low fields): The physically possible limits. OpenMRS rejects any value outside this range. Example: CIEL's Weight (kg) concept accepts only values from 0 to 250 kg.",
+                "fr": "Plage absolue (champs « Absolute High/Low ») : les limites physiquement possibles. OpenMRS rejette toute valeur en dehors de cette plage. Exemple : le concept Poids (kg) de CIEL n'accepte que des valeurs de 0 à 250 kg."
               },
               {
-                "en": "Critical Range (Hi/Low Critical): Narrower than the absolute range. Values beyond these limits signal a medical emergency that needs immediate attention. Example: body temperature above 40°C or below 35°C.",
-                "fr": "Plage critique (Haut/Bas critique) : plus étroite que la plage absolue. Les valeurs au-delà de ces limites signalent une urgence médicale qui exige une attention immédiate. Exemple : une température corporelle supérieure à 40 °C ou inférieure à 35 °C."
+                "en": "Critical Range (Critical High/Low fields): Narrower than the absolute range. Values beyond these limits signal a medical emergency that needs immediate attention. Example: body temperature above 40°C or below 35°C.",
+                "fr": "Plage critique (champs « Critical High/Low ») : plus étroite que la plage absolue. Les valeurs au-delà de ces limites signalent une urgence médicale qui exige une attention immédiate. Exemple : une température corporelle supérieure à 40 °C ou inférieure à 35 °C."
               },
               {
-                "en": "Normal Range (Hi/Low Normal): The narrowest range, the expected healthy values. Values outside it are abnormal but not necessarily critical. Example: normal body temperature is 36.5-37.5°C.",
-                "fr": "Plage normale (Haut/Bas normal) : la plage la plus étroite, celle des valeurs saines attendues. Les valeurs en dehors sont anormales, mais pas forcément critiques. Exemple : la température corporelle normale est de 36,5 à 37,5 °C."
+                "en": "Normal Range (Normal High/Low fields): The narrowest range, the expected healthy values. Values outside it are abnormal but not necessarily critical. Example: normal body temperature is 36.5-37.5°C.",
+                "fr": "Plage normale (champs « Normal High/Low ») : la plage la plus étroite, celle des valeurs saines attendues. Les valeurs en dehors sont anormales, mais pas forcément critiques. Exemple : la température corporelle normale est de 36,5 à 37,5 °C."
               }
             ],
             "properties": {
@@ -440,8 +442,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS rejects any value outside the absolute range. It saves other values as entered. Since Platform 2.7, it also records an interpretation, such as low, high, or critically high, on numeric observations whose concept defines the matching normal and critical limits. The O3 vitals form also flags abnormal values on screen; nothing asks for confirmation. This catches data entry errors while still accepting legitimate abnormal values.",
-              "fr": "OpenMRS rejette toute valeur en dehors de la plage absolue. Il enregistre les autres valeurs telles quelles. Depuis la plateforme 2.7, il attribue aussi une interprétation, par exemple basse, élevée ou critique, aux observations numériques dont le concept définit les limites normales et critiques correspondantes. Le formulaire des signes vitaux d'O3 signale aussi à l'écran les valeurs anormales ; aucune confirmation n'est demandée. Les erreurs de saisie sont ainsi repérées, tandis que les valeurs anormales légitimes restent acceptées."
+              "en": "OpenMRS rejects any value outside the absolute range. It saves values inside that range as entered, however abnormal. Since Platform 2.7, it also records an interpretation, such as low, high, or critically high, on numeric observations whose concept defines the matching normal and critical limits. The O3 vitals form also flags abnormal values on screen; nothing asks for confirmation. This catches data entry errors while still accepting legitimate abnormal values.",
+              "fr": "OpenMRS rejette toute valeur en dehors de la plage absolue. Il enregistre telles quelles les valeurs comprises dans cette plage, même anormales. Depuis la plateforme 2.7, il attribue aussi une interprétation, par exemple basse, élevée ou critique, aux observations numériques dont le concept définit les limites normales et critiques correspondantes. Le formulaire des signes vitaux d'O3 signale aussi à l'écran les valeurs anormales ; aucune confirmation n'est demandée. Les erreurs de saisie sont ainsi repérées, tandis que les valeurs anormales légitimes restent acceptées."
             }
           },
           {
@@ -469,8 +471,8 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a numeric concept for recording patient weight in kilograms. In production you would reuse CIEL's Weight (kg) concept (CIEL 5089); here you build a practice copy. Leave the normal range empty: a healthy weight depends on the patient's age and height.",
-            "fr": "Créez un concept numérique pour enregistrer le poids des patients en kilogrammes. En production, vous réutiliseriez le concept Poids (kg) de CIEL (CIEL 5089) ; ici, vous en créez une copie d'exercice. Laissez la plage normale vide : un poids sain dépend de l'âge et de la taille du patient."
+            "en": "Create a numeric concept for recording patient weight in kilograms. In production you would reuse CIEL's Weight (kg) concept (CIEL 5089); here you build a practice concept with the same absolute range, units, and decimal setting, plus the names, description, and display precision listed below. Leave the critical and normal ranges empty, as CIEL does: a healthy weight depends on the patient's age and height.",
+            "fr": "Créez un concept numérique pour enregistrer le poids des patients en kilogrammes. En production, vous réutiliseriez le concept Poids (kg) de CIEL (CIEL 5089) ; ici, vous créez un concept d'exercice avec la même plage absolue, la même unité et le même réglage des décimales, ainsi que les noms, la description et la précision d'affichage indiqués ci-dessous. Laissez vides les plages critique et normale, comme CIEL : un poids sain dépend de l'âge et de la taille du patient."
           },
           "requirements": {
             "name": {
@@ -504,18 +506,19 @@
               "allowDecimal": true,
               "displayPrecision": 1,
               "hiAbsolute": 250,
-              "lowAbsolute": 0.5
+              "lowAbsolute": 0
             }
           }
         },
         "validation": {},
         "feedback": {
           "correct": {
-            "en": "Excellent! You have created a properly configured weight concept. The absolute range (0.5-250 kg) rejects impossible values. There is no normal range, because one range can't fit both adults and children. The unit (kg) keeps data entry consistent, and allowing decimals with one decimal place gives appropriate precision for this measurement.",
-            "fr": "Excellent ! Vous avez créé un concept de poids correctement configuré. La plage absolue (0,5-250 kg) rejette les valeurs impossibles. Il n'y a pas de plage normale, car une même plage ne peut convenir aux adultes et aux enfants. L'unité (kg) garantit une saisie cohérente, et l'autorisation des décimales avec une décimale affichée donne une précision adaptée à cette mesure."
+            "en": "Excellent! You have created a properly configured weight concept. The absolute range (0-250 kg), the same as CIEL's, rejects negative and implausibly high values. There is no normal range, because one range can't fit both adults and children. The unit (kg) keeps data entry consistent, decimals allow values such as 72.5 kg, and a display precision of 1 suits this measurement.",
+            "fr": "Excellent ! Vous avez créé un concept de poids correctement configuré. La plage absolue (0-250 kg), la même que celle de CIEL, rejette les valeurs négatives et les valeurs trop élevées pour être plausibles. Il n'y a pas de plage normale, car une même plage ne peut convenir aux adultes et aux enfants. L'unité (kg) garantit une saisie cohérente, les décimales permettent des valeurs comme 72,5 kg, et une précision d'affichage de 1 convient à cette mesure."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 5
       }
     },
     {
@@ -587,8 +590,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "A concept set is a concept whose members are other concepts. Sets organize the dictionary: a report can include every member of a set, an order set or lab panel can list its tests, and a form can use a set as its list of answers. For example, a Blood Pressure set can hold Systolic blood pressure (CIEL 5085) and Diastolic blood pressure (CIEL 5086). Both remain standalone concepts, each recorded as its own observation.",
-              "fr": "Un ensemble de concepts est un concept dont les membres sont d'autres concepts. Les ensembles organisent le dictionnaire : un rapport peut inclure tous les membres d'un ensemble, un ensemble de prescriptions ou un bilan de laboratoire peut lister ses examens, et un formulaire peut utiliser un ensemble comme liste de réponses. Par exemple, un ensemble Pression artérielle peut contenir la tension artérielle systolique (CIEL 5085) et la tension artérielle diastolique (CIEL 5086). Toutes deux restent des concepts indépendants, chacune enregistrée comme sa propre observation."
+              "en": "A concept set is a concept whose members are other concepts. Sets organize the dictionary: a report can include every member of a set, a lab panel lists its tests, the O3 lab order form takes its list of orderable tests from a set by default, and a form can use a set as its list of answers. For example, a Blood Pressure set can hold Systolic blood pressure (CIEL 5085) and Diastolic blood pressure (CIEL 5086). Both remain standalone concepts, each recorded as its own observation.",
+              "fr": "Un ensemble de concepts est un concept dont les membres sont d'autres concepts. Les ensembles organisent le dictionnaire : un rapport peut inclure tous les membres d'un ensemble, un bilan de laboratoire liste ses examens, le formulaire de prescription d'examens d'O3 tire par défaut d'un ensemble sa liste d'examens prescriptibles, et un formulaire peut utiliser un ensemble comme liste de réponses. Par exemple, un ensemble Pression artérielle peut contenir la tension artérielle systolique (CIEL 5085) et la tension artérielle diastolique (CIEL 5086). Toutes deux restent des concepts indépendants, chacune enregistrée comme sa propre observation."
             }
           },
           {
@@ -742,7 +745,8 @@
             "fr": "Excellent ! Vous avez créé un concept codé avec un ensemble complet de réponses mutuellement exclusives. Chaque réponse est elle-même un concept que d'autres questions peuvent réutiliser : c'est pourquoi vous avez ajouté les concepts existants au lieu d'en créer de nouveaux. Les huit options couvrent les groupes ABO et rhésus, et l'ordre logique rend le formulaire facile à utiliser. Les concepts codés comme celui-ci garantissent la cohérence des données : tout le monde enregistre le groupe sanguin avec les mêmes options plutôt qu'avec du texte libre qui pourrait varier."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 5
       }
     },
     {
@@ -807,7 +811,8 @@
             "fr": "Parfait ! Vous avez créé un ensemble de concepts qui organise deux concepts connexes. Les tensions artérielles systolique et diastolique restent des concepts indépendants, chacune enregistrée comme sa propre observation ; l'ensemble permet aux rapports et à d'autres outils de les retrouver toutes les deux à partir d'un seul concept. Un ensemble ne change pas l'affichage des questions dans un formulaire : pour les rapprocher, utilisez une section ou un groupe d'observations."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 5
       }
     },
     {
@@ -839,7 +844,8 @@
             "fr": "Incorrect. Réutiliser les concepts de réponse est une bonne pratique. Les réponses courantes comme Oui/Non ou Homme/Femme doivent être créées une seule fois et réutilisées dans toutes les questions concernées."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -948,8 +954,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The Columbia International eHealth Laboratory (CIEL) maintains an interface terminology of more than 50,000 OpenMRS concepts. CIEL is not an international standard: its concepts are written for clinical use and mapped to standards such as SNOMED CT, LOINC, and ICD-10. The OpenMRS reference application ships with a subset of CIEL (about 4,000 concepts), and others can be imported from Open Concept Lab (OCL). Before creating a concept, search your dictionary for an existing one. Using CIEL concepts saves time and gives your data vetted mappings. To see how CIEL models a concept, open it in the dictionary: for example, search for Haemoglobin to open concept 21 and review its names, ranges, and mappings.",
-              "fr": "Le Columbia International eHealth Laboratory (CIEL) maintient une terminologie d'interface de plus de 50 000 concepts OpenMRS. CIEL n'est pas une norme internationale : ses concepts sont conçus pour l'usage clinique et mis en correspondance avec des normes comme SNOMED CT, LOINC et la CIM-10. L'application de référence OpenMRS est fournie avec une partie de CIEL (environ 4 000 concepts), et les autres peuvent être importés depuis Open Concept Lab (OCL). Avant de créer un concept, cherchez s'il existe déjà dans votre dictionnaire. Utiliser les concepts CIEL fait gagner du temps et apporte à vos données des correspondances vérifiées. Pour voir comment CIEL modélise un concept, ouvrez-le dans le dictionnaire : par exemple, recherchez Hémoglobine pour ouvrir le concept 21 et examiner ses noms, ses plages et ses correspondances."
+              "en": "The Columbia International eHealth Laboratory (CIEL) maintains an interface terminology of more than 50,000 OpenMRS concepts. CIEL is not an international standard: its concepts are written for clinical use and mapped to standards such as SNOMED CT, LOINC, and ICD-10. The OpenMRS reference application ships with a subset of CIEL (about 4,000 concepts), and others can be imported from Open Concept Lab (OCL). Before creating a concept, search your dictionary for an existing one. Using CIEL concepts saves time and gives your data vetted mappings. To see how CIEL models a concept, open it in the dictionary: for example, search for Haemoglobin to open CIEL concept 21 and review its names, ranges, and mappings.",
+              "fr": "Le Columbia International eHealth Laboratory (CIEL) maintient une terminologie d'interface de plus de 50 000 concepts OpenMRS. CIEL n'est pas une norme internationale : ses concepts sont conçus pour l'usage clinique et mis en correspondance avec des normes comme SNOMED CT, LOINC et la CIM-10. L'application de référence OpenMRS est fournie avec une partie de CIEL (environ 4 000 concepts), et les autres peuvent être importés depuis Open Concept Lab (OCL). Avant de créer un concept, cherchez s'il existe déjà dans votre dictionnaire. Utiliser les concepts CIEL fait gagner du temps et apporte à vos données des correspondances vérifiées. Pour voir comment CIEL modélise un concept, ouvrez-le dans le dictionnaire : par exemple, recherchez Hémoglobine pour ouvrir le concept CIEL 21 et examiner ses noms, ses plages et ses correspondances."
             }
           },
           {
@@ -1066,7 +1072,8 @@
             "fr": "Relisez les sections Principales sources de correspondance et Utiliser le dictionnaire CIEL. Rappel : SNOMED CT (vaste terminologie clinique), LOINC (laboratoire et observations), CIM-10 (diagnostics) et CIEL (concepts OpenMRS prêts à l'emploi, mis en correspondance avec les normes). Demandez-vous dans quel type d'information médicale chaque terminologie se spécialise."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -1081,8 +1088,8 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Open Haemoglobin (CIEL 21) in the Concept Dictionary and review its names, class, datatype, ranges, and mappings. In a real implementation you would use this concept as it is. Here, create your own practice copy named Hemoglobin, with only the names listed below. Give it the same class (Test), datatype (Numeric), units, and values in the Absolute, Critical, and Normal fields as CIEL 21 (not its Reference Ranges table), and leave empty the range and precision fields that CIEL leaves empty. Then copy two of its mappings with the relationships CIEL uses: CIEL 21 as SAME-AS, and LOINC 718-7 as BROADER-THAN, because CIEL's concept is broader than that LOINC code.",
-            "fr": "Ouvrez Hémoglobine (CIEL 21) dans le dictionnaire de concepts et examinez ses noms, sa classe, son type de données, ses plages et ses correspondances. Sur un vrai site, vous utiliseriez ce concept tel quel. Ici, créez votre propre copie d'exercice, nommée Hémoglobine, avec uniquement les noms indiqués ci-dessous. Donnez-lui la même classe (Test), le même type de données (Numeric), la même unité et les mêmes valeurs dans les champs Absolute, Critical et Normal que CIEL 21 (pas son tableau Reference Ranges), et laissez vides les champs de plage et de précision que CIEL laisse vides. Copiez ensuite deux de ses correspondances avec les relations utilisées par CIEL : CIEL 21 en SAME-AS, et LOINC 718-7 en BROADER-THAN, car le concept CIEL est plus général que ce code LOINC."
+            "en": "Open Haemoglobin (CIEL 21) in the Concept Dictionary and review its names, class, datatype, ranges, and mappings. In a real implementation you would use this concept as it is. Here, create your own practice copy named Hemoglobin, with only the names listed below. Give it the same class (Test), datatype (Numeric), units, Allow Decimal setting, and values in the Absolute, Critical, and Normal fields as CIEL 21 (not its Reference Ranges table), and leave empty the range and precision fields that CIEL leaves empty. Then copy two of its mappings with the relationships CIEL uses: CIEL 21 as SAME-AS, and LOINC 718-7 as BROADER-THAN, because CIEL's concept is broader than that LOINC code.",
+            "fr": "Ouvrez Hémoglobine (CIEL 21) dans le dictionnaire de concepts et examinez ses noms, sa classe, son type de données, ses plages et ses correspondances. Sur un vrai site, vous utiliseriez ce concept tel quel. Ici, créez votre propre copie d'exercice, nommée Hémoglobine, avec uniquement les noms indiqués ci-dessous. Donnez-lui la même classe (Test), le même type de données (Numeric), la même unité, le même réglage « Allow Decimal » et les mêmes valeurs dans les champs Absolute, Critical et Normal que CIEL 21 (pas son tableau Reference Ranges), et laissez vides les champs de plage et de précision que CIEL laisse vides. Copiez ensuite deux de ses correspondances avec les relations utilisées par CIEL : CIEL 21 en SAME-AS, et LOINC 718-7 en BROADER-THAN, car le concept CIEL est plus général que ce code LOINC."
           },
           "requirements": {
             "name": {
@@ -1136,7 +1143,8 @@
             "fr": "Excellent ! Votre copie d'exercice correspond à CIEL 21 : même classe, même type de données, même unité, mêmes plages et les correspondances que vous avez copiées. Sur un vrai site, vous vous épargneriez ce travail en utilisant directement CIEL 21, qui comporte aussi des correspondances vers SNOMED CT et d'autres sources, tenues à jour par CIEL. Ne créez votre propre concept que si CIEL n'a rien de convenable, et ajoutez-lui des correspondances comme vous venez de le faire."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 5
       }
     },
     {
@@ -1172,8 +1180,8 @@
               "fr": "BROADER-THAN"
             },
             {
-              "en": "ASSOCIATED",
-              "fr": "ASSOCIATED"
+              "en": "Associated with",
+              "fr": "Associated with"
             },
             {
               "en": "Q-AND-A",
@@ -1198,7 +1206,8 @@
             "fr": "Relisez la section Créer des correspondances. SAME-AS sert aux correspondances exactes, NARROWER-THAN signifie que votre concept est plus spécifique et BROADER-THAN qu'il est plus général."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     }
   ]

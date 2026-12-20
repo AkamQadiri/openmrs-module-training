@@ -11,7 +11,12 @@
     "uuid": { "$ref": "#/definitions/uuid" },
     "name": { "$ref": "#/definitions/localizedText" },
     "description": { "$ref": "#/definitions/localizedText" },
-    "estimatedMinutes": { "$ref": "#/definitions/minutes" },
+    "passMark": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "The score in percent that a student needs to pass."
+    },
     "modules": {
       "type": "array",
       "items": { "$ref": "#/definitions/module" }
@@ -87,7 +92,8 @@
         "content": { "type": "object" },
         "validation": { "type": "object" },
         "feedback": { "type": "object" },
-        "allowRetry": { "type": "boolean" }
+        "allowRetry": { "type": "boolean" },
+        "estimatedMinutes": { "$ref": "#/definitions/minutes" }
       }
     }
   }

@@ -1,0 +1,63 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.web.rest.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
+import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+
+public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
+	
+	private static final String COURSE = "c0000000-0000-0000-0000-000000000001";
+	
+	private static final String STUDENT_ROLE = "d1000000-0000-0000-0000-000000000001";
+	
+	private static final String ENROLLMENT = "enrollment/n0000000-0000-0000-0000-000000000005?v=custom:(assigned,dateDue)";
+	
+	@Test
+	public void assignCourse_shouldAssignTheUsersWhoHaveTheRoleWithTheDueDate() throws Exception {
+		SimpleObject result = post("assignment", "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE
+		        + "\",\"dateDue\":\"2027-01-31T00:00:00.000+0000\"}");
+		
+		assertEquals(1, (int) result.get("assigned"));
+		SimpleObject enrollment = get(ENROLLMENT);
+		assertEquals(true, enrollment.get("assigned"));
+		assertNotNull(enrollment.get("dateDue"));
+	}
+	
+	@Test
+	public void assignCourse_shouldAssignTheGivenUsers() throws Exception {
+		String student = Context.getUserService().getUser(502).getUuid();
+		
+		SimpleObject result = post("assignment", "{\"course\":\"" + COURSE + "\",\"users\":[\"" + student + "\"]}");
+		
+		assertEquals(1, (int) result.get("assigned"));
+		assertEquals(true, get(ENROLLMENT).get("assigned"));
+	}
+	
+	@Test
+	public void assignCourse_shouldRejectAnInvalidRequestOrOneThatBreaksARuleAsABadRequest() {
+		String student = Context.getUserService().getUser(502).getUuid();
+		String noTrainingRole = Context.getUserService().getUser(501).getUuid();
+		assertThrows(IllegalRequestException.class,
+		    () -> post("assignment", "{\"course\":\"" + COURSE + "\",\"users\":[\"" + noTrainingRole + "\"]}"));
+		assertThrows(IllegalRequestException.class, () -> post("assignment",
+		    "{\"course\":\"" + COURSE + "\",\"users\":[\"" + student + "\"],\"role\":\"" + STUDENT_ROLE + "\"}"));
+		assertThrows(IllegalRequestException.class,
+		    () -> post("assignment", "{\"course\":\"" + COURSE + "\",\"users\":[\"missing\"]}"));
+		assertThrows(IllegalRequestException.class, () -> post("assignment", "{\"course\":\"missing\",\"users\":[]}"));
+	}
+}

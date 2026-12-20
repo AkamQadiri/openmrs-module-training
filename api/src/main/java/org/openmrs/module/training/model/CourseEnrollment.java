@@ -68,6 +68,27 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	@Column(name = "progress_percentage", nullable = false)
 	private Integer progressPercentage = 0;
 	
+	/**
+	 * Who assigned the course to the student, or null if the student enrolled on their own.
+	 */
+	@ManyToOne
+	@JoinColumn(name = "assigned_by")
+	private User assignedBy;
+	
+	/**
+	 * When an assigned course is due, or null if it has no due date.
+	 */
+	@Column(name = "date_due")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date dateDue;
+	
+	/**
+	 * Whether a course manager enrolled to try out an unpublished course. Analytics leave a test
+	 * enrollment out.
+	 */
+	@Column(name = "test", nullable = false)
+	private Boolean test = false;
+	
 	@Override
 	public Integer getId() {
 		return id;
@@ -132,5 +153,29 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	
 	public void setProgressPercentage(Integer progressPercentage) {
 		this.progressPercentage = progressPercentage;
+	}
+	
+	public User getAssignedBy() {
+		return assignedBy;
+	}
+	
+	public void setAssignedBy(User assignedBy) {
+		this.assignedBy = assignedBy;
+	}
+	
+	public Date getDateDue() {
+		return dateDue;
+	}
+	
+	public void setDateDue(Date dateDue) {
+		this.dateDue = dateDue;
+	}
+	
+	public Boolean getTest() {
+		return test;
+	}
+	
+	public void setTest(Boolean test) {
+		this.test = test;
 	}
 }

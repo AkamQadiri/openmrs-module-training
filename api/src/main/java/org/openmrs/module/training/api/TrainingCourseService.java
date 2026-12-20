@@ -90,11 +90,12 @@ public interface TrainingCourseService extends OpenmrsService {
 	Course unretireCourse(Course course);
 	
 	/**
-	 * Deletes the course from the database, with its names, descriptions and modules. The lessons and
-	 * exercises of the modules stay. A course that anyone enrolled in cannot be purged; retire it
-	 * instead.
+	 * Deletes the course from the database, with its names, descriptions, modules and test enrollments.
+	 * The lessons and exercises of the modules stay. A course that a student enrolled in cannot be
+	 * purged; retire it instead.
 	 * 
-	 * @throws TrainingRuleException if the course has enrollments, voided ones included
+	 * @throws TrainingRuleException if the course has enrollments other than tests, voided ones
+	 *             included
 	 */
 	@Authorized(PURGE_COURSES)
 	void purgeCourse(Course course);
@@ -121,6 +122,16 @@ public interface TrainingCourseService extends OpenmrsService {
 	Course importCourse(InputStream in);
 	
 	/**
+	 * Creates an unpublished copy of the course, with copies of its lessons and exercises, so that it
+	 * can be changed without changing the course. The copy's names say that it is a copy.
+	 *
+	 * @throws org.openmrs.api.ValidationException if the copy is invalid, such as when a name that says
+	 *             it is a copy is too long
+	 */
+	@Authorized(MANAGE_COURSES)
+	Course duplicateCourse(Course course);
+	
+	/**
 	 * @return the course module with the given uuid, or null if there is none or the user may not see
 	 *         its course, as at {@link #getCourseByUuid(String)}
 	 */
@@ -132,6 +143,22 @@ public interface TrainingCourseService extends OpenmrsService {
 	 */
 	@Authorized(GET_COURSES)
 	List<CourseModule> getCourseModulesByCourse(Course course);
+	
+	/**
+	 * Finds the languages that the course is translated into: those that every text of the course has,
+	 * from its names to the texts inside its lessons and exercises.
+	 * 
+	 * @return the languages, English first and the others in alphabetical order
+	 */
+	@Authorized(GET_COURSES)
+	List<String> getCourseLanguages(Course course);
+	
+	/**
+	 * @return the estimated minutes of the course's lessons and exercises together, or null when none
+	 *         has an estimate
+	 */
+	@Authorized(GET_COURSES)
+	Integer getEstimatedMinutes(Course course);
 	
 	/**
 	 * Saves the course module.

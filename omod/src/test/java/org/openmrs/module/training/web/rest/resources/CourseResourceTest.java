@@ -14,15 +14,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.TrainingExerciseService;
 import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestUtil;
@@ -43,6 +47,28 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 		assertEquals(1, results.size());
 		assertEquals(COURSE, results.get(0).get("uuid"));
 		assertEquals("Introduction to OpenMRS", results.get(0).get("display"));
+	}
+	
+	@Test
+	public void search_shouldSortTheCoursesByNameOrNewestFirstWhenAsked() throws Exception {
+		post("course", "{\"names\":{\"en\":\"Anatomy\"}}");
+		
+		assertEquals(Arrays.asList("Concept Dictionary", "Introduction to OpenMRS", "Anatomy"), names("course?q="));
+		assertEquals(Arrays.asList("Anatomy", "Concept Dictionary", "Introduction to OpenMRS"), names("course?sort=name"));
+		assertEquals(Arrays.asList("Anatomy", "Introduction to OpenMRS", "Concept Dictionary"), names("course?sort=newest"));
+		assertThrows(IllegalRequestException.class, () -> get("course?sort=popular"));
+	}
+	
+	@Test
+	public void create_shouldRefuseToCopyACourseThatDoesNotExistOrWithOtherProperties() {
+		assertThrows(IllegalRequestException.class, () -> post("course", "{\"copyOf\":\"no-such-course\"}"));
+		assertThrows(IllegalRequestException.class,
+		    () -> post("course", "{\"copyOf\":\"" + COURSE + "\",\"names\":{\"en\":\"Forms\"}}"));
+	}
+	
+	private List<String> names(String url) throws Exception {
+		List<Map<String, Object>> results = get(url).get("results");
+		return results.stream().map(result -> (String) result.get("display")).collect(Collectors.toList());
 	}
 	
 	@Test
@@ -94,8 +120,19 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void get_shouldEstimateTheMinutesOfACourseFromItsLessonsAndExercises() throws Exception {
+		int lessonMinutes = (Integer) get("course/" + COURSE).get("estimatedMinutes");
+		Exercise exercise = Context.getService(TrainingExerciseService.class)
+		        .getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		// The test exercise is too bare to pass validation on save; the session gives the resource the change.
+		exercise.setEstimatedMinutes(5);
+		
+		assertEquals(Integer.valueOf(lessonMinutes + 5), get("course/" + COURSE).get("estimatedMinutes"));
+	}
+	
+	@Test
 	public void create_shouldSaveTheNamesAndLaterReplaceThem() throws Exception {
-		SimpleObject created = post("course", "{\"names\":{\"en\":\"Forms\"},\"estimatedMinutes\":30}");
+		SimpleObject created = post("course", "{\"names\":{\"en\":\"Forms\"}}");
 		assertEquals("Forms", created.get("display"));
 		
 		post("course/" + created.get("uuid"), "{\"names\":{\"en\":\"Form design\",\"fr\":\"Formulaires\"}}");

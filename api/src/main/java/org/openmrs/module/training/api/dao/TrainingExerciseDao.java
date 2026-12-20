@@ -49,9 +49,16 @@ public interface TrainingExerciseDao {
 	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise);
 	
 	/**
-	 * @return the attempts that are not voided, by the enrollments in the course that are not voided
+	 * @return the attempts that are not voided, by the enrollments in the course that are not voided or
+	 *         tests
 	 */
 	List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course);
+	
+	/**
+	 * @return the graded attempts at concept and form creation exercises, voided ones and those of test
+	 *         enrollments included, since what the student created stays, newest first
+	 */
+	List<ExerciseAttempt> getGradedCreationAttempts();
 	
 	/**
 	 * Reloads the attempt from the database, discarding changes to it that were not written yet.

@@ -85,6 +85,9 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Column(name = "allow_retry", nullable = false)
 	private Boolean allowRetry = true;
 	
+	@Column(name = "estimated_minutes")
+	private Integer estimatedMinutes;
+	
 	@ManyToOne
 	@JoinColumn(name = "creator")
 	private User creator;
@@ -176,6 +179,14 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	
 	public void setAllowRetry(Boolean allowRetry) {
 		this.allowRetry = allowRetry;
+	}
+	
+	public Integer getEstimatedMinutes() {
+		return estimatedMinutes;
+	}
+	
+	public void setEstimatedMinutes(Integer estimatedMinutes) {
+		this.estimatedMinutes = estimatedMinutes;
 	}
 	
 	@Override

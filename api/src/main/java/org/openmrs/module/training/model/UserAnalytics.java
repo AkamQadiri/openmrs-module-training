@@ -47,6 +47,8 @@ public class UserAnalytics {
 	 */
 	public static class CourseDetail {
 		
+		private final String enrollmentUuid;
+		
 		private final String courseUuid;
 		
 		private final String courseName;
@@ -59,13 +61,29 @@ public class UserAnalytics {
 		
 		private final Integer progressPercentage;
 		
-		public CourseDetail(CourseEnrollment enrollment) {
+		private final boolean assigned;
+		
+		private final Date dateDue;
+		
+		private final boolean test;
+		
+		private final Integer score;
+		
+		/**
+		 * @param score the enrollment's score, or null if the course needs no exercises
+		 */
+		public CourseDetail(CourseEnrollment enrollment, Integer score) {
+			this.enrollmentUuid = enrollment.getUuid();
 			this.courseUuid = enrollment.getCourse().getUuid();
 			this.courseName = enrollment.getCourse().getName();
 			this.dateEnrolled = enrollment.getDateEnrolled();
 			this.dateCompleted = enrollment.getDateCompleted();
 			this.dateLastAccessed = enrollment.getDateLastAccessed();
 			this.progressPercentage = enrollment.getProgressPercentage();
+			this.assigned = enrollment.getAssignedBy() != null;
+			this.dateDue = enrollment.getDateDue();
+			this.test = Boolean.TRUE.equals(enrollment.getTest());
+			this.score = score;
 		}
 		
 		public String getCourseUuid() {
@@ -93,6 +111,38 @@ public class UserAnalytics {
 		
 		public Integer getProgressPercentage() {
 			return progressPercentage;
+		}
+		
+		public String getEnrollmentUuid() {
+			return enrollmentUuid;
+		}
+		
+		/**
+		 * @return whether a course manager assigned the course to the user
+		 */
+		public boolean isAssigned() {
+			return assigned;
+		}
+		
+		/**
+		 * @return when the assigned course is due, or null if it has no due date
+		 */
+		public Date getDateDue() {
+			return dateDue;
+		}
+		
+		/**
+		 * @return whether the user enrolled to try out an unpublished course
+		 */
+		public boolean isTest() {
+			return test;
+		}
+		
+		/**
+		 * @return the user's score in percent, or null if the course needs no exercises
+		 */
+		public Integer getScore() {
+			return score;
 		}
 	}
 }

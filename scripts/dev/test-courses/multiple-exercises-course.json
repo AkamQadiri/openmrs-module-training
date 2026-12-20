@@ -9,7 +9,6 @@
     "en": "Tests exercise progression and rendering. Covers all exercise types: multiple choice, true/false, fill-in-blank, matching, ordering, concept creation, and form creation.",
     "fr": "Teste la progression et le rendu d'exercices. Couvre tous les types d'exercices : choix multiples, vrai/faux, texte à trous, association, ordonnancement, création de concept et création de formulaire."
   },
-  "estimatedMinutes": 75,
   "modules": [
     {
       "uuid": "ed4b2a76-717a-423c-a1b9-6ad399129917",
@@ -74,7 +73,8 @@
             "fr": "Pas tout à fait. Consultez la leçon d'introduction pour la bonne réponse."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -106,7 +106,8 @@
             "fr": "Incorrect. OpenMRS est en fait open-source et collaboratif."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -168,7 +169,8 @@
             "fr": "Révisez la section sur les concepts fondamentaux du Dictionnaire de concepts."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -261,7 +263,8 @@
             "fr": "Révisez la section sur les concepts fondamentaux pour mieux comprendre chaque composant."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -344,7 +347,8 @@
             "fr": "Révisez la leçon de configuration du système pour l'ordre d'installation approprié."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 2
       }
     },
     {
@@ -413,7 +417,8 @@
             "fr": "Excellent travail ! Votre concept de pression artérielle est correctement configuré."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 5
       }
     },
     {
@@ -543,7 +548,8 @@
             "fr": "Parfait ! Votre formulaire de signes vitaux est correctement structuré avec tous les champs requis."
           }
         },
-        "allowRetry": true
+        "allowRetry": true,
+        "estimatedMinutes": 15
       }
     }
   ]
