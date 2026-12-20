@@ -31,10 +31,11 @@ public interface TrainingLessonService extends OpenmrsService {
 	Lesson getLessonByUuid(String uuid);
 	
 	/**
-	 * @return all lessons, oldest first
+	 * @param query text in a name, in any language, ignoring case; blank for all lessons
+	 * @return the matching lessons, oldest first
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<Lesson> getAllLessons(boolean includeRetired);
+	List<Lesson> searchLessons(String query, boolean includeRetired);
 	
 	/**
 	 * Saves the lesson.

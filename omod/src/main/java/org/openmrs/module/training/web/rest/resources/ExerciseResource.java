@@ -58,7 +58,7 @@ import io.swagger.models.properties.StringProperty;
         + "/training/exercise", supportedClass = Exercise.class, supportedOpenmrsVersions = { "2.6.* - 2.*" })
 public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	
-	private static final List<String> MANAGER_ONLY_PROPERTIES = Arrays.asList("validation", "feedback");
+	private static final List<String> MANAGER_ONLY_PROPERTIES = Arrays.asList("validation", "feedback", "answered");
 	
 	@Override
 	public Exercise getByUniqueId(String uniqueId) {
@@ -188,6 +188,14 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		}, ExerciseName::getLocale, ExerciseName::setLocale, ExerciseName::setName);
 	}
 	
+	/**
+	 * Only in a custom representation, for the exercise editor.
+	 */
+	@PropertyGetter("answered")
+	public Boolean getAnswered(Exercise exercise) {
+		return getService().isExerciseAnswered(exercise);
+	}
+	
 	@PropertyGetter("display")
 	public String getDisplay(Exercise exercise) {
 		return exercise.getName();
@@ -225,7 +233,12 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	
 	@Override
 	protected PageableResult doGetAll(RequestContext context) {
-		return new NeedsPaging<>(getService().getAllExercises(context.getIncludeAll()), context);
+		return new NeedsPaging<>(getService().searchExercises(null, context.getIncludeAll()), context);
+	}
+	
+	@Override
+	protected PageableResult doSearch(RequestContext context) {
+		return new NeedsPaging<>(getService().searchExercises(context.getParameter("q"), context.getIncludeAll()), context);
 	}
 	
 	@Override

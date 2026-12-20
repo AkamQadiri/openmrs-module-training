@@ -236,8 +236,8 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
-	public void getAllExercises_shouldRequireTheManagePrivilege() {
-		assertThrows(APIAuthenticationException.class, () -> service.getAllExercises(false));
+	public void searchExercises_shouldRequireTheManagePrivilege() {
+		assertThrows(APIAuthenticationException.class, () -> service.searchExercises(null, false));
 	}
 	
 	/**
@@ -302,11 +302,14 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		submitCreatedConcept(concept.getUuid());
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
-		List<StudentMetadata> metadata = service.getStudentMetadata();
+		List<StudentMetadata> metadata = service.getStudentMetadata(null);
 		assertEquals(1, metadata.size());
 		assertEquals(StudentMetadata.Type.CONCEPT, metadata.get(0).getType());
 		assertEquals(concept.getUuid(), metadata.get(0).getUuid());
 		assertFalse(metadata.get(0).isRetired());
+		
+		assertEquals(1, service.getStudentMetadata("CREATE a").size());
+		assertTrue(service.getStudentMetadata("another word").isEmpty());
 		
 		service.retireStudentMetadata(concept.getUuid(), "Practice");
 		
@@ -321,7 +324,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		submitCreatedConcept(uuid);
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
-		assertTrue(service.getStudentMetadata().isEmpty());
+		assertTrue(service.getStudentMetadata(null).isEmpty());
 		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
 	}
 	

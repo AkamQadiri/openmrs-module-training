@@ -54,8 +54,8 @@ public class TrainingLessonServiceImpl extends BaseOpenmrsService implements Tra
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<Lesson> getAllLessons(boolean includeRetired) {
-		return dao.getAllLessons(includeRetired);
+	public List<Lesson> searchLessons(String query, boolean includeRetired) {
+		return dao.searchLessons(query, includeRetired);
 	}
 	
 	@Override

@@ -10,11 +10,14 @@
 package org.openmrs.module.training.api.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openmrs.module.training.api.dao.TrainingCourseDaoTest.DATASET;
 import static org.openmrs.module.training.api.dao.TrainingCourseDaoTest.ids;
 
 import java.util.Date;
+import java.util.Locale;
 
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +27,7 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
+import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -46,13 +50,13 @@ public class TrainingExerciseDaoTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
-	public void getAllExercises_shouldExcludeRetiredExercises() {
-		assertEquals(ids(1), ids(dao.getAllExercises(false)));
+	public void searchExercises_shouldExcludeRetiredExercises() {
+		assertEquals(ids(1), ids(dao.searchExercises(null, false)));
 	}
 	
 	@Test
-	public void getAllExercises_shouldIncludeRetiredExercisesOrderedByDateCreated() {
-		assertEquals(ids(2, 1), ids(dao.getAllExercises(true)));
+	public void searchExercises_shouldIncludeRetiredExercisesOrderedByDateCreated() {
+		assertEquals(ids(2, 1), ids(dao.searchExercises(null, true)));
 	}
 	
 	@Test
@@ -102,5 +106,36 @@ public class TrainingExerciseDaoTest extends BaseModuleContextSensitiveTest {
 		    dao.getHighestAttemptNumber(enrollment, dao.getExerciseByUuid("e0000000-0000-0000-0000-000000000001")));
 		assertEquals(0,
 		    dao.getHighestAttemptNumber(enrollment, dao.getExerciseByUuid("e0000000-0000-0000-0000-000000000002")));
+	}
+	
+	@Test
+	public void searchExercises_shouldMatchNamesInAnyLanguageIgnoringCaseAndWildcards() {
+		Exercise exercise = dao.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		ExerciseName name = new ExerciseName();
+		name.setExercise(exercise);
+		name.setName("Enregistrer les patients");
+		name.setLocale(Locale.FRENCH);
+		exercise.getNames().add(name);
+		dao.saveExercise(exercise);
+		
+		assertEquals(ids(1), ids(dao.searchExercises(" PATIENTS ", false)));
+		assertEquals(ids(), ids(dao.searchExercises("%", true)));
+	}
+	
+	@Test
+	public void isExerciseAnswered_shouldCountOnlyGradedAttemptsInEnrollmentsThatAreNeitherTestsNorVoided() {
+		Exercise exercise = dao.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		assertFalse(dao.isExerciseAnswered(exercise));
+		
+		ExerciseAttempt attempt = dao.getExerciseAttemptByUuid("a0000000-0000-0000-0000-000000000001");
+		attempt.setCorrect(false);
+		assertTrue(dao.isExerciseAnswered(exercise));
+		
+		attempt.getEnrollment().setVoided(true);
+		assertFalse(dao.isExerciseAnswered(exercise));
+		
+		attempt.getEnrollment().setVoided(false);
+		attempt.getEnrollment().setTest(true);
+		assertFalse(dao.isExerciseAnswered(exercise));
 	}
 }

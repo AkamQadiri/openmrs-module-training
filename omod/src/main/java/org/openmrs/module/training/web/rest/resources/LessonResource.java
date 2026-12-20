@@ -199,7 +199,12 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 	
 	@Override
 	protected PageableResult doGetAll(RequestContext context) {
-		return new NeedsPaging<>(getService().getAllLessons(context.getIncludeAll()), context);
+		return new NeedsPaging<>(getService().searchLessons(null, context.getIncludeAll()), context);
+	}
+	
+	@Override
+	protected PageableResult doSearch(RequestContext context) {
+		return new NeedsPaging<>(getService().searchLessons(context.getParameter("q"), context.getIncludeAll()), context);
 	}
 	
 	@Override

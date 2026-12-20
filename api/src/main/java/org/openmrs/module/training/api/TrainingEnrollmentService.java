@@ -24,6 +24,7 @@ import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.ModuleProgress;
 
 /**
@@ -67,6 +68,31 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
 	long getCountOfCourseEnrollments(User user, Course course, String query);
+	
+	/**
+	 * Finds the enrollments that someone assigned, for reporting who completed what they were assigned.
+	 * Test enrollments and those in retired courses are left out.
+	 * 
+	 * @param course the course, or null for all courses
+	 * @param role a role the student has, or null for all students
+	 * @param status where the student stands, or null for all
+	 * @param query words that must each be in the student's username or in a given, middle or family
+	 *            name of the student, ignoring case; blank for all students
+	 * @param startIndex the index of the first enrollment to return, or null for the first
+	 * @param limit the most enrollments to return, or null for all
+	 * @return the matching enrollments, those due first and those without a due date last
+	 */
+	@Authorized(VIEW_ANALYTICS)
+	List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	        Integer startIndex, Integer limit);
+	
+	/**
+	 * @return the number of enrollments that
+	 *         {@link #getAssignedEnrollments(Course, Role, EnrollmentStatus, String, Integer, Integer)}
+	 *         finds without a start index and a limit
+	 */
+	@Authorized(VIEW_ANALYTICS)
+	long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query);
 	
 	/**
 	 * Enrolls the authenticated user in the course. A user who can manage courses can enroll in an
@@ -128,7 +154,8 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	
 	/**
 	 * The share of the exercises the course needs, the required ones or all of them in a course without
-	 * required modules, that the student answered correctly, retries included.
+	 * required modules, that the student answered correctly at the first graded attempt; retries don't
+	 * raise it.
 	 * 
 	 * @return the score in percent, or null if the course needs no exercises
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and

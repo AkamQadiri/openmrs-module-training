@@ -25,4 +25,11 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get People"));
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get People"));
 	}
+	
+	@Test
+	public void started_shouldLetAnalystsFilterTheAssignedTrainingByRole() {
+		new TrainingModuleActivator().started();
+		
+		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get Roles"));
+	}
 }

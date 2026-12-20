@@ -10,8 +10,12 @@
 package org.openmrs.module.training.api.impl;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.openmrs.module.training.model.CourseModule;
@@ -39,8 +43,9 @@ final class EnrollmentScore {
 	/**
 	 * @param modules the course's modules
 	 * @param attempts the student's attempts in the course
-	 * @return the share in percent of the exercises among the counted modules that an attempt answered
-	 *         correctly, or null if there are none
+	 * @return the share in percent of the exercises among the counted modules whose first graded
+	 *         attempt was correct, or null if there are none; retries are for learning and don't raise
+	 *         the score
 	 */
 	static Integer of(List<CourseModule> modules, Collection<ExerciseAttempt> attempts) {
 		List<Exercise> exercises = countedModules(modules).stream()
@@ -49,7 +54,10 @@ final class EnrollmentScore {
 		if (exercises.isEmpty()) {
 			return null;
 		}
-		Set<Exercise> answeredCorrectly = attempts.stream().filter(attempt -> Boolean.TRUE.equals(attempt.getCorrect()))
+		Map<Exercise, ExerciseAttempt> firstGradedAttempts = attempts.stream()
+		        .filter(attempt -> attempt.getCorrect() != null).collect(Collectors.toMap(ExerciseAttempt::getExercise,
+		            Function.identity(), BinaryOperator.minBy(Comparator.comparing(ExerciseAttempt::getAttemptNumber))));
+		Set<Exercise> answeredCorrectly = firstGradedAttempts.values().stream().filter(ExerciseAttempt::getCorrect)
 		        .map(ExerciseAttempt::getExercise).collect(Collectors.toSet());
 		long correct = exercises.stream().filter(answeredCorrectly::contains).count();
 		return (int) Math.round(correct * 100.0 / exercises.size());

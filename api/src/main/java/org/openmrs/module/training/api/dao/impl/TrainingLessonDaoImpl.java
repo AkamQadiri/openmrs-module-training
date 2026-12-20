@@ -9,8 +9,12 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import org.apache.commons.lang3.StringUtils;
+import org.hibernate.Query;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingLessonDao;
@@ -38,9 +42,25 @@ public class TrainingLessonDaoImpl implements TrainingLessonDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Lesson> getAllLessons(boolean includeRetired) {
-		String hql = "from Lesson" + (includeRetired ? "" : " where retired = false") + " order by dateCreated";
-		return getSession().createQuery(hql).list();
+	public List<Lesson> searchLessons(String query, boolean includeRetired) {
+		String trimmedQuery = StringUtils.trimToEmpty(query);
+		List<String> conditions = new ArrayList<>();
+		StringBuilder hql = new StringBuilder("select distinct l from Lesson l");
+		if (!trimmedQuery.isEmpty()) {
+			hql.append(" join l.names n");
+			conditions.add("lower(n.name) like :pattern" + LikePattern.ESCAPE + " and n.voided = false");
+		}
+		if (!includeRetired) {
+			conditions.add("l.retired = false");
+		}
+		if (!conditions.isEmpty()) {
+			hql.append(" where ").append(String.join(" and ", conditions));
+		}
+		Query lessons = getSession().createQuery(hql.append(" order by l.dateCreated").toString());
+		if (!trimmedQuery.isEmpty()) {
+			lessons.setParameter("pattern", LikePattern.containing(trimmedQuery.toLowerCase(Locale.ROOT)));
+		}
+		return lessons.list();
 	}
 	
 	@Override

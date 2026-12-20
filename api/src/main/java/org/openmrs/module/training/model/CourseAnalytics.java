@@ -28,6 +28,8 @@ public class CourseAnalytics {
 	
 	private long overdueEnrollments;
 	
+	private long notStartedEnrollments;
+	
 	private Double averageScore;
 	
 	private Integer passMark;
@@ -50,8 +52,22 @@ public class CourseAnalytics {
 		return completedEnrollments;
 	}
 	
+	/**
+	 * @return the enrollments whose students have opened a module, without completing the course
+	 */
 	public long getInProgressEnrollments() {
-		return totalEnrollments - completedEnrollments;
+		return totalEnrollments - completedEnrollments - notStartedEnrollments;
+	}
+	
+	/**
+	 * @return the enrollments that {@link CourseEnrollment#isNotStarted()}
+	 */
+	public long getNotStartedEnrollments() {
+		return notStartedEnrollments;
+	}
+	
+	public void setNotStartedEnrollments(long notStartedEnrollments) {
+		this.notStartedEnrollments = notStartedEnrollments;
 	}
 	
 	/**

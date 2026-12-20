@@ -131,6 +131,14 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 		this.dateCompleted = dateCompleted;
 	}
 	
+	/**
+	 * @return whether the student has opened no module since enrolling or since the course was last
+	 *         reset, and has not completed the course
+	 */
+	public boolean isNotStarted() {
+		return dateCompleted == null && lastAccessedModule == null;
+	}
+	
 	public Date getDateLastAccessed() {
 		return dateLastAccessed;
 	}

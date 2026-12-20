@@ -22,6 +22,7 @@ import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MA
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -36,6 +37,7 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ModuleProgress;
@@ -67,6 +69,41 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	@Test
 	public void getCourseEnrollments_shouldRejectAllUsersWithoutTheAnalyticsPrivilege() {
 		assertThrows(APIAuthenticationException.class, () -> service.getCourseEnrollments(null, null, null, null, null));
+	}
+	
+	@Test
+	public void getAssignedEnrollments_shouldRejectAUserWithoutTheAnalyticsPrivilege() {
+		assertThrows(APIAuthenticationException.class,
+		    () -> service.getAssignedEnrollments(null, null, null, null, null, null));
+	}
+	
+	@Test
+	public void getAssignedEnrollments_shouldFindTheAssignedEnrollmentsByRoleAndStatus() {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		User assigner = Context.getUserService().getUser(1);
+		CourseEnrollment overdue = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		overdue.setAssignedBy(assigner);
+		overdue.setDateDue(new Date(0));
+		CourseEnrollment completed = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
+		completed.setAssignedBy(assigner);
+		completed.setDateCompleted(new Date());
+		Role provider = Context.getUserService().getRole(RoleConstants.PROVIDER);
+		completed.getUser().addRole(provider);
+		
+		// The one that is due comes first, and the enrollment nobody assigned is left out.
+		assertEquals(Arrays.asList(overdue, completed), service.getAssignedEnrollments(null, null, null, null, null, null));
+		assertEquals(2, service.getCountOfAssignedEnrollments(null, null, null, null));
+		assertEquals(Collections.singletonList(overdue),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.OVERDUE, null, null, null));
+		assertEquals(Collections.singletonList(overdue),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_STARTED, null, null, null));
+		assertEquals(Collections.emptyList(),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.IN_PROGRESS, null, null, null));
+		assertEquals(Collections.singletonList(completed),
+		    service.getAssignedEnrollments(null, null, EnrollmentStatus.COMPLETED, null, null, null));
+		assertEquals(Collections.singletonList(completed),
+		    service.getAssignedEnrollments(null, provider, null, null, null, null));
+		assertEquals(1, service.getCountOfAssignedEnrollments(null, provider, null, null));
 	}
 	
 	@Test

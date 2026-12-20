@@ -250,6 +250,26 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void evaluateResponse_shouldCompareConceptTextsWithoutCaseOrExtraSpaces() {
+		Concept concept = saveConcept("weight - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		ConceptName synonym = new ConceptName("body  mass ", Locale.ENGLISH);
+		concept.addName(synonym);
+		ConceptName shortName = new ConceptName("wt", Locale.ENGLISH);
+		shortName.setConceptNameType(ConceptNameType.SHORT);
+		concept.addName(shortName);
+		concept.addDescription(new ConceptDescription(" The patient's weight. ", Locale.ENGLISH));
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"},\"shortName\":{\"en\":\"WT\"},"
+		            + "\"synonyms\":[{\"en\":\"Body mass\"}]},\"description\":{\"en\":\"The patient's weight.\"}}}",
+		    null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
+	}
+	
+	@Test
 	public void evaluateResponse_shouldRejectAConceptWithoutTheRequiredVersion() {
 		Concept concept = saveConcept("Weight - " + Context.getAuthenticatedUser().getUsername(),
 		    Context.getAuthenticatedUser());

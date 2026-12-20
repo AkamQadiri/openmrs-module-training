@@ -31,6 +31,7 @@ import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.CourseModuleType;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
@@ -89,6 +90,19 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	public long getCountOfCourseEnrollments(User user, Course course, String query) {
 		EnrollmentAccess.requireSelfOrAnalyst(user);
 		return dao.getCountOfCourseEnrollments(user, course, query);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	        Integer startIndex, Integer limit) {
+		return dao.getAssignedEnrollments(course, role, status, query, startIndex, limit);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query) {
+		return dao.getCountOfAssignedEnrollments(course, role, status, query);
 	}
 	
 	@Override

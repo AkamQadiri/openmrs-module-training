@@ -37,10 +37,21 @@ public interface TrainingExerciseService extends OpenmrsService {
 	Exercise getExerciseByUuid(String uuid);
 	
 	/**
-	 * @return all exercises, oldest first
+	 * @param query text in a name, in any language, ignoring case; blank for all exercises
+	 * @return the matching exercises, oldest first
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<Exercise> getAllExercises(boolean includeRetired);
+	List<Exercise> searchExercises(String query, boolean includeRetired);
+	
+	/**
+	 * Tells course managers whether students have answered the exercise, since changing its answer
+	 * doesn't regrade their attempts.
+	 * 
+	 * @return whether a student has a graded attempt at the exercise, in an enrollment that is neither
+	 *         a test nor voided
+	 */
+	@Authorized(MANAGE_COURSES)
+	boolean isExerciseAnswered(Exercise exercise);
 	
 	/**
 	 * Saves the exercise.
@@ -136,10 +147,12 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 * their graded attempts name them, so that course managers can retire them. Only those the student
 	 * created after enrolling are listed, and those that were purged since are left out.
 	 * 
+	 * @param query words that are each in the name, the student's name, the exercise or the course,
+	 *            ignoring case, or null for all
 	 * @return the concepts and forms, the newest first
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<StudentMetadata> getStudentMetadata();
+	List<StudentMetadata> getStudentMetadata(String query);
 	
 	/**
 	 * Retires a concept or form that a student created in an exercise, which course managers can do

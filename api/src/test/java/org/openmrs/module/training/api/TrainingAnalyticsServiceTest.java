@@ -175,13 +175,28 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 	}
 	
 	@Test
+	public void getCourseAnalytics_shouldCountTheStudentsWhoHaveNotStarted() {
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
+		CourseEnrollment started = enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		started.setLastAccessedModule(
+		    courseService.getCourseModulesByCourse(courseService.getCourseByUuid(COURSE_1)).get(0));
+		
+		CourseAnalytics analytics = courseAnalytics(COURSE_1);
+		
+		assertEquals(1L, analytics.getNotStartedEnrollments());
+		assertEquals(1L, analytics.getInProgressEnrollments());
+	}
+	
+	@Test
 	public void getCourseAnalytics_shouldGiveTheAverageScoreAndTheStudentsWhoPassed() {
 		Context.getService(TrainingCourseService.class).getCourseByUuid(COURSE_1).setPassMark(80);
 		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
 		enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001").setDateCompleted(new Date());
 		enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003").setDateCompleted(new Date());
-		grade("a0000000-0000-0000-0000-000000000001", false, null);
-		grade("a0000000-0000-0000-0000-000000000002", true, null);
+		// The first enrollment's later wrong answer doesn't lower its score, which comes from the first attempt.
+		grade("a0000000-0000-0000-0000-000000000001", true, null);
+		grade("a0000000-0000-0000-0000-000000000002", false, null);
 		grade("a0000000-0000-0000-0000-000000000003", false, null);
 		
 		CourseAnalytics analytics = courseAnalytics(COURSE_1);

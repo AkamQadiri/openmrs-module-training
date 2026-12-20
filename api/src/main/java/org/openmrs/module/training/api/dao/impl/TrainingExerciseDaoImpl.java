@@ -9,9 +9,14 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Query;
 import org.openmrs.Concept;
 import org.openmrs.Form;
@@ -49,9 +54,33 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Exercise> getAllExercises(boolean includeRetired) {
-		String hql = "from Exercise" + (includeRetired ? "" : " where retired = false") + " order by dateCreated";
-		return getSession().createQuery(hql).list();
+	public List<Exercise> searchExercises(String query, boolean includeRetired) {
+		String trimmedQuery = StringUtils.trimToEmpty(query);
+		List<String> conditions = new ArrayList<>();
+		StringBuilder hql = new StringBuilder("select distinct e from Exercise e");
+		if (!trimmedQuery.isEmpty()) {
+			hql.append(" join e.names n");
+			conditions.add("lower(n.name) like :pattern" + LikePattern.ESCAPE + " and n.voided = false");
+		}
+		if (!includeRetired) {
+			conditions.add("e.retired = false");
+		}
+		if (!conditions.isEmpty()) {
+			hql.append(" where ").append(String.join(" and ", conditions));
+		}
+		Query exercises = getSession().createQuery(hql.append(" order by e.dateCreated").toString());
+		if (!trimmedQuery.isEmpty()) {
+			exercises.setParameter("pattern", LikePattern.containing(trimmedQuery.toLowerCase(Locale.ROOT)));
+		}
+		return exercises.list();
+	}
+	
+	@Override
+	public boolean isExerciseAnswered(Exercise exercise) {
+		return getSession()
+		        .createQuery("select a.id from ExerciseAttempt a where a.exercise = :exercise and a.voided = false"
+		                + " and a.correct is not null and a.enrollment.test = false and a.enrollment.voided = false")
+		        .setParameter("exercise", exercise).setMaxResults(1).uniqueResult() != null;
 	}
 	
 	@Override
@@ -100,11 +129,33 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ExerciseAttempt> getGradedCreationAttempts() {
-		return getSession()
+	public List<ExerciseAttempt> getGradedCreationAttempts(String namedUuid) {
+		Query query = getSession()
 		        .createQuery("from ExerciseAttempt a where a.exercise.exerciseType in (:types) and a.correct is not null"
-		                + " order by a.dateCompleted desc")
-		        .setParameterList("types", Arrays.asList(ExerciseType.CONCEPT_CREATION, ExerciseType.FORM_CREATION)).list();
+		                + (namedUuid != null ? " and a.response like :pattern" : "") + " order by a.dateCompleted desc")
+		        .setParameterList("types", Arrays.asList(ExerciseType.CONCEPT_CREATION, ExerciseType.FORM_CREATION));
+		if (namedUuid != null) {
+			query.setParameter("pattern", "%" + namedUuid + "%");
+		}
+		return query.list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Concept> getConceptsByUuids(Collection<String> uuids) {
+		if (uuids.isEmpty()) {
+			return Collections.emptyList();
+		}
+		return getSession().createQuery("from Concept c where c.uuid in (:uuids)").setParameterList("uuids", uuids).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Form> getFormsByUuids(Collection<String> uuids) {
+		if (uuids.isEmpty()) {
+			return Collections.emptyList();
+		}
+		return getSession().createQuery("from Form f where f.uuid in (:uuids)").setParameterList("uuids", uuids).list();
 	}
 	
 	@Override

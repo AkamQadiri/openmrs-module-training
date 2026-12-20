@@ -296,6 +296,15 @@ final class ExerciseResponseEvaluator {
 		return name + " - " + StringUtils.defaultIfBlank(user.getUsername(), user.getSystemId());
 	}
 	
+	/**
+	 * Compares what a student typed with what a requirement says, ignoring case and extra spaces, which
+	 * don't make an answer wrong.
+	 */
+	private static boolean sameText(String required, String actual) {
+		return StringUtils.normalizeSpace(StringUtils.defaultString(required))
+		        .equalsIgnoreCase(StringUtils.normalizeSpace(StringUtils.defaultString(actual)));
+	}
+	
 	private static void validateConceptBasicProperties(EvaluationResult result, Concept concept, JsonNode requirements) {
 		if (requirements.has("class")) {
 			String required = requirements.get("class").asText();
@@ -326,7 +335,7 @@ final class ExerciseResponseEvaluator {
 		if (requirements.has("version")) {
 			String required = requirements.get("version").asText();
 			String actual = concept.getVersion();
-			if (!required.equals(actual)) {
+			if (!sameText(required, actual)) {
 				result.addError("training.concept.error.versionMismatch", actual, required);
 			}
 		} else if (concept.getVersion() != null && !concept.getVersion().isEmpty()) {
@@ -356,7 +365,7 @@ final class ExerciseResponseEvaluator {
 			if (!primaryName.isEmpty()) {
 				String primaryNameWithUsername = withUsername(primaryName, concept.getCreator());
 				boolean found = concept.getNames().stream()
-				        .anyMatch(cn -> cn.getName().equals(primaryNameWithUsername) && cn.getConceptNameType() != null
+				        .anyMatch(cn -> sameText(primaryNameWithUsername, cn.getName()) && cn.getConceptNameType() != null
 				                && cn.getConceptNameType().equals(ConceptNameType.FULLY_SPECIFIED));
 				
 				if (!found) {
@@ -399,7 +408,7 @@ final class ExerciseResponseEvaluator {
 			String shortName = getLocalizedText(shortNameNode, userLocales);
 			
 			if (!shortName.isEmpty()) {
-				boolean found = concept.getShortNames().stream().anyMatch(cn -> cn.getName().equals(shortName));
+				boolean found = concept.getShortNames().stream().anyMatch(cn -> sameText(shortName, cn.getName()));
 				
 				if (!found) {
 					result.addError("training.concept.error.shortNameNotFound", shortName);
@@ -415,7 +424,7 @@ final class ExerciseResponseEvaluator {
 		for (JsonNode nameNode : nameListNode) {
 			String name = getLocalizedText(nameNode, userLocales);
 			if (!name.isEmpty()) {
-				boolean found = concept.getNames().stream().anyMatch(cn -> cn.getName().equals(name));
+				boolean found = concept.getNames().stream().anyMatch(cn -> sameText(name, cn.getName()));
 				
 				if (!found) {
 					result.addError(errorKey, name);
@@ -441,7 +450,7 @@ final class ExerciseResponseEvaluator {
 			return;
 		}
 		
-		boolean found = concept.getDescriptions().stream().anyMatch(cd -> cd.getDescription().equals(description));
+		boolean found = concept.getDescriptions().stream().anyMatch(cd -> sameText(description, cd.getDescription()));
 		
 		if (!found) {
 			result.addError("training.concept.error.descriptionMismatch");
@@ -517,7 +526,7 @@ final class ExerciseResponseEvaluator {
 		if (numericCriteria.has("units")) {
 			String required = numericCriteria.get("units").asText();
 			String actual = numericConcept.getUnits();
-			if (!required.equals(actual)) {
+			if (!sameText(required, actual)) {
 				result.addError("training.concept.error.unitsMismatch", actual, required);
 			}
 		} else if (numericConcept.getUnits() != null && !numericConcept.getUnits().isEmpty()) {
@@ -684,14 +693,14 @@ final class ExerciseResponseEvaluator {
 		if (requirements.has("name")) {
 			String requiredName = withUsername(getLocalizedText(requirements.get("name"), userLocales), form.getCreator());
 			String actual = form.getName();
-			if (!requiredName.equals(actual)) {
+			if (!sameText(requiredName, actual)) {
 				result.addError("training.form.error.nameMismatch", actual, requiredName);
 			}
 		}
 		
 		if (requirements.has("description")) {
 			String requiredDescription = getLocalizedText(requirements.get("description"), userLocales);
-			if (!requiredDescription.equals(form.getDescription())) {
+			if (!sameText(requiredDescription, form.getDescription())) {
 				result.addError("training.form.error.descriptionMismatch");
 			}
 		} else if (form.getDescription() != null && !form.getDescription().isEmpty()) {
@@ -701,7 +710,7 @@ final class ExerciseResponseEvaluator {
 		if (requirements.has("version")) {
 			String required = requirements.get("version").asText();
 			String actual = form.getVersion();
-			if (!required.equals(actual)) {
+			if (!sameText(required, actual)) {
 				result.addError("training.form.error.versionMismatch", actual, required);
 			}
 		} else if (form.getVersion() != null && !form.getVersion().isEmpty()) {
@@ -883,7 +892,7 @@ final class ExerciseResponseEvaluator {
 		if (requiredQuestion.has("label")) {
 			String required = getLocalizedText(requiredQuestion.get("label"), userLocales);
 			String actual = actualQuestion.path("label").asText();
-			if (!required.isEmpty() && !required.equals(actual)) {
+			if (!required.isEmpty() && !sameText(required, actual)) {
 				result.addError("training.form.error.questionLabelMismatch", actual, required);
 			}
 		}
@@ -1023,7 +1032,7 @@ final class ExerciseResponseEvaluator {
 	
 	private static JsonNode findNode(JsonNode nodes, String field, String value) {
 		for (JsonNode node : nodes) {
-			if (node.path(field).asText().equals(value)) {
+			if (sameText(value, node.path(field).asText())) {
 				return node;
 			}
 		}

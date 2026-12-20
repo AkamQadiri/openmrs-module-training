@@ -18,6 +18,7 @@ import org.openmrs.module.training.model.StudentMetadata;
 import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
+import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -37,12 +38,22 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/studentmetadata")
 public class TrainingStudentMetadataController extends BaseRestController {
 	
+	/**
+	 * Pages the list, which is built in memory from the graded attempts, and always gives its total
+	 * count.
+	 */
 	@RequestMapping(method = RequestMethod.GET)
 	@ResponseBody
-	public SimpleObject getStudentMetadata() {
-		List<SimpleObject> results = getService().getStudentMetadata().stream()
+	public SimpleObject getStudentMetadata(@RequestParam(value = "q", required = false) String query,
+	        @RequestParam(value = "startIndex", required = false) Integer startIndex,
+	        @RequestParam(value = "limit", required = false) Integer limit) {
+		List<StudentMetadata> metadata = getService().getStudentMetadata(query);
+		int from = Math.min(Math.max(startIndex != null ? startIndex : 0, 0), metadata.size());
+		int pageSize = Math.min(Math.max(limit != null ? limit : RestUtil.getDefaultLimit(), 1),
+		    RestUtil.getAbsoluteLimit());
+		List<SimpleObject> results = metadata.subList(from, Math.min(from + pageSize, metadata.size())).stream()
 		        .map(TrainingStudentMetadataController::toSimpleObject).collect(Collectors.toList());
-		return new SimpleObject().add("results", results);
+		return new SimpleObject().add("results", results).add("totalCount", metadata.size());
 	}
 	
 	@RequestMapping(value = "/{uuid}", method = RequestMethod.DELETE)

@@ -35,8 +35,10 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 	public void getCourseAnalytics_shouldSendTheStatisticsThatHaveAValue() throws Exception {
 		SimpleObject analytics = get("analytics/course/" + COURSE);
 		
-		assertEquals(keys("totalEnrollments", "inProgressEnrollments", "completedEnrollments", "completionRate",
-		    "assignedEnrollments", "overdueEnrollments", "moduleStatistics", "feedbackSummary"), analytics.keySet());
+		assertEquals(
+		    keys("totalEnrollments", "inProgressEnrollments", "notStartedEnrollments", "completedEnrollments",
+		        "completionRate", "assignedEnrollments", "overdueEnrollments", "moduleStatistics", "feedbackSummary"),
+		    analytics.keySet());
 		assertEquals(3, (int) analytics.get("totalEnrollments"));
 		assertEquals(0.0, (double) analytics.get("completionRate"));
 		

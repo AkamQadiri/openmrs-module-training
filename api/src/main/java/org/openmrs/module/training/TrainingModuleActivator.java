@@ -55,8 +55,9 @@ public class TrainingModuleActivator extends BaseModuleActivator {
 	        "App: formentryapp.forms", "Get Forms", "Edit Forms", "Manage Forms", "View Forms", "View Unpublished Forms",
 	        "Preview Forms", "Get Field Types", "Manage Field Types", "View Field Types" };
 	
+	/** Roles filter the report of assigned training. */
 	private static final String[] ANALYST_PRIVILEGES = { TrainingPrivilegeConstants.GET_COURSES,
-	        TrainingPrivilegeConstants.VIEW_ANALYTICS, SIGN_IN_TO_O3, "Get Users" };
+	        TrainingPrivilegeConstants.VIEW_ANALYTICS, SIGN_IN_TO_O3, "Get Users", "Get Roles" };
 	
 	/** Instructors also create student accounts. */
 	private static final String[] INSTRUCTOR_PRIVILEGES = { TrainingPrivilegeConstants.MANAGE_COURSES, "Add Users",

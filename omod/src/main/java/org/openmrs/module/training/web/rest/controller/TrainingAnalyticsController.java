@@ -62,6 +62,7 @@ public class TrainingAnalyticsController extends BaseRestController {
 	private static SimpleObject toSimpleObject(CourseAnalytics analytics) {
 		SimpleObject object = new SimpleObject().add("totalEnrollments", analytics.getTotalEnrollments())
 		        .add("inProgressEnrollments", analytics.getInProgressEnrollments())
+		        .add("notStartedEnrollments", analytics.getNotStartedEnrollments())
 		        .add("completedEnrollments", analytics.getCompletedEnrollments())
 		        .add("completionRate", analytics.getCompletionRate())
 		        .add("assignedEnrollments", analytics.getAssignedEnrollments())

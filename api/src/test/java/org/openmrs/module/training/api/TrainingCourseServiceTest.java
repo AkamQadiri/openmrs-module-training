@@ -212,10 +212,10 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
-	public void getAllLessons_shouldRequireTheManagePrivilege() {
+	public void searchLessons_shouldRequireTheManagePrivilege() {
 		Context.becomeUser(STUDENT);
 		assertThrows(APIAuthenticationException.class,
-		    () -> Context.getService(TrainingLessonService.class).getAllLessons(false));
+		    () -> Context.getService(TrainingLessonService.class).searchLessons(null, false));
 	}
 	
 	private static List<String> uuids(List<Course> courses) {

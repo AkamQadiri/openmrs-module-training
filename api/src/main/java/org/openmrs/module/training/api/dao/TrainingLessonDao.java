@@ -20,7 +20,7 @@ public interface TrainingLessonDao {
 	
 	Lesson getLessonByUuid(String uuid);
 	
-	List<Lesson> getAllLessons(boolean includeRetired);
+	List<Lesson> searchLessons(String query, boolean includeRetired);
 	
 	Lesson saveLesson(Lesson lesson);
 	

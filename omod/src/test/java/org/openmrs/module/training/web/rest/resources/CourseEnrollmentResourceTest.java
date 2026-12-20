@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
@@ -124,6 +125,22 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		assertEquals(1, results.size());
 		assertEquals(ENROLLMENT, results.get(0).get("uuid"));
 		assertEquals(1, ((Number) found.get("totalCount")).intValue());
+	}
+	
+	@Test
+	public void search_shouldFindTheAssignedEnrollmentsByStatusAndRejectAnUnknownStatus() throws Exception {
+		authenticate();
+		Context.getService(TrainingEnrollmentService.class).getCourseEnrollmentByUuid(ENROLLMENT)
+		        .setAssignedBy(Context.getAuthenticatedUser());
+		String search = "enrollment?assigned=true&v=custom:(uuid)&totalCount=true";
+		
+		SimpleObject assigned = get(search);
+		List<Map<String, Object>> results = assigned.get("results");
+		assertEquals(1, results.size());
+		assertEquals(ENROLLMENT, results.get(0).get("uuid"));
+		assertEquals(1, ((Number) assigned.get("totalCount")).intValue());
+		assertEquals(0, ((List<?>) get(search + "&status=COMPLETED").get("results")).size());
+		assertThrows(IllegalRequestException.class, () -> get(search + "&status=DONE"));
 	}
 	
 	@Test

@@ -87,6 +87,8 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 		CourseAnalytics analytics = new CourseAnalytics(enrollments.size(), completed.size(), moduleStatistics,
 		        getFeedbackSummary(course));
 		
+		analytics.setNotStartedEnrollments(enrollments.stream().filter(CourseEnrollment::isNotStarted).count());
+		
 		Date now = new Date();
 		analytics.setAssignedEnrollments(enrollments.stream().filter(e -> e.getAssignedBy() != null).count());
 		analytics.setOverdueEnrollments(enrollments.stream()

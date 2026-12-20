@@ -11,10 +11,12 @@ package org.openmrs.module.training.api.dao;
 
 import java.util.List;
 
+import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.ModuleProgress;
 
 /**
@@ -48,6 +50,15 @@ public interface TrainingEnrollmentDao {
 	 *         start index and a limit
 	 */
 	long getCountOfCourseEnrollments(User user, Course course, String query);
+	
+	/**
+	 * @see org.openmrs.module.training.api.TrainingEnrollmentService#getAssignedEnrollments(Course,
+	 *      Role, EnrollmentStatus, String, Integer, Integer)
+	 */
+	List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	        Integer startIndex, Integer limit);
+	
+	long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query);
 	
 	CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment);
 	

@@ -10,13 +10,16 @@
 package org.openmrs.module.training.web.rest.resources;
 
 import java.util.List;
+import java.util.function.Supplier;
 
+import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RequestContext;
@@ -203,13 +206,46 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		if ((userUuid != null && user == null) || (courseUuid != null && course == null)) {
 			return new EmptySearchResult();
 		}
-		// One more than the page shows whether there is a next page.
-		List<CourseEnrollment> enrollments = getService().getCourseEnrollments(user, course, query, context.getStartIndex(),
-		    context.getLimit() + 1);
+		if (Boolean.parseBoolean(context.getParameter("assigned"))) {
+			return searchAssigned(context, course, query);
+		}
+		return page(context,
+		    getService().getCourseEnrollments(user, course, query, context.getStartIndex(), context.getLimit() + 1),
+		    () -> getService().getCountOfCourseEnrollments(user, course, query));
+	}
+	
+	private PageableResult searchAssigned(RequestContext context, Course course, String query) {
+		String roleUuid = context.getParameter("role");
+		Role role = roleUuid != null ? Context.getUserService().getRoleByUuid(roleUuid) : null;
+		if (roleUuid != null && role == null) {
+			return new EmptySearchResult();
+		}
+		EnrollmentStatus status = parseStatus(context.getParameter("status"));
+		return page(context, getService().getAssignedEnrollments(course, role, status, query, context.getStartIndex(),
+		    context.getLimit() + 1), () -> getService().getCountOfAssignedEnrollments(course, role, status, query));
+	}
+	
+	private static EnrollmentStatus parseStatus(String status) {
+		if (status == null) {
+			return null;
+		}
+		try {
+			return EnrollmentStatus.valueOf(status);
+		}
+		catch (IllegalArgumentException e) {
+			throw new IllegalRequestException(Context.getMessageSourceService()
+			        .getMessage("training.enrollment.status.invalid", new Object[] { status }, Context.getLocale()));
+		}
+	}
+	
+	/**
+	 * @param enrollments one more than the page holds, if there are, which shows that there is a next
+	 *            page
+	 * @param count counts all matches, when the request asks for totalCount
+	 */
+	private static PageableResult page(RequestContext context, List<CourseEnrollment> enrollments, Supplier<Long> count) {
 		boolean hasMoreResults = enrollments.size() > context.getLimit();
-		Long totalCount = Boolean.parseBoolean(context.getParameter("totalCount"))
-		        ? getService().getCountOfCourseEnrollments(user, course, query)
-		        : null;
+		Long totalCount = Boolean.parseBoolean(context.getParameter("totalCount")) ? count.get() : null;
 		return new AlreadyPaged<>(context, hasMoreResults ? enrollments.subList(0, context.getLimit()) : enrollments,
 		        hasMoreResults, totalCount);
 	}

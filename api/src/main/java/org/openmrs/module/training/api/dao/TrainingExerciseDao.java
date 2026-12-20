@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.api.dao;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.openmrs.Concept;
@@ -26,7 +27,13 @@ public interface TrainingExerciseDao {
 	
 	Exercise getExerciseByUuid(String uuid);
 	
-	List<Exercise> getAllExercises(boolean includeRetired);
+	List<Exercise> searchExercises(String query, boolean includeRetired);
+	
+	/**
+	 * @return whether a student has a graded attempt at the exercise that is not voided, in an
+	 *         enrollment that is neither a test nor voided
+	 */
+	boolean isExerciseAnswered(Exercise exercise);
 	
 	Exercise saveExercise(Exercise exercise);
 	
@@ -55,10 +62,21 @@ public interface TrainingExerciseDao {
 	List<ExerciseAttempt> getExerciseAttemptsInCourse(Course course);
 	
 	/**
+	 * @param namedUuid a uuid that the attempts' responses contain, or null for all of them
 	 * @return the graded attempts at concept and form creation exercises, voided ones and those of test
 	 *         enrollments included, since what the student created stays, newest first
 	 */
-	List<ExerciseAttempt> getGradedCreationAttempts();
+	List<ExerciseAttempt> getGradedCreationAttempts(String namedUuid);
+	
+	/**
+	 * @return the concepts with the given uuids, retired ones included
+	 */
+	List<Concept> getConceptsByUuids(Collection<String> uuids);
+	
+	/**
+	 * @return the forms with the given uuids, retired ones included
+	 */
+	List<Form> getFormsByUuids(Collection<String> uuids);
 	
 	/**
 	 * Reloads the attempt from the database, discarding changes to it that were not written yet.

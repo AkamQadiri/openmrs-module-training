@@ -9,12 +9,42 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.Collections;
+
 import org.junit.jupiter.api.Test;
+import org.openmrs.module.training.model.CourseModule;
+import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseAttempt;
 
 public class EnrollmentScoreTest {
+	
+	@Test
+	public void of_shouldScoreEachExerciseByItsFirstGradedAttempt() {
+		Exercise retried = new Exercise();
+		Exercise firstTime = new Exercise();
+		Exercise unanswered = new Exercise();
+		Exercise failed = new Exercise();
+		
+		Integer score = EnrollmentScore.of(
+		    Arrays.asList(exerciseModule(retried), exerciseModule(firstTime), exerciseModule(unanswered),
+		        exerciseModule(failed)),
+		    Arrays.asList(attempt(retried, 2, true), attempt(retried, 1, false), attempt(firstTime, 1, true),
+		        attempt(unanswered, 1, null), attempt(failed, 1, false)));
+		
+		assertEquals(25, score);
+	}
+	
+	@Test
+	public void of_shouldGiveNoScoreToACourseWithoutExercises() {
+		assertNull(EnrollmentScore.of(Collections.emptyList(), Collections.emptyList()));
+	}
 	
 	@Test
 	public void passed_shouldPassACourseWithoutExercisesToFail() {
@@ -25,5 +55,21 @@ public class EnrollmentScoreTest {
 	public void passed_shouldPassAScoreThatReachesThePassMark() {
 		assertTrue(EnrollmentScore.passed(80, 80));
 		assertFalse(EnrollmentScore.passed(79, 80));
+	}
+	
+	private static CourseModule exerciseModule(Exercise exercise) {
+		CourseModule module = new CourseModule();
+		module.setModuleType(CourseModuleType.EXERCISE);
+		module.setExercise(exercise);
+		module.setRequired(false);
+		return module;
+	}
+	
+	private static ExerciseAttempt attempt(Exercise exercise, int attemptNumber, Boolean correct) {
+		ExerciseAttempt attempt = new ExerciseAttempt();
+		attempt.setExercise(exercise);
+		attempt.setAttemptNumber(attemptNumber);
+		attempt.setCorrect(correct);
+		return attempt;
 	}
 }
