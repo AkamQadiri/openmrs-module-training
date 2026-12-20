@@ -67,7 +67,8 @@ public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTes
 		String courseJson = "{\"formatVersion\": 1, \"uuid\": \"c9000000-0000-0000-0000-000000000001\","
 		        + " \"name\": {\"en\": \"Imported\"}, \"modules\": [{\"uuid\": \"c9000000-0000-0000-0000-000000000002\","
 		        + " \"required\": true, \"lesson\": {\"uuid\": \"c9000000-0000-0000-0000-000000000003\","
-		        + " \"name\": {\"en\": \"Welcome\"}, \"content\": [{\"type\": \"paragraph\", \"content\": {\"en\": \"Hello\"}}]}}]}";
+		        + " \"name\": {\"en\": \"Welcome\"},"
+		        + " \"content\": [{\"type\": \"paragraph\", \"content\": {\"en\": \"Hello\"}}]}}]}";
 		MockMultipartFile file = new MockMultipartFile("file", "course.json", "application/json",
 		        courseJson.getBytes(StandardCharsets.UTF_8));
 		upload("coursearchive", file);

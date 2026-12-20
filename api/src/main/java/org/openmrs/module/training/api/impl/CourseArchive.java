@@ -368,22 +368,21 @@ final class CourseArchive {
 	 */
 	private static void requireUnusedUuids(JsonNode course, boolean newToServer) {
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
-		Function<String, ?> noLookUp = uuid -> null;
 		Map<String, JsonNode> seen = new HashMap<>();
-		requireUnused(course, false, seen, newToServer ? courseService::getCourseByUuid : noLookUp);
+		requireUnused(course, false, seen, newToServer, courseService::getCourseByUuid);
 		for (JsonNode module : course.get("modules")) {
-			requireUnused(module, false, seen, newToServer ? courseService::getCourseModuleByUuid : noLookUp);
+			requireUnused(module, false, seen, newToServer, courseService::getCourseModuleByUuid);
 			if (module.has("lesson")) {
-				requireUnused(module.get("lesson"), true, seen,
-				    newToServer ? Context.getService(TrainingLessonService.class)::getLessonByUuid : noLookUp);
+				requireUnused(module.get("lesson"), true, seen, newToServer,
+				    Context.getService(TrainingLessonService.class)::getLessonByUuid);
 			} else {
-				requireUnused(module.get("exercise"), false, seen,
-				    newToServer ? Context.getService(TrainingExerciseService.class)::getExerciseByUuid : noLookUp);
+				requireUnused(module.get("exercise"), false, seen, newToServer,
+				    Context.getService(TrainingExerciseService.class)::getExerciseByUuid);
 			}
 		}
 	}
 	
-	private static void requireUnused(JsonNode node, boolean mayRepeat, Map<String, JsonNode> seen,
+	private static void requireUnused(JsonNode node, boolean mayRepeat, Map<String, JsonNode> seen, boolean newToServer,
 	        Function<String, ?> lookUp) {
 		String uuid = node.get("uuid").asText();
 		// The database compares uuids without regard to case.
@@ -394,7 +393,7 @@ final class CourseArchive {
 			}
 			throw invalid("the uuid " + uuid + " is used for more than one thing");
 		}
-		if (lookUp.apply(uuid) != null) {
+		if (newToServer && lookUp.apply(uuid) != null) {
 			throw new CourseAlreadyImportedException(uuid);
 		}
 	}
