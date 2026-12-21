@@ -13,9 +13,13 @@ import static org.openmrs.module.training.api.util.TrainingJsonUtil.getLocalized
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -23,6 +27,7 @@ import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.Concept;
+import org.openmrs.ConceptName;
 import org.openmrs.ConceptAnswer;
 import org.openmrs.ConceptNumeric;
 import org.openmrs.Form;
@@ -283,6 +288,82 @@ final class ExerciseResponseEvaluator {
 	}
 	
 	/**
+	 * Checks that each required concept is among the student's, each of the student's concepts meeting
+	 * one requirement at most, whatever names it has. A requirement names a concept in one or more
+	 * languages, and a concept meets it by having one of those names in the same language: CIEL names A
+	 * positive "A Positivo" in Spanish, while a French name of one concept may be the English name of
+	 * another.
+	 */
+	private static void validateConceptsNamed(EvaluationResult result, JsonNode requiredConcepts,
+	        Collection<Concept> concepts, List<String> userLocales, String missingNameError, String notFoundError) {
+		Map<Set<String>, String> requiredNames = new LinkedHashMap<>();
+		for (JsonNode required : requiredConcepts) {
+			JsonNode conceptName = required.path("conceptName");
+			String shownName = getLocalizedText(conceptName, userLocales);
+			if (shownName.isEmpty()) {
+				result.addError(missingNameError);
+				continue;
+			}
+			Set<String> names = new HashSet<>();
+			conceptName.fields().forEachRemaining(name -> {
+				if (StringUtils.isNotBlank(name.getValue().asText())) {
+					names.add(nameKey(name.getKey(), name.getValue().asText()));
+				}
+			});
+			requiredNames.put(names, shownName);
+		}
+		
+		// A concept listed twice, as an answer with two drugs is, still meets one requirement only.
+		List<Set<String>> conceptNames = new ArrayList<>();
+		for (Concept concept : new LinkedHashSet<>(concepts)) {
+			Set<String> names = new HashSet<>();
+			for (ConceptName name : concept.getNames()) {
+				names.add(nameKey(name.getLocale().toLanguageTag(), name.getName()));
+			}
+			conceptNames.add(names);
+		}
+		
+		List<Set<String>> required = new ArrayList<>(requiredNames.keySet());
+		int[] requirementOfConcept = new int[conceptNames.size()];
+		Arrays.fill(requirementOfConcept, -1);
+		for (int requirement = 0; requirement < required.size(); requirement++) {
+			if (!assignConcept(requirement, required, conceptNames, requirementOfConcept,
+			    new boolean[conceptNames.size()])) {
+				result.addError(notFoundError, requiredNames.get(required.get(requirement)));
+			}
+		}
+	}
+	
+	/**
+	 * Finds a concept for the requirement, moving a requirement already met to another concept of its
+	 * when that frees one, so that the order of the concepts never decides whether a student passes.
+	 * 
+	 * @return whether the requirement is now met
+	 */
+	private static boolean assignConcept(int requirement, List<Set<String>> required, List<Set<String>> conceptNames,
+	        int[] requirementOfConcept, boolean[] tried) {
+		for (int concept = 0; concept < conceptNames.size(); concept++) {
+			if (!tried[concept] && !Collections.disjoint(required.get(requirement), conceptNames.get(concept))) {
+				tried[concept] = true;
+				if (requirementOfConcept[concept] < 0 || assignConcept(requirementOfConcept[concept], required, conceptNames,
+				    requirementOfConcept, tried)) {
+					requirementOfConcept[concept] = requirement;
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	
+	/**
+	 * @return the name with its language, and with case and spacing evened out
+	 */
+	private static String nameKey(String languageTag, String name) {
+		return languageTag.split("[-_]")[0].toLowerCase(Locale.ROOT) + ':'
+		        + StringUtils.normalizeSpace(nfc(name)).toLowerCase(Locale.ROOT);
+	}
+	
+	/**
 	 * @return the text in Unicode normalization form C, in which an accented letter is one character
 	 *         where Unicode has one for it, as keyboards mostly type it
 	 */
@@ -461,22 +542,8 @@ final class ExerciseResponseEvaluator {
 			return;
 		}
 		
-		Set<String> memberNames = new HashSet<>();
-		for (Concept member : concept.getSetMembers()) {
-			memberNames.add(nfc(member.getName().getName()).toLowerCase(Locale.ROOT));
-		}
-		
-		for (JsonNode memberNode : requiredSetMembers) {
-			String conceptName = getLocalizedText(memberNode.path("conceptName"), userLocales);
-			if (conceptName.isEmpty()) {
-				result.addError("training.concept.error.missingConceptNameInSetMember");
-				continue;
-			}
-			
-			if (!memberNames.contains(nfc(conceptName).toLowerCase(Locale.ROOT))) {
-				result.addError("training.concept.error.setMemberNotFound", conceptName);
-			}
-		}
+		validateConceptsNamed(result, requiredSetMembers, concept.getSetMembers(), userLocales,
+		    "training.concept.error.missingConceptNameInSetMember", "training.concept.error.setMemberNotFound");
 	}
 	
 	private static void validateConceptNumericProperties(EvaluationResult result, Concept concept, JsonNode requirements) {
@@ -579,23 +646,12 @@ final class ExerciseResponseEvaluator {
 		
 		JsonNode codedCriteria = requirements.get("codedProperties");
 		
-		Collection<ConceptAnswer> answers = concept.getAnswers();
-		Set<String> answerNames = new HashSet<>();
-		for (ConceptAnswer answer : answers) {
-			answerNames.add(nfc(answer.getAnswerConcept().getName().getName()).toLowerCase(Locale.ROOT));
+		List<Concept> answerConcepts = new ArrayList<>();
+		for (ConceptAnswer answer : concept.getAnswers()) {
+			answerConcepts.add(answer.getAnswerConcept());
 		}
-		
-		for (JsonNode answerNode : codedCriteria) {
-			String conceptName = getLocalizedText(answerNode.get("conceptName"), userLocales);
-			if (conceptName.isEmpty()) {
-				result.addError("training.concept.error.missingConceptNameInCodedAnswer");
-				continue;
-			}
-			
-			if (!answerNames.contains(nfc(conceptName).toLowerCase(Locale.ROOT))) {
-				result.addError("training.concept.error.codedAnswerNotFound", conceptName);
-			}
-		}
+		validateConceptsNamed(result, codedCriteria, answerConcepts, userLocales,
+		    "training.concept.error.missingConceptNameInCodedAnswer", "training.concept.error.codedAnswerNotFound");
 	}
 	
 	private static void validateConceptMappings(EvaluationResult result, Concept concept, JsonNode requirements) {

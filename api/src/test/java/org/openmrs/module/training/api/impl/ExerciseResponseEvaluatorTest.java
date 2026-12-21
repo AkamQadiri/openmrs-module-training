@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.openmrs.Concept;
+import org.openmrs.ConceptAnswer;
 import org.openmrs.ConceptDescription;
 import org.openmrs.ConceptName;
 import org.openmrs.ConceptNumeric;
@@ -300,6 +301,90 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		assertEquals(Collections.singletonList("A coded answer in the requirements has no concept name"),
 		    result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldFindAnswersAndSetMembersByAnyOfTheirNames() {
+		// The requirements name a concept in English, while the student's language has a name of its own.
+		Concept answer = saveConcept("A positive", Context.getAuthenticatedUser());
+		ConceptName spanish = new ConceptName("A Positivo", new Locale("es"));
+		spanish.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
+		answer.addName(spanish);
+		answer.setPreferredName(spanish);
+		Concept concept = saveConcept("Blood type - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.addAnswer(new ConceptAnswer(answer));
+		concept.setSet(true);
+		concept.addSetMember(answer);
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"isSet\":true," + "\"setMembers\":[{\"conceptName\":{\"en\":\"A positive\"}}],"
+		            + "\"codedProperties\":[{\"conceptName\":{\"en\":\"A positive\"}}]}}",
+		    null);
+		
+		Context.setLocale(new Locale("es"));
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(Collections.emptyList(), result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldNotLetOneConceptStandForSeveralRequiredAnswersOrSetMembers() {
+		Concept answer = saveConcept("A positive", Context.getAuthenticatedUser());
+		answer.addName(new ConceptName("A negative", Locale.ENGLISH));
+		Concept concept = saveConcept("Blood type - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.addAnswer(new ConceptAnswer(answer));
+		concept.setSet(true);
+		concept.addSetMember(answer);
+		String bothNames = "[{\"conceptName\":{\"en\":\"A positive\"}},{\"conceptName\":{\"en\":\"A negative\"}}]";
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{\"isSet\":true," + "\"setMembers\":"
+		        + bothNames + ",\"codedProperties\":" + bothNames + "}}",
+		    null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(2, result.getErrors().size(), result.getErrors().toString());
+		assertTrue(result.getErrors().stream().allMatch(error -> error.contains("A negative")),
+		    result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldFindSetMembersWhateverTheirOrder() {
+		// The first member also has the name the first requirement asks for, but only the second has it alone.
+		Concept disorder = saveConcept("Hypertensive disorder", Context.getAuthenticatedUser());
+		disorder.addName(new ConceptName("Hypertension", Locale.ENGLISH));
+		Concept hypertension = saveConcept("Hypertension", Context.getAuthenticatedUser());
+		Concept concept = saveConcept("Findings - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.setSet(true);
+		concept.addSetMember(disorder);
+		concept.addSetMember(hypertension);
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"isSet\":true,\"setMembers\":[{\"conceptName\":{\"en\":\"Hypertension\"}},"
+		            + "{\"conceptName\":{\"en\":\"Hypertensive disorder\"}}]}}",
+		    null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(Collections.emptyList(), result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldNotFindAConceptByItsNameInAnotherLanguage() {
+		// In French, "Hypertension" names this concept, while in English it names another.
+		Concept disorder = saveConcept("Hypertensive disorder", Context.getAuthenticatedUser());
+		ConceptName french = new ConceptName("Hypertension", Locale.FRENCH);
+		french.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
+		disorder.addName(french);
+		Concept concept = saveConcept("Diagnosis - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.addAnswer(new ConceptAnswer(disorder));
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"codedProperties\":[{\"conceptName\":{\"en\":\"Hypertension\"}}]}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
 	}
 	
 	@Test
