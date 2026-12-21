@@ -123,8 +123,10 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CourseModule> getCourseModulesByCourse(Course course) {
+		// Each module's lesson or exercise comes with it, which most callers read.
 		return getSession()
-		        .createQuery("from CourseModule where course = :course and voided = false order by sortWeight, id")
+		        .createQuery("select m from CourseModule m left join fetch m.lesson left join fetch m.exercise"
+		                + " where m.course = :course and m.voided = false order by m.sortWeight, m.id")
 		        .setParameter("course", course).list();
 	}
 	
