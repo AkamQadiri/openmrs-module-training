@@ -398,13 +398,13 @@
               {
                 "conceptName": {
                   "en": "Systolic Blood Pressure",
-                  "fr": "Pression artérielle systolique"
+                  "fr": "Tension arterielle systolique"
                 }
               },
               {
                 "conceptName": {
                   "en": "Diastolic Blood Pressure",
-                  "fr": "Pression artérielle diastolique"
+                  "fr": "Tension arterielle diastolique"
                 }
               }
             ]
