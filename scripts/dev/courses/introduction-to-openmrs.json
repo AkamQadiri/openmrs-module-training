@@ -3,11 +3,33 @@
   "uuid": "e6e332e8-2232-4a8d-86ec-78c3b33baad2",
   "name": {
     "en": "Introduction to OpenMRS",
-    "fr": "Introduction à OpenMRS"
+    "fr": "Introduction à OpenMRS",
+    "es": "Introducción a OpenMRS",
+    "pt": "Introdução ao OpenMRS",
+    "it": "Introduzione a OpenMRS",
+    "ro": "Introducere în OpenMRS",
+    "zh": "OpenMRS 入门",
+    "vi": "Giới thiệu về OpenMRS",
+    "ka": "შესავალი OpenMRS-ში",
+    "ar": "مقدمة إلى OpenMRS",
+    "he": "מבוא ל־OpenMRS",
+    "id": "Pengantar OpenMRS",
+    "km": "ការណែនាំអំពី OpenMRS"
   },
   "description": {
     "en": "A streamlined introduction to OpenMRS covering its mission, core architecture, user interface, and key components. Learn the essentials of how OpenMRS supports healthcare delivery worldwide.",
-    "fr": "Une introduction simplifiée à OpenMRS couvrant sa mission, son architecture de base, son interface utilisateur et ses composants clés. Apprenez l'essentiel de la manière dont OpenMRS soutient la prestation de soins de santé dans le monde entier."
+    "fr": "Une introduction simplifiée à OpenMRS couvrant sa mission, son architecture de base, son interface utilisateur et ses composants clés. Apprenez l'essentiel de la manière dont OpenMRS soutient la prestation de soins de santé dans le monde entier.",
+    "es": "Una introducción concisa a OpenMRS que abarca su misión, su arquitectura central, su interfaz de usuario y sus componentes clave. Aprenda lo esencial de cómo OpenMRS apoya la prestación de atención médica en todo el mundo.",
+    "pt": "Uma introdução concisa ao OpenMRS, que aborda a sua missão, a arquitetura central, a interface de utilizador e os componentes principais. Aprenda o essencial sobre a forma como o OpenMRS apoia a prestação de cuidados de saúde em todo o mundo.",
+    "it": "Un'introduzione essenziale a OpenMRS che ne presenta la missione, l'architettura di base, l'interfaccia utente e i componenti principali. Impara gli elementi essenziali di come OpenMRS supporta l'erogazione dell'assistenza sanitaria in tutto il mondo.",
+    "ro": "O introducere concisă în OpenMRS, care prezintă misiunea, arhitectura de bază, interfața cu utilizatorul și componentele principale. Află ce este esențial despre felul în care OpenMRS sprijină furnizarea de îngrijiri medicale în întreaga lume.",
+    "zh": "简明介绍 OpenMRS 的使命、核心架构、用户界面和关键组成部分。了解 OpenMRS 如何为全球医疗服务提供支持的基本知识。",
+    "vi": "Phần giới thiệu ngắn gọn về OpenMRS, bao gồm sứ mệnh, kiến trúc cốt lõi, giao diện người dùng và các thành phần chính. Tìm hiểu những điều cơ bản về cách OpenMRS hỗ trợ cung cấp dịch vụ y tế trên toàn thế giới.",
+    "ka": "OpenMRS-ის მოკლე შესავალი: მისი მისია, ძირითადი არქიტექტურა, მომხმარებლის ინტერფეისი და მთავარი კომპონენტები. გაიგეთ, როგორ უწყობს ხელს OpenMRS სამედიცინო მომსახურების მიწოდებას მთელ მსოფლიოში.",
+    "ar": "مقدمة مختصرة إلى OpenMRS تتناول رسالته وبنيته الأساسية وواجهة المستخدم ومكوناته الرئيسية. تعرّف على أساسيات دعم OpenMRS لتقديم الرعاية الصحية حول العالم.",
+    "he": "מבוא תמציתי ל־OpenMRS: המשימה שלה, הארכיטקטורה המרכזית, ממשק המשתמש והרכיבים העיקריים. כאן לומדים את עיקרי הדרך שבה OpenMRS תומכת במתן שירותי בריאות ברחבי העולם.",
+    "id": "Pengantar ringkas tentang OpenMRS yang mencakup misinya, arsitektur intinya, antarmuka penggunanya, dan komponen utamanya. Pelajari hal-hal pokok tentang cara OpenMRS mendukung pelayanan kesehatan di seluruh dunia.",
+    "km": "ការណែនាំសង្ខេបអំពី OpenMRS ដែលគ្របដណ្ដប់លើបេសកកម្ម ស្ថាបត្យកម្មស្នូល ចំណុចប្រទាក់អ្នកប្រើ និងសមាសភាគសំខាន់ៗរបស់វា។ ស្វែងយល់ពីមូលដ្ឋានគ្រឹះអំពីរបៀបដែល OpenMRS គាំទ្រការផ្ដល់សេវាថែទាំសុខភាពនៅទូទាំងពិភពលោក។"
   },
   "modules": [
     {
@@ -17,11 +39,33 @@
         "uuid": "b7c9bc73-1604-47c0-9a2b-73a0d9f91820",
         "name": {
           "en": "OpenMRS Overview & Architecture",
-          "fr": "Aperçu et architecture d'OpenMRS"
+          "fr": "Aperçu et architecture d'OpenMRS",
+          "es": "Panorama general y arquitectura de OpenMRS",
+          "pt": "Visão geral e arquitetura do OpenMRS",
+          "it": "Panoramica e architettura di OpenMRS",
+          "ro": "Prezentarea generală și arhitectura OpenMRS",
+          "zh": "OpenMRS 概述与架构",
+          "vi": "Tổng quan và kiến trúc OpenMRS",
+          "ka": "OpenMRS-ის მიმოხილვა და არქიტექტურა",
+          "ar": "نظرة عامة على OpenMRS وبنيته",
+          "he": "סקירה וארכיטקטורה של OpenMRS",
+          "id": "Gambaran Umum & Arsitektur OpenMRS",
+          "km": "ទិដ្ឋភាពទូទៅ និងស្ថាបត្យកម្មរបស់ OpenMRS"
         },
         "description": {
           "en": "Learn about OpenMRS mission, key characteristics, and the core data architecture that powers the system.",
-          "fr": "Découvrez la mission d'OpenMRS, ses caractéristiques clés et l'architecture de données principale qui alimente le système."
+          "fr": "Découvrez la mission d'OpenMRS, ses caractéristiques clés et l'architecture de données principale qui alimente le système.",
+          "es": "Conozca la misión de OpenMRS, sus características clave y la arquitectura de datos central en la que se basa el sistema.",
+          "pt": "Conheça a missão do OpenMRS, as suas características principais e a arquitetura de dados central em que assenta o sistema.",
+          "it": "Scopri la missione di OpenMRS, le sue caratteristiche principali e l'architettura dei dati di base su cui si fonda il sistema.",
+          "ro": "Află despre misiunea OpenMRS, caracteristicile sale principale și arhitectura de date care stă la baza sistemului.",
+          "zh": "了解 OpenMRS 的使命、主要特点，以及支撑整个系统的核心数据架构。",
+          "vi": "Tìm hiểu về sứ mệnh, các đặc điểm chính của OpenMRS và kiến trúc dữ liệu cốt lõi làm nền tảng cho hệ thống.",
+          "ka": "გაეცანით OpenMRS-ის მისიას, მთავარ მახასიათებლებს და მონაცემთა ძირითად არქიტექტურას, რომელზეც სისტემაა აგებული.",
+          "ar": "تعرّف على رسالة OpenMRS وسماته الرئيسية وبنية البيانات الأساسية التي يقوم عليها النظام.",
+          "he": "המשימה של OpenMRS, המאפיינים המרכזיים שלה וארכיטקטורת הנתונים המרכזית שעליה המערכת בנויה.",
+          "id": "Pelajari misi OpenMRS, karakteristik utamanya, dan arsitektur data inti yang menjadi dasar sistem ini.",
+          "km": "ស្វែងយល់អំពីបេសកកម្ម លក្ខណៈសំខាន់ៗ និងស្ថាបត្យកម្មទិន្នន័យស្នូលដែលជាមូលដ្ឋាននៃប្រព័ន្ធ OpenMRS។"
         },
         "estimatedMinutes": 2,
         "content": [
@@ -29,14 +73,36 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS (Open Medical Record System) is a collaborative open-source project designed to develop software that supports healthcare delivery in resource-constrained environments around the world. It began in 2004 as a partnership between the Regenstrief Institute and Partners In Health to address the lack of medical record systems in developing countries.",
-              "fr": "OpenMRS (Open Medical Record System) est un projet collaboratif open source conçu pour développer des logiciels qui soutiennent la prestation de soins de santé dans des environnements à ressources limitées du monde entier. Il a commencé en 2004 comme un partenariat entre le Regenstrief Institute et Partners In Health pour répondre au manque de systèmes de dossiers médicaux dans les pays en développement."
+              "fr": "OpenMRS (Open Medical Record System) est un projet collaboratif open source conçu pour développer des logiciels qui soutiennent la prestation de soins de santé dans des environnements à ressources limitées du monde entier. Il a commencé en 2004 comme un partenariat entre le Regenstrief Institute et Partners In Health pour répondre au manque de systèmes de dossiers médicaux dans les pays en développement.",
+              "es": "OpenMRS (Open Medical Record System) es un proyecto colaborativo de código abierto dedicado a desarrollar software que apoye la prestación de atención médica en entornos con recursos limitados de todo el mundo. Comenzó en 2004 como una alianza entre el Regenstrief Institute y Partners In Health para responder a la falta de sistemas de historias clínicas en los países en desarrollo.",
+              "pt": "O OpenMRS (Open Medical Record System) é um projeto colaborativo de código aberto que desenvolve software de apoio à prestação de cuidados de saúde em contextos com poucos recursos em todo o mundo. Começou em 2004 como uma parceria entre o Regenstrief Institute e a Partners In Health, para responder à falta de sistemas de registos médicos nos países em desenvolvimento.",
+              "it": "OpenMRS (Open Medical Record System) è un progetto open source collaborativo che sviluppa software a supporto dell'assistenza sanitaria in contesti con risorse limitate in tutto il mondo. È nato nel 2004 da una collaborazione tra il Regenstrief Institute e Partners In Health per rispondere alla mancanza di sistemi di cartelle cliniche nei paesi in via di sviluppo.",
+              "ro": "OpenMRS (Open Medical Record System) este un proiect colaborativ open source care dezvoltă software pentru a sprijini furnizarea de îngrijiri medicale în medii cu resurse limitate din întreaga lume. A început în 2004 ca parteneriat între Regenstrief Institute și Partners In Health, pentru a răspunde lipsei de sisteme de dosare medicale din țările în curs de dezvoltare.",
+              "zh": "OpenMRS（Open Medical Record System，开放医疗记录系统）是一个协作式开源项目，旨在开发支持全球资源有限地区医疗服务的软件。该项目始于 2004 年，由 Regenstrief Institute 与 Partners In Health 合作发起，以解决发展中国家缺乏医疗记录系统的问题。",
+              "vi": "OpenMRS (Open Medical Record System – Hệ thống hồ sơ y tế mở) là một dự án nguồn mở mang tính cộng tác, nhằm phát triển phần mềm hỗ trợ cung cấp dịch vụ y tế ở những nơi có nguồn lực hạn chế trên khắp thế giới. Dự án bắt đầu năm 2004 từ sự hợp tác giữa Regenstrief Institute và Partners In Health nhằm khắc phục tình trạng thiếu hệ thống hồ sơ y tế ở các nước đang phát triển.",
+              "ka": "OpenMRS (Open Medical Record System) არის ღია კოდის ერთობლივი პროექტი, რომელიც ქმნის პროგრამულ უზრუნველყოფას სამედიცინო მომსახურების მიწოდების ხელშესაწყობად შეზღუდული რესურსების მქონე გარემოში მთელ მსოფლიოში. პროექტი 2004 წელს დაიწყო Regenstrief Institute-ისა და Partners In Health-ის პარტნიორობით, რათა განვითარებად ქვეყნებში სამედიცინო ჩანაწერების სისტემების ნაკლებობა შეევსო.",
+              "ar": "OpenMRS (Open Medical Record System) مشروع تعاوني مفتوح المصدر يهدف إلى تطوير برمجيات تدعم تقديم الرعاية الصحية في البيئات محدودة الموارد حول العالم. بدأ عام 2004 بشراكة بين Regenstrief Institute وPartners In Health لسد النقص في أنظمة السجلات الطبية في البلدان النامية.",
+              "he": "OpenMRS (Open Medical Record System) היא פרויקט קוד פתוח שיתופי לפיתוח תוכנה שתומכת במתן שירותי בריאות בסביבות דלות משאבים ברחבי העולם. הפרויקט החל ב־2004 כשותפות בין Regenstrief Institute ל־Partners In Health, כדי לתת מענה למחסור במערכות רשומות רפואיות במדינות מתפתחות.",
+              "id": "OpenMRS (Open Medical Record System) adalah proyek sumber terbuka kolaboratif yang mengembangkan perangkat lunak untuk mendukung pelayanan kesehatan di lingkungan dengan sumber daya terbatas di seluruh dunia. Proyek ini dimulai pada tahun 2004 sebagai kemitraan antara Regenstrief Institute dan Partners In Health untuk mengatasi kurangnya sistem rekam medis di negara-negara berkembang.",
+              "km": "OpenMRS (Open Medical Record System) គឺជាគម្រោងកូដចំហរួមគ្នាមួយ ដែលបង្កើតឡើងដើម្បីអភិវឌ្ឍកម្មវិធីដែលគាំទ្រការផ្ដល់សេវាថែទាំសុខភាពនៅក្នុងបរិស្ថានដែលមានធនធានមានកំណត់នៅជុំវិញពិភពលោក។ គម្រោងនេះបានចាប់ផ្ដើមនៅឆ្នាំ 2004 ជាភាពជាដៃគូរវាង Regenstrief Institute និង Partners In Health ដើម្បីដោះស្រាយការខ្វះខាតប្រព័ន្ធកំណត់ត្រាវេជ្ជសាស្ត្រនៅក្នុងប្រទេសកំពុងអភិវឌ្ឍ។"
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Mission and Key Characteristics",
-              "fr": "Mission et caractéristiques clés"
+              "fr": "Mission et caractéristiques clés",
+              "es": "Misión y características clave",
+              "pt": "Missão e características principais",
+              "it": "Missione e caratteristiche principali",
+              "ro": "Misiune și caracteristici principale",
+              "zh": "使命与主要特点",
+              "vi": "Sứ mệnh và các đặc điểm chính",
+              "ka": "მისია და მთავარი მახასიათებლები",
+              "ar": "الرسالة والسمات الرئيسية",
+              "he": "המשימה והמאפיינים המרכזיים",
+              "id": "Misi dan Karakteristik Utama",
+              "km": "បេសកកម្ម និងលក្ខណៈសំខាន់ៗ"
             },
             "properties": {
               "level": 2
@@ -46,7 +112,18 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS aims to improve health care delivery in resource-constrained environments by coordinating a global community to create and support open-source software. It is used in more than 80 countries, at more than 8,000 health facilities.",
-              "fr": "OpenMRS vise à améliorer la prestation des soins de santé dans les environnements à ressources limitées en coordonnant une communauté mondiale qui crée et maintient des logiciels open source. Il est utilisé dans plus de 80 pays, dans plus de 8 000 établissements de santé."
+              "fr": "OpenMRS vise à améliorer la prestation des soins de santé dans les environnements à ressources limitées en coordonnant une communauté mondiale qui crée et maintient des logiciels open source. Il est utilisé dans plus de 80 pays, dans plus de 8 000 établissements de santé.",
+              "es": "OpenMRS busca mejorar la prestación de atención médica en entornos con recursos limitados coordinando una comunidad mundial que crea y mantiene software de código abierto. Se usa en más de 80 países, en más de 8000 establecimientos de salud.",
+              "pt": "O OpenMRS procura melhorar a prestação de cuidados de saúde em contextos com poucos recursos, coordenando uma comunidade global que cria e mantém software de código aberto. É usado em mais de 80 países, em mais de 8000 unidades de saúde.",
+              "it": "OpenMRS mira a migliorare l'assistenza sanitaria nei contesti con risorse limitate coordinando una comunità globale che crea e supporta software open source. È utilizzato in più di 80 paesi, in oltre 8.000 strutture sanitarie.",
+              "ro": "OpenMRS își propune să îmbunătățească furnizarea de îngrijiri medicale în mediile cu resurse limitate, coordonând o comunitate globală care creează și întreține software open source. Este folosit în peste 80 de țări, în peste 8.000 de unități sanitare.",
+              "zh": "OpenMRS 致力于通过协调全球社区开发和维护开源软件，改善资源有限地区的医疗服务。目前已有 80 多个国家的 8000 多家医疗机构在使用 OpenMRS。",
+              "vi": "OpenMRS hướng đến cải thiện việc cung cấp dịch vụ y tế ở những nơi có nguồn lực hạn chế bằng cách điều phối một cộng đồng toàn cầu cùng tạo ra và hỗ trợ phần mềm nguồn mở. OpenMRS được sử dụng tại hơn 80 quốc gia, ở hơn 8.000 cơ sở y tế.",
+              "ka": "OpenMRS-ის მიზანია სამედიცინო მომსახურების გაუმჯობესება შეზღუდული რესურსების მქონე გარემოში გლობალური საზოგადოების კოორდინირებით, რომელიც ღია კოდის პროგრამულ უზრუნველყოფას ქმნის და მხარს უჭერს. მას იყენებენ 80-ზე მეტ ქვეყანაში, 8000-ზე მეტ სამედიცინო დაწესებულებაში.",
+              "ar": "يسعى OpenMRS إلى تحسين تقديم الرعاية الصحية في البيئات محدودة الموارد من خلال تنسيق مجتمع عالمي يطوّر برمجيات مفتوحة المصدر ويدعمها. ويُستخدم في أكثر من 80 بلدًا، في أكثر من 8000 منشأة صحية.",
+              "he": "OpenMRS שואפת לשפר את מתן שירותי הבריאות בסביבות דלות משאבים באמצעות תיאום קהילה עולמית שיוצרת ומתחזקת תוכנת קוד פתוח. המערכת נמצאת בשימוש ביותר מ־80 מדינות, ביותר מ־8,000 מוסדות בריאות.",
+              "id": "OpenMRS bertujuan meningkatkan pelayanan kesehatan di lingkungan dengan sumber daya terbatas dengan mengoordinasikan komunitas global untuk membuat dan mendukung perangkat lunak sumber terbuka. OpenMRS digunakan di lebih dari 80 negara, di lebih dari 8.000 fasilitas kesehatan.",
+              "km": "OpenMRS មានគោលបំណងកែលម្អការផ្ដល់សេវាថែទាំសុខភាពនៅក្នុងបរិស្ថានដែលមានធនធានមានកំណត់ ដោយសម្របសម្រួលសហគមន៍សកលមួយ ដើម្បីបង្កើត និងគាំទ្រកម្មវិធីកូដចំហ។ វាត្រូវបានប្រើនៅក្នុងប្រទេសជាង 80 នៅមូលដ្ឋានសុខាភិបាលជាង 8,000។"
             }
           },
           {
@@ -54,19 +131,63 @@
             "items": [
               {
                 "en": "Open Source: Free to use, modify, and distribute under the Mozilla Public License 2.0, with a healthcare disclaimer",
-                "fr": "Open source : libre d'utilisation, de modification et de distribution sous la licence publique Mozilla 2.0, avec une clause de non-responsabilité propre aux soins de santé"
+                "fr": "Open source : libre d'utilisation, de modification et de distribution sous la licence publique Mozilla 2.0, avec une clause de non-responsabilité propre aux soins de santé",
+                "es": "Código abierto: de uso, modificación y distribución libres bajo la Mozilla Public License 2.0, con una cláusula de exención de responsabilidad propia de la atención médica",
+                "pt": "Código aberto: de utilização, modificação e distribuição livres ao abrigo da Mozilla Public License 2.0, com uma cláusula de exoneração de responsabilidade própria dos cuidados de saúde",
+                "it": "Open source: libero da usare, modificare e distribuire secondo la Mozilla Public License 2.0, con una clausola di esclusione di responsabilità specifica per l'ambito sanitario",
+                "ro": "Open source: poate fi folosit, modificat și distribuit gratuit sub licența Mozilla Public License 2.0, cu o clauză de declinare a răspunderii specifică domeniului medical",
+                "zh": "开源：依据 Mozilla Public License 2.0 并附加医疗免责声明，可自由使用、修改和分发",
+                "vi": "Nguồn mở: Được tự do sử dụng, sửa đổi và phân phối theo Giấy phép Công cộng Mozilla 2.0 (Mozilla Public License 2.0), kèm một điều khoản miễn trừ trách nhiệm dành riêng cho lĩnh vực y tế",
+                "ka": "ღია კოდი: მისი გამოყენება, შეცვლა და გავრცელება უფასოა Mozilla Public License 2.0 ლიცენზიით, ჯანდაცვასთან დაკავშირებული დათქმით",
+                "ar": "مفتوح المصدر: يمكن استخدامه وتعديله وتوزيعه مجانًا بموجب رخصة Mozilla Public License 2.0، مع إخلاء مسؤولية خاص بالرعاية الصحية",
+                "he": "קוד פתוח: חופשית לשימוש, לשינוי ולהפצה לפי Mozilla Public License 2.0, עם הסתייגות ייעודית לתחום הבריאות",
+                "id": "Sumber terbuka: Bebas digunakan, dimodifikasi, dan didistribusikan di bawah Mozilla Public License 2.0, dengan penafian khusus layanan kesehatan",
+                "km": "កូដចំហ៖ ប្រើប្រាស់ កែប្រែ និងចែកចាយដោយឥតគិតថ្លៃ ក្រោមអាជ្ញាប័ណ្ណ Mozilla Public License 2.0 ដោយមានសេចក្ដីប្រកាសបដិសេធទំនួលខុសត្រូវផ្នែកថែទាំសុខភាព"
               },
               {
                 "en": "Community-Driven: Developed and maintained by a global community of contributors",
-                "fr": "Communautaire : développé et maintenu par une communauté mondiale de contributeurs"
+                "fr": "Communautaire : développé et maintenu par une communauté mondiale de contributeurs",
+                "es": "Impulsado por la comunidad: desarrollado y mantenido por una comunidad mundial de colaboradores",
+                "pt": "Orientado pela comunidade: desenvolvido e mantido por uma comunidade global de colaboradores",
+                "it": "Guidato dalla comunità: sviluppato e mantenuto da una comunità globale di collaboratori",
+                "ro": "Dezvoltat de comunitate: creat și întreținut de o comunitate globală de contributori",
+                "zh": "社区驱动：由全球贡献者社区开发和维护",
+                "vi": "Do cộng đồng dẫn dắt: Được phát triển và duy trì bởi một cộng đồng người đóng góp trên toàn cầu",
+                "ka": "საზოგადოებაზე დაფუძნებული: მას ქმნის და ავითარებს მონაწილეთა გლობალური საზოგადოება",
+                "ar": "يقوده المجتمع: يطوّره ويصونه مجتمع عالمي من المساهمين",
+                "he": "מונעת קהילה: מפותחת ומתוחזקת על ידי קהילה עולמית של תורמים",
+                "id": "Digerakkan komunitas: Dikembangkan dan dipelihara oleh komunitas kontributor global",
+                "km": "ដឹកនាំដោយសហគមន៍៖ អភិវឌ្ឍ និងថែទាំដោយសហគមន៍សកលនៃអ្នករួមចំណែក"
               },
               {
                 "en": "Flexible: Highly customizable to meet diverse healthcare needs",
-                "fr": "Flexible : hautement personnalisable pour répondre à des besoins de santé variés"
+                "fr": "Flexible : hautement personnalisable pour répondre à des besoins de santé variés",
+                "es": "Flexible: altamente personalizable para responder a necesidades de salud diversas",
+                "pt": "Flexível: altamente personalizável para responder a necessidades de saúde diversas",
+                "it": "Flessibile: altamente personalizzabile per rispondere a esigenze sanitarie diverse",
+                "ro": "Flexibil: poate fi personalizat în mare măsură pentru nevoi medicale diverse",
+                "zh": "灵活：可高度定制，满足多样化的医疗需求",
+                "vi": "Linh hoạt: Có thể tùy chỉnh ở mức cao để đáp ứng các nhu cầu y tế đa dạng",
+                "ka": "მოქნილი: ფართოდ მორგებადია ჯანდაცვის სხვადასხვა საჭიროებისთვის",
+                "ar": "مرن: قابل للتخصيص إلى حد كبير لتلبية احتياجات صحية متنوعة",
+                "he": "גמישה: ניתנת להתאמה רבה לצרכים מגוונים של שירותי בריאות",
+                "id": "Fleksibel: Sangat dapat disesuaikan untuk memenuhi beragam kebutuhan layanan kesehatan",
+                "km": "បត់បែន៖ អាចប្ដូរតាមតម្រូវការបានច្រើន ដើម្បីឆ្លើយតបនឹងតម្រូវការថែទាំសុខភាពផ្សេងៗគ្នា"
               },
               {
                 "en": "Modular: Extensible through a module system",
-                "fr": "Modulaire : extensible grâce à un système de modules"
+                "fr": "Modulaire : extensible grâce à un système de modules",
+                "es": "Modular: ampliable mediante un sistema de módulos",
+                "pt": "Modular: extensível através de um sistema de módulos",
+                "it": "Modulare: estendibile tramite un sistema di moduli",
+                "ro": "Modular: extensibil printr-un sistem de module",
+                "zh": "模块化：可通过模块系统进行扩展",
+                "vi": "Mô-đun hóa: Có thể mở rộng thông qua hệ thống mô-đun",
+                "ka": "მოდულური: ფართოვდება მოდულების სისტემის მეშვეობით",
+                "ar": "معياري: قابل للتوسيع من خلال نظام الوحدات البرمجية (modules)",
+                "he": "מודולרית: ניתנת להרחבה באמצעות מערכת מודולים",
+                "id": "Modular: Dapat diperluas melalui sistem modul",
+                "km": "ជាម៉ូឌុល៖ អាចពង្រីកបានតាមរយៈប្រព័ន្ធម៉ូឌុល"
               }
             ],
             "properties": {
@@ -77,7 +198,18 @@
             "type": "heading",
             "content": {
               "en": "Core Data Architecture",
-              "fr": "Architecture de données principale"
+              "fr": "Architecture de données principale",
+              "es": "Arquitectura de datos central",
+              "pt": "Arquitetura de dados central",
+              "it": "Architettura dei dati di base",
+              "ro": "Arhitectura de date de bază",
+              "zh": "核心数据架构",
+              "vi": "Kiến trúc dữ liệu cốt lõi",
+              "ka": "მონაცემთა ძირითადი არქიტექტურა",
+              "ar": "بنية البيانات الأساسية",
+              "he": "ארכיטקטורת הנתונים המרכזית",
+              "id": "Arsitektur Data Inti",
+              "km": "ស្ថាបត្យកម្មទិន្នន័យស្នូល"
             },
             "properties": {
               "level": 2
@@ -87,7 +219,18 @@
             "type": "paragraph",
             "content": {
               "en": "Understanding OpenMRS architecture is essential for effective use. The system is built around five core data entities that work together to capture and organize patient information:",
-              "fr": "Comprendre l'architecture d'OpenMRS est essentiel pour bien l'utiliser. Le système repose sur cinq entités de données principales qui fonctionnent ensemble pour recueillir et organiser les informations des patients :"
+              "fr": "Comprendre l'architecture d'OpenMRS est essentiel pour bien l'utiliser. Le système repose sur cinq entités de données principales qui fonctionnent ensemble pour recueillir et organiser les informations des patients :",
+              "es": "Comprender la arquitectura de OpenMRS es esencial para usarlo bien. El sistema se basa en cinco entidades de datos centrales que funcionan en conjunto para recoger y organizar la información de los pacientes:",
+              "pt": "Compreender a arquitetura do OpenMRS é essencial para o usar bem. O sistema assenta em cinco entidades de dados centrais que funcionam em conjunto para registar e organizar a informação dos utentes:",
+              "it": "Comprendere l'architettura di OpenMRS è essenziale per usarlo in modo efficace. Il sistema si basa su cinque entità di dati fondamentali che lavorano insieme per raccogliere e organizzare le informazioni sui pazienti:",
+              "ro": "Înțelegerea arhitecturii OpenMRS este esențială pentru a-l folosi eficient. Sistemul se bazează pe cinci entități de date principale, care lucrează împreună pentru a înregistra și organiza informațiile pacienților:",
+              "zh": "理解 OpenMRS 的架构是有效使用系统的基础。系统围绕五个核心数据实体构建，它们协同工作，采集并组织患者信息：",
+              "vi": "Hiểu kiến trúc của OpenMRS là điều thiết yếu để sử dụng hệ thống hiệu quả. Hệ thống được xây dựng quanh năm thực thể dữ liệu cốt lõi, phối hợp với nhau để ghi nhận và tổ chức thông tin bệnh nhân:",
+              "ka": "OpenMRS-ის არქიტექტურის გაგება აუცილებელია სისტემის ეფექტიანად გამოსაყენებლად. სისტემა აგებულია მონაცემთა ხუთ ძირითად ერთეულზე, რომლებიც ერთად აღრიცხავენ და აწესრიგებენ ინფორმაციას პაციენტის შესახებ:",
+              "ar": "فهم بنية OpenMRS ضروري لاستخدامه بفعالية. يقوم النظام على خمسة كيانات بيانات أساسية تعمل معًا لتسجيل معلومات المرضى وتنظيمها:",
+              "he": "הבנת הארכיטקטורה של OpenMRS חיונית לשימוש יעיל בה. המערכת בנויה סביב חמש ישויות נתונים מרכזיות, שפועלות יחד כדי לתעד ולארגן את המידע על המטופלים:",
+              "id": "Memahami arsitektur OpenMRS sangat penting agar dapat menggunakannya dengan efektif. Sistem ini dibangun di sekitar lima entitas data inti yang bekerja sama untuk mencatat dan mengatur informasi pasien:",
+              "km": "ការយល់ដឹងអំពីស្ថាបត្យកម្មរបស់ OpenMRS គឺចាំបាច់សម្រាប់ការប្រើប្រាស់ប្រកបដោយប្រសិទ្ធភាព។ ប្រព័ន្ធនេះត្រូវបានបង្កើតឡើងជុំវិញអង្គភាពទិន្នន័យស្នូលចំនួនប្រាំ ដែលធ្វើការរួមគ្នាដើម្បីកត់ត្រា និងរៀបចំព័ត៌មានអ្នកជំងឺ៖"
             }
           },
           {
@@ -95,23 +238,78 @@
             "items": [
               {
                 "en": "Patients: Represent individuals receiving care, containing demographic information and unique identifiers",
-                "fr": "Patients : représentent les personnes qui reçoivent des soins, avec leurs informations démographiques et leurs identifiants uniques"
+                "fr": "Patients : représentent les personnes qui reçoivent des soins, avec leurs informations démographiques et leurs identifiants uniques",
+                "es": "Pacientes: representan a las personas que reciben atención, con su información demográfica y sus identificadores únicos",
+                "pt": "Utentes: representam as pessoas que recebem cuidados, com os seus dados demográficos e identificadores únicos",
+                "it": "Pazienti: rappresentano le persone che ricevono assistenza, con i loro dati anagrafici e identificativi univoci",
+                "ro": "Pacienți: reprezintă persoanele care primesc îngrijiri, cu datele lor demografice și identificatorii unici",
+                "zh": "患者：代表接受医疗服务的个人，包含人口统计信息和唯一标识符",
+                "vi": "Bệnh nhân: Đại diện cho những người được chăm sóc, gồm thông tin nhân khẩu học và các số định danh duy nhất",
+                "ka": "პაციენტები: წარმოადგენენ ადამიანებს, რომლებიც სამედიცინო მომსახურებას იღებენ; შეიცავენ დემოგრაფიულ ინფორმაციას და უნიკალურ იდენტიფიკატორებს",
+                "ar": "المرضى: يمثّلون الأفراد الذين يتلقون الرعاية، ويتضمنون المعلومات الديموغرافية والمعرّفات الفريدة",
+                "he": "מטופלים: מייצגים אנשים שמקבלים טיפול, וכוללים מידע דמוגרפי ומזהים ייחודיים",
+                "id": "Pasien: Mewakili individu yang menerima perawatan, berisi informasi demografis dan pengenal unik",
+                "km": "អ្នកជំងឺ (Patients)៖ តំណាងឱ្យបុគ្គលដែលទទួលការថែទាំ ដោយមានព័ត៌មានប្រជាសាស្ត្រ និងលេខសម្គាល់តែមួយគត់"
               },
               {
                 "en": "Visits: Record a patient's stay at a facility, such as an outpatient visit or a hospital admission, from start to end",
-                "fr": "Visites : enregistrent le passage d'un patient dans un établissement, comme une visite ambulatoire ou une hospitalisation, du début à la fin"
+                "fr": "Visites : enregistrent le passage d'un patient dans un établissement, comme une visite ambulatoire ou une hospitalisation, du début à la fin",
+                "es": "Consultas: registran la estancia de un paciente en un establecimiento, como una consulta ambulatoria o un ingreso hospitalario, de principio a fin",
+                "pt": "Visitas: registam a permanência de um utente numa unidade de saúde, como uma visita em ambulatório ou um internamento, do início ao fim",
+                "it": "Visite: registrano la permanenza di un paziente in una struttura, come una visita ambulatoriale o un ricovero ospedaliero, dall'inizio alla fine",
+                "ro": "Vizite: înregistrează prezența unui pacient într-o unitate sanitară, de exemplu o vizită în ambulatoriu sau o internare în spital, de la început până la sfârșit",
+                "zh": "就诊：记录患者在医疗机构从开始到结束的一次停留，例如一次门诊或一次住院",
+                "vi": "Lượt khám: Ghi lại khoảng thời gian bệnh nhân ở tại một cơ sở, chẳng hạn một lượt khám ngoại trú hoặc một lần nhập viện, từ lúc bắt đầu đến lúc kết thúc",
+                "ka": "ვიზიტები: აღრიცხავენ პაციენტის ყოფნას დაწესებულებაში, მაგალითად ამბულატორიულ ვიზიტს ან ჰოსპიტალიზაციას, დაწყებიდან დასრულებამდე",
+                "ar": "الزيارات: تسجّل وجود المريض في منشأة صحية، مثل زيارة العيادة الخارجية أو الدخول إلى المستشفى، من بدايته إلى نهايته",
+                "he": "ביקורים: מתעדים את שהותו של מטופל במוסד, למשל ביקור במרפאה או אשפוז בבית חולים, מתחילתה ועד סופה",
+                "id": "Kunjungan: Mencatat keberadaan pasien di suatu fasilitas, seperti kunjungan rawat jalan atau rawat inap di rumah sakit, dari awal hingga akhir",
+                "km": "ការមកទទួលសេវា (Visits)៖ កត់ត្រាការស្នាក់នៅរបស់អ្នកជំងឺនៅមូលដ្ឋានសុខាភិបាល ដូចជាការមកពិគ្រោះជំងឺក្រៅ ឬការសម្រាកព្យាបាលនៅមន្ទីរពេទ្យ ពីដើមដល់ចប់"
               },
               {
                 "en": "Encounters: Record interactions between patients and healthcare providers at specific points in time, within a visit",
-                "fr": "Consultations : enregistrent les interactions entre les patients et les prestataires de soins à des moments précis, au sein d'une visite"
+                "fr": "Consultations : enregistrent les interactions entre les patients et les prestataires de soins à des moments précis, au sein d'une visite",
+                "es": "Encuentros: registran las interacciones entre los pacientes y los profesionales de salud en momentos concretos, dentro de una consulta",
+                "pt": "Consultas: registam as interações entre utentes e profissionais de saúde em momentos concretos, dentro de uma visita",
+                "it": "Incontri: registrano le interazioni tra pazienti e operatori sanitari in momenti specifici, all'interno di una visita",
+                "ro": "Întâlniri: înregistrează interacțiunile dintre pacienți și furnizorii de îngrijiri medicale la anumite momente, în cadrul unei vizite",
+                "zh": "问诊：记录就诊期间患者与医疗服务提供者在特定时间点的互动",
+                "vi": "Cuộc gặp gỡ: Ghi lại các tương tác giữa bệnh nhân và nhân viên y tế tại những thời điểm cụ thể, trong một lượt khám",
+                "ka": "კონსულტაციები: აღრიცხავენ პაციენტისა და სამედიცინო მუშაკის ურთიერთქმედებას დროის კონკრეტულ მომენტში, ვიზიტის ფარგლებში",
+                "ar": "المقابلات: تسجّل التفاعلات بين المرضى ومقدّمي الرعاية الصحية في أوقات محددة، ضمن الزيارة",
+                "he": "מפגשים: מתעדים אינטראקציות בין מטופלים לבין אנשי צוות רפואי בנקודות זמן מסוימות, בתוך ביקור",
+                "id": "Pertemuan: Mencatat interaksi antara pasien dan tenaga kesehatan pada waktu tertentu, dalam sebuah kunjungan",
+                "km": "ការមកពិនិត្យ (Encounters)៖ កត់ត្រាអន្តរកម្មរវាងអ្នកជំងឺ និងអ្នកផ្ដល់សេវាថែទាំសុខភាព នៅពេលវេលាជាក់លាក់ ក្នុងការមកទទួលសេវាមួយ"
               },
               {
                 "en": "Observations: Capture individual data points recorded in encounters, such as vital signs, lab results, and form answers",
-                "fr": "Observations : représentent les données individuelles enregistrées lors des consultations, comme les signes vitaux, les résultats de laboratoire et les réponses aux formulaires"
+                "fr": "Observations : représentent les données individuelles enregistrées lors des consultations, comme les signes vitaux, les résultats de laboratoire et les réponses aux formulaires",
+                "es": "Observaciones: recogen los datos individuales registrados en los encuentros, como signos vitales, resultados de laboratorio y respuestas de formularios",
+                "pt": "Observações: registam os dados individuais recolhidos nas consultas, como sinais vitais, resultados laboratoriais e respostas a formulários",
+                "it": "Osservazioni: rappresentano i singoli dati registrati negli incontri, come parametri vitali, risultati di laboratorio e risposte ai moduli",
+                "ro": "Observații: rețin datele individuale înregistrate în întâlniri, cum ar fi semnele vitale, rezultatele de laborator și răspunsurile din formulare",
+                "zh": "观察：记录问诊中采集的单个数据点，例如生命体征、化验结果和表单答案",
+                "vi": "Quan sát: Ghi nhận từng điểm dữ liệu riêng lẻ được ghi lại trong các cuộc gặp gỡ, chẳng hạn dấu hiệu sinh tồn, kết quả xét nghiệm và câu trả lời trong biểu mẫu",
+                "ka": "დაკვირვებები: აღრიცხავენ კონსულტაციებში ჩაწერილ ცალკეულ მონაცემებს, მაგალითად სასიცოცხლო მაჩვენებლებს, ლაბორატორიულ შედეგებს და ფორმის პასუხებს",
+                "ar": "الملاحظات (observations): تسجّل نقاط البيانات المفردة المسجّلة في المقابلات، مثل العلامات الحيوية ونتائج المختبر وإجابات النماذج",
+                "he": "תצפיות: מתעדות נתונים בודדים שנרשמו במפגשים, כמו מדדים חיוניים, תוצאות מעבדה ותשובות בטפסים",
+                "id": "Observasi: Mencatat setiap butir data yang direkam dalam pertemuan, seperti tanda vital, hasil laboratorium, dan jawaban formulir",
+                "km": "ការសង្កេត (Observations)៖ កត់ត្រាចំណុចទិន្នន័យនីមួយៗដែលបានកត់ត្រាក្នុងការមកពិនិត្យ ដូចជាសញ្ញាជីវិត លទ្ធផលមន្ទីរពិសោធន៍ និងចម្លើយក្នុងទម្រង់"
               },
               {
                 "en": "Concepts: Define the standardized medical terminology used throughout the system (the vocabulary)",
-                "fr": "Concepts : définissent la terminologie médicale standardisée utilisée dans tout le système (le vocabulaire)"
+                "fr": "Concepts : définissent la terminologie médicale standardisée utilisée dans tout le système (le vocabulaire)",
+                "es": "Conceptos: definen la terminología médica estandarizada que se usa en todo el sistema (el vocabulario)",
+                "pt": "Conceitos: definem a terminologia médica normalizada usada em todo o sistema (o vocabulário)",
+                "it": "Concetti: definiscono la terminologia medica standardizzata usata in tutto il sistema (il vocabolario)",
+                "ro": "Concepte: definesc terminologia medicală standardizată folosită în tot sistemul (vocabularul)",
+                "zh": "概念：定义整个系统使用的标准化医学术语（即词汇表）",
+                "vi": "Khái niệm: Xác định thuật ngữ y khoa chuẩn hóa được dùng trong toàn hệ thống (bộ từ vựng)",
+                "ka": "ცნებები: განსაზღვრავენ სტანდარტიზებულ სამედიცინო ტერმინოლოგიას, რომელიც მთელ სისტემაში გამოიყენება (ლექსიკა)",
+                "ar": "المفاهيم: تحدد المصطلحات الطبية الموحّدة المستخدمة في جميع أنحاء النظام (المفردات)",
+                "he": "מושגים: מגדירים את המינוח הרפואי המתוקנן שמשמש בכל המערכת (אוצר המילים)",
+                "id": "Konsep: Mendefinisikan terminologi medis terstandar yang digunakan di seluruh sistem (kosakatanya)",
+                "km": "បញ្ញត្តិ (Concepts)៖ កំណត់វាក្យសព្ទវេជ្ជសាស្ត្រស្តង់ដារដែលប្រើនៅទូទាំងប្រព័ន្ធ (វាក្យសព្ទរបស់ប្រព័ន្ធ)"
               }
             ],
             "properties": {
@@ -122,14 +320,36 @@
             "type": "paragraph",
             "content": {
               "en": "These entities form a hierarchy: A Patient has Visits, each Visit contains Encounters, each Encounter contains Observations, and each Observation is defined by a Concept. Most clinical data, such as vital signs and form answers, is stored this way; orders, conditions, allergies, and diagnoses have their own records, which also refer to concepts. This structure ensures data consistency and enables reporting.",
-              "fr": "Ces entités forment une hiérarchie : un patient a des visites, chaque visite contient des consultations, chaque consultation contient des observations, et chaque observation est définie par un concept. La plupart des données cliniques, comme les signes vitaux et les réponses aux formulaires, sont stockées ainsi ; les ordonnances, les conditions médicales, les allergies et les diagnostics ont leurs propres enregistrements, qui font eux aussi référence à des concepts. Cette structure garantit la cohérence des données et permet les rapports."
+              "fr": "Ces entités forment une hiérarchie : un patient a des visites, chaque visite contient des consultations, chaque consultation contient des observations, et chaque observation est définie par un concept. La plupart des données cliniques, comme les signes vitaux et les réponses aux formulaires, sont stockées ainsi ; les ordonnances, les conditions médicales, les allergies et les diagnostics ont leurs propres enregistrements, qui font eux aussi référence à des concepts. Cette structure garantit la cohérence des données et permet les rapports.",
+              "es": "Estas entidades forman una jerarquía: un paciente tiene consultas, cada consulta contiene encuentros, cada encuentro contiene observaciones y cada observación está definida por un concepto. La mayoría de los datos clínicos, como los signos vitales y las respuestas de formularios, se almacenan así; las órdenes, las afecciones, las alergias y los diagnósticos tienen sus propios registros, que también hacen referencia a conceptos. Esta estructura garantiza la coherencia de los datos y hace posibles los informes.",
+              "pt": "Estas entidades formam uma hierarquia: um utente tem visitas, cada visita contém consultas, cada consulta contém observações e cada observação é definida por um conceito. A maior parte dos dados clínicos, como os sinais vitais e as respostas a formulários, é guardada desta forma; as prescrições, as condições clínicas, as alergias e os diagnósticos têm registos próprios, que também se referem a conceitos. Esta estrutura garante a coerência dos dados e permite a produção de relatórios.",
+              "it": "Queste entità formano una gerarchia: un paziente ha visite, ogni visita contiene incontri, ogni incontro contiene osservazioni e ogni osservazione è definita da un concetto. La maggior parte dei dati clinici, come i parametri vitali e le risposte ai moduli, è memorizzata in questo modo; ordini, condizioni, allergie e diagnosi hanno record propri, che fanno anch'essi riferimento a concetti. Questa struttura garantisce la coerenza dei dati e rende possibili i report.",
+              "ro": "Aceste entități formează o ierarhie: un pacient are vizite, fiecare vizită conține întâlniri, fiecare întâlnire conține observații, iar fiecare observație este definită de un concept. Majoritatea datelor clinice, cum ar fi semnele vitale și răspunsurile din formulare, sunt stocate astfel; prescripțiile, afecțiunile, alergiile și diagnosticele au propriile înregistrări, care se referă și ele la concepte. Această structură asigură coerența datelor și permite raportarea.",
+              "zh": "这些实体构成一个层级结构：一个患者有多次就诊，每次就诊包含多个问诊，每个问诊包含多个观察，而每个观察都由一个概念定义。大多数临床数据（如生命体征和表单答案）都以这种方式存储；医嘱、病情、过敏和诊断有各自的记录，这些记录同样引用概念。这种结构确保了数据的一致性，并为生成报告提供了基础。",
+              "vi": "Các thực thể này tạo thành một hệ thống phân cấp: một Bệnh nhân có các Lượt khám, mỗi Lượt khám chứa các Cuộc gặp gỡ, mỗi Cuộc gặp gỡ chứa các Quan sát, và mỗi Quan sát được xác định bởi một Khái niệm. Phần lớn dữ liệu lâm sàng, như dấu hiệu sinh tồn và câu trả lời trong biểu mẫu, được lưu theo cách này; y lệnh, bệnh trạng, dị ứng và chẩn đoán có bản ghi riêng, và các bản ghi này cũng tham chiếu đến khái niệm. Cấu trúc này bảo đảm tính nhất quán của dữ liệu và giúp lập báo cáo.",
+              "ka": "ეს ერთეულები იერარქიას ქმნიან: პაციენტს აქვს ვიზიტები, თითოეული ვიზიტი შეიცავს კონსულტაციებს, თითოეული კონსულტაცია შეიცავს დაკვირვებებს, ხოლო თითოეულ დაკვირვებას ცნება განსაზღვრავს. კლინიკური მონაცემების უმეტესობა, მაგალითად სასიცოცხლო მაჩვენებლები და ფორმის პასუხები, ასე ინახება; დანიშნულებებს, მდგომარეობებს, ალერგიებს და დიაგნოზებს საკუთარი ჩანაწერები აქვთ, რომლებიც ასევე ცნებებს მიუთითებენ. ეს სტრუქტურა უზრუნველყოფს მონაცემთა თანმიმდევრულობას და შესაძლებელს ხდის ანგარიშგებას.",
+              "ar": "تشكّل هذه الكيانات تسلسلًا هرميًا: للمريض زيارات، وتتضمن كل زيارة مقابلات، وتتضمن كل مقابلة ملاحظات، ويحدّد مفهومٌ كلَّ ملاحظة. تُخزَّن معظم البيانات السريرية، مثل العلامات الحيوية وإجابات النماذج، بهذه الطريقة؛ أما الطلبات والحالات المرضية والحساسيات والتشخيصات فلها سجلاتها الخاصة، وهي تشير أيضًا إلى مفاهيم. تضمن هذه البنية اتساق البيانات وتتيح إعداد التقارير.",
+              "he": "הישויות האלה יוצרות היררכיה: למטופל יש ביקורים, כל ביקור מכיל מפגשים, כל מפגש מכיל תצפיות, וכל תצפית מוגדרת על ידי מושג. רוב הנתונים הקליניים, כמו מדדים חיוניים ותשובות בטפסים, נשמרים כך; להזמנות, למצבים רפואיים, לאלרגיות ולאבחנות יש רשומות משלהן, שגם הן מפנות למושגים. המבנה הזה מבטיח עקביות בנתונים ומאפשר הפקת דוחות.",
+              "id": "Entitas-entitas ini membentuk hierarki: seorang Pasien memiliki Kunjungan, setiap Kunjungan berisi Pertemuan, setiap Pertemuan berisi Observasi, dan setiap Observasi didefinisikan oleh sebuah Konsep. Sebagian besar data klinis, seperti tanda vital dan jawaban formulir, disimpan dengan cara ini; pesanan, kondisi, alergi, dan diagnosis memiliki catatannya sendiri, yang juga merujuk ke konsep. Struktur ini menjamin konsistensi data dan memungkinkan pelaporan.",
+              "km": "អង្គភាពទាំងនេះបង្កើតជាឋានានុក្រមមួយ៖ អ្នកជំងឺម្នាក់មានការមកទទួលសេវា ការមកទទួលសេវានីមួយៗមានការមកពិនិត្យ ការមកពិនិត្យនីមួយៗមានការសង្កេត ហើយការសង្កេតនីមួយៗត្រូវបានកំណត់ដោយបញ្ញត្តិមួយ។ ទិន្នន័យគ្លីនិកភាគច្រើន ដូចជាសញ្ញាជីវិត និងចម្លើយក្នុងទម្រង់ ត្រូវបានរក្សាទុកតាមរបៀបនេះ។ វេជ្ជបញ្ជា ស្ថានភាពជំងឺ អាឡែហ្ស៊ី និងរោគវិនិច្ឆ័យ មានកំណត់ត្រាដាច់ដោយឡែករបស់វា ដែលក៏យោងទៅបញ្ញត្តិដែរ។ រចនាសម្ព័ន្ធនេះធានាភាពស៊ីសង្វាក់នៃទិន្នន័យ និងធ្វើឱ្យការរៀបចំរបាយការណ៍អាចធ្វើទៅបាន។"
             }
           },
           {
             "type": "alert",
             "content": {
               "en": "Remember: Understanding this data model is crucial. Most clinical data you enter follows this Patient → Visit → Encounter → Observation structure, with a Concept defining each observation.",
-              "fr": "N'oubliez pas : comprendre ce modèle de données est crucial. La plupart des données cliniques que vous saisissez suivent cette structure Patient → Visite → Consultation → Observation, chaque observation étant définie par un concept."
+              "fr": "N'oubliez pas : comprendre ce modèle de données est crucial. La plupart des données cliniques que vous saisissez suivent cette structure Patient → Visite → Consultation → Observation, chaque observation étant définie par un concept.",
+              "es": "Recuerde: comprender este modelo de datos es fundamental. La mayoría de los datos clínicos que introduzca siguen la estructura Paciente → Consulta → Encuentro → Observación, con un concepto que define cada observación.",
+              "pt": "Lembre-se: compreender este modelo de dados é fundamental. A maior parte dos dados clínicos que introduz segue esta estrutura Utente → Visita → Consulta → Observação, com um conceito a definir cada observação.",
+              "it": "Ricorda: comprendere questo modello di dati è fondamentale. La maggior parte dei dati clinici che inserisci segue la struttura Paziente → Visita → Incontro → Osservazione, con un concetto che definisce ogni osservazione.",
+              "ro": "Reține: este esențial să înțelegi acest model de date. Majoritatea datelor clinice pe care le introduci urmează structura Pacient → Vizită → Întâlnire → Observație, iar fiecare observație este definită de un concept.",
+              "zh": "请记住：理解这一数据模型至关重要。您录入的大多数临床数据都遵循“患者 → 就诊 → 问诊 → 观察”这一结构，每个观察都由一个概念定义。",
+              "vi": "Ghi nhớ: Hiểu mô hình dữ liệu này là rất quan trọng. Phần lớn dữ liệu lâm sàng bạn nhập đều theo cấu trúc Bệnh nhân → Lượt khám → Cuộc gặp gỡ → Quan sát, trong đó một Khái niệm xác định mỗi quan sát.",
+              "ka": "დაიმახსოვრეთ: მონაცემთა ამ მოდელის გაგება უმნიშვნელოვანესია. თქვენ მიერ შეყვანილი კლინიკური მონაცემების უმეტესობა მიჰყვება სტრუქტურას პაციენტი → ვიზიტი → კონსულტაცია → დაკვირვება, სადაც თითოეულ დაკვირვებას ცნება განსაზღვრავს.",
+              "ar": "تذكّر: فهم نموذج البيانات هذا أمر بالغ الأهمية. تتبع معظم البيانات السريرية التي تُدخلها بنية المريض ← الزيارة ← المقابلة ← الملاحظة، ويحدّد مفهومٌ كلَّ ملاحظة.",
+              "he": "חשוב לזכור: הבנת מודל הנתונים הזה היא קריטית. רוב הנתונים הקליניים שמזינים עוברים במבנה מטופל ← ביקור ← מפגש ← תצפית, וכל תצפית מוגדרת על ידי מושג.",
+              "id": "Ingat: Memahami model data ini sangat penting. Sebagian besar data klinis yang Anda masukkan mengikuti struktur Pasien → Kunjungan → Pertemuan → Observasi ini, dengan sebuah Konsep yang mendefinisikan setiap observasi.",
+              "km": "ចងចាំ៖ ការយល់ដឹងអំពីគំរូទិន្នន័យនេះមានសារៈសំខាន់ណាស់។ ទិន្នន័យគ្លីនិកភាគច្រើនដែលអ្នកបញ្ចូល ធ្វើតាមរចនាសម្ព័ន្ធ អ្នកជំងឺ → ការមកទទួលសេវា → ការមកពិនិត្យ → ការសង្កេត ដោយមានបញ្ញត្តិមួយកំណត់ការសង្កេតនីមួយៗ។"
             },
             "properties": {
               "variant": "info"
@@ -145,48 +365,125 @@
         "uuid": "65e5c8e9-908b-4778-acd5-d89d4f6bbaf5",
         "name": {
           "en": "Core Architecture Understanding",
-          "fr": "Compréhension de l'architecture de base"
+          "fr": "Compréhension de l'architecture de base",
+          "es": "Comprensión de la arquitectura central",
+          "pt": "Compreensão da arquitetura central",
+          "it": "Comprensione dell'architettura di base",
+          "ro": "Înțelegerea arhitecturii de bază",
+          "zh": "理解核心架构",
+          "vi": "Hiểu kiến trúc cốt lõi",
+          "ka": "ძირითადი არქიტექტურის გაგება",
+          "ar": "فهم البنية الأساسية",
+          "he": "הבנת הארכיטקטורה המרכזית",
+          "id": "Memahami Arsitektur Inti",
+          "km": "ការយល់ដឹងអំពីស្ថាបត្យកម្មស្នូល"
         },
         "exerciseType": "MATCHING",
         "content": {
           "instructions": {
             "en": "Match each OpenMRS data entity with its correct description. Understanding these core components is essential for working with the system.",
-            "fr": "Associez chaque entité de données OpenMRS à sa description correcte. Comprendre ces composants de base est essentiel pour travailler avec le système."
+            "fr": "Associez chaque entité de données OpenMRS à sa description correcte. Comprendre ces composants de base est essentiel pour travailler avec le système.",
+            "es": "Empareje cada entidad de datos de OpenMRS con su descripción correcta. Comprender estos componentes centrales es esencial para trabajar con el sistema.",
+            "pt": "Associe cada entidade de dados do OpenMRS à sua descrição correta. Compreender estes componentes centrais é essencial para trabalhar com o sistema.",
+            "it": "Abbina ogni entità di dati di OpenMRS alla sua descrizione corretta. Comprendere questi componenti di base è essenziale per lavorare con il sistema.",
+            "ro": "Asociază fiecare entitate de date OpenMRS cu descrierea ei corectă. Înțelegerea acestor componente de bază este esențială pentru a lucra cu sistemul.",
+            "zh": "将每个 OpenMRS 数据实体与其正确的描述相匹配。理解这些核心组成部分是使用该系统的基础。",
+            "vi": "Ghép mỗi thực thể dữ liệu của OpenMRS với mô tả đúng của nó. Hiểu các thành phần cốt lõi này là điều thiết yếu để làm việc với hệ thống.",
+            "ka": "დააკავშირეთ OpenMRS-ის მონაცემთა თითოეული ერთეული მის სწორ აღწერასთან. ამ ძირითადი კომპონენტების გაგება აუცილებელია სისტემასთან სამუშაოდ.",
+            "ar": "طابِق كل كيان من كيانات بيانات OpenMRS مع وصفه الصحيح. فهم هذه المكونات الأساسية ضروري للعمل مع النظام.",
+            "he": "יש להתאים כל ישות נתונים של OpenMRS לתיאור הנכון שלה. הבנת הרכיבים המרכזיים האלה חיונית לעבודה עם המערכת.",
+            "id": "Pasangkan setiap entitas data OpenMRS dengan deskripsinya yang benar. Memahami komponen inti ini sangat penting untuk bekerja dengan sistem.",
+            "km": "ផ្គូផ្គងអង្គភាពទិន្នន័យនីមួយៗរបស់ OpenMRS ជាមួយការពិពណ៌នាត្រឹមត្រូវរបស់វា។ ការយល់ដឹងអំពីសមាសភាគស្នូលទាំងនេះគឺចាំបាច់សម្រាប់ការធ្វើការជាមួយប្រព័ន្ធ។"
           },
           "leftItems": [
             {
               "id": "1",
               "text": {
                 "en": "Patient",
-                "fr": "Patient"
+                "fr": "Patient",
+                "es": "Paciente",
+                "pt": "Utente",
+                "it": "Paziente",
+                "ro": "Pacient",
+                "zh": "患者",
+                "vi": "Bệnh nhân",
+                "ka": "პაციენტი",
+                "ar": "المريض",
+                "he": "מטופל",
+                "id": "Pasien",
+                "km": "អ្នកជំងឺ"
               }
             },
             {
               "id": "5",
               "text": {
                 "en": "Visit",
-                "fr": "Visite"
+                "fr": "Visite",
+                "es": "Consulta",
+                "pt": "Visita",
+                "it": "Visita",
+                "ro": "Vizită",
+                "zh": "就诊",
+                "vi": "Lượt khám",
+                "ka": "ვიზიტი",
+                "ar": "الزيارة",
+                "he": "ביקור",
+                "id": "Kunjungan",
+                "km": "ការមកទទួលសេវា"
               }
             },
             {
               "id": "2",
               "text": {
                 "en": "Encounter",
-                "fr": "Consultation"
+                "fr": "Consultation",
+                "es": "Encuentro",
+                "pt": "Consulta",
+                "it": "Incontro",
+                "ro": "Întâlnire",
+                "zh": "问诊",
+                "vi": "Cuộc gặp gỡ",
+                "ka": "კონსულტაცია",
+                "ar": "المقابلة",
+                "he": "מפגש",
+                "id": "Pertemuan",
+                "km": "ការមកពិនិត្យ"
               }
             },
             {
               "id": "3",
               "text": {
                 "en": "Observation",
-                "fr": "Observation"
+                "fr": "Observation",
+                "es": "Observación",
+                "pt": "Observação",
+                "it": "Osservazione",
+                "ro": "Observație",
+                "zh": "观察",
+                "vi": "Quan sát",
+                "ka": "დაკვირვება",
+                "ar": "الملاحظة",
+                "he": "תצפית",
+                "id": "Observasi",
+                "km": "ការសង្កេត"
               }
             },
             {
               "id": "4",
               "text": {
                 "en": "Concept",
-                "fr": "Concept"
+                "fr": "Concept",
+                "es": "Concepto",
+                "pt": "Conceito",
+                "it": "Concetto",
+                "ro": "Concept",
+                "zh": "概念",
+                "vi": "Khái niệm",
+                "ka": "ცნება",
+                "ar": "المفهوم",
+                "he": "מושג",
+                "id": "Konsep",
+                "km": "បញ្ញត្តិ"
               }
             }
           ],
@@ -195,35 +492,90 @@
               "id": "a",
               "text": {
                 "en": "A single data point recorded for a patient, such as a temperature reading",
-                "fr": "Une donnée individuelle enregistrée pour un patient, comme un relevé de température"
+                "fr": "Une donnée individuelle enregistrée pour un patient, comme un relevé de température",
+                "es": "Un dato individual registrado para un paciente, como una medición de temperatura",
+                "pt": "Um dado individual registado para um utente, como uma medição da temperatura",
+                "it": "Un singolo dato registrato per un paziente, come una misurazione della temperatura",
+                "ro": "O dată individuală înregistrată pentru un pacient, de exemplu o valoare a temperaturii",
+                "zh": "为患者记录的单个数据点，例如一次体温读数",
+                "vi": "Một điểm dữ liệu đơn lẻ được ghi lại cho bệnh nhân, chẳng hạn một lần đo nhiệt độ",
+                "ka": "პაციენტისთვის ჩაწერილი ერთი მონაცემი, მაგალითად ტემპერატურის გაზომვის შედეგი",
+                "ar": "نقطة بيانات مفردة مسجّلة للمريض، مثل قراءة درجة الحرارة",
+                "he": "נתון בודד שנרשם עבור מטופל, למשל מדידת חום",
+                "id": "Satu butir data yang dicatat untuk seorang pasien, seperti hasil pengukuran suhu",
+                "km": "ចំណុចទិន្នន័យតែមួយដែលបានកត់ត្រាសម្រាប់អ្នកជំងឺ ដូចជាលទ្ធផលវាស់សីតុណ្ហភាពមួយ"
               }
             },
             {
               "id": "b",
               "text": {
                 "en": "A standardized term that defines what type of data is being recorded",
-                "fr": "Un terme standardisé qui définit le type de données enregistré"
+                "fr": "Un terme standardisé qui définit le type de données enregistré",
+                "es": "Un término estandarizado que define qué tipo de dato se registra",
+                "pt": "Um termo normalizado que define o tipo de dados que está a ser registado",
+                "it": "Un termine standardizzato che definisce il tipo di dato registrato",
+                "ro": "Un termen standardizat care definește ce tip de date se înregistrează",
+                "zh": "定义所记录数据类型的标准化术语",
+                "vi": "Một thuật ngữ chuẩn hóa xác định loại dữ liệu đang được ghi lại",
+                "ka": "სტანდარტიზებული ტერმინი, რომელიც განსაზღვრავს, რა ტიპის მონაცემი იწერება",
+                "ar": "مصطلح موحّد يحدد نوع البيانات التي تُسجَّل",
+                "he": "מונח מתוקנן שמגדיר איזה סוג נתונים נרשם",
+                "id": "Istilah terstandar yang mendefinisikan jenis data yang dicatat",
+                "km": "ពាក្យស្តង់ដារដែលកំណត់ថាទិន្នន័យដែលកំពុងកត់ត្រាជាប្រភេទអ្វី"
               }
             },
             {
               "id": "c",
               "text": {
                 "en": "An individual receiving healthcare services in the system",
-                "fr": "Un individu recevant des services de santé dans le système"
+                "fr": "Un individu recevant des services de santé dans le système",
+                "es": "Una persona que recibe servicios de salud en el sistema",
+                "pt": "Uma pessoa que recebe serviços de saúde no sistema",
+                "it": "Una persona che riceve servizi sanitari nel sistema",
+                "ro": "O persoană care primește servicii medicale în sistem",
+                "zh": "在系统中接受医疗服务的个人",
+                "vi": "Một người đang nhận dịch vụ y tế trong hệ thống",
+                "ka": "ადამიანი, რომელიც სისტემაში სამედიცინო მომსახურებას იღებს",
+                "ar": "فرد يتلقى خدمات الرعاية الصحية في النظام",
+                "he": "אדם שמקבל שירותי בריאות במערכת",
+                "id": "Individu yang menerima layanan kesehatan di dalam sistem",
+                "km": "បុគ្គលដែលទទួលសេវាថែទាំសុខភាពនៅក្នុងប្រព័ន្ធ"
               }
             },
             {
               "id": "d",
               "text": {
                 "en": "An interaction between a patient and healthcare provider at a specific time",
-                "fr": "Une interaction entre un patient et un prestataire de soins à un moment précis"
+                "fr": "Une interaction entre un patient et un prestataire de soins à un moment précis",
+                "es": "Una interacción entre un paciente y un profesional de salud en un momento concreto",
+                "pt": "Uma interação entre um utente e um profissional de saúde num momento concreto",
+                "it": "Un'interazione tra un paziente e un operatore sanitario in un momento specifico",
+                "ro": "O interacțiune între un pacient și un furnizor de îngrijiri medicale la un anumit moment",
+                "zh": "患者与医疗服务提供者在特定时间的一次互动",
+                "vi": "Một tương tác giữa bệnh nhân và nhân viên y tế tại một thời điểm cụ thể",
+                "ka": "პაციენტისა და სამედიცინო მუშაკის ურთიერთქმედება კონკრეტულ დროს",
+                "ar": "تفاعل بين المريض ومقدّم الرعاية الصحية في وقت محدد",
+                "he": "אינטראקציה בין מטופל לבין איש צוות רפואי בזמן מסוים",
+                "id": "Interaksi antara pasien dan tenaga kesehatan pada waktu tertentu",
+                "km": "អន្តរកម្មរវាងអ្នកជំងឺ និងអ្នកផ្ដល់សេវាថែទាំសុខភាព នៅពេលវេលាជាក់លាក់មួយ"
               }
             },
             {
               "id": "e",
               "text": {
                 "en": "A patient's stay at a facility, such as an outpatient visit or a hospital admission, from start to end",
-                "fr": "Le passage d'un patient dans un établissement, comme une visite ambulatoire ou une hospitalisation, du début à la fin"
+                "fr": "Le passage d'un patient dans un établissement, comme une visite ambulatoire ou une hospitalisation, du début à la fin",
+                "es": "La estancia de un paciente en un establecimiento, como una consulta ambulatoria o un ingreso hospitalario, de principio a fin",
+                "pt": "A permanência de um utente numa unidade de saúde, como uma visita em ambulatório ou um internamento, do início ao fim",
+                "it": "La permanenza di un paziente in una struttura, come una visita ambulatoriale o un ricovero ospedaliero, dall'inizio alla fine",
+                "ro": "Prezența unui pacient într-o unitate sanitară, de exemplu o vizită în ambulatoriu sau o internare în spital, de la început până la sfârșit",
+                "zh": "患者在医疗机构从开始到结束的一次停留，例如一次门诊或一次住院",
+                "vi": "Khoảng thời gian bệnh nhân ở tại một cơ sở, chẳng hạn một lượt khám ngoại trú hoặc một lần nhập viện, từ lúc bắt đầu đến lúc kết thúc",
+                "ka": "პაციენტის ყოფნა დაწესებულებაში, მაგალითად ამბულატორიული ვიზიტი ან ჰოსპიტალიზაცია, დაწყებიდან დასრულებამდე",
+                "ar": "وجود المريض في منشأة صحية، مثل زيارة العيادة الخارجية أو الدخول إلى المستشفى، من بدايته إلى نهايته",
+                "he": "שהות של מטופל במוסד, למשל ביקור במרפאה או אשפוז בבית חולים, מתחילתה ועד סופה",
+                "id": "Keberadaan pasien di suatu fasilitas, seperti kunjungan rawat jalan atau rawat inap di rumah sakit, dari awal hingga akhir",
+                "km": "ការស្នាក់នៅរបស់អ្នកជំងឺនៅមូលដ្ឋានសុខាភិបាល ដូចជាការមកពិគ្រោះជំងឺក្រៅ ឬការសម្រាកព្យាបាលនៅមន្ទីរពេទ្យ ពីដើមដល់ចប់"
               }
             }
           ]
@@ -240,11 +592,33 @@
         "feedback": {
           "correct": {
             "en": "Excellent! You understand the core OpenMRS architecture. This hierarchy (Patient → Visit → Encounter → Observation, with a Concept defining each observation) is the foundation of most clinical data in OpenMRS, ensuring consistency and enabling reporting.",
-            "fr": "Excellent ! Vous comprenez l'architecture de base d'OpenMRS. Cette hiérarchie (Patient → Visite → Consultation → Observation, chaque observation étant définie par un concept) est le fondement de la plupart des données cliniques dans OpenMRS ; elle garantit leur cohérence et permet les rapports."
+            "fr": "Excellent ! Vous comprenez l'architecture de base d'OpenMRS. Cette hiérarchie (Patient → Visite → Consultation → Observation, chaque observation étant définie par un concept) est le fondement de la plupart des données cliniques dans OpenMRS ; elle garantit leur cohérence et permet les rapports.",
+            "es": "¡Excelente! Comprende la arquitectura central de OpenMRS. Esta jerarquía (Paciente → Consulta → Encuentro → Observación, con un concepto que define cada observación) es la base de la mayoría de los datos clínicos en OpenMRS: garantiza su coherencia y hace posibles los informes.",
+            "pt": "Excelente! Compreende a arquitetura central do OpenMRS. Esta hierarquia (Utente → Visita → Consulta → Observação, com um conceito a definir cada observação) é a base da maior parte dos dados clínicos no OpenMRS, garante a sua coerência e permite a produção de relatórios.",
+            "it": "Eccellente! Hai compreso l'architettura di base di OpenMRS. Questa gerarchia (Paziente → Visita → Incontro → Osservazione, con un concetto che definisce ogni osservazione) è il fondamento della maggior parte dei dati clinici in OpenMRS, ne garantisce la coerenza e rende possibili i report.",
+            "ro": "Excelent! Înțelegi arhitectura de bază a OpenMRS. Această ierarhie (Pacient → Vizită → Întâlnire → Observație, cu un concept care definește fiecare observație) stă la baza majorității datelor clinice din OpenMRS, asigură coerența lor și permite raportarea.",
+            "zh": "非常好！您已理解 OpenMRS 的核心架构。这一层级结构（患者 → 就诊 → 问诊 → 观察，每个观察由一个概念定义）是 OpenMRS 中大多数临床数据的基础，它确保了数据的一致性，并为生成报告提供了支持。",
+            "vi": "Xuất sắc! Bạn đã hiểu kiến trúc cốt lõi của OpenMRS. Hệ thống phân cấp này (Bệnh nhân → Lượt khám → Cuộc gặp gỡ → Quan sát, trong đó một Khái niệm xác định mỗi quan sát) là nền tảng của phần lớn dữ liệu lâm sàng trong OpenMRS, giúp bảo đảm tính nhất quán và hỗ trợ lập báo cáo.",
+            "ka": "შესანიშნავია! თქვენ გესმით OpenMRS-ის ძირითადი არქიტექტურა. ეს იერარქია (პაციენტი → ვიზიტი → კონსულტაცია → დაკვირვება, სადაც თითოეულ დაკვირვებას ცნება განსაზღვრავს) OpenMRS-ში კლინიკური მონაცემების უმეტესობის საფუძველია: ის უზრუნველყოფს თანმიმდევრულობას და შესაძლებელს ხდის ანგარიშგებას.",
+            "ar": "ممتاز! أنت تفهم البنية الأساسية لـ OpenMRS. هذا التسلسل الهرمي (المريض ← الزيارة ← المقابلة ← الملاحظة، ويحدّد مفهومٌ كلَّ ملاحظة) هو أساس معظم البيانات السريرية في OpenMRS، فهو يضمن اتساقها ويتيح إعداد التقارير.",
+            "he": "מצוין! הבנת את הארכיטקטורה המרכזית של OpenMRS. ההיררכיה הזאת (מטופל ← ביקור ← מפגש ← תצפית, וכל תצפית מוגדרת על ידי מושג) היא הבסיס לרוב הנתונים הקליניים ב־OpenMRS: היא מבטיחה עקביות ומאפשרת הפקת דוחות.",
+            "id": "Bagus sekali! Anda memahami arsitektur inti OpenMRS. Hierarki ini (Pasien → Kunjungan → Pertemuan → Observasi, dengan sebuah Konsep yang mendefinisikan setiap observasi) adalah dasar dari sebagian besar data klinis di OpenMRS, yang menjamin konsistensi dan memungkinkan pelaporan.",
+            "km": "ល្អណាស់! អ្នកយល់អំពីស្ថាបត្យកម្មស្នូលរបស់ OpenMRS។ ឋានានុក្រមនេះ (អ្នកជំងឺ → ការមកទទួលសេវា → ការមកពិនិត្យ → ការសង្កេត ដោយមានបញ្ញត្តិមួយកំណត់ការសង្កេតនីមួយៗ) គឺជាមូលដ្ឋានគ្រឹះនៃទិន្នន័យគ្លីនិកភាគច្រើននៅក្នុង OpenMRS ដែលធានាភាពស៊ីសង្វាក់ និងធ្វើឱ្យការរៀបចំរបាយការណ៍អាចធ្វើទៅបាន។"
           },
           "incorrect": {
             "en": "Review the Core Data Architecture section. Remember: Patients have Visits, Visits contain Encounters, Encounters contain Observations, and each Observation is defined by a Concept. Think about the relationship: who (Patient), the stay at a facility (Visit), each interaction with a provider (Encounter), what was recorded (Observation), and how it is defined (Concept).",
-            "fr": "Relisez la section Architecture de données principale. Rappel : les patients ont des visites, les visites contiennent des consultations, les consultations contiennent des observations, et chaque observation est définie par un concept. Pensez à la relation : qui (Patient), le passage dans l'établissement (Visite), chaque interaction avec un prestataire (Consultation), ce qui a été enregistré (Observation) et comment on le définit (Concept)."
+            "fr": "Relisez la section Architecture de données principale. Rappel : les patients ont des visites, les visites contiennent des consultations, les consultations contiennent des observations, et chaque observation est définie par un concept. Pensez à la relation : qui (Patient), le passage dans l'établissement (Visite), chaque interaction avec un prestataire (Consultation), ce qui a été enregistré (Observation) et comment on le définit (Concept).",
+            "es": "Repase la sección Arquitectura de datos central. Recuerde: los pacientes tienen consultas, las consultas contienen encuentros, los encuentros contienen observaciones y cada observación está definida por un concepto. Piense en la relación: quién (Paciente), la estancia en el establecimiento (Consulta), cada interacción con un profesional (Encuentro), qué se registró (Observación) y cómo se define (Concepto).",
+            "pt": "Reveja a secção Arquitetura de dados central. Lembre-se: os utentes têm visitas, as visitas contêm consultas, as consultas contêm observações e cada observação é definida por um conceito. Pense na relação: quem (Utente), a permanência na unidade de saúde (Visita), cada interação com um profissional (Consulta), o que foi registado (Observação) e como é definido (Conceito).",
+            "it": "Rivedi la sezione Architettura dei dati di base. Ricorda: i pazienti hanno visite, le visite contengono incontri, gli incontri contengono osservazioni e ogni osservazione è definita da un concetto. Pensa alla relazione: chi (Paziente), la permanenza nella struttura (Visita), ogni interazione con un operatore (Incontro), cosa è stato registrato (Osservazione) e come è definito (Concetto).",
+            "ro": "Recitește secțiunea Arhitectura de date de bază. Reține: pacienții au vizite, vizitele conțin întâlniri, întâlnirile conțin observații, iar fiecare observație este definită de un concept. Gândește-te la relație: cine (Pacient), prezența în unitatea sanitară (Vizită), fiecare interacțiune cu un furnizor (Întâlnire), ce s-a înregistrat (Observație) și cum este definit (Concept).",
+            "zh": "请复习“核心数据架构”部分。请记住：患者有多次就诊，就诊包含问诊，问诊包含观察，而每个观察都由一个概念定义。想一想它们之间的关系：谁（患者）、在医疗机构的停留（就诊）、与医疗服务提供者的每次互动（问诊）、记录了什么（观察），以及如何定义（概念）。",
+            "vi": "Hãy xem lại phần Kiến trúc dữ liệu cốt lõi. Ghi nhớ: Bệnh nhân có các Lượt khám, Lượt khám chứa các Cuộc gặp gỡ, Cuộc gặp gỡ chứa các Quan sát, và mỗi Quan sát được xác định bởi một Khái niệm. Hãy nghĩ về mối quan hệ: ai (Bệnh nhân), khoảng thời gian ở tại cơ sở (Lượt khám), mỗi lần tương tác với nhân viên y tế (Cuộc gặp gỡ), những gì được ghi lại (Quan sát) và cách nó được định nghĩa (Khái niệm).",
+            "ka": "გადახედეთ განყოფილებას „მონაცემთა ძირითადი არქიტექტურა“. დაიმახსოვრეთ: პაციენტს აქვს ვიზიტები, ვიზიტები შეიცავს კონსულტაციებს, კონსულტაციები შეიცავს დაკვირვებებს, ხოლო თითოეულ დაკვირვებას ცნება განსაზღვრავს. დაფიქრდით კავშირზე: ვინ (პაციენტი), ყოფნა დაწესებულებაში (ვიზიტი), თითოეული ურთიერთქმედება სამედიცინო მუშაკთან (კონსულტაცია), რა ჩაიწერა (დაკვირვება) და როგორ არის ეს განსაზღვრული (ცნება).",
+            "ar": "راجع قسم «بنية البيانات الأساسية». تذكّر: للمرضى زيارات، وتتضمن الزيارات مقابلات، وتتضمن المقابلات ملاحظات، ويحدّد مفهومٌ كلَّ ملاحظة. فكّر في العلاقة: مَن (المريض)، والوجود في المنشأة الصحية (الزيارة)، وكل تفاعل مع مقدّم رعاية (المقابلة)، وما سُجِّل (الملاحظة)، وكيف يُعرَّف (المفهوم).",
+            "he": "כדאי לחזור לסעיף ארכיטקטורת הנתונים המרכזית. חשוב לזכור: למטופלים יש ביקורים, ביקורים מכילים מפגשים, מפגשים מכילים תצפיות, וכל תצפית מוגדרת על ידי מושג. כדאי לחשוב על הקשר: מי (מטופל), השהות במוסד (ביקור), כל אינטראקציה עם איש צוות (מפגש), מה נרשם (תצפית) ואיך הוא מוגדר (מושג).",
+            "id": "Baca lagi bagian Arsitektur Data Inti. Ingat: Pasien memiliki Kunjungan, Kunjungan berisi Pertemuan, Pertemuan berisi Observasi, dan setiap Observasi didefinisikan oleh sebuah Konsep. Pikirkan hubungannya: siapa (Pasien), keberadaan di fasilitas (Kunjungan), setiap interaksi dengan tenaga kesehatan (Pertemuan), apa yang dicatat (Observasi), dan bagaimana hal itu didefinisikan (Konsep).",
+            "km": "សូមពិនិត្យផ្នែក «ស្ថាបត្យកម្មទិន្នន័យស្នូល» ឡើងវិញ។ ចងចាំ៖ អ្នកជំងឺមានការមកទទួលសេវា ការមកទទួលសេវាមានការមកពិនិត្យ ការមកពិនិត្យមានការសង្កេត ហើយការសង្កេតនីមួយៗត្រូវបានកំណត់ដោយបញ្ញត្តិមួយ។ គិតអំពីទំនាក់ទំនងនេះ៖ នរណា (អ្នកជំងឺ) ការស្នាក់នៅមូលដ្ឋានសុខាភិបាល (ការមកទទួលសេវា) អន្តរកម្មនីមួយៗជាមួយអ្នកផ្ដល់សេវា (ការមកពិនិត្យ) អ្វីដែលបានកត់ត្រា (ការសង្កេត) និងរបៀបដែលវាត្រូវបានកំណត់ (បញ្ញត្តិ)។"
           }
         },
         "allowRetry": true,
@@ -258,11 +632,33 @@
         "uuid": "98ffd226-2cb4-42a2-89f2-059e7c97e98c",
         "name": {
           "en": "Using OpenMRS",
-          "fr": "Utilisation d'OpenMRS"
+          "fr": "Utilisation d'OpenMRS",
+          "es": "Uso de OpenMRS",
+          "pt": "Utilizar o OpenMRS",
+          "it": "Usare OpenMRS",
+          "ro": "Utilizarea OpenMRS",
+          "zh": "使用 OpenMRS",
+          "vi": "Sử dụng OpenMRS",
+          "ka": "OpenMRS-ის გამოყენება",
+          "ar": "استخدام OpenMRS",
+          "he": "שימוש ב־OpenMRS",
+          "id": "Menggunakan OpenMRS",
+          "km": "ការប្រើប្រាស់ OpenMRS"
         },
         "description": {
           "en": "Learn essential navigation and the standard clinical workflow for managing patient care in OpenMRS.",
-          "fr": "Apprenez la navigation essentielle et le flux de travail clinique standard pour gérer les soins aux patients dans OpenMRS."
+          "fr": "Apprenez la navigation essentielle et le flux de travail clinique standard pour gérer les soins aux patients dans OpenMRS.",
+          "es": "Aprenda la navegación esencial y el flujo de trabajo clínico estándar para gestionar la atención de los pacientes en OpenMRS.",
+          "pt": "Aprenda a navegação essencial e o fluxo de trabalho clínico padrão para gerir os cuidados aos utentes no OpenMRS.",
+          "it": "Impara la navigazione essenziale e il flusso di lavoro clinico standard per gestire l'assistenza ai pazienti in OpenMRS.",
+          "ro": "Învață navigarea de bază și fluxul de lucru clinic standard pentru gestionarea îngrijirii pacienților în OpenMRS.",
+          "zh": "学习 OpenMRS 的基本导航，以及管理患者诊疗的标准临床工作流程。",
+          "vi": "Tìm hiểu các thao tác điều hướng thiết yếu và quy trình lâm sàng chuẩn để quản lý việc chăm sóc bệnh nhân trong OpenMRS.",
+          "ka": "გაეცანით ძირითად ნავიგაციას და სტანდარტულ კლინიკურ სამუშაო პროცესს, რომლითაც OpenMRS-ში პაციენტის მოვლა იმართება.",
+          "ar": "تعرّف على أساسيات التنقل وسير العمل السريري المعتاد لإدارة رعاية المرضى في OpenMRS.",
+          "he": "ניווט בסיסי וזרימת העבודה הקלינית הסטנדרטית לניהול הטיפול במטופלים ב־OpenMRS.",
+          "id": "Pelajari navigasi dasar dan alur kerja klinis standar untuk mengelola perawatan pasien di OpenMRS.",
+          "km": "ស្វែងយល់ពីការរុករកមូលដ្ឋាន និងលំហូរការងារគ្លីនិកស្តង់ដារសម្រាប់គ្រប់គ្រងការថែទាំអ្នកជំងឺនៅក្នុង OpenMRS។"
         },
         "estimatedMinutes": 2,
         "content": [
@@ -270,14 +666,36 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS provides a web-based interface that healthcare workers use to manage patient care. Understanding basic navigation and the clinical workflow will help you work efficiently with the system.",
-              "fr": "OpenMRS fournit une interface web que les professionnels de santé utilisent pour gérer les soins aux patients. Comprendre la navigation de base et le flux de travail clinique vous aidera à travailler efficacement avec le système."
+              "fr": "OpenMRS fournit une interface web que les professionnels de santé utilisent pour gérer les soins aux patients. Comprendre la navigation de base et le flux de travail clinique vous aidera à travailler efficacement avec le système.",
+              "es": "OpenMRS ofrece una interfaz web que el personal de salud usa para gestionar la atención de los pacientes. Comprender la navegación básica y el flujo de trabajo clínico le ayudará a trabajar con el sistema de forma eficiente.",
+              "pt": "O OpenMRS oferece uma interface web que os profissionais de saúde usam para gerir os cuidados aos utentes. Compreender a navegação básica e o fluxo de trabalho clínico vai ajudá-lo a trabalhar com eficiência no sistema.",
+              "it": "OpenMRS offre un'interfaccia web che gli operatori sanitari usano per gestire l'assistenza ai pazienti. Comprendere la navigazione di base e il flusso di lavoro clinico ti aiuterà a lavorare con il sistema in modo efficiente.",
+              "ro": "OpenMRS oferă o interfață web pe care personalul medical o folosește pentru a gestiona îngrijirea pacienților. Dacă înțelegi navigarea de bază și fluxul de lucru clinic, vei lucra eficient cu sistemul.",
+              "zh": "OpenMRS 提供基于 Web 的界面，医务人员通过它管理患者诊疗。了解基本导航和临床工作流程有助于您高效地使用系统。",
+              "vi": "OpenMRS cung cấp một giao diện web mà nhân viên y tế dùng để quản lý việc chăm sóc bệnh nhân. Hiểu cách điều hướng cơ bản và quy trình lâm sàng sẽ giúp bạn làm việc hiệu quả với hệ thống.",
+              "ka": "OpenMRS გთავაზობთ ვებ-ინტერფეისს, რომლითაც სამედიცინო მუშაკები პაციენტის მოვლას მართავენ. ძირითადი ნავიგაციისა და კლინიკური სამუშაო პროცესის გაგება დაგეხმარებათ, სისტემასთან ეფექტიანად იმუშაოთ.",
+              "ar": "يوفر OpenMRS واجهة ويب يستخدمها العاملون الصحيون لإدارة رعاية المرضى. سيساعدك فهم أساسيات التنقل وسير العمل السريري على العمل بكفاءة مع النظام.",
+              "he": "OpenMRS מספקת ממשק מבוסס דפדפן שבו אנשי הצוות הרפואי מנהלים את הטיפול במטופלים. הבנת הניווט הבסיסי וזרימת העבודה הקלינית תעזור לך לעבוד ביעילות עם המערכת.",
+              "id": "OpenMRS menyediakan antarmuka berbasis web yang digunakan tenaga kesehatan untuk mengelola perawatan pasien. Memahami navigasi dasar dan alur kerja klinis akan membantu Anda bekerja dengan sistem secara efisien.",
+              "km": "OpenMRS ផ្ដល់នូវចំណុចប្រទាក់តាមវេប ដែលបុគ្គលិកសុខាភិបាលប្រើដើម្បីគ្រប់គ្រងការថែទាំអ្នកជំងឺ។ ការយល់ដឹងអំពីការរុករកមូលដ្ឋាន និងលំហូរការងារគ្លីនិក នឹងជួយឱ្យអ្នកធ្វើការជាមួយប្រព័ន្ធបានយ៉ាងមានប្រសិទ្ធភាព។"
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Navigation Essentials",
-              "fr": "Éléments essentiels de navigation"
+              "fr": "Éléments essentiels de navigation",
+              "es": "Fundamentos de la navegación",
+              "pt": "Elementos essenciais de navegação",
+              "it": "Elementi essenziali di navigazione",
+              "ro": "Elemente de bază ale navigării",
+              "zh": "导航基础",
+              "vi": "Những điều cần biết về điều hướng",
+              "ka": "ნავიგაციის საფუძვლები",
+              "ar": "أساسيات التنقل",
+              "he": "עיקרי הניווט",
+              "id": "Dasar-Dasar Navigasi",
+              "km": "មូលដ្ឋានគ្រឹះនៃការរុករក"
             },
             "properties": {
               "level": 2
@@ -287,7 +705,18 @@
             "type": "paragraph",
             "content": {
               "en": "In OpenMRS 3, you move around with a few key navigation elements:",
-              "fr": "Dans OpenMRS 3, vous vous déplacez avec quelques éléments de navigation clés :"
+              "fr": "Dans OpenMRS 3, vous vous déplacez avec quelques éléments de navigation clés :",
+              "es": "En OpenMRS 3, se desplaza con unos pocos elementos de navegación clave:",
+              "pt": "No OpenMRS 3, desloca-se com alguns elementos de navegação principais:",
+              "it": "In OpenMRS 3 ti sposti con alcuni elementi di navigazione principali:",
+              "ro": "În OpenMRS 3 te deplasezi cu ajutorul câtorva elemente de navigare principale. În limba română, majoritatea ecranelor O3 se afișează în engleză, așa că lecțiile citează etichetele lor în engleză, așa cum apar pe ecran:",
+              "zh": "在 OpenMRS 3 中，您可以通过以下几个关键导航元素在系统中切换：",
+              "vi": "Trong OpenMRS 3, bạn di chuyển trong hệ thống bằng một vài thành phần điều hướng chính:",
+              "ka": "OpenMRS 3-ში გადაადგილება ნავიგაციის რამდენიმე მთავარი ელემენტით ხდება:",
+              "ar": "في OpenMRS 3، تتنقل باستخدام بضعة عناصر تنقل رئيسية:",
+              "he": "ב־OpenMRS 3 מתמצאים בעזרת כמה רכיבי ניווט מרכזיים:",
+              "id": "Di OpenMRS 3, Anda berpindah-pindah dengan beberapa elemen navigasi utama:",
+              "km": "នៅក្នុង OpenMRS 3 អ្នករុករកដោយប្រើធាតុរុករកសំខាន់ៗមួយចំនួន៖"
             }
           },
           {
@@ -295,15 +724,48 @@
             "items": [
               {
                 "en": "App Menu (top right): Opens apps such as System Administration, Dispensing, and Fast Data Entry. Other apps, such as Appointments and Patient lists, are in the menu on the left of the home page.",
-                "fr": "Menu « Applications » (en haut à droite) : ouvre des applications comme Administration du système, Dispensation et Saisie rapide de données. D'autres applications, comme les rendez-vous et les listes de patients, se trouvent dans le menu à gauche de la page d'accueil."
+                "fr": "Menu « Applications » (en haut à droite) : ouvre des applications comme Administration du système, Dispensation et Saisie rapide de données. D'autres applications, comme les rendez-vous et les listes de patients, se trouvent dans le menu à gauche de la page d'accueil.",
+                "es": "Menú de la Aplicación (arriba a la derecha): abre aplicaciones como Administración del Sistema, Dispensando y Entrada Rápida de Datos. Otras aplicaciones, como Citas y Listas de pacientes, están en el menú de la izquierda de la página de inicio.",
+                "pt": "Menu da Aplicação (canto superior direito): abre aplicações como Administração do Sistema, Dispensador e Fast Data Entry. Outras aplicações, como Agendamentos e Lista de utentes, estão no menu à esquerda da página inicial.",
+                "it": "Menu App (in alto a destra): apre app come Amministrazione del Sistema, «Dispensazione in corso» e Inserimento rapido dei dati. Altre app, come Appuntamenti e Liste pazienti, si trovano nel menu a sinistra della pagina iniziale.",
+                "ro": "„App Menu” (meniul de aplicații, dreapta sus): deschide aplicații precum „System Administration” (administrarea sistemului), „Dispensing” (eliberarea medicamentelor) și „Fast Data Entry” (introducerea rapidă a datelor). Alte aplicații, precum programările și listele de pacienți, se află în meniul din stânga paginii principale.",
+                "zh": "“应用菜单”（右上角）：打开“系统管理”、“配药”和“快速输入数据”等应用。其他应用（如“预约”和“患者列表”）位于主页左侧的菜单中。",
+                "vi": "App Menu (menu ứng dụng, góc trên bên phải): Mở các ứng dụng như System Administration (Quản trị hệ thống), Phân phối và Fast Data Entry (Nhập dữ liệu nhanh). Các ứng dụng khác, như Cuộc hẹn và Danh sách bệnh nhân, nằm trong menu bên trái của trang chủ.",
+                "ka": "„აპის მენიუ“ (ზედა მარჯვენა კუთხეში): ხსნის ისეთ აპებს, როგორიცაა „სისტემის ადმინისტრაცია“, „მიმდინარეობს განაწილება“ (Dispensing) და „სწრაფი მონაცემების შეყვანა“. სხვა აპები, მაგალითად „მიღებები“ და „პაციენტის სიები“, მთავარი გვერდის მარცხენა მენიუშია.",
+                "ar": "«قائمة التطبيقات» (App Menu) في الشريط العلوي: تفتح تطبيقات مثل «إدارة النظام» وصرف الأدوية (يظهر في القائمة باسم «الاستغناء») و«إدخال البيانات السريع». وتوجد تطبيقات أخرى، مثل «المواعيد» و«قوائم المرضى»، في القائمة الجانبية للصفحة الرئيسية.",
+                "he": "„תפריט יישום” (בפינה העליונה משמאל): פותח יישומים כמו „ניהול מערכת”, „ניפוק” ו־Fast Data Entry. יישומים אחרים, כמו „תורים” ו„רשימות מטופלים”, נמצאים בתפריט שבצד ימין של דף הבית.",
+                "id": "Menu Aplikasi (kanan atas): Membuka aplikasi seperti Administrasi Sistem, Penyerahan, dan Entri Data Cepat. Aplikasi lain, seperti Janji temu dan Daftar pasien, ada di menu di sebelah kiri halaman beranda.",
+                "km": "App Menu (ខាងលើផ្នែកខាងស្ដាំ)៖ បើកកម្មវិធីដូចជា System Administration, Dispensing និង Fast Data Entry។ កម្មវិធីផ្សេងទៀត ដូចជាការណាត់ជួប និងបញ្ជីអ្នកជំងឺ ស្ថិតនៅក្នុងម៉ឺនុយនៅខាងឆ្វេងនៃទំព័រដើម។"
               },
               {
                 "en": "Patient Search: Find existing patients by name or identifier, then narrow the results with Refine search, for example by sex or age",
-                "fr": "Recherche de patients : trouvez des patients existants par nom ou identifiant, puis réduisez les résultats avec « Affiner la recherche », par exemple par sexe ou par âge"
+                "fr": "Recherche de patients : trouvez des patients existants par nom ou identifiant, puis réduisez les résultats avec « Affiner la recherche », par exemple par sexe ou par âge",
+                "es": "Búsqueda de pacientes: encuentre pacientes existentes por nombre o identificador y luego acote los resultados con Refinar búsqueda, por ejemplo por sexo o edad",
+                "pt": "Pesquisar Utente: encontre utentes existentes pelo nome ou por um identificador e depois restrinja os resultados com «Refinar a pesquisa», por exemplo por sexo ou idade",
+                "it": "Cerca paziente: trova i pazienti esistenti per nome o identificativo, poi restringi i risultati con «Affina ricerca», ad esempio per sesso o età",
+                "ro": "„Search patient” (căutarea pacienților): găsește pacienți existenți după nume sau identificator, apoi restrânge rezultatele cu „Refine search” (rafinarea căutării), de exemplu după sex sau vârstă",
+                "zh": "“搜索患者”：按姓名或标识符查找已有患者，然后用“细化搜索”缩小结果范围，例如按性别或年龄筛选",
+                "vi": "Tìm kiếm bệnh nhân: Tìm bệnh nhân đã có theo tên hoặc số định danh, rồi thu hẹp kết quả bằng “Lọc tìm kiếm”, chẳng hạn theo giới tính hoặc tuổi",
+                "ka": "პაციენტის ძებნა: იპოვეთ არსებული პაციენტები სახელით ან იდენტიფიკატორით, შემდეგ კი შეავიწროეთ შედეგები ღილაკით „ძებნის გაუმჯობესება“, მაგალითად სქესის ან ასაკის მიხედვით",
+                "ar": "البحث عن مريض (Search Patient): ابحث عن المرضى المسجّلين بالاسم أو المعرّف، ثم ضيّق النتائج باستخدام «تحسين البحث»، مثلًا حسب الجنس أو العمر",
+                "he": "„חיפוש מטופל”: מאתרים מטופלים קיימים לפי שם או מזהה, ואז מצמצמים את התוצאות בעזרת „צמצם חיפוש”, למשל לפי מין או גיל",
+                "id": "Pencarian pasien: Temukan pasien yang sudah ada berdasarkan nama atau pengenal, lalu persempit hasilnya dengan Perbaiki pencarian, misalnya berdasarkan jenis kelamin atau usia",
+                "km": "ការស្វែងរកអ្នកជំងឺ៖ ស្វែងរកអ្នកជំងឺដែលមានស្រាប់តាមឈ្មោះ ឬលេខសម្គាល់ រួចបង្រួមលទ្ធផលដោយប្រើ «កែលម្អការស្វែងរក» ឧទាហរណ៍តាមភេទ ឬអាយុ"
               },
               {
                 "en": "Patient Chart: View a patient's visits, forms, and clinical summaries, and start or end visits",
-                "fr": "Dossier du patient : consultez les visites, les formulaires et les résumés cliniques du patient, et démarrez ou terminez les visites"
+                "fr": "Dossier du patient : consultez les visites, les formulaires et les résumés cliniques du patient, et démarrez ou terminez les visites",
+                "es": "Historia clínica del paciente: vea las consultas, los formularios y los resúmenes clínicos del paciente, e inicie o finalice consultas",
+                "pt": "Processo do utente: veja as visitas, os formulários e os resumos clínicos do utente, e inicie ou termine visitas",
+                "it": "Cartella clinica del paziente: consulta le visite, i moduli e i riepiloghi clinici del paziente, e avvia o termina le visite",
+                "ro": "Dosarul pacientului: vezi vizitele, formularele și rezumatele clinice ale pacientului și pornește sau închide vizite",
+                "zh": "患者病历：查看患者的就诊、表单和临床摘要，并开始或结束就诊",
+                "vi": "Hồ sơ bệnh nhân: Xem các lượt khám, biểu mẫu và bản tóm tắt lâm sàng của bệnh nhân, và bắt đầu hoặc kết thúc lượt khám",
+                "ka": "პაციენტის ბარათი: ნახეთ პაციენტის ვიზიტები, ფორმები და კლინიკური შეჯამებები, დაიწყეთ ან დაასრულეთ ვიზიტები",
+                "ar": "السجل الطبي للمريض: اعرض زيارات المريض ونماذجه وملخصاته السريرية، وابدأ الزيارات أو أنهِها",
+                "he": "כרטיס המטופל: מציג את הביקורים, הטפסים והסיכומים הקליניים של המטופל, ומאפשר להתחיל ביקורים ולסיים אותם",
+                "id": "Rekam medis pasien: Lihat kunjungan, formulir, dan ringkasan klinis pasien, serta mulai atau akhiri kunjungan",
+                "km": "តារាងអ្នកជំងឺ៖ មើលការមកទទួលសេវា ទម្រង់ និងសេចក្ដីសង្ខេបគ្លីនិករបស់អ្នកជំងឺ ហើយចាប់ផ្ដើម ឬបញ្ចប់ការមកទទួលសេវា"
               }
             ],
             "properties": {
@@ -314,7 +776,18 @@
             "type": "heading",
             "content": {
               "en": "Clinical Workflow",
-              "fr": "Flux de travail clinique"
+              "fr": "Flux de travail clinique",
+              "es": "Flujo de trabajo clínico",
+              "pt": "Fluxo de trabalho clínico",
+              "it": "Flusso di lavoro clinico",
+              "ro": "Fluxul de lucru clinic",
+              "zh": "临床工作流程",
+              "vi": "Quy trình lâm sàng",
+              "ka": "კლინიკური სამუშაო პროცესი",
+              "ar": "سير العمل السريري",
+              "he": "זרימת העבודה הקלינית",
+              "id": "Alur Kerja Klinis",
+              "km": "លំហូរការងារគ្លីនិក"
             },
             "properties": {
               "level": 2
@@ -324,7 +797,18 @@
             "type": "paragraph",
             "content": {
               "en": "Most clinical work in OpenMRS follows a standard workflow that mirrors real-world healthcare processes:",
-              "fr": "La plupart du travail clinique dans OpenMRS suit un flux de travail standard qui reflète les processus de soins réels :"
+              "fr": "La plupart du travail clinique dans OpenMRS suit un flux de travail standard qui reflète les processus de soins réels :",
+              "es": "La mayor parte del trabajo clínico en OpenMRS sigue un flujo de trabajo estándar que refleja los procesos asistenciales reales:",
+              "pt": "A maior parte do trabalho clínico no OpenMRS segue um fluxo de trabalho padrão que reflete os processos reais de prestação de cuidados:",
+              "it": "La maggior parte del lavoro clinico in OpenMRS segue un flusso di lavoro standard che rispecchia i processi assistenziali reali:",
+              "ro": "Majoritatea activității clinice în OpenMRS urmează un flux de lucru standard, care reflectă procesele reale de îngrijire:",
+              "zh": "OpenMRS 中的大多数临床工作都遵循与实际医疗流程相对应的标准工作流程：",
+              "vi": "Phần lớn công việc lâm sàng trong OpenMRS theo một quy trình chuẩn, phản ánh quy trình chăm sóc y tế trong thực tế:",
+              "ka": "OpenMRS-ში კლინიკური სამუშაოს უმეტესობა მიჰყვება სტანდარტულ სამუშაო პროცესს, რომელიც რეალური სამედიცინო პროცესების ასახვაა:",
+              "ar": "يتبع معظم العمل السريري في OpenMRS سير عمل معتادًا يحاكي إجراءات الرعاية الصحية الفعلية:",
+              "he": "רוב העבודה הקלינית ב־OpenMRS עוברת בזרימת עבודה סטנדרטית שמשקפת את תהליכי הטיפול בעולם האמיתי:",
+              "id": "Sebagian besar pekerjaan klinis di OpenMRS mengikuti alur kerja standar yang mencerminkan proses pelayanan kesehatan di dunia nyata:",
+              "km": "ការងារគ្លីនិកភាគច្រើននៅក្នុង OpenMRS ធ្វើតាមលំហូរការងារស្តង់ដារ ដែលឆ្លុះបញ្ចាំងពីដំណើរការថែទាំសុខភាពក្នុងការអនុវត្តជាក់ស្ដែង៖"
             }
           },
           {
@@ -332,19 +816,63 @@
             "items": [
               {
                 "en": "Register Patient: Create a new patient record with demographic information and identifiers",
-                "fr": "Enregistrer le patient : créez un nouveau dossier patient avec ses informations démographiques et ses identifiants"
+                "fr": "Enregistrer le patient : créez un nouveau dossier patient avec ses informations démographiques et ses identifiants",
+                "es": "Registrar al paciente: cree un nuevo registro de paciente con su información demográfica y sus identificadores",
+                "pt": "Registar o utente: crie um novo registo de utente com os dados demográficos e os identificadores",
+                "it": "Registrare il paziente: crea un nuovo record del paziente con i suoi dati anagrafici e identificativi",
+                "ro": "Înregistrează pacientul: creează un dosar nou de pacient, cu datele demografice și identificatorii",
+                "zh": "登记患者：创建新的患者记录，包括人口统计信息和标识符",
+                "vi": "Đăng ký bệnh nhân: Tạo hồ sơ bệnh nhân mới với thông tin nhân khẩu học và các số định danh",
+                "ka": "პაციენტის რეგისტრაცია: შექმენით პაციენტის ახალი ჩანაწერი დემოგრაფიული ინფორმაციითა და იდენტიფიკატორებით",
+                "ar": "تسجيل المريض: أنشئ سجلًا جديدًا للمريض يتضمن المعلومات الديموغرافية والمعرّفات",
+                "he": "רישום מטופל: יוצרים רשומת מטופל חדשה עם מידע דמוגרפי ומזהים",
+                "id": "Daftarkan pasien: Buat catatan pasien baru dengan informasi demografis dan pengenal",
+                "km": "ចុះឈ្មោះអ្នកជំងឺ៖ បង្កើតកំណត់ត្រាអ្នកជំងឺថ្មី ដោយមានព័ត៌មានប្រជាសាស្ត្រ និងលេខសម្គាល់"
               },
               {
                 "en": "Start Visit: Open Actions → Add visit, choose the visit type, and click Start visit. This records that the patient has arrived for care at a specific time and location. Starting a visit doesn't create an encounter.",
-                "fr": "Démarrer une visite : ouvrez Actions → « Ajouter une visite », choisissez le type de visite et cliquez sur « Démarrer la visite ». Cela enregistre l'arrivée du patient pour des soins à un moment et en un lieu précis. Démarrer une visite ne crée pas de consultation."
+                "fr": "Démarrer une visite : ouvrez Actions → « Ajouter une visite », choisissez le type de visite et cliquez sur « Démarrer la visite ». Cela enregistre l'arrivée du patient pour des soins à un moment et en un lieu précis. Démarrer une visite ne crée pas de consultation.",
+                "es": "Iniciar la consulta: abra Acciones → Agregar Consulta, elija el tipo de consulta y haga clic en Iniciar consulta. Esto registra que el paciente llegó para recibir atención en un momento y un lugar concretos. Iniciar una consulta no crea un encuentro.",
+                "pt": "Iniciar a visita: abra Ações → Add visit, escolha o tipo de visita e clique em «Iniciar visita». Isto regista que o utente chegou para receber cuidados num momento e local concretos. Iniciar uma visita não cria uma consulta.",
+                "it": "Avviare la visita: apri Azioni → «Aggiungere visita», scegli il tipo di visita e fai clic su «Inizia visita». Questo registra che il paziente è arrivato per ricevere assistenza in un momento e in un luogo specifici. Avviare una visita non crea un incontro.",
+                "ro": "Pornește vizita: deschide „Actions” (acțiuni) → „Add visit” (adaugă vizită), alege tipul vizitei și apasă pe „Start visit” (pornește vizita). Astfel se înregistrează că pacientul a sosit pentru îngrijire la un anumit moment și într-un anumit loc. Pornirea unei vizite nu creează o întâlnire.",
+                "zh": "开始就诊：打开“操作”→“添加就诊”，选择就诊类型，然后单击“开始就诊”。这会记录患者在特定时间和地点前来就医。开始就诊不会创建问诊。",
+                "vi": "Bắt đầu lượt khám: Mở Actions → Add visit (Thêm lượt khám), chọn loại thăm khám và nhấp “Bắt đầu lượt khám”. Thao tác này ghi nhận rằng bệnh nhân đã đến để được chăm sóc tại một thời điểm và địa điểm cụ thể. Việc bắt đầu lượt khám không tạo ra cuộc gặp gỡ.",
+                "ka": "ვიზიტის დაწყება: გახსენით „ქმედებები“ → „ვიზიტის დამატება“, აირჩიეთ ვიზიტის ტიპი და დააწკაპუნეთ ღილაკზე „ვიზიტის დაწყება“. ეს აღრიცხავს, რომ პაციენტი მომსახურებისთვის კონკრეტულ დროსა და ადგილას მოვიდა. ვიზიტის დაწყება კონსულტაციას არ ქმნის.",
+                "ar": "بدء الزيارة: افتح «الإجراءات» ← «إضافة زيارة» (Add visit)، واختر نوع الزيارة، ثم انقر على «بدء الزيارة». يسجّل ذلك وصول المريض لتلقي الرعاية في وقت ومكان محددين. لا يؤدي بدء الزيارة إلى إنشاء مقابلة.",
+                "he": "התחלת ביקור: פותחים את Actions ← Add visit, בוחרים את סוג הביקור ולוחצים על Start visit. כך נרשם שהמטופל הגיע לטיפול בזמן ובמקום מסוימים. התחלת ביקור אינה יוצרת מפגש.",
+                "id": "Mulai kunjungan: Buka Tindakan → Tambahkan kunjungan, pilih jenis kunjungan, lalu klik Mulai kunjungan. Ini mencatat bahwa pasien telah datang untuk mendapatkan perawatan pada waktu dan lokasi tertentu. Memulai kunjungan tidak membuat pertemuan.",
+                "km": "ចាប់ផ្ដើមការមកទទួលសេវា៖ បើក Actions → Add visit ជ្រើសរើសប្រភេទការមកទទួលសេវា ហើយចុច Start visit។ វាកត់ត្រាថាអ្នកជំងឺបានមកដល់ដើម្បីទទួលការថែទាំ នៅពេលវេលា និងទីតាំងជាក់លាក់មួយ។ ការចាប់ផ្ដើមការមកទទួលសេវាមិនបង្កើតការមកពិនិត្យទេ។"
               },
               {
                 "en": "Capture Clinical Data: Use forms to record vital signs, symptoms, diagnoses, and treatment plans. Each saved form adds an encounter to the visit, and its data is stored as soon as you save the form.",
-                "fr": "Saisir les données cliniques : utilisez des formulaires pour enregistrer les signes vitaux, les symptômes, les diagnostics et les plans de traitement. Chaque formulaire enregistré ajoute une consultation à la visite, et ses données sont conservées dès que vous enregistrez le formulaire."
+                "fr": "Saisir les données cliniques : utilisez des formulaires pour enregistrer les signes vitaux, les symptômes, les diagnostics et les plans de traitement. Chaque formulaire enregistré ajoute une consultation à la visite, et ses données sont conservées dès que vous enregistrez le formulaire.",
+                "es": "Registrar los datos clínicos: use formularios para registrar signos vitales, síntomas, diagnósticos y planes de tratamiento. Cada formulario guardado agrega un encuentro a la consulta, y sus datos se almacenan en cuanto guarda el formulario.",
+                "pt": "Registar dados clínicos: use formulários para registar sinais vitais, sintomas, diagnósticos e planos de tratamento. Cada formulário salvo acrescenta uma consulta à visita, e os seus dados ficam guardados assim que salva o formulário.",
+                "it": "Registrare i dati clinici: usa i moduli per registrare parametri vitali, sintomi, diagnosi e piani di trattamento. Ogni modulo salvato aggiunge un incontro alla visita, e i suoi dati vengono memorizzati non appena salvi il modulo.",
+                "ro": "Înregistrează datele clinice: folosește formulare pentru a înregistra semnele vitale, simptomele, diagnosticele și planurile de tratament. Fiecare formular salvat adaugă o întâlnire la vizită, iar datele lui sunt stocate imediat ce salvezi formularul.",
+                "zh": "采集临床数据：使用表单记录生命体征、症状、诊断和治疗计划。每保存一份表单，就会为本次就诊添加一个问诊，表单中的数据在保存表单时即被存储。",
+                "vi": "Ghi nhận dữ liệu lâm sàng: Dùng biểu mẫu để ghi lại dấu hiệu sinh tồn, triệu chứng, chẩn đoán và kế hoạch điều trị. Mỗi biểu mẫu được lưu sẽ thêm một cuộc gặp gỡ vào lượt khám, và dữ liệu của biểu mẫu được lưu ngay khi bạn lưu biểu mẫu.",
+                "ka": "კლინიკური მონაცემების აღრიცხვა: ფორმებით ჩაწერეთ სასიცოცხლო მაჩვენებლები, სიმპტომები, დიაგნოზები და მკურნალობის გეგმები. ყოველი შენახული ფორმა ვიზიტს ერთ კონსულტაციას ამატებს, ხოლო მისი მონაცემები ფორმის შენახვისთანავე ინახება.",
+                "ar": "تسجيل البيانات السريرية: استخدم النماذج لتسجيل العلامات الحيوية والأعراض والتشخيصات وخطط العلاج. يضيف كل نموذج محفوظ مقابلةً إلى الزيارة، وتُخزَّن بياناته فور حفظ النموذج.",
+                "he": "תיעוד נתונים קליניים: משתמשים בטפסים כדי לרשום מדדים חיוניים, תסמינים, אבחנות ותוכניות טיפול. כל טופס שנשמר מוסיף מפגש לביקור, והנתונים שלו נשמרים ברגע ששומרים את הטופס.",
+                "id": "Catat data klinis: Gunakan formulir untuk mencatat tanda vital, gejala, diagnosis, dan rencana pengobatan. Setiap formulir yang disimpan menambahkan pertemuan ke kunjungan, dan datanya tersimpan segera setelah Anda menyimpan formulir.",
+                "km": "កត់ត្រាទិន្នន័យគ្លីនិក៖ ប្រើទម្រង់ដើម្បីកត់ត្រាសញ្ញាជីវិត រោគសញ្ញា រោគវិនិច្ឆ័យ និងផែនការព្យាបាល។ ទម្រង់នីមួយៗដែលបានរក្សាទុក បន្ថែមការមកពិនិត្យមួយទៅក្នុងការមកទទួលសេវា ហើយទិន្នន័យរបស់វាត្រូវបានរក្សាទុកភ្លាមៗនៅពេលអ្នករក្សាទុកទម្រង់។"
               },
               {
                 "en": "End Visit: When the patient leaves, open Actions → End active visit and confirm with End Visit. This closes the visit; the data was already saved with each form.",
-                "fr": "Terminer la visite : lorsque le patient part, ouvrez Actions → « Terminer la visite en cours » et confirmez avec « Clôturer la visite ». La visite est alors clôturée ; les données ont déjà été enregistrées avec chaque formulaire."
+                "fr": "Terminer la visite : lorsque le patient part, ouvrez Actions → « Terminer la visite en cours » et confirmez avec « Clôturer la visite ». La visite est alors clôturée ; les données ont déjà été enregistrées avec chaque formulaire.",
+                "es": "Finalizar la consulta: cuando el paciente se va, abra Acciones → Finalizar consulta activa y confirme con Finalizar Consulta. Esto cierra la consulta; los datos ya se guardaron con cada formulario.",
+                "pt": "Terminar a visita: quando o utente sai, abra Ações → End active visit e confirme com «Terminar Visita». Isto fecha a visita; os dados já foram salvos com cada formulário.",
+                "it": "Terminare la visita: quando il paziente se ne va, apri Azioni → «Finire visita attiva» e conferma con «Termina visita». In questo modo la visita viene chiusa; i dati erano già stati salvati con ogni modulo.",
+                "ro": "Închide vizita: când pacientul pleacă, deschide „Actions” → „End active visit” și confirmă cu „End Visit”. Astfel se închide vizita; datele au fost deja salvate odată cu fiecare formular.",
+                "zh": "结束就诊：患者离开时，打开“操作”→“结束当前活动就诊”，并单击“结束就诊”确认。这会关闭本次就诊；数据已在保存每份表单时存储。",
+                "vi": "Kết thúc lượt khám: Khi bệnh nhân rời đi, mở Actions → End active visit (Kết thúc lượt khám đang diễn ra) và xác nhận bằng “Kết thúc lượt khám”. Thao tác này đóng lượt khám; dữ liệu đã được lưu cùng với từng biểu mẫu.",
+                "ka": "ვიზიტის დასრულება: როცა პაციენტი მიდის, გახსენით „ქმედებები“ → „აქტიური ვიზიტის დასრულება“ და დაადასტურეთ ღილაკით „ვიზიტის დასრულება“. ეს ვიზიტს ხურავს; მონაცემები უკვე შენახულია თითოეულ ფორმასთან ერთად.",
+                "ar": "إنهاء الزيارة: عند مغادرة المريض، افتح «الإجراءات» ← «إنهاء الزيارة النشطة» (End active visit) وأكّد بالنقر على «إنهاء الزيارة». يُغلق ذلك الزيارة؛ أما البيانات فقد حُفظت مسبقًا مع كل نموذج.",
+                "he": "סיום ביקור: כשהמטופל עוזב, פותחים את Actions ← End active visit ומאשרים בלחיצה על „סיום ביקור”. כך הביקור נסגר; הנתונים כבר נשמרו עם כל טופס.",
+                "id": "Akhiri kunjungan: Saat pasien pulang, buka Tindakan → Akhiri kunjungan aktif lalu konfirmasi dengan Akhiri Kunjungan. Ini menutup kunjungan; datanya sudah tersimpan bersama setiap formulir.",
+                "km": "បញ្ចប់ការមកទទួលសេវា៖ នៅពេលអ្នកជំងឺចាកចេញ សូមបើក Actions → End active visit ហើយបញ្ជាក់ដោយចុច «បញ្ចប់ការមកពីនិត្យ»។ វាបិទការមកទទួលសេវា ចំណែកទិន្នន័យត្រូវបានរក្សាទុករួចហើយជាមួយទម្រង់នីមួយៗ។"
               }
             ],
             "properties": {
@@ -355,14 +883,36 @@
             "type": "paragraph",
             "content": {
               "en": "This workflow creates a clear audit trail of patient care. Each form saved during a visit creates an encounter, and the data in it is linked to the encounter, the visit, and the patient, maintaining data integrity throughout the system.",
-              "fr": "Ce flux de travail crée une piste d'audit claire des soins aux patients. Chaque formulaire enregistré pendant une visite crée une consultation, et ses données sont liées à la consultation, à la visite et au patient, ce qui préserve l'intégrité des données dans tout le système."
+              "fr": "Ce flux de travail crée une piste d'audit claire des soins aux patients. Chaque formulaire enregistré pendant une visite crée une consultation, et ses données sont liées à la consultation, à la visite et au patient, ce qui préserve l'intégrité des données dans tout le système.",
+              "es": "Este flujo de trabajo crea un registro de auditoría claro de la atención al paciente. Cada formulario guardado durante una consulta crea un encuentro, y sus datos quedan vinculados al encuentro, a la consulta y al paciente, lo que mantiene la integridad de los datos en todo el sistema.",
+              "pt": "Este fluxo de trabalho cria um registo de auditoria claro dos cuidados prestados ao utente. Cada formulário salvo durante uma visita cria uma consulta, e os dados que contém ficam ligados à consulta, à visita e ao utente, o que mantém a integridade dos dados em todo o sistema.",
+              "it": "Questo flusso di lavoro crea una traccia di audit chiara dell'assistenza al paziente. Ogni modulo salvato durante una visita crea un incontro, e i dati che contiene sono collegati all'incontro, alla visita e al paziente, preservando l'integrità dei dati in tutto il sistema.",
+              "ro": "Acest flux de lucru creează un istoric clar și verificabil al îngrijirii pacientului. Fiecare formular salvat în timpul unei vizite creează o întâlnire, iar datele din el sunt legate de întâlnire, de vizită și de pacient, ceea ce păstrează integritatea datelor în tot sistemul.",
+              "zh": "这一工作流程为患者诊疗留下清晰的审计轨迹。就诊期间保存的每份表单都会创建一个问诊，其中的数据与该问诊、就诊和患者相关联，从而在整个系统中保持数据完整性。",
+              "vi": "Quy trình này tạo ra một dấu vết kiểm tra rõ ràng về việc chăm sóc bệnh nhân. Mỗi biểu mẫu được lưu trong một lượt khám sẽ tạo ra một cuộc gặp gỡ, và dữ liệu trong đó được liên kết với cuộc gặp gỡ, lượt khám và bệnh nhân, giúp duy trì tính toàn vẹn của dữ liệu trong toàn hệ thống.",
+              "ka": "ეს სამუშაო პროცესი პაციენტის მოვლის მკაფიო აუდიტის კვალს ქმნის. ვიზიტის დროს შენახული თითოეული ფორმა ქმნის კონსულტაციას, ხოლო მასში არსებული მონაცემები დაკავშირებულია კონსულტაციასთან, ვიზიტთან და პაციენტთან, რაც მონაცემთა მთლიანობას მთელ სისტემაში ინარჩუნებს.",
+              "ar": "يُنشئ سير العمل هذا سجل تدقيق واضحًا لرعاية المريض. فكل نموذج يُحفظ أثناء الزيارة يُنشئ مقابلة، وترتبط بياناته بالمقابلة والزيارة والمريض، مما يحافظ على سلامة البيانات في جميع أنحاء النظام.",
+              "he": "זרימת העבודה הזאת יוצרת תיעוד ברור ובר־מעקב של הטיפול במטופל. כל טופס שנשמר במהלך ביקור יוצר מפגש, והנתונים שבו מקושרים למפגש, לביקור ולמטופל, וכך נשמרת שלמות הנתונים בכל המערכת.",
+              "id": "Alur kerja ini menghasilkan jejak audit perawatan pasien yang jelas. Setiap formulir yang disimpan selama kunjungan membuat sebuah pertemuan, dan data di dalamnya terhubung ke pertemuan, kunjungan, dan pasien, sehingga integritas data terjaga di seluruh sistem.",
+              "km": "លំហូរការងារនេះបង្កើតដានត្រួតពិនិត្យ (audit trail) ច្បាស់លាស់នៃការថែទាំអ្នកជំងឺ។ ទម្រង់នីមួយៗដែលបានរក្សាទុកក្នុងអំឡុងការមកទទួលសេវា បង្កើតការមកពិនិត្យមួយ ហើយទិន្នន័យនៅក្នុងនោះត្រូវបានភ្ជាប់ទៅការមកពិនិត្យ ការមកទទួលសេវា និងអ្នកជំងឺ ដែលរក្សាភាពត្រឹមត្រូវនៃទិន្នន័យនៅទូទាំងប្រព័ន្ធ។"
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Integration with Daily Work",
-              "fr": "Intégration au travail quotidien"
+              "fr": "Intégration au travail quotidien",
+              "es": "Integración en el trabajo diario",
+              "pt": "Integração no trabalho diário",
+              "it": "Integrazione nel lavoro quotidiano",
+              "ro": "Integrarea în activitatea zilnică",
+              "zh": "融入日常工作",
+              "vi": "Tích hợp vào công việc hằng ngày",
+              "ka": "ინტეგრაცია ყოველდღიურ სამუშაოში",
+              "ar": "الاندماج في العمل اليومي",
+              "he": "שילוב בעבודה היומיומית",
+              "id": "Integrasi dengan Pekerjaan Sehari-hari",
+              "km": "ការរួមបញ្ចូលទៅក្នុងការងារប្រចាំថ្ងៃ"
             },
             "properties": {
               "level": 2
@@ -372,14 +922,36 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS is designed to integrate into clinical settings. The system supports multiple concurrent users, works offline in some implementations, and can be customized to match local healthcare workflows. User roles can be configured with privileges to ensure that staff only access features relevant to their responsibilities.",
-              "fr": "OpenMRS est conçu pour s'intégrer aux environnements cliniques. Le système prend en charge de nombreux utilisateurs simultanés, fonctionne hors ligne dans certains déploiements et peut être adapté aux flux de travail locaux. Des rôles d'utilisateur peuvent être configurés avec des privilèges, pour que le personnel n'accède qu'aux fonctionnalités utiles à ses responsabilités."
+              "fr": "OpenMRS est conçu pour s'intégrer aux environnements cliniques. Le système prend en charge de nombreux utilisateurs simultanés, fonctionne hors ligne dans certains déploiements et peut être adapté aux flux de travail locaux. Des rôles d'utilisateur peuvent être configurés avec des privilèges, pour que le personnel n'accède qu'aux fonctionnalités utiles à ses responsabilités.",
+              "es": "OpenMRS está diseñado para integrarse en los entornos clínicos. El sistema admite muchos usuarios simultáneos, funciona sin conexión en algunas implementaciones y puede adaptarse a los flujos de trabajo locales. Los roles de usuario pueden configurarse con privilegios para que el personal solo acceda a las funciones relevantes para sus responsabilidades.",
+              "pt": "O OpenMRS foi concebido para se integrar nos contextos clínicos. O sistema suporta vários utilizadores em simultâneo, funciona offline em algumas implementações e pode ser adaptado aos fluxos de trabalho locais. As funções de utilizador podem ser configuradas com privilégios, para que cada profissional só aceda às funcionalidades relevantes para as suas responsabilidades.",
+              "it": "OpenMRS è progettato per integrarsi nei contesti clinici. Il sistema supporta più utenti contemporaneamente, funziona offline in alcune implementazioni e può essere personalizzato per adattarsi ai flussi di lavoro sanitari locali. I ruoli utente possono essere configurati con privilegi, in modo che il personale acceda solo alle funzionalità pertinenti alle proprie responsabilità.",
+              "ro": "OpenMRS este conceput pentru a se integra în mediul clinic. Sistemul acceptă mai mulți utilizatori simultan, funcționează offline în unele implementări și poate fi adaptat fluxurilor de lucru locale. Rolurile utilizatorilor pot fi configurate cu privilegii, astfel încât personalul să acceseze doar funcțiile relevante pentru responsabilitățile sale.",
+              "zh": "OpenMRS 旨在融入临床环境。系统支持多个用户同时使用，在部分实施中可离线工作，并可根据当地的医疗工作流程进行定制。可以为用户角色配置权限，确保工作人员只能访问与其职责相关的功能。",
+              "vi": "OpenMRS được thiết kế để tích hợp vào môi trường lâm sàng. Hệ thống hỗ trợ nhiều người dùng đồng thời, hoạt động ngoại tuyến ở một số nơi triển khai và có thể được tùy chỉnh cho phù hợp với quy trình y tế tại địa phương. Có thể cấu hình vai trò người dùng với các đặc quyền để bảo đảm nhân viên chỉ truy cập những tính năng liên quan đến nhiệm vụ của họ.",
+              "ka": "OpenMRS შექმნილია კლინიკურ გარემოში ინტეგრირებისთვის. სისტემა მხარს უჭერს ერთდროულად რამდენიმე მომხმარებელს, ზოგიერთ დანერგვაში ოფლაინ რეჟიმშიც მუშაობს და შეიძლება მოერგოს ადგილობრივ სამედიცინო სამუშაო პროცესებს. მომხმარებლის როლებს შეიძლება მიენიჭოს პრივილეგიები, რათა თანამშრომლებს მხოლოდ მათი მოვალეობებისთვის საჭირო ფუნქციებზე ჰქონდეთ წვდომა.",
+              "ar": "صُمّم OpenMRS ليندمج في البيئات السريرية. فهو يدعم عدة مستخدمين في الوقت نفسه، ويعمل دون اتصال بالإنترنت في بعض عمليات النشر، ويمكن تخصيصه ليوافق سير العمل الصحي المحلي. ويمكن ضبط أدوار المستخدمين بصلاحيات تضمن ألا يصل الموظفون إلا إلى الميزات المتعلقة بمسؤولياتهم.",
+              "he": "OpenMRS נועדה להשתלב בסביבות קליניות. המערכת תומכת במשתמשים רבים בו־זמנית, עובדת במצב לא מקוון בחלק מההטמעות, וניתנת להתאמה לזרימות העבודה המקומיות. אפשר להגדיר תפקידי משתמש עם הרשאות, כך שאנשי הצוות ניגשים רק לתכונות שרלוונטיות לתחומי האחריות שלהם.",
+              "id": "OpenMRS dirancang untuk menyatu dengan lingkungan klinis. Sistem ini mendukung banyak pengguna sekaligus, berfungsi secara luring di sebagian implementasi, dan dapat disesuaikan dengan alur kerja layanan kesehatan setempat. Peran pengguna dapat dikonfigurasi dengan hak akses agar staf hanya mengakses fitur yang relevan dengan tanggung jawab mereka.",
+              "km": "OpenMRS ត្រូវបានរចនាឡើងដើម្បីរួមបញ្ចូលទៅក្នុងបរិស្ថានគ្លីនិក។ ប្រព័ន្ធនេះគាំទ្រអ្នកប្រើប្រាស់ច្រើននាក់ក្នុងពេលតែមួយ ដំណើរការក្រៅបណ្ដាញនៅក្នុងការដាក់ឱ្យប្រើប្រាស់មួយចំនួន ហើយអាចប្ដូរតាមតម្រូវការឱ្យត្រូវនឹងលំហូរការងារថែទាំសុខភាពក្នុងមូលដ្ឋាន។ តួនាទីអ្នកប្រើប្រាស់អាចកំណត់ជាមួយសិទ្ធិ ដើម្បីធានាថាបុគ្គលិកចូលប្រើបានតែមុខងារដែលពាក់ព័ន្ធនឹងការទទួលខុសត្រូវរបស់ពួកគេប៉ុណ្ណោះ។"
             }
           },
           {
             "type": "alert",
             "content": {
               "en": "Tip: OpenMRS 3 (O3) is the user interface. It runs on the OpenMRS Platform, the backend that stores the data and provides the services. System Administration → Legacy Admin opens the platform's older administration pages, which you use for some advanced configuration tasks.",
-              "fr": "Conseil : OpenMRS 3 (O3) est l'interface utilisateur. Elle fonctionne sur la plateforme OpenMRS, le serveur qui stocke les données et fournit les services. Administration du système → Administration du module Legacy ouvre les anciennes pages d'administration de la plateforme, qui servent à certaines tâches de configuration avancées."
+              "fr": "Conseil : OpenMRS 3 (O3) est l'interface utilisateur. Elle fonctionne sur la plateforme OpenMRS, le serveur qui stocke les données et fournit les services. Administration du système → Administration du module Legacy ouvre les anciennes pages d'administration de la plateforme, qui servent à certaines tâches de configuration avancées.",
+              "es": "Consejo: OpenMRS 3 (O3) es la interfaz de usuario. Funciona sobre la plataforma OpenMRS (OpenMRS Platform), el backend que almacena los datos y presta los servicios. Administración del Sistema → Panel de administración legado abre las páginas de administración más antiguas de la plataforma, que se usan para algunas tareas de configuración avanzada.",
+              "pt": "Dica: o OpenMRS 3 (O3) é a interface de utilizador. Funciona sobre a OpenMRS Platform, o backend que guarda os dados e fornece os serviços. Administração do Sistema → Administração Legada abre as páginas de administração mais antigas da plataforma, que usa para algumas tarefas de configuração avançada.",
+              "it": "Suggerimento: OpenMRS 3 (O3) è l'interfaccia utente. Funziona sulla piattaforma OpenMRS (OpenMRS Platform), il backend che memorizza i dati e fornisce i servizi. Amministrazione del Sistema → Amministrazioni pregresse apre le pagine di amministrazione meno recenti della piattaforma, che servono per alcune attività di configurazione avanzate.",
+              "ro": "Sfat: OpenMRS 3 (O3) este interfața cu utilizatorul. Rulează pe platforma OpenMRS, serverul care stochează datele și oferă serviciile. „System Administration” → „Legacy Admin” (administrarea veche) deschide paginile de administrare mai vechi ale platformei, pe care le folosești pentru unele sarcini de configurare avansată.",
+              "zh": "提示：OpenMRS 3（O3）是用户界面，运行在 OpenMRS 平台（Platform）之上；平台是存储数据并提供服务的后端。“系统管理”→“旧版管理”会打开平台较早的管理页面，部分高级配置任务需要在这些页面中完成。",
+              "vi": "Mẹo: OpenMRS 3 (O3) là giao diện người dùng. Giao diện này chạy trên OpenMRS Platform, phần nền (backend) lưu trữ dữ liệu và cung cấp các dịch vụ. System Administration → Legacy Admin (Quản trị hệ thống → Quản trị cũ) mở các trang quản trị cũ hơn của nền tảng, được dùng cho một số tác vụ cấu hình nâng cao.",
+              "ka": "რჩევა: OpenMRS 3 (O3) არის მომხმარებლის ინტერფეისი. ის მუშაობს OpenMRS Platform-ზე, სერვერულ ნაწილზე, რომელიც მონაცემებს ინახავს და სერვისებს უზრუნველყოფს. „სისტემის ადმინისტრაცია“ → „მოძველებული ადმინისტრირება“ ხსნის პლატფორმის ძველ ადმინისტრირების გვერდებს, რომლებიც კონფიგურაციის ზოგიერთი რთული ამოცანისთვის გამოიყენება.",
+              "ar": "نصيحة: OpenMRS 3 (O3) هو واجهة المستخدم. ويعمل على منصة OpenMRS، وهي الخادم الذي يخزّن البيانات ويقدّم الخدمات. يفتح «إدارة النظام» ← «الإدارة القديمة» (Legacy Admin) صفحات الإدارة القديمة للمنصة، التي تستخدمها لبعض مهام الضبط المتقدمة.",
+              "he": "טיפ: OpenMRS 3 (O3) הוא ממשק המשתמש. הוא פועל על גבי OpenMRS Platform, צד השרת ששומר את הנתונים ומספק את השירותים. „ניהול מערכת” ← „ניהול מיושן” פותח את דפי הניהול הישנים של הפלטפורמה, שמשמשים לחלק ממשימות ההגדרה המתקדמות.",
+              "id": "Tips: OpenMRS 3 (O3) adalah antarmuka pengguna. O3 berjalan di atas OpenMRS Platform, yaitu backend yang menyimpan data dan menyediakan layanan. Administrasi Sistem → Admin Lama membuka halaman administrasi lama milik platform, yang Anda gunakan untuk beberapa tugas konfigurasi lanjutan.",
+              "km": "គន្លឹះ៖ OpenMRS 3 (O3) គឺជាចំណុចប្រទាក់អ្នកប្រើ។ វាដំណើរការលើ OpenMRS Platform ដែលជាផ្នែកខាងក្រោយ (backend) ដែលរក្សាទុកទិន្នន័យ និងផ្ដល់សេវា។ System Administration → Legacy Admin បើកទំព័រគ្រប់គ្រងចាស់ៗរបស់ Platform ដែលអ្នកប្រើសម្រាប់កិច្ចការកំណត់រចនាសម្ព័ន្ធកម្រិតខ្ពស់មួយចំនួន។"
             },
             "properties": {
               "variant": "info"
@@ -395,11 +967,33 @@
         "uuid": "381a027f-84e0-46e7-bdf0-26454988f42f",
         "name": {
           "en": "Key Components Overview",
-          "fr": "Aperçu des composants clés"
+          "fr": "Aperçu des composants clés",
+          "es": "Panorama de los componentes clave",
+          "pt": "Visão geral dos componentes principais",
+          "it": "Panoramica dei componenti principali",
+          "ro": "Prezentarea componentelor principale",
+          "zh": "关键组成部分概述",
+          "vi": "Tổng quan về các thành phần chính",
+          "ka": "მთავარი კომპონენტების მიმოხილვა",
+          "ar": "نظرة عامة على المكونات الرئيسية",
+          "he": "סקירת הרכיבים המרכזיים",
+          "id": "Gambaran Umum Komponen Utama",
+          "km": "ទិដ្ឋភាពទូទៅនៃសមាសភាគសំខាន់ៗ"
         },
         "description": {
           "en": "Understand the three critical components: Concept Dictionary, Forms, and Reports, and how they work together.",
-          "fr": "Comprenez les trois composants essentiels (dictionnaire de concepts, formulaires et rapports) et la façon dont ils fonctionnent ensemble."
+          "fr": "Comprenez les trois composants essentiels (dictionnaire de concepts, formulaires et rapports) et la façon dont ils fonctionnent ensemble.",
+          "es": "Comprenda los tres componentes fundamentales (el diccionario de conceptos, los formularios y los informes) y cómo funcionan en conjunto.",
+          "pt": "Compreenda os três componentes fundamentais, o dicionário de conceitos, os formulários e os relatórios, e a forma como funcionam em conjunto.",
+          "it": "Comprendi i tre componenti fondamentali, cioè il dizionario dei concetti, i moduli e i report, e come funzionano insieme.",
+          "ro": "Înțelege cele trei componente esențiale, dicționarul de concepte, formularele și rapoartele, și felul în care lucrează împreună.",
+          "zh": "了解三个关键组成部分：概念字典、表单和报告，以及它们如何协同工作。",
+          "vi": "Tìm hiểu ba thành phần quan trọng: Từ điển khái niệm, Biểu mẫu và Báo cáo, cùng cách chúng phối hợp với nhau.",
+          "ka": "გაეცანით სამ უმნიშვნელოვანეს კომპონენტს, ცნებების ლექსიკონს, ფორმებს და ანგარიშებს, და იმას, როგორ მუშაობენ ისინი ერთად.",
+          "ar": "تعرّف على المكونات الثلاثة الأساسية: قاموس المفاهيم والنماذج والتقارير، وكيف تعمل معًا.",
+          "he": "שלושת הרכיבים החיוניים, מילון המושגים, הטפסים והדוחות, ואיך הם פועלים יחד.",
+          "id": "Pahami tiga komponen penting, yaitu Kamus Konsep, Formulir, dan Laporan, serta cara ketiganya bekerja sama.",
+          "km": "ស្វែងយល់អំពីសមាសភាគសំខាន់ៗទាំងបី៖ វចនានុក្រមបញ្ញត្តិ ទម្រង់ និងរបាយការណ៍ ព្រមទាំងរបៀបដែលពួកវាធ្វើការរួមគ្នា។"
         },
         "estimatedMinutes": 2,
         "content": [
@@ -407,14 +1001,36 @@
             "type": "paragraph",
             "content": {
               "en": "OpenMRS includes three critical components that work together to support patient care management. Understanding these components is essential as you will work with them extensively in your OpenMRS implementation.",
-              "fr": "OpenMRS comprend trois composants essentiels qui fonctionnent ensemble pour la gestion des soins aux patients. Il est important de les comprendre, car vous les utiliserez de manière approfondie dans votre déploiement OpenMRS."
+              "fr": "OpenMRS comprend trois composants essentiels qui fonctionnent ensemble pour la gestion des soins aux patients. Il est important de les comprendre, car vous les utiliserez de manière approfondie dans votre déploiement OpenMRS.",
+              "es": "OpenMRS incluye tres componentes fundamentales que funcionan en conjunto para apoyar la gestión de la atención de los pacientes. Comprenderlos es esencial, porque trabajará mucho con ellos en su implementación de OpenMRS.",
+              "pt": "O OpenMRS inclui três componentes fundamentais que funcionam em conjunto para apoiar a gestão dos cuidados aos utentes. É essencial compreendê-los, porque vai trabalhar muito com eles na sua implementação do OpenMRS.",
+              "it": "OpenMRS comprende tre componenti fondamentali che lavorano insieme per supportare la gestione dell'assistenza ai pazienti. Comprenderli è essenziale, perché li userai ampiamente nella tua implementazione di OpenMRS.",
+              "ro": "OpenMRS include trei componente esențiale care lucrează împreună pentru gestionarea îngrijirii pacienților. Este important să le înțelegi, pentru că vei lucra mult cu ele în implementarea ta OpenMRS.",
+              "zh": "OpenMRS 包含三个协同工作、支持患者诊疗管理的关键组成部分。理解这些组成部分非常重要，因为您在 OpenMRS 实施中会大量使用它们。",
+              "vi": "OpenMRS có ba thành phần quan trọng phối hợp với nhau để hỗ trợ quản lý việc chăm sóc bệnh nhân. Hiểu các thành phần này là điều thiết yếu vì bạn sẽ làm việc nhiều với chúng khi triển khai OpenMRS.",
+              "ka": "OpenMRS მოიცავს სამ უმნიშვნელოვანეს კომპონენტს, რომლებიც ერთად უზრუნველყოფენ პაციენტის მოვლის მართვას. ამ კომპონენტების გაგება აუცილებელია, რადგან OpenMRS-ის თქვენს დანერგვაში მათთან ბევრი მოგიწევთ მუშაობა.",
+              "ar": "يتضمن OpenMRS ثلاثة مكونات أساسية تعمل معًا لدعم إدارة رعاية المرضى. فهم هذه المكونات ضروري لأنك ستعمل معها كثيرًا في نظام OpenMRS لديك.",
+              "he": "OpenMRS כוללת שלושה רכיבים חיוניים שפועלים יחד כדי לתמוך בניהול הטיפול במטופלים. חשוב להבין אותם, כי תעבוד איתם הרבה בהטמעת OpenMRS שלך.",
+              "id": "OpenMRS memiliki tiga komponen penting yang bekerja sama untuk mendukung pengelolaan perawatan pasien. Memahami komponen-komponen ini sangat penting karena Anda akan banyak bekerja dengannya dalam implementasi OpenMRS Anda.",
+              "km": "OpenMRS មានសមាសភាគសំខាន់ៗបី ដែលធ្វើការរួមគ្នាដើម្បីគាំទ្រការគ្រប់គ្រងការថែទាំអ្នកជំងឺ។ ការយល់ដឹងអំពីសមាសភាគទាំងនេះគឺចាំបាច់ ព្រោះអ្នកនឹងធ្វើការជាមួយពួកវាច្រើននៅក្នុងការដាក់ឱ្យប្រើប្រាស់ OpenMRS របស់អ្នក។"
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Concept Dictionary",
-              "fr": "Dictionnaire de concepts"
+              "fr": "Dictionnaire de concepts",
+              "es": "Diccionario de conceptos",
+              "pt": "Dicionário de conceitos",
+              "it": "Dizionario dei concetti",
+              "ro": "Dicționarul de concepte",
+              "zh": "概念字典",
+              "vi": "Từ điển khái niệm",
+              "ka": "ცნებების ლექსიკონი",
+              "ar": "قاموس المفاهيم",
+              "he": "מילון המושגים",
+              "id": "Kamus Konsep",
+              "km": "វចនានុក្រមបញ្ញត្តិ"
             },
             "properties": {
               "level": 2
@@ -424,14 +1040,36 @@
             "type": "paragraph",
             "content": {
               "en": "The Concept Dictionary is the central repository for all medical terminology used in OpenMRS. It contains standardized concepts that represent clinical and administrative data. Every observation question on a form, every observation recorded, and every coded diagnosis refers to a concept from this dictionary. This standardization ensures consistent data collection across your entire implementation and enables accurate reporting and analysis.",
-              "fr": "Le dictionnaire de concepts est le référentiel central de toute la terminologie médicale utilisée dans OpenMRS. Il contient des concepts standardisés qui représentent des données cliniques et administratives. Chaque question d'observation d'un formulaire, chaque observation enregistrée et chaque diagnostic codé fait référence à un concept de ce dictionnaire. Cette standardisation garantit une collecte de données cohérente dans tout votre déploiement et permet des rapports et analyses précis."
+              "fr": "Le dictionnaire de concepts est le référentiel central de toute la terminologie médicale utilisée dans OpenMRS. Il contient des concepts standardisés qui représentent des données cliniques et administratives. Chaque question d'observation d'un formulaire, chaque observation enregistrée et chaque diagnostic codé fait référence à un concept de ce dictionnaire. Cette standardisation garantit une collecte de données cohérente dans tout votre déploiement et permet des rapports et analyses précis.",
+              "es": "El diccionario de conceptos es el repositorio central de toda la terminología médica que se usa en OpenMRS. Contiene conceptos estandarizados que representan datos clínicos y administrativos. Cada pregunta de observación de un formulario, cada observación registrada y cada diagnóstico codificado hace referencia a un concepto de este diccionario. Esta estandarización garantiza una recogida de datos coherente en toda su implementación y permite informes y análisis precisos.",
+              "pt": "O dicionário de conceitos é o repositório central de toda a terminologia médica usada no OpenMRS. Contém conceitos normalizados que representam dados clínicos e administrativos. Cada pergunta de observação de um formulário, cada observação registada e cada diagnóstico codificado refere-se a um conceito deste dicionário. Esta normalização garante uma recolha de dados coerente em toda a sua implementação e permite relatórios e análises exatos.",
+              "it": "Il dizionario dei concetti è l'archivio centrale di tutta la terminologia medica usata in OpenMRS. Contiene concetti standardizzati che rappresentano dati clinici e amministrativi. Ogni domanda di osservazione in un modulo, ogni osservazione registrata e ogni diagnosi codificata fa riferimento a un concetto di questo dizionario. Questa standardizzazione garantisce una raccolta dei dati coerente in tutta la tua implementazione e rende possibili report e analisi accurati.",
+              "ro": "Dicționarul de concepte este depozitul central al întregii terminologii medicale folosite în OpenMRS. Conține concepte standardizate care reprezintă date clinice și administrative. Fiecare întrebare de observație dintr-un formular, fiecare observație înregistrată și fiecare diagnostic codificat se referă la un concept din acest dicționar. Această standardizare asigură o colectare coerentă a datelor în întreaga implementare și permite rapoarte și analize exacte.",
+              "zh": "概念字典是 OpenMRS 中所有医学术语的中央存储库，其中包含代表临床和管理数据的标准化概念。表单上的每个观察问题、记录的每个观察以及每个编码诊断，都引用该字典中的一个概念。这种标准化确保了整个实施中数据采集的一致性，并使报告和分析准确可靠。",
+              "vi": "Từ điển khái niệm là kho lưu trữ trung tâm của mọi thuật ngữ y khoa được dùng trong OpenMRS. Từ điển chứa các khái niệm chuẩn hóa đại diện cho dữ liệu lâm sàng và hành chính. Mọi câu hỏi quan sát trên biểu mẫu, mọi quan sát được ghi lại và mọi chẩn đoán được mã hóa đều tham chiếu đến một khái niệm trong từ điển này. Sự chuẩn hóa này bảo đảm việc thu thập dữ liệu nhất quán trong toàn bộ hệ thống bạn triển khai và giúp báo cáo, phân tích chính xác.",
+              "ka": "ცნებების ლექსიკონი არის OpenMRS-ში გამოყენებული მთელი სამედიცინო ტერმინოლოგიის ცენტრალური საცავი. ის შეიცავს სტანდარტიზებულ ცნებებს, რომლებიც კლინიკურ და ადმინისტრაციულ მონაცემებს წარმოადგენენ. ფორმის ყოველი დაკვირვების კითხვა, ყოველი ჩაწერილი დაკვირვება და ყოველი კოდირებული დიაგნოზი ამ ლექსიკონის ცნებას მიუთითებს. ეს სტანდარტიზაცია უზრუნველყოფს მონაცემთა თანმიმდევრულ შეგროვებას თქვენს მთელ დანერგვაში და შესაძლებელს ხდის ზუსტ ანგარიშგებასა და ანალიზს.",
+              "ar": "قاموس المفاهيم هو المستودع المركزي لجميع المصطلحات الطبية المستخدمة في OpenMRS. ويحتوي على مفاهيم موحّدة تمثّل البيانات السريرية والإدارية. فكل سؤال ملاحظة في نموذج، وكل ملاحظة مسجّلة، وكل تشخيص مرمّز يشير إلى مفهوم من هذا القاموس. يضمن هذا التوحيد اتساق جمع البيانات في نظامك كله، ويتيح إعداد تقارير وتحليلات دقيقة.",
+              "he": "מילון המושגים הוא המאגר המרכזי של כל המינוח הרפואי שמשמש ב־OpenMRS. הוא מכיל מושגים מתוקננים שמייצגים נתונים קליניים ומנהליים. כל שאלת תצפית בטופס, כל תצפית שנרשמת וכל אבחנה מקודדת מפנות למושג מהמילון הזה. התקינה הזאת מבטיחה איסוף נתונים עקבי בכל ההטמעה שלך ומאפשרת דוחות וניתוחים מדויקים.",
+              "id": "Kamus Konsep adalah repositori pusat untuk semua terminologi medis yang digunakan di OpenMRS. Kamus ini berisi konsep-konsep terstandar yang mewakili data klinis dan administratif. Setiap pertanyaan observasi pada formulir, setiap observasi yang dicatat, dan setiap diagnosis berkode merujuk ke sebuah konsep dari kamus ini. Standardisasi ini menjamin pengumpulan data yang konsisten di seluruh implementasi Anda serta memungkinkan pelaporan dan analisis yang akurat.",
+              "km": "វចនានុក្រមបញ្ញត្តិគឺជាឃ្លាំងកណ្ដាលសម្រាប់វាក្យសព្ទវេជ្ជសាស្ត្រទាំងអស់ដែលប្រើនៅក្នុង OpenMRS។ វាមានបញ្ញត្តិស្តង់ដារដែលតំណាងឱ្យទិន្នន័យគ្លីនិក និងរដ្ឋបាល។ សំណួរការសង្កេតនីមួយៗក្នុងទម្រង់ ការសង្កេតនីមួយៗដែលបានកត់ត្រា និងរោគវិនិច្ឆ័យប្រភេទកូដនីមួយៗ យោងទៅបញ្ញត្តិមួយពីវចនានុក្រមនេះ។ ការធ្វើស្តង់ដារកម្មនេះធានាការប្រមូលទិន្នន័យប្រកបដោយភាពស៊ីសង្វាក់នៅទូទាំងការដាក់ឱ្យប្រើប្រាស់របស់អ្នក ហើយធ្វើឱ្យការរៀបចំរបាយការណ៍ និងការវិភាគមានភាពត្រឹមត្រូវ។"
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Forms",
-              "fr": "Formulaires"
+              "fr": "Formulaires",
+              "es": "Formularios",
+              "pt": "Formulários",
+              "it": "Moduli",
+              "ro": "Formulare",
+              "zh": "表单",
+              "vi": "Biểu mẫu",
+              "ka": "ფორმები",
+              "ar": "النماذج",
+              "he": "טפסים",
+              "id": "Formulir",
+              "km": "ទម្រង់"
             },
             "properties": {
               "level": 2
@@ -441,14 +1079,36 @@
             "type": "paragraph",
             "content": {
               "en": "Forms are structured interfaces for data collection. They guide healthcare workers through capturing patient information in a consistent way. Each form is built using concepts from the dictionary, which means the data collected is automatically standardized. Forms can be customized to match your workflows, from simple vital signs entry to complex clinical assessments. When a form is submitted, it creates an encounter with observations linked to the patient record.",
-              "fr": "Les formulaires sont des interfaces structurées de collecte de données. Ils guident les professionnels de santé pour recueillir les informations des patients de manière cohérente. Chaque formulaire est construit à partir de concepts du dictionnaire, ce qui standardise automatiquement les données recueillies. Les formulaires peuvent être adaptés à vos flux de travail, de la simple saisie des signes vitaux aux évaluations cliniques complexes. Lorsqu'un formulaire est enregistré, il crée une consultation avec des observations liées au dossier du patient."
+              "fr": "Les formulaires sont des interfaces structurées de collecte de données. Ils guident les professionnels de santé pour recueillir les informations des patients de manière cohérente. Chaque formulaire est construit à partir de concepts du dictionnaire, ce qui standardise automatiquement les données recueillies. Les formulaires peuvent être adaptés à vos flux de travail, de la simple saisie des signes vitaux aux évaluations cliniques complexes. Lorsqu'un formulaire est enregistré, il crée une consultation avec des observations liées au dossier du patient.",
+              "es": "Los formularios son interfaces estructuradas para la recogida de datos. Guían al personal de salud para registrar la información de los pacientes de forma coherente. Cada formulario se construye con conceptos del diccionario, lo que significa que los datos recogidos quedan estandarizados automáticamente. Los formularios pueden adaptarse a sus flujos de trabajo, desde el simple registro de signos vitales hasta evaluaciones clínicas complejas. Cuando se envía un formulario, se crea un encuentro con observaciones vinculadas al registro del paciente.",
+              "pt": "Os formulários são interfaces estruturadas para a recolha de dados. Orientam os profissionais de saúde para registarem a informação dos utentes de forma coerente. Cada formulário é construído com conceitos do dicionário, o que significa que os dados recolhidos ficam automaticamente normalizados. Os formulários podem ser adaptados aos seus fluxos de trabalho, desde o simples registo de sinais vitais até avaliações clínicas complexas. Quando um formulário é submetido, cria uma consulta com observações ligadas ao registo do utente.",
+              "it": "I moduli sono interfacce strutturate per la raccolta dei dati. Guidano gli operatori sanitari nella registrazione delle informazioni sui pazienti in modo coerente. Ogni modulo è costruito con concetti del dizionario, quindi i dati raccolti sono automaticamente standardizzati. I moduli possono essere personalizzati per adattarsi ai tuoi flussi di lavoro, dalla semplice registrazione dei parametri vitali a valutazioni cliniche complesse. Quando un modulo viene inviato, crea un incontro con osservazioni collegate alla cartella del paziente.",
+              "ro": "Formularele sunt interfețe structurate pentru colectarea datelor. Ele ghidează personalul medical să înregistreze informațiile pacienților într-un mod coerent. Fiecare formular este construit cu concepte din dicționar, așa că datele colectate sunt standardizate automat. Formularele pot fi adaptate fluxurilor tale de lucru, de la simpla înregistrare a semnelor vitale până la evaluări clinice complexe. Când un formular este trimis, creează o întâlnire cu observații legate de dosarul pacientului.",
+              "zh": "表单是用于采集数据的结构化界面，引导医务人员以一致的方式采集患者信息。每份表单都使用字典中的概念构建，因此采集的数据会自动实现标准化。表单可根据您的工作流程进行定制，从简单的生命体征录入到复杂的临床评估均可。提交表单时，会创建一个问诊，其中的观察与患者记录相关联。",
+              "vi": "Biểu mẫu là giao diện có cấu trúc để thu thập dữ liệu. Biểu mẫu hướng dẫn nhân viên y tế ghi nhận thông tin bệnh nhân một cách nhất quán. Mỗi biểu mẫu được xây dựng từ các khái niệm trong từ điển, nhờ đó dữ liệu thu thập được tự động được chuẩn hóa. Biểu mẫu có thể được tùy chỉnh theo quy trình làm việc của bạn, từ việc nhập dấu hiệu sinh tồn đơn giản đến các đánh giá lâm sàng phức tạp. Khi một biểu mẫu được gửi, nó tạo ra một cuộc gặp gỡ với các quan sát liên kết với hồ sơ bệnh nhân.",
+              "ka": "ფორმები მონაცემთა შეგროვების სტრუქტურირებული ინტერფეისებია. ისინი სამედიცინო მუშაკებს ეხმარებიან, პაციენტის შესახებ ინფორმაცია თანმიმდევრულად აღრიცხონ. თითოეული ფორმა ლექსიკონის ცნებებით იქმნება, ამიტომ შეგროვებული მონაცემები ავტომატურად სტანდარტიზებულია. ფორმები შეიძლება მოერგოს თქვენს სამუშაო პროცესებს, სასიცოცხლო მაჩვენებლების მარტივი შეყვანიდან რთულ კლინიკურ შეფასებებამდე. ფორმის გაგზავნისას იქმნება კონსულტაცია დაკვირვებებით, რომლებიც პაციენტის ჩანაწერთანაა დაკავშირებული.",
+              "ar": "النماذج واجهات منظّمة لجمع البيانات. فهي توجّه العاملين الصحيين لتسجيل معلومات المرضى بطريقة متسقة. يُبنى كل نموذج باستخدام مفاهيم من القاموس، مما يعني أن البيانات المجموعة موحّدة تلقائيًا. ويمكن تخصيص النماذج لتوافق سير عملك، من الإدخال البسيط للعلامات الحيوية إلى التقييمات السريرية المعقدة. وعند إرسال النموذج، يُنشئ مقابلة تتضمن ملاحظات مرتبطة بسجل المريض.",
+              "he": "טפסים הם ממשקים מובנים לאיסוף נתונים. הם מנחים את אנשי הצוות הרפואי בתיעוד מידע על המטופלים באופן עקבי. כל טופס בנוי ממושגים מהמילון, ולכן הנתונים שנאספים מתוקננים באופן אוטומטי. אפשר להתאים טפסים לזרימות העבודה שלך, מהזנה פשוטה של מדדים חיוניים ועד הערכות קליניות מורכבות. כששולחים טופס, הוא יוצר מפגש עם תצפיות שמקושרות לרשומת המטופל.",
+              "id": "Formulir adalah antarmuka terstruktur untuk pengumpulan data. Formulir memandu tenaga kesehatan dalam mencatat informasi pasien secara konsisten. Setiap formulir dibangun menggunakan konsep dari kamus, sehingga data yang dikumpulkan otomatis terstandar. Formulir dapat disesuaikan dengan alur kerja Anda, mulai dari pencatatan tanda vital sederhana hingga penilaian klinis yang kompleks. Saat formulir dikirim, formulir itu membuat sebuah pertemuan dengan observasi yang terhubung ke catatan pasien.",
+              "km": "ទម្រង់គឺជាចំណុចប្រទាក់មានរចនាសម្ព័ន្ធសម្រាប់ប្រមូលទិន្នន័យ។ វាណែនាំបុគ្គលិកសុខាភិបាលឱ្យកត់ត្រាព័ត៌មានអ្នកជំងឺតាមរបៀបស៊ីសង្វាក់គ្នា។ ទម្រង់នីមួយៗត្រូវបានបង្កើតដោយប្រើបញ្ញត្តិពីវចនានុក្រម ដែលមានន័យថាទិន្នន័យដែលប្រមូលបានមានស្តង់ដារដោយស្វ័យប្រវត្តិ។ ទម្រង់អាចប្ដូរតាមតម្រូវការឱ្យត្រូវនឹងលំហូរការងាររបស់អ្នក ចាប់ពីការបញ្ចូលសញ្ញាជីវិតសាមញ្ញ រហូតដល់ការវាយតម្លៃគ្លីនិកស្មុគស្មាញ។ នៅពេលទម្រង់មួយត្រូវបានដាក់ស្នើ វាបង្កើតការមកពិនិត្យមួយ ដោយមានការសង្កេតភ្ជាប់ទៅកំណត់ត្រាអ្នកជំងឺ។"
             }
           },
           {
             "type": "heading",
             "content": {
               "en": "Reports",
-              "fr": "Rapports"
+              "fr": "Rapports",
+              "es": "Informes",
+              "pt": "Relatórios",
+              "it": "Report",
+              "ro": "Rapoarte",
+              "zh": "报告",
+              "vi": "Báo cáo",
+              "ka": "ანგარიშები",
+              "ar": "التقارير",
+              "he": "דוחות",
+              "id": "Laporan",
+              "km": "របាយការណ៍"
             },
             "properties": {
               "level": 2
@@ -458,14 +1118,36 @@
             "type": "paragraph",
             "content": {
               "en": "The reporting system transforms collected data into insights. Because clinical data is captured using standardized concepts, OpenMRS can generate reports for clinical management, program monitoring, and research. Reports can track patient outcomes, monitor program performance, identify trends, and support evidence-based decision making. The standardized data model makes it possible to aggregate information across time periods, locations, and patient populations.",
-              "fr": "Le système de rapports transforme les données collectées en informations. Parce que les données cliniques sont recueillies à l'aide de concepts standardisés, OpenMRS peut générer des rapports pour la gestion clinique, le suivi des programmes et la recherche. Les rapports peuvent suivre les résultats des patients, surveiller les performances des programmes, identifier les tendances et soutenir la prise de décision basée sur les preuves. Le modèle de données standardisé permet d'agréger les informations sur des périodes de temps, des emplacements et des populations de patients."
+              "fr": "Le système de rapports transforme les données collectées en informations. Parce que les données cliniques sont recueillies à l'aide de concepts standardisés, OpenMRS peut générer des rapports pour la gestion clinique, le suivi des programmes et la recherche. Les rapports peuvent suivre les résultats des patients, surveiller les performances des programmes, identifier les tendances et soutenir la prise de décision basée sur les preuves. Le modèle de données standardisé permet d'agréger les informations sur des périodes de temps, des emplacements et des populations de patients.",
+              "es": "El sistema de informes transforma los datos recogidos en información útil. Como los datos clínicos se registran con conceptos estandarizados, OpenMRS puede generar informes para la gestión clínica, el seguimiento de programas y la investigación. Los informes pueden seguir los resultados de los pacientes, supervisar el desempeño de los programas, identificar tendencias y apoyar la toma de decisiones basada en la evidencia. El modelo de datos estandarizado permite agregar información por períodos, ubicaciones y poblaciones de pacientes.",
+              "pt": "O sistema de relatórios transforma os dados recolhidos em informação útil. Como os dados clínicos são registados com conceitos normalizados, o OpenMRS consegue gerar relatórios para a gestão clínica, a monitorização de programas e a investigação. Os relatórios permitem acompanhar os resultados dos utentes, monitorizar o desempenho dos programas, identificar tendências e apoiar decisões baseadas em evidência. O modelo de dados normalizado permite agregar informação por períodos de tempo, locais e populações de utentes.",
+              "it": "Il sistema di reportistica trasforma i dati raccolti in informazioni utili. Poiché i dati clinici sono registrati con concetti standardizzati, OpenMRS può generare report per la gestione clinica, il monitoraggio dei programmi e la ricerca. I report possono seguire gli esiti dei pazienti, monitorare le prestazioni dei programmi, individuare tendenze e supportare decisioni basate sulle evidenze. Il modello di dati standardizzato permette di aggregare le informazioni per periodi di tempo, sedi e popolazioni di pazienti.",
+              "ro": "Sistemul de raportare transformă datele colectate în informații utile. Deoarece datele clinice sunt înregistrate cu ajutorul conceptelor standardizate, OpenMRS poate genera rapoarte pentru managementul clinic, monitorizarea programelor și cercetare. Rapoartele pot urmări evoluția pacienților, pot monitoriza performanța programelor, pot identifica tendințe și pot sprijini deciziile bazate pe dovezi. Modelul de date standardizat permite agregarea informațiilor pe perioade de timp, locații și populații de pacienți.",
+              "zh": "报告系统将采集的数据转化为有用的信息。由于临床数据是使用标准化概念采集的，OpenMRS 可以生成用于临床管理、项目监测和研究的报告。报告可以跟踪患者结局、监测项目绩效、发现趋势，并支持循证决策。标准化的数据模型使跨时间段、地点和患者人群汇总信息成为可能。",
+              "vi": "Hệ thống báo cáo biến dữ liệu thu thập được thành thông tin hữu ích. Vì dữ liệu lâm sàng được ghi nhận bằng các khái niệm chuẩn hóa, OpenMRS có thể tạo báo cáo phục vụ quản lý lâm sàng, giám sát chương trình và nghiên cứu. Báo cáo có thể theo dõi kết quả điều trị của bệnh nhân, giám sát hiệu quả chương trình, nhận diện xu hướng và hỗ trợ ra quyết định dựa trên bằng chứng. Mô hình dữ liệu chuẩn hóa giúp tổng hợp thông tin theo khoảng thời gian, địa điểm và nhóm bệnh nhân.",
+              "ka": "ანგარიშგების სისტემა შეგროვებულ მონაცემებს ცოდნად აქცევს. რადგან კლინიკური მონაცემები სტანდარტიზებული ცნებებით აღირიცხება, OpenMRS-ს შეუძლია ანგარიშების შექმნა კლინიკური მართვის, პროგრამების მონიტორინგისა და კვლევისთვის. ანგარიშებით შეიძლება პაციენტების გამოსავლების თვალყურის დევნება, პროგრამების შესრულების მონიტორინგი, ტენდენციების გამოვლენა და მტკიცებულებებზე დაფუძნებული გადაწყვეტილებების მხარდაჭერა. მონაცემთა სტანდარტიზებული მოდელი შესაძლებელს ხდის ინფორმაციის აგრეგირებას სხვადასხვა პერიოდის, ადგილისა და პაციენტთა პოპულაციის მიხედვით.",
+              "ar": "يحوّل نظام التقارير البيانات المجموعة إلى معلومات مفيدة. ولأن البيانات السريرية تُسجَّل باستخدام مفاهيم موحّدة، يستطيع OpenMRS إنشاء تقارير للإدارة السريرية ومتابعة البرامج والبحث العلمي. ويمكن للتقارير تتبّع نتائج المرضى، ومراقبة أداء البرامج، وتحديد الاتجاهات، ودعم اتخاذ القرارات المبنية على الأدلة. ويتيح نموذج البيانات الموحّد تجميع المعلومات عبر الفترات الزمنية والمواقع وفئات المرضى.",
+              "he": "מערכת הדוחות הופכת את הנתונים שנאספו לתובנות. מכיוון שהנתונים הקליניים מתועדים באמצעות מושגים מתוקננים, OpenMRS יכולה להפיק דוחות לניהול קליני, למעקב אחר תוכניות ולמחקר. דוחות יכולים לעקוב אחר תוצאי הטיפול במטופלים, לנטר את ביצועי התוכניות, לזהות מגמות ולתמוך בקבלת החלטות מבוססת ראיות. מודל הנתונים המתוקנן מאפשר לצבור מידע על פני תקופות זמן, מקומות ואוכלוסיות מטופלים.",
+              "id": "Sistem pelaporan mengubah data yang dikumpulkan menjadi wawasan. Karena data klinis dicatat menggunakan konsep terstandar, OpenMRS dapat menghasilkan laporan untuk manajemen klinis, pemantauan program, dan penelitian. Laporan dapat melacak hasil perawatan pasien, memantau kinerja program, mengidentifikasi tren, dan mendukung pengambilan keputusan berbasis bukti. Model data yang terstandar memungkinkan informasi digabungkan lintas periode waktu, lokasi, dan populasi pasien.",
+              "km": "ប្រព័ន្ធរបាយការណ៍បំប្លែងទិន្នន័យដែលប្រមូលបានទៅជាការយល់ដឹង។ ដោយសារទិន្នន័យគ្លីនិកត្រូវបានកត់ត្រាដោយប្រើបញ្ញត្តិស្តង់ដារ OpenMRS អាចបង្កើតរបាយការណ៍សម្រាប់ការគ្រប់គ្រងគ្លីនិក ការតាមដានកម្មវិធីសុខាភិបាល និងការស្រាវជ្រាវ។ របាយការណ៍អាចតាមដានលទ្ធផលព្យាបាលរបស់អ្នកជំងឺ តាមដានដំណើរការរបស់កម្មវិធីសុខាភិបាល កំណត់និន្នាការ និងគាំទ្រការសម្រេចចិត្តដោយផ្អែកលើភស្តុតាង។ គំរូទិន្នន័យស្តង់ដារធ្វើឱ្យអាចប្រមូលផ្ដុំព័ត៌មានតាមរយៈពេល ទីតាំង និងក្រុមអ្នកជំងឺផ្សេងៗ។"
             }
           },
           {
             "type": "alert",
             "content": {
               "en": "Important: These three components are interconnected. The Concept Dictionary provides the vocabulary, Forms use that vocabulary to collect data, and Reports analyze that standardized data. Understanding how they work together is key to effective OpenMRS use.",
-              "fr": "Important : ces trois composants sont interconnectés. Le dictionnaire de concepts fournit le vocabulaire, les formulaires utilisent ce vocabulaire pour recueillir des données et les rapports analysent ces données standardisées. Comprendre comment ils fonctionnent ensemble est la clé d'une utilisation efficace d'OpenMRS."
+              "fr": "Important : ces trois composants sont interconnectés. Le dictionnaire de concepts fournit le vocabulaire, les formulaires utilisent ce vocabulaire pour recueillir des données et les rapports analysent ces données standardisées. Comprendre comment ils fonctionnent ensemble est la clé d'une utilisation efficace d'OpenMRS.",
+              "es": "Importante: estos tres componentes están interconectados. El diccionario de conceptos aporta el vocabulario, los formularios usan ese vocabulario para recoger datos y los informes analizan esos datos estandarizados. Comprender cómo funcionan en conjunto es la clave para usar OpenMRS con eficacia.",
+              "pt": "Importante: estes três componentes estão interligados. O dicionário de conceitos fornece o vocabulário, os formulários usam esse vocabulário para recolher dados e os relatórios analisam esses dados normalizados. Compreender como funcionam em conjunto é fundamental para usar bem o OpenMRS.",
+              "it": "Importante: questi tre componenti sono interconnessi. Il dizionario dei concetti fornisce il vocabolario, i moduli usano quel vocabolario per raccogliere i dati e i report analizzano quei dati standardizzati. Capire come funzionano insieme è la chiave per usare OpenMRS in modo efficace.",
+              "ro": "Important: aceste trei componente sunt interconectate. Dicționarul de concepte oferă vocabularul, formularele folosesc acest vocabular pentru a colecta date, iar rapoartele analizează aceste date standardizate. Înțelegerea modului în care lucrează împreună este cheia unei utilizări eficiente a OpenMRS.",
+              "zh": "重要：这三个组成部分相互关联。概念字典提供词汇，表单使用这些词汇采集数据，报告则分析这些标准化数据。理解它们如何协同工作是有效使用 OpenMRS 的关键。",
+              "vi": "Quan trọng: Ba thành phần này liên kết chặt chẽ với nhau. Từ điển khái niệm cung cấp bộ từ vựng, Biểu mẫu dùng bộ từ vựng đó để thu thập dữ liệu, và Báo cáo phân tích dữ liệu đã được chuẩn hóa đó. Hiểu cách chúng phối hợp với nhau là chìa khóa để sử dụng OpenMRS hiệu quả.",
+              "ka": "მნიშვნელოვანია: ეს სამი კომპონენტი ურთიერთდაკავშირებულია. ცნებების ლექსიკონი ლექსიკას იძლევა, ფორმები ამ ლექსიკით მონაცემებს აგროვებენ, ანგარიშები კი ამ სტანდარტიზებულ მონაცემებს აანალიზებენ. იმის გაგება, თუ როგორ მუშაობენ ისინი ერთად, OpenMRS-ის ეფექტიანი გამოყენების გასაღებია.",
+              "ar": "مهم: هذه المكونات الثلاثة مترابطة. يوفر قاموس المفاهيم المفردات، وتستخدم النماذج هذه المفردات لجمع البيانات، وتحلّل التقارير هذه البيانات الموحّدة. وفهم كيفية عملها معًا هو مفتاح الاستخدام الفعّال لـ OpenMRS.",
+              "he": "חשוב: שלושת הרכיבים האלה קשורים זה בזה. מילון המושגים מספק את אוצר המילים, הטפסים משתמשים באוצר המילים הזה כדי לאסוף נתונים, והדוחות מנתחים את הנתונים המתוקננים. ההבנה איך הם פועלים יחד היא המפתח לשימוש יעיל ב־OpenMRS.",
+              "id": "Penting: Ketiga komponen ini saling terhubung. Kamus Konsep menyediakan kosakata, Formulir menggunakan kosakata itu untuk mengumpulkan data, dan Laporan menganalisis data yang terstandar itu. Memahami cara ketiganya bekerja sama adalah kunci untuk menggunakan OpenMRS secara efektif.",
+              "km": "សំខាន់៖ សមាសភាគទាំងបីនេះទាក់ទងគ្នាទៅវិញទៅមក។ វចនានុក្រមបញ្ញត្តិផ្ដល់វាក្យសព្ទ ទម្រង់ប្រើវាក្យសព្ទនោះដើម្បីប្រមូលទិន្នន័យ ហើយរបាយការណ៍វិភាគទិន្នន័យស្តង់ដារនោះ។ ការយល់ដឹងពីរបៀបដែលពួកវាធ្វើការរួមគ្នា គឺជាគន្លឹះនៃការប្រើប្រាស់ OpenMRS ប្រកបដោយប្រសិទ្ធភាព។"
             },
             "properties": {
               "variant": "success"
@@ -481,34 +1163,89 @@
         "uuid": "7ee0ba48-7ba6-4770-85e0-0d033a03c234",
         "name": {
           "en": "Key Components Understanding",
-          "fr": "Compréhension des composants clés"
+          "fr": "Compréhension des composants clés",
+          "es": "Comprensión de los componentes clave",
+          "pt": "Compreensão dos componentes principais",
+          "it": "Comprensione dei componenti principali",
+          "ro": "Înțelegerea componentelor principale",
+          "zh": "理解关键组成部分",
+          "vi": "Hiểu các thành phần chính",
+          "ka": "მთავარი კომპონენტების გაგება",
+          "ar": "فهم المكونات الرئيسية",
+          "he": "הבנת הרכיבים המרכזיים",
+          "id": "Memahami Komponen Utama",
+          "km": "ការយល់ដឹងអំពីសមាសភាគសំខាន់ៗ"
         },
         "exerciseType": "MATCHING",
         "content": {
           "instructions": {
             "en": "Match each OpenMRS component with its primary function. These are the three critical components you learned about in the Key Components Overview lesson.",
-            "fr": "Associez chaque composant d'OpenMRS à sa fonction principale. Ce sont les trois composants essentiels que vous avez étudiés dans la leçon Aperçu des composants clés."
+            "fr": "Associez chaque composant d'OpenMRS à sa fonction principale. Ce sont les trois composants essentiels que vous avez étudiés dans la leçon Aperçu des composants clés.",
+            "es": "Empareje cada componente de OpenMRS con su función principal. Son los tres componentes fundamentales que estudió en la lección Panorama de los componentes clave.",
+            "pt": "Associe cada componente do OpenMRS à sua função principal. São os três componentes fundamentais que estudou na lição Visão geral dos componentes principais.",
+            "it": "Abbina ogni componente di OpenMRS alla sua funzione principale. Sono i tre componenti fondamentali che hai studiato nella lezione Panoramica dei componenti principali.",
+            "ro": "Asociază fiecare componentă OpenMRS cu funcția ei principală. Acestea sunt cele trei componente esențiale despre care ai învățat în lecția Prezentarea componentelor principale.",
+            "zh": "将每个 OpenMRS 组成部分与其主要功能相匹配。这些就是您在“关键组成部分概述”课时中学到的三个关键组成部分。",
+            "vi": "Ghép mỗi thành phần của OpenMRS với chức năng chính của nó. Đây là ba thành phần quan trọng bạn đã học trong bài học Tổng quan về các thành phần chính.",
+            "ka": "დააკავშირეთ OpenMRS-ის თითოეული კომპონენტი მის მთავარ ფუნქციასთან. ეს ის სამი უმნიშვნელოვანესი კომპონენტია, რომლებსაც გაკვეთილში „მთავარი კომპონენტების მიმოხილვა“ გაეცანით.",
+            "ar": "طابِق كل مكوّن من مكونات OpenMRS مع وظيفته الأساسية. هذه هي المكونات الأساسية الثلاثة التي تعرّفت عليها في درس «نظرة عامة على المكونات الرئيسية».",
+            "he": "יש להתאים כל רכיב של OpenMRS לתפקיד העיקרי שלו. אלה שלושת הרכיבים החיוניים שלמדת עליהם בשיעור סקירת הרכיבים המרכזיים.",
+            "id": "Pasangkan setiap komponen OpenMRS dengan fungsi utamanya. Ini adalah tiga komponen penting yang Anda pelajari dalam pelajaran Gambaran Umum Komponen Utama.",
+            "km": "ផ្គូផ្គងសមាសភាគនីមួយៗរបស់ OpenMRS ជាមួយមុខងារចម្បងរបស់វា។ ទាំងនេះគឺជាសមាសភាគសំខាន់ៗទាំងបីដែលអ្នកបានរៀននៅក្នុងមេរៀន «ទិដ្ឋភាពទូទៅនៃសមាសភាគសំខាន់ៗ»។"
           },
           "leftItems": [
             {
               "id": "1",
               "text": {
                 "en": "Concept Dictionary",
-                "fr": "Dictionnaire de concepts"
+                "fr": "Dictionnaire de concepts",
+                "es": "Diccionario de conceptos",
+                "pt": "Dicionário de conceitos",
+                "it": "Dizionario dei concetti",
+                "ro": "Dicționarul de concepte",
+                "zh": "概念字典",
+                "vi": "Từ điển khái niệm",
+                "ka": "ცნებების ლექსიკონი",
+                "ar": "قاموس المفاهيم",
+                "he": "מילון המושגים",
+                "id": "Kamus Konsep",
+                "km": "វចនានុក្រមបញ្ញត្តិ"
               }
             },
             {
               "id": "2",
               "text": {
                 "en": "Forms",
-                "fr": "Formulaires"
+                "fr": "Formulaires",
+                "es": "Formularios",
+                "pt": "Formulários",
+                "it": "Moduli",
+                "ro": "Formulare",
+                "zh": "表单",
+                "vi": "Biểu mẫu",
+                "ka": "ფორმები",
+                "ar": "النماذج",
+                "he": "טפסים",
+                "id": "Formulir",
+                "km": "ទម្រង់"
               }
             },
             {
               "id": "3",
               "text": {
                 "en": "Reports",
-                "fr": "Rapports"
+                "fr": "Rapports",
+                "es": "Informes",
+                "pt": "Relatórios",
+                "it": "Report",
+                "ro": "Rapoarte",
+                "zh": "报告",
+                "vi": "Báo cáo",
+                "ka": "ანგარიშები",
+                "ar": "التقارير",
+                "he": "דוחות",
+                "id": "Laporan",
+                "km": "របាយការណ៍"
               }
             }
           ],
@@ -517,21 +1254,54 @@
               "id": "a",
               "text": {
                 "en": "Structured interfaces that guide data collection using standardized concepts",
-                "fr": "Interfaces structurées qui guident la collecte de données en utilisant des concepts standardisés"
+                "fr": "Interfaces structurées qui guident la collecte de données en utilisant des concepts standardisés",
+                "es": "Interfaces estructuradas que guían la recogida de datos con conceptos estandarizados",
+                "pt": "Interfaces estruturadas que orientam a recolha de dados com conceitos normalizados",
+                "it": "Interfacce strutturate che guidano la raccolta dei dati con concetti standardizzati",
+                "ro": "Interfețe structurate care ghidează colectarea datelor folosind concepte standardizate",
+                "zh": "使用标准化概念引导数据采集的结构化界面",
+                "vi": "Giao diện có cấu trúc hướng dẫn việc thu thập dữ liệu bằng các khái niệm chuẩn hóa",
+                "ka": "სტრუქტურირებული ინტერფეისები, რომლებიც სტანდარტიზებული ცნებებით მონაცემთა შეგროვებას წარმართავენ",
+                "ar": "واجهات منظّمة توجّه جمع البيانات باستخدام مفاهيم موحّدة",
+                "he": "ממשקים מובנים שמנחים את איסוף הנתונים באמצעות מושגים מתוקננים",
+                "id": "Antarmuka terstruktur yang memandu pengumpulan data menggunakan konsep terstandar",
+                "km": "ចំណុចប្រទាក់មានរចនាសម្ព័ន្ធដែលណែនាំការប្រមូលទិន្នន័យដោយប្រើបញ្ញត្តិស្តង់ដារ"
               }
             },
             {
               "id": "b",
               "text": {
                 "en": "Central repository for all medical terminology used throughout the system",
-                "fr": "Référentiel central de toute la terminologie médicale utilisée dans le système"
+                "fr": "Référentiel central de toute la terminologie médicale utilisée dans le système",
+                "es": "Repositorio central de toda la terminología médica que se usa en el sistema",
+                "pt": "Repositório central de toda a terminologia médica usada no sistema",
+                "it": "Archivio centrale di tutta la terminologia medica usata nel sistema",
+                "ro": "Depozitul central al întregii terminologii medicale folosite în sistem",
+                "zh": "整个系统所用全部医学术语的中央存储库",
+                "vi": "Kho lưu trữ trung tâm của mọi thuật ngữ y khoa được dùng trong toàn hệ thống",
+                "ka": "მთელ სისტემაში გამოყენებული სამედიცინო ტერმინოლოგიის ცენტრალური საცავი",
+                "ar": "المستودع المركزي لجميع المصطلحات الطبية المستخدمة في النظام",
+                "he": "מאגר מרכזי של כל המינוח הרפואי שמשמש בכל המערכת",
+                "id": "Repositori pusat untuk semua terminologi medis yang digunakan di seluruh sistem",
+                "km": "ឃ្លាំងកណ្ដាលសម្រាប់វាក្យសព្ទវេជ្ជសាស្ត្រទាំងអស់ដែលប្រើនៅទូទាំងប្រព័ន្ធ"
               }
             },
             {
               "id": "c",
               "text": {
                 "en": "Transform collected data into insights for clinical management and research",
-                "fr": "Transforment les données collectées en informations pour la gestion clinique et la recherche"
+                "fr": "Transforment les données collectées en informations pour la gestion clinique et la recherche",
+                "es": "Transforman los datos recogidos en información útil para la gestión clínica y la investigación",
+                "pt": "Transformam os dados recolhidos em informação útil para a gestão clínica e a investigação",
+                "it": "Trasformano i dati raccolti in informazioni utili per la gestione clinica e la ricerca",
+                "ro": "Transformă datele colectate în informații utile pentru managementul clinic și cercetare",
+                "zh": "将采集的数据转化为用于临床管理和研究的有用信息",
+                "vi": "Biến dữ liệu thu thập được thành thông tin hữu ích cho quản lý lâm sàng và nghiên cứu",
+                "ka": "შეგროვებულ მონაცემებს ცოდნად აქცევენ კლინიკური მართვისა და კვლევისთვის",
+                "ar": "تحويل البيانات المجموعة إلى معلومات مفيدة للإدارة السريرية والبحث العلمي",
+                "he": "הופכים את הנתונים שנאספו לתובנות לניהול קליני ולמחקר",
+                "id": "Mengubah data yang dikumpulkan menjadi wawasan untuk manajemen klinis dan penelitian",
+                "km": "បំប្លែងទិន្នន័យដែលប្រមូលបានទៅជាការយល់ដឹងសម្រាប់ការគ្រប់គ្រងគ្លីនិក និងការស្រាវជ្រាវ"
               }
             }
           ]
@@ -546,11 +1316,33 @@
         "feedback": {
           "correct": {
             "en": "Excellent! You understand how the three key components work together. The Concept Dictionary provides the medical vocabulary, Forms use that vocabulary to collect data consistently, and Reports analyze that standardized data to generate insights. In the courses Concept Dictionary Management and Form Design and Development, you will learn to work with these components in detail.",
-            "fr": "Excellent ! Vous comprenez comment les trois composants clés fonctionnent ensemble. Le dictionnaire de concepts fournit le vocabulaire médical, les formulaires utilisent ce vocabulaire pour collecter des données de manière cohérente et les rapports analysent ces données standardisées pour générer des informations. Dans les cours Gestion du dictionnaire de concepts et Conception et développement de formulaires, vous apprendrez à travailler avec ces composants en détail."
+            "fr": "Excellent ! Vous comprenez comment les trois composants clés fonctionnent ensemble. Le dictionnaire de concepts fournit le vocabulaire médical, les formulaires utilisent ce vocabulaire pour collecter des données de manière cohérente et les rapports analysent ces données standardisées pour générer des informations. Dans les cours Gestion du dictionnaire de concepts et Conception et développement de formulaires, vous apprendrez à travailler avec ces composants en détail.",
+            "es": "¡Excelente! Comprende cómo funcionan en conjunto los tres componentes clave. El diccionario de conceptos aporta el vocabulario médico, los formularios usan ese vocabulario para recoger datos de forma coherente y los informes analizan esos datos estandarizados para generar información útil. En los cursos Gestión del diccionario de conceptos y Diseño y desarrollo de formularios aprenderá a trabajar con estos componentes en detalle.",
+            "pt": "Excelente! Compreende como os três componentes principais funcionam em conjunto. O dicionário de conceitos fornece o vocabulário médico, os formulários usam esse vocabulário para recolher dados de forma coerente e os relatórios analisam esses dados normalizados para gerar informação útil. Nos cursos Gestão do dicionário de conceitos e Conceção e desenvolvimento de formulários, vai aprender a trabalhar com estes componentes em pormenor.",
+            "it": "Eccellente! Hai capito come i tre componenti principali lavorano insieme. Il dizionario dei concetti fornisce il vocabolario medico, i moduli usano quel vocabolario per raccogliere i dati in modo coerente e i report analizzano quei dati standardizzati per produrre informazioni utili. Nei corsi Gestione del dizionario dei concetti e Progettazione e sviluppo di moduli imparerai a lavorare con questi componenti in dettaglio.",
+            "ro": "Excelent! Înțelegi cum lucrează împreună cele trei componente principale. Dicționarul de concepte oferă vocabularul medical, formularele folosesc acest vocabular pentru a colecta date în mod coerent, iar rapoartele analizează aceste date standardizate pentru a genera informații utile. În cursurile Gestionarea dicționarului de concepte și Proiectarea și dezvoltarea formularelor vei învăța să lucrezi în detaliu cu aceste componente.",
+            "zh": "非常好！您已理解三个关键组成部分如何协同工作。概念字典提供医学词汇，表单使用这些词汇以一致的方式采集数据，报告则分析这些标准化数据以获得有用的信息。在“概念字典管理”和“表单设计与开发”课程中，您将详细学习如何使用这些组成部分。",
+            "vi": "Xuất sắc! Bạn đã hiểu cách ba thành phần chính phối hợp với nhau. Từ điển khái niệm cung cấp bộ từ vựng y khoa, Biểu mẫu dùng bộ từ vựng đó để thu thập dữ liệu nhất quán, và Báo cáo phân tích dữ liệu đã chuẩn hóa để tạo ra thông tin hữu ích. Trong các khóa học Quản lý từ điển khái niệm và Thiết kế và xây dựng biểu mẫu, bạn sẽ học cách làm việc chi tiết với các thành phần này.",
+            "ka": "შესანიშნავია! თქვენ გესმით, როგორ მუშაობს სამი მთავარი კომპონენტი ერთად. ცნებების ლექსიკონი სამედიცინო ლექსიკას იძლევა, ფორმები ამ ლექსიკით მონაცემებს თანმიმდევრულად აგროვებენ, ანგარიშები კი ამ სტანდარტიზებულ მონაცემებს აანალიზებენ და ცოდნას ქმნიან. კურსებში „ცნებების ლექსიკონის მართვა“ და „ფორმების დიზაინი და შემუშავება“ ისწავლით ამ კომპონენტებთან დეტალურად მუშაობას.",
+            "ar": "ممتاز! أنت تفهم كيف تعمل المكونات الرئيسية الثلاثة معًا. يوفر قاموس المفاهيم المفردات الطبية، وتستخدم النماذج هذه المفردات لجمع البيانات باتساق، وتحلّل التقارير هذه البيانات الموحّدة لاستخلاص المعلومات. وفي دورتَي «إدارة قاموس المفاهيم» و«تصميم النماذج وتطويرها»، ستتعلم العمل مع هذه المكونات بالتفصيل.",
+            "he": "מצוין! הבנת איך שלושת הרכיבים המרכזיים פועלים יחד. מילון המושגים מספק את אוצר המילים הרפואי, הטפסים משתמשים בו כדי לאסוף נתונים באופן עקבי, והדוחות מנתחים את הנתונים המתוקננים כדי להפיק תובנות. בקורסים ניהול מילון המושגים ותכנון ופיתוח טפסים תלמד לעבוד עם הרכיבים האלה לעומק.",
+            "id": "Bagus sekali! Anda memahami cara ketiga komponen utama bekerja sama. Kamus Konsep menyediakan kosakata medis, Formulir menggunakan kosakata itu untuk mengumpulkan data secara konsisten, dan Laporan menganalisis data terstandar itu untuk menghasilkan wawasan. Dalam kursus Pengelolaan Kamus Konsep serta Desain dan Pengembangan Formulir, Anda akan belajar bekerja dengan komponen-komponen ini secara mendetail.",
+            "km": "ល្អណាស់! អ្នកយល់ពីរបៀបដែលសមាសភាគសំខាន់ៗទាំងបីធ្វើការរួមគ្នា។ វចនានុក្រមបញ្ញត្តិផ្ដល់វាក្យសព្ទវេជ្ជសាស្ត្រ ទម្រង់ប្រើវាក្យសព្ទនោះដើម្បីប្រមូលទិន្នន័យប្រកបដោយភាពស៊ីសង្វាក់ ហើយរបាយការណ៍វិភាគទិន្នន័យស្តង់ដារនោះដើម្បីផ្ដល់ការយល់ដឹង។ នៅក្នុងវគ្គសិក្សា «ការគ្រប់គ្រងវចនានុក្រមបញ្ញត្តិ» និង «ការរចនា និងអភិវឌ្ឍទម្រង់» អ្នកនឹងរៀនធ្វើការជាមួយសមាសភាគទាំងនេះឱ្យបានលម្អិត។"
           },
           "incorrect": {
             "en": "Review the Key Components Overview lesson. Remember: (1) The Concept Dictionary is the terminology repository that stores all medical terms, (2) Forms are the data collection interfaces that use concepts to standardize what is captured, and (3) Reports analyze the standardized data to provide insights. Think about the flow: terminology → data collection → analysis. Each component has a specific role in this workflow.",
-            "fr": "Relisez la leçon Aperçu des composants clés. Rappel : (1) le dictionnaire de concepts est le référentiel qui contient tous les termes médicaux, (2) les formulaires sont les interfaces de collecte qui utilisent les concepts pour standardiser les données recueillies et (3) les rapports analysent ces données standardisées pour en tirer des informations. Pensez au flux : terminologie → collecte de données → analyse. Chaque composant a un rôle précis dans ce flux de travail."
+            "fr": "Relisez la leçon Aperçu des composants clés. Rappel : (1) le dictionnaire de concepts est le référentiel qui contient tous les termes médicaux, (2) les formulaires sont les interfaces de collecte qui utilisent les concepts pour standardiser les données recueillies et (3) les rapports analysent ces données standardisées pour en tirer des informations. Pensez au flux : terminologie → collecte de données → analyse. Chaque composant a un rôle précis dans ce flux de travail.",
+            "es": "Repase la lección Panorama de los componentes clave. Recuerde: (1) el diccionario de conceptos es el repositorio de terminología que almacena todos los términos médicos, (2) los formularios son las interfaces de recogida de datos que usan conceptos para estandarizar lo que se registra y (3) los informes analizan los datos estandarizados para obtener información útil. Piense en el flujo: terminología → recogida de datos → análisis. Cada componente tiene una función concreta en este flujo de trabajo.",
+            "pt": "Reveja a lição Visão geral dos componentes principais. Lembre-se: (1) o dicionário de conceitos é o repositório de terminologia que guarda todos os termos médicos, (2) os formulários são as interfaces de recolha de dados que usam conceitos para normalizar o que é registado e (3) os relatórios analisam os dados normalizados para fornecer informação útil. Pense no fluxo: terminologia → recolha de dados → análise. Cada componente tem um papel específico neste fluxo de trabalho.",
+            "it": "Rivedi la lezione Panoramica dei componenti principali. Ricorda: (1) il dizionario dei concetti è l'archivio terminologico che contiene tutti i termini medici, (2) i moduli sono le interfacce di raccolta dei dati che usano i concetti per standardizzare ciò che viene registrato e (3) i report analizzano i dati standardizzati per fornire informazioni utili. Pensa al flusso: terminologia → raccolta dei dati → analisi. Ogni componente ha un ruolo specifico in questo flusso di lavoro.",
+            "ro": "Recitește lecția Prezentarea componentelor principale. Reține: (1) dicționarul de concepte este depozitul de terminologie care stochează toți termenii medicali, (2) formularele sunt interfețele de colectare a datelor care folosesc concepte pentru a standardiza ce se înregistrează, iar (3) rapoartele analizează datele standardizate pentru a oferi informații utile. Gândește-te la flux: terminologie → colectarea datelor → analiză. Fiecare componentă are un rol precis în acest flux de lucru.",
+            "zh": "请复习“关键组成部分概述”课时。请记住：（1）概念字典是存储所有医学术语的术语库；（2）表单是使用概念来规范采集内容的数据采集界面；（3）报告分析标准化数据以提供有用的信息。想一想其中的流程：术语 → 数据采集 → 分析。每个组成部分在这一工作流程中都有特定的作用。",
+            "vi": "Hãy xem lại bài học Tổng quan về các thành phần chính. Ghi nhớ: (1) Từ điển khái niệm là kho thuật ngữ lưu trữ mọi thuật ngữ y khoa, (2) Biểu mẫu là giao diện thu thập dữ liệu, dùng khái niệm để chuẩn hóa những gì được ghi nhận, và (3) Báo cáo phân tích dữ liệu đã chuẩn hóa để cung cấp thông tin hữu ích. Hãy nghĩ về luồng: thuật ngữ → thu thập dữ liệu → phân tích. Mỗi thành phần có một vai trò cụ thể trong quy trình này.",
+            "ka": "გადახედეთ გაკვეთილს „მთავარი კომპონენტების მიმოხილვა“. დაიმახსოვრეთ: (1) ცნებების ლექსიკონი ტერმინოლოგიის საცავია, სადაც ყველა სამედიცინო ტერმინი ინახება, (2) ფორმები მონაცემთა შეგროვების ინტერფეისებია, რომლებიც ცნებებით სტანდარტიზებენ აღრიცხულ ინფორმაციას, და (3) ანგარიშები სტანდარტიზებულ მონაცემებს აანალიზებენ და ცოდნას იძლევიან. დაფიქრდით თანმიმდევრობაზე: ტერმინოლოგია → მონაცემთა შეგროვება → ანალიზი. ამ პროცესში თითოეულ კომპონენტს თავისი როლი აქვს.",
+            "ar": "راجع درس «نظرة عامة على المكونات الرئيسية». تذكّر: (1) قاموس المفاهيم هو مستودع المصطلحات الذي يخزّن جميع المصطلحات الطبية، و(2) النماذج هي واجهات جمع البيانات التي تستخدم المفاهيم لتوحيد ما يُسجَّل، و(3) التقارير تحلّل البيانات الموحّدة لاستخلاص المعلومات. فكّر في التسلسل: المصطلحات ← جمع البيانات ← التحليل. لكل مكوّن دور محدد في سير العمل هذا.",
+            "he": "כדאי לחזור לשיעור סקירת הרכיבים המרכזיים. חשוב לזכור: (1) מילון המושגים הוא מאגר המינוח ששומר את כל המונחים הרפואיים, (2) הטפסים הם ממשקי איסוף הנתונים שמשתמשים במושגים כדי לתקנן את מה שמתועד, ו־(3) הדוחות מנתחים את הנתונים המתוקננים כדי לספק תובנות. כדאי לחשוב על הזרימה: מינוח ← איסוף נתונים ← ניתוח. לכל רכיב יש תפקיד מוגדר בזרימת העבודה הזאת.",
+            "id": "Baca lagi pelajaran Gambaran Umum Komponen Utama. Ingat: (1) Kamus Konsep adalah repositori terminologi yang menyimpan semua istilah medis, (2) Formulir adalah antarmuka pengumpulan data yang menggunakan konsep untuk menstandarkan apa yang dicatat, dan (3) Laporan menganalisis data terstandar untuk memberikan wawasan. Pikirkan alurnya: terminologi → pengumpulan data → analisis. Setiap komponen memiliki peran khusus dalam alur kerja ini.",
+            "km": "សូមពិនិត្យមេរៀន «ទិដ្ឋភាពទូទៅនៃសមាសភាគសំខាន់ៗ» ឡើងវិញ។ ចងចាំ៖ (1) វចនានុក្រមបញ្ញត្តិគឺជាឃ្លាំងវាក្យសព្ទដែលរក្សាទុកពាក្យវេជ្ជសាស្ត្រទាំងអស់ (2) ទម្រង់គឺជាចំណុចប្រទាក់ប្រមូលទិន្នន័យដែលប្រើបញ្ញត្តិដើម្បីធ្វើស្តង់ដារកម្មលើអ្វីដែលត្រូវបានកត់ត្រា និង (3) របាយការណ៍វិភាគទិន្នន័យស្តង់ដារដើម្បីផ្ដល់ការយល់ដឹង។ គិតអំពីលំហូរ៖ វាក្យសព្ទ → ការប្រមូលទិន្នន័យ → ការវិភាគ។ សមាសភាគនីមួយៗមានតួនាទីជាក់លាក់មួយនៅក្នុងលំហូរការងារនេះ។"
           }
         },
         "allowRetry": true,
