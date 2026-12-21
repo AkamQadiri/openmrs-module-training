@@ -328,15 +328,48 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void evaluateResponse_shouldNotFindAConceptByANameTheDictionaryDoesNotShow() {
+		// The dictionary keeps only the name it shows to one concept, so another may have the same fully specified name.
+		Concept lookalike = saveConcept("A positive", Context.getAuthenticatedUser());
+		lookalike.setPreferredName(new ConceptName("Foo", Locale.ENGLISH));
+		Concept concept = saveConcept("Blood type - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.addAnswer(new ConceptAnswer(lookalike));
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"codedProperties\":[{\"conceptName\":{\"en\":\"A positive\"}}]}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldNotFindARetiredConcept() {
+		// The dictionary lets a retired concept have the name another concept shows.
+		Concept lookalike = saveConcept("A positive", Context.getAuthenticatedUser());
+		lookalike.setRetired(true);
+		Concept concept = saveConcept("Blood type - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		concept.addAnswer(new ConceptAnswer(lookalike));
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"codedProperties\":[{\"conceptName\":{\"en\":\"A positive\"}}]}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+	}
+	
+	@Test
 	public void evaluateResponse_shouldNotLetOneConceptStandForSeveralRequiredAnswersOrSetMembers() {
 		Concept answer = saveConcept("A positive", Context.getAuthenticatedUser());
-		answer.addName(new ConceptName("A negative", Locale.ENGLISH));
+		answer.addName(preferredName("A négatif", Locale.FRENCH));
 		Concept concept = saveConcept("Blood type - " + Context.getAuthenticatedUser().getUsername(),
 		    Context.getAuthenticatedUser());
 		concept.addAnswer(new ConceptAnswer(answer));
 		concept.setSet(true);
 		concept.addSetMember(answer);
-		String bothNames = "[{\"conceptName\":{\"en\":\"A positive\"}},{\"conceptName\":{\"en\":\"A negative\"}}]";
+		String bothNames = "[{\"conceptName\":{\"en\":\"A positive\"}},"
+		        + "{\"conceptName\":{\"en\":\"A negative\",\"fr\":\"A négatif\"}}]";
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{\"isSet\":true," + "\"setMembers\":"
 		        + bothNames + ",\"codedProperties\":" + bothNames + "}}",
 		    null);
@@ -352,7 +385,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	public void evaluateResponse_shouldFindSetMembersWhateverTheirOrder() {
 		// The first member also has the name the first requirement asks for, but only the second has it alone.
 		Concept disorder = saveConcept("Hypertensive disorder", Context.getAuthenticatedUser());
-		disorder.addName(new ConceptName("Hypertension", Locale.ENGLISH));
+		disorder.addName(preferredName("Hypertension", Locale.UK));
 		Concept hypertension = saveConcept("Hypertension", Context.getAuthenticatedUser());
 		Concept concept = saveConcept("Findings - " + Context.getAuthenticatedUser().getUsername(),
 		    Context.getAuthenticatedUser());
@@ -373,9 +406,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	public void evaluateResponse_shouldNotFindAConceptByItsNameInAnotherLanguage() {
 		// In French, "Hypertension" names this concept, while in English it names another.
 		Concept disorder = saveConcept("Hypertensive disorder", Context.getAuthenticatedUser());
-		ConceptName french = new ConceptName("Hypertension", Locale.FRENCH);
-		french.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
-		disorder.addName(french);
+		disorder.addName(preferredName("Hypertension", Locale.FRENCH));
 		Concept concept = saveConcept("Diagnosis - " + Context.getAuthenticatedUser().getUsername(),
 		    Context.getAuthenticatedUser());
 		concept.addAnswer(new ConceptAnswer(disorder));
@@ -632,6 +663,13 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		form.setName(name);
 		form.setVersion("1.0");
 		return Context.getFormService().saveForm(form);
+	}
+	
+	private static ConceptName preferredName(String text, Locale locale) {
+		ConceptName name = new ConceptName(text, locale);
+		name.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
+		name.setLocalePreferred(true);
+		return name;
 	}
 	
 	private Concept saveConcept(String fullySpecifiedName, User creator) {

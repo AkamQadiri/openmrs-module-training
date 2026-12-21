@@ -292,7 +292,9 @@ final class ExerciseResponseEvaluator {
 	 * one requirement at most, whatever names it has. A requirement names a concept in one or more
 	 * languages, and a concept meets it by having one of those names in the same language: CIEL names A
 	 * positive "A Positivo" in Spanish, while a French name of one concept may be the English name of
-	 * another.
+	 * another. Only the name the dictionary shows for a concept in a language, its preferred name,
+	 * counts: the dictionary gives it to one concept only, while any concept may have the same fully
+	 * specified name or synonym.
 	 */
 	private static void validateConceptsNamed(EvaluationResult result, JsonNode requiredConcepts,
 	        Collection<Concept> concepts, List<String> userLocales, String missingNameError, String notFoundError) {
@@ -316,9 +318,15 @@ final class ExerciseResponseEvaluator {
 		// A concept listed twice, as an answer with two drugs is, still meets one requirement only.
 		List<Set<String>> conceptNames = new ArrayList<>();
 		for (Concept concept : new LinkedHashSet<>(concepts)) {
+			// The dictionary keeps a preferred name to one concept among those not retired.
+			if (concept.getRetired()) {
+				continue;
+			}
 			Set<String> names = new HashSet<>();
 			for (ConceptName name : concept.getNames()) {
-				names.add(nameKey(name.getLocale().toLanguageTag(), name.getName()));
+				if (Boolean.TRUE.equals(name.getLocalePreferred())) {
+					names.add(nameKey(name.getLocale().toLanguageTag(), name.getName()));
+				}
 			}
 			conceptNames.add(names);
 		}
