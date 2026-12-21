@@ -82,7 +82,8 @@ public final class TrainingResources {
 	
 	/**
 	 * @return the localized messages of the errors, with their arguments filled in, or the fallback if
-	 *         there are none
+	 *         there are none. The messages are sentences that end in punctuation, so a space separates
+	 *         them.
 	 */
 	private static String describe(Errors errors, String fallback) {
 		if (errors == null || !errors.hasErrors()) {
@@ -90,6 +91,6 @@ public final class TrainingResources {
 		}
 		MessageSourceService messages = Context.getMessageSourceService();
 		return errors.getAllErrors().stream().map(error -> messages.getMessage(error.getCode(), error.getArguments(),
-		    error.getDefaultMessage(), Context.getLocale())).distinct().collect(Collectors.joining(", "));
+		    error.getDefaultMessage(), Context.getLocale())).distinct().collect(Collectors.joining(" "));
 	}
 }

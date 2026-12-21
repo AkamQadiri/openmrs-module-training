@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -23,9 +22,11 @@ import java.util.stream.StreamSupport;
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.annotation.Handler;
 import org.openmrs.api.ValidationException;
+import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseName;
+import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.validator.ValidateUtil;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
@@ -94,6 +95,12 @@ public class ExerciseValidator implements Validator {
 			validateAnswerFitsContent(exercise, errors);
 		}
 		
+		// Without a type, the content was not checked against a schema and may not be JSON.
+		if (!errors.hasFieldErrors("content") && StringUtils.isNotBlank(exercise.getContent())
+		        && exercise.getExerciseType() != null) {
+			validateEnglishTexts(exercise, errors);
+		}
+		
 		if (exercise.getEstimatedMinutes() != null && exercise.getEstimatedMinutes() < 0) {
 			errors.rejectValue("estimatedMinutes", "training.exercise.estimatedMinutes.invalid");
 		}
@@ -160,6 +167,42 @@ public class ExerciseValidator implements Validator {
 	}
 	
 	/**
+	 * The grader finds a form's pages, sections and questions, and a concept's set members and answers,
+	 * by their texts in the student's language or else in English. Without English text, a student in a
+	 * language the exercise lacks would see a requirement that is never checked, or one never met.
+	 */
+	private static void validateEnglishTexts(Exercise exercise, Errors errors) {
+		JsonNode requirements = TrainingJsonUtil.parseJsonNode(exercise.getContent()).path("requirements");
+		if (exercise.getExerciseType() == ExerciseType.FORM_CREATION) {
+			List<JsonNode> texts = new ArrayList<>();
+			for (JsonNode page : requirements.path("pages")) {
+				texts.add(page.path("label"));
+				for (JsonNode section : page.path("sections")) {
+					texts.add(section.path("label"));
+					for (JsonNode question : section.path("questions")) {
+						texts.add(question.path("id"));
+						texts.add(question.path("label"));
+					}
+				}
+			}
+			if (!allHaveEnglish(texts)) {
+				errors.rejectValue("content", "training.exercise.content.formTextsNeedEnglish");
+			}
+		} else if (exercise.getExerciseType() == ExerciseType.CONCEPT_CREATION) {
+			List<JsonNode> texts = new ArrayList<>();
+			requirements.path("setMembers").forEach(member -> texts.add(member.path("conceptName")));
+			requirements.path("codedProperties").forEach(answer -> texts.add(answer.path("conceptName")));
+			if (!allHaveEnglish(texts)) {
+				errors.rejectValue("content", "training.exercise.content.conceptNamesNeedEnglish");
+			}
+		}
+	}
+	
+	private static boolean allHaveEnglish(List<JsonNode> texts) {
+		return texts.stream().allMatch(text -> !LocalizedTextUtil.strip(text.path("en").asText()).isEmpty());
+	}
+	
+	/**
 	 * Every translation of the text needs the English text's blanks, and every blank its own correct
 	 * answer that is one of the options in English, which is how students' answers are compared. The
 	 * students' page lets them put each option in one blank only.
@@ -176,9 +219,13 @@ public class ExerciseValidator implements Validator {
 		Set<String> answeredBlanks = new HashSet<>();
 		validation.path("correctAnswers").fieldNames().forEachRemaining(answeredBlanks::add);
 		Set<String> options = new HashSet<>();
-		content.path("options").forEach(option -> options.add(option.path("en").asText().trim().toLowerCase(Locale.ROOT)));
+		content.path("options").forEach(option -> options.add(LocalizedTextUtil.toAnswerKey(option.path("en").asText())));
+		// Students answer with an option's English text, so two options with the same text are the same answer.
+		if (options.size() < content.path("options").size()) {
+			errors.rejectValue("content", "training.exercise.content.optionsRepeated");
+		}
 		List<String> answers = new ArrayList<>();
-		validation.path("correctAnswers").forEach(answer -> answers.add(answer.asText().trim().toLowerCase(Locale.ROOT)));
+		validation.path("correctAnswers").forEach(answer -> answers.add(LocalizedTextUtil.toAnswerKey(answer.asText())));
 		boolean answersAreDistinctOptions = options.containsAll(answers) && new HashSet<>(answers).size() == answers.size();
 		if (!answeredBlanks.equals(blanks) || !answersAreDistinctOptions) {
 			errors.rejectValue("validation", "training.exercise.validation.blanksAnswered");

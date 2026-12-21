@@ -155,8 +155,8 @@ public class TrainingJsonSchemaValidator {
 			throw new ValidationException(e.getMessage(), e);
 		}
 		if (jsonNode == null) {
-			throw new ValidationException(Context.getMessageSourceService().getMessage("training.json.validationFailed",
-			    new Object[] { "/: no JSON" }, Context.getLocale()));
+			throw new ValidationException(
+			        Context.getMessageSourceService().getMessage("training.json.empty", null, Context.getLocale()));
 		}
 		validateNode(jsonNode, schemaPath);
 	}

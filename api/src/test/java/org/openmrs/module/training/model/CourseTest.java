@@ -14,11 +14,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Locale;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.context.Context;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 
 public class CourseTest extends BaseModuleContextSensitiveTest {
+	
+	@AfterEach
+	public void resetLocale() {
+		Context.setLocale(Locale.ENGLISH);
+	}
 	
 	@Test
 	public void getName_shouldPreferTheUsersLocaleThenEnglishThenAnyUnvoidedName() {
@@ -52,6 +58,40 @@ public class CourseTest extends BaseModuleContextSensitiveTest {
 		
 		addName(course, "Formulaires de France", Locale.FRANCE, false);
 		assertEquals("Formulaires de France", course.getName());
+	}
+	
+	@Test
+	public void getName_shouldPreferTheLanguageWithoutARegionThenAnotherRegionThenEnglish() {
+		Course course = new Course();
+		addName(course, "Forms", Locale.ENGLISH, false);
+		addName(course, "Formulários de Portugal", new Locale("pt", "PT"), false);
+		Context.setLocale(new Locale("pt", "BR"));
+		assertEquals("Formulários de Portugal", course.getName());
+		
+		addName(course, "Formulários", new Locale("pt"), false);
+		assertEquals("Formulários", course.getName());
+	}
+	
+	@Test
+	public void getName_shouldPickTheSameNameEveryTimeAmongNamesThatFitEquallyWell() {
+		Context.setLocale(new Locale("vi"));
+		for (int i = 0; i < 20; i++) {
+			Course course = new Course();
+			// A different uuid each time gives the names another place in the course's hash set.
+			addName(course, "Formulaires", Locale.FRENCH, false);
+			addName(course, "Formularios", new Locale("es"), false);
+			addName(course, "Formulare", Locale.GERMAN, false);
+			assertEquals("Formulare", course.getName());
+		}
+	}
+	
+	@Test
+	public void getName_shouldFindAHebrewNameForAHebrewUser() {
+		Course course = new Course();
+		addName(course, "Forms", Locale.ENGLISH, false);
+		addName(course, "טפסים", new Locale("he"), false);
+		Context.setLocale(new Locale("he", "IL"));
+		assertEquals("טפסים", course.getName());
 	}
 	
 	private static void addName(Course course, String text, Locale locale, boolean voided) {

@@ -11,6 +11,7 @@ package org.openmrs.module.training.api.impl;
 
 import static org.openmrs.module.training.api.util.TrainingJsonUtil.getLocalizedText;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -32,6 +33,7 @@ import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.db.ClobDatatypeStorage;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
@@ -80,7 +82,7 @@ final class ExerciseResponseEvaluator {
 				evaluateTrueFalse(result, responseNode, validationNode);
 				break;
 			case FILL_IN_BLANK:
-				evaluateFillInBlank(result, responseNode, validationNode, contentNode);
+				evaluateFillInBlank(result, responseNode, validationNode);
 				break;
 			case MATCHING:
 				evaluateMatching(result, responseNode, validationNode);
@@ -105,7 +107,8 @@ final class ExerciseResponseEvaluator {
 	/**
 	 * Gives the exercise's correct answer in the shape of a response, such as {@code {"selectedOption":
 	 * "b"}} for multiple choice or {@code {"order": ["2", "1"]}} for ordering. A fill-in-blank answer
-	 * is in the user's language when one of the options is the answer in English.
+	 * is the English text of the option, as the validation gives it; the client shows the option in the
+	 * user's language.
 	 * 
 	 * @return the answer as JSON, or null for concept and form creation, whose requirements the student
 	 *         already sees
@@ -124,10 +127,7 @@ final class ExerciseResponseEvaluator {
 				answer.set("answer", validation.get("correctAnswer"));
 				break;
 			case FILL_IN_BLANK:
-				JsonNode options = TrainingJsonUtil.parseJsonNode(exercise.getContent()).path("options");
-				List<String> userLocales = TrainingJsonUtil.localeKeys();
-				validation.get("correctAnswers").fields().forEachRemaining(blank -> answer.put(blank.getKey(),
-				    localizeAnswer(blank.getValue().asText().trim(), options, userLocales)));
+				answer.setAll((ObjectNode) validation.get("correctAnswers"));
 				break;
 			case MATCHING:
 				answer.setAll((ObjectNode) validation.get("correctMatches"));
@@ -139,18 +139,6 @@ final class ExerciseResponseEvaluator {
 				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
 		}
 		return answer.toString();
-	}
-	
-	/**
-	 * The reverse of {@link #normalizeAnswer(String, List, JsonNode)}.
-	 */
-	private static String localizeAnswer(String englishAnswer, JsonNode options, List<String> userLocales) {
-		for (JsonNode option : options) {
-			if (option.path("en").asText("").trim().equalsIgnoreCase(englishAnswer)) {
-				return getLocalizedText(option, userLocales);
-			}
-		}
-		return englishAnswer;
 	}
 	
 	private static void evaluateMultipleChoice(EvaluationResult result, JsonNode response, JsonNode validation) {
@@ -165,20 +153,19 @@ final class ExerciseResponseEvaluator {
 		result.setCorrect(answer == correctAnswer);
 	}
 	
-	private static void evaluateFillInBlank(EvaluationResult result, JsonNode response, JsonNode validation,
-	        JsonNode content) {
+	/**
+	 * The response gives each blank the English text of the chosen option, whatever language the
+	 * student saw the options in, so that the grade does not depend on a translation.
+	 */
+	private static void evaluateFillInBlank(EvaluationResult result, JsonNode response, JsonNode validation) {
 		JsonNode correctAnswers = validation.path("correctAnswers");
-		List<String> userLocales = TrainingJsonUtil.localeKeys();
-		JsonNode options = content.path("options");
-		
 		int wrong = 0;
 		Iterator<Map.Entry<String, JsonNode>> blankEntries = correctAnswers.fields();
 		while (blankEntries.hasNext()) {
 			Map.Entry<String, JsonNode> entry = blankEntries.next();
-			String blankId = entry.getKey();
-			String correctAnswer = entry.getValue().asText().trim();
-			String userAnswer = normalizeAnswer(response.path(blankId).asText("").trim(), userLocales, options);
-			if (!userAnswer.equalsIgnoreCase(correctAnswer)) {
+			String correctAnswer = LocalizedTextUtil.toAnswerKey(entry.getValue().asText());
+			String answer = LocalizedTextUtil.toAnswerKey(response.path(entry.getKey()).asText(""));
+			if (!answer.equals(correctAnswer)) {
 				wrong++;
 			}
 		}
@@ -192,17 +179,6 @@ final class ExerciseResponseEvaluator {
 		if (wrong > 0) {
 			result.addError(messageKey, wrong, total);
 		}
-	}
-	
-	private static String normalizeAnswer(String userAnswer, List<String> userLocales, JsonNode options) {
-		for (JsonNode option : options) {
-			String localizedText = getLocalizedText(option, userLocales);
-			if (localizedText.equalsIgnoreCase(userAnswer)) {
-				return option.path("en").asText("").trim();
-			}
-		}
-		
-		return userAnswer;
 	}
 	
 	private static void evaluateMatching(EvaluationResult result, JsonNode response, JsonNode validation) {
@@ -293,16 +269,25 @@ final class ExerciseResponseEvaluator {
 	 * system ID, so that one stands in.
 	 */
 	private static String withUsername(String name, User user) {
-		return name + " - " + StringUtils.defaultIfBlank(user.getUsername(), user.getSystemId());
+		return nfc(name + " - " + StringUtils.defaultIfBlank(user.getUsername(), user.getSystemId()));
 	}
 	
 	/**
-	 * Compares what a student typed with what a requirement says, ignoring case and extra spaces, which
+	 * Compares what a student typed with what a requirement says, ignoring case, extra spaces and
+	 * whether accented letters are typed as one character or as a letter and a combining mark, which
 	 * don't make an answer wrong.
 	 */
 	private static boolean sameText(String required, String actual) {
-		return StringUtils.normalizeSpace(StringUtils.defaultString(required))
-		        .equalsIgnoreCase(StringUtils.normalizeSpace(StringUtils.defaultString(actual)));
+		return StringUtils.normalizeSpace(nfc(StringUtils.defaultString(required)))
+		        .equalsIgnoreCase(StringUtils.normalizeSpace(nfc(StringUtils.defaultString(actual))));
+	}
+	
+	/**
+	 * @return the text in Unicode normalization form C, in which an accented letter is one character
+	 *         where Unicode has one for it, as keyboards mostly type it
+	 */
+	private static String nfc(String text) {
+		return Normalizer.normalize(text, Normalizer.Form.NFC);
 	}
 	
 	private static void validateConceptBasicProperties(EvaluationResult result, Concept concept, JsonNode requirements) {
@@ -323,10 +308,10 @@ final class ExerciseResponseEvaluator {
 		}
 		
 		if (requirements.has("isSet")) {
-			Boolean required = requirements.get("isSet").asBoolean();
-			Boolean actual = concept.getSet();
-			if (!required.equals(actual)) {
-				result.addError("training.concept.error.isSetMismatch", actual, required);
+			boolean required = requirements.get("isSet").asBoolean();
+			boolean actual = Boolean.TRUE.equals(concept.getSet());
+			if (required != actual) {
+				result.addError("training.concept.error.isSetMismatch", toChoice(actual), toChoice(required));
 			}
 		} else if (concept.getSet() != null && concept.getSet()) {
 			result.addError("training.concept.error.isSetShouldBeEmpty");
@@ -335,7 +320,9 @@ final class ExerciseResponseEvaluator {
 		if (requirements.has("version")) {
 			String required = requirements.get("version").asText();
 			String actual = concept.getVersion();
-			if (!sameText(required, actual)) {
+			if (StringUtils.isEmpty(actual)) {
+				result.addError("training.concept.error.versionMissing", required);
+			} else if (!sameText(required, actual)) {
 				result.addError("training.concept.error.versionMismatch", actual, required);
 			}
 		} else if (concept.getVersion() != null && !concept.getVersion().isEmpty()) {
@@ -476,7 +463,7 @@ final class ExerciseResponseEvaluator {
 		
 		Set<String> memberNames = new HashSet<>();
 		for (Concept member : concept.getSetMembers()) {
-			memberNames.add(member.getName().getName().toLowerCase(Locale.ROOT));
+			memberNames.add(nfc(member.getName().getName()).toLowerCase(Locale.ROOT));
 		}
 		
 		for (JsonNode memberNode : requiredSetMembers) {
@@ -486,7 +473,7 @@ final class ExerciseResponseEvaluator {
 				continue;
 			}
 			
-			if (!memberNames.contains(conceptName.toLowerCase(Locale.ROOT))) {
+			if (!memberNames.contains(nfc(conceptName).toLowerCase(Locale.ROOT))) {
 				result.addError("training.concept.error.setMemberNotFound", conceptName);
 			}
 		}
@@ -526,7 +513,9 @@ final class ExerciseResponseEvaluator {
 		if (numericCriteria.has("units")) {
 			String required = numericCriteria.get("units").asText();
 			String actual = numericConcept.getUnits();
-			if (!sameText(required, actual)) {
+			if (StringUtils.isEmpty(actual)) {
+				result.addError("training.concept.error.unitsMissing", required);
+			} else if (!sameText(required, actual)) {
 				result.addError("training.concept.error.unitsMismatch", actual, required);
 			}
 		} else if (numericConcept.getUnits() != null && !numericConcept.getUnits().isEmpty()) {
@@ -537,7 +526,7 @@ final class ExerciseResponseEvaluator {
 			boolean required = numericCriteria.get("allowDecimal").asBoolean();
 			boolean actual = allowsDecimals(numericConcept);
 			if (required != actual) {
-				result.addError("training.concept.error.allowDecimalMismatch", actual, required);
+				result.addError("training.concept.error.allowDecimalMismatch", toChoice(actual), toChoice(required));
 			}
 		} else if (allowsDecimals(numericConcept)) {
 			result.addError("training.concept.error.allowDecimalShouldBeEmpty");
@@ -546,7 +535,9 @@ final class ExerciseResponseEvaluator {
 		if (numericCriteria.has("displayPrecision")) {
 			Integer required = numericCriteria.get("displayPrecision").asInt();
 			Integer actual = numericConcept.getDisplayPrecision();
-			if (!required.equals(actual)) {
+			if (actual == null) {
+				result.addError("training.concept.error.displayPrecisionMissing", required);
+			} else if (!required.equals(actual)) {
 				result.addError("training.concept.error.displayPrecisionMismatch", actual, required);
 			}
 		} else if (numericConcept.getDisplayPrecision() != null) {
@@ -566,7 +557,9 @@ final class ExerciseResponseEvaluator {
 	        Double actualValue) {
 		if (criteria.has(propertyName)) {
 			Double required = criteria.get(propertyName).asDouble();
-			if (!required.equals(actualValue)) {
+			if (actualValue == null) {
+				result.addError("training.concept.error." + propertyName + "Missing", required);
+			} else if (!required.equals(actualValue)) {
 				result.addError("training.concept.error." + propertyName + "Mismatch", actualValue, required);
 			}
 		} else if (actualValue != null) {
@@ -589,7 +582,7 @@ final class ExerciseResponseEvaluator {
 		Collection<ConceptAnswer> answers = concept.getAnswers();
 		Set<String> answerNames = new HashSet<>();
 		for (ConceptAnswer answer : answers) {
-			answerNames.add(answer.getAnswerConcept().getName().getName().toLowerCase(Locale.ROOT));
+			answerNames.add(nfc(answer.getAnswerConcept().getName().getName()).toLowerCase(Locale.ROOT));
 		}
 		
 		for (JsonNode answerNode : codedCriteria) {
@@ -599,7 +592,7 @@ final class ExerciseResponseEvaluator {
 				continue;
 			}
 			
-			if (!answerNames.contains(conceptName.toLowerCase(Locale.ROOT))) {
+			if (!answerNames.contains(nfc(conceptName).toLowerCase(Locale.ROOT))) {
 				result.addError("training.concept.error.codedAnswerNotFound", conceptName);
 			}
 		}
@@ -719,19 +712,20 @@ final class ExerciseResponseEvaluator {
 		
 		if (requirements.has("encounterType")) {
 			String required = requirements.get("encounterType").asText();
-			String actual = form.getEncounterType() != null ? form.getEncounterType().getName() : null;
-			if (!required.equals(actual)) {
-				result.addError("training.form.error.encounterTypeMismatch", actual, required);
+			if (form.getEncounterType() == null) {
+				result.addError("training.form.error.encounterTypeMissing", required);
+			} else if (!required.equals(form.getEncounterType().getName())) {
+				result.addError("training.form.error.encounterTypeMismatch", form.getEncounterType().getName(), required);
 			}
 		} else if (form.getEncounterType() != null) {
 			result.addError("training.form.error.encounterTypeShouldBeEmpty", form.getEncounterType().getName());
 		}
 		
 		if (requirements.has("published")) {
-			Boolean required = requirements.get("published").asBoolean();
-			Boolean actual = form.getPublished();
-			if (!required.equals(actual)) {
-				result.addError("training.form.error.publishedMismatch", actual, required);
+			boolean required = requirements.get("published").asBoolean();
+			boolean actual = Boolean.TRUE.equals(form.getPublished());
+			if (required != actual) {
+				result.addError("training.form.error.publishedMismatch", toChoice(actual), toChoice(required));
 			}
 		} else if (form.getPublished() != null && form.getPublished()) {
 			result.addError("training.form.error.publishedShouldBeEmpty");
@@ -847,19 +841,16 @@ final class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void validateSectionProperties(EvaluationResult result, JsonNode actualSection,
-	        JsonNode requiredSection) {
+	static void validateSectionProperties(EvaluationResult result, JsonNode actualSection, JsonNode requiredSection) {
+		// The form builder writes the flag as the text "true" or "false".
+		boolean actual = "true".equals(actualSection.path("isExpanded").asText());
 		if (requiredSection.has("isExpanded")) {
-			String required = requiredSection.path("isExpanded").asText();
-			String actual = actualSection.path("isExpanded").asText();
-			if (!required.equals(actual)) {
-				result.addError("training.form.error.isExpandedMismatch", actual, required);
+			boolean required = "true".equals(requiredSection.path("isExpanded").asText());
+			if (required != actual) {
+				result.addError("training.form.error.isExpandedMismatch", toChoice(actual), toChoice(required));
 			}
-		} else {
-			String actual = actualSection.path("isExpanded").asText();
-			if (!actual.isEmpty() && !actual.equals("false")) {
-				result.addError("training.form.error.isExpandedShouldBeEmpty", actual);
-			}
+		} else if (actual) {
+			result.addError("training.form.error.isExpandedShouldBeEmpty");
 		}
 	}
 	
@@ -901,7 +892,7 @@ final class ExerciseResponseEvaluator {
 			boolean required = requiredQuestion.path("required").asBoolean();
 			boolean actual = actualQuestion.path("required").asBoolean();
 			if (required != actual) {
-				result.addError("training.form.error.questionRequiredMismatch", actual ? 1 : 0, required ? 1 : 0);
+				result.addError("training.form.error.questionRequiredMismatch", toChoice(actual), toChoice(required));
 			}
 		} else {
 			boolean actual = actualQuestion.path("required").asBoolean();
@@ -995,6 +986,14 @@ final class ExerciseResponseEvaluator {
 		        || (!max.isEmpty() && !max.equals(MAX_DEFAULT))) {
 			result.addError("training.form.error.unexpectedQuestionOptionsFound");
 		}
+	}
+	
+	/**
+	 * Gives a yes or no to a message as 1 or 0, which the message turns into words with a choice
+	 * format, because message formats show a boolean as "true" or "false" in every language.
+	 */
+	private static int toChoice(boolean value) {
+		return value ? 1 : 0;
 	}
 	
 	/**

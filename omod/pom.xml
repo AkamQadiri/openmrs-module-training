@@ -72,6 +72,30 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 			</plugin>
+			<!-- Before Java 17, Locale gives Hebrew and Indonesian the legacy codes iw and in, which Spring then looks
+			     for the messages under. Runs after maven-dependency-plugin has unpacked the API's messages. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<version>3.2.0</version>
+				<executions>
+					<execution>
+						<id>copy-messages-for-legacy-language-codes</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<copy file="${project.build.outputDirectory}/messages_he.properties"
+								      tofile="${project.build.outputDirectory}/messages_iw.properties" failonerror="false" quiet="true" />
+								<copy file="${project.build.outputDirectory}/messages_id.properties"
+								      tofile="${project.build.outputDirectory}/messages_in.properties" failonerror="false" quiet="true" />
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 </project>

@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.web.rest;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -80,7 +81,7 @@ public abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensi
 	}
 	
 	private SimpleObject handle(MockHttpServletRequest request) throws Exception {
-		String body = respond(request).getContentAsString();
+		String body = respond(request).getContentAsString(StandardCharsets.UTF_8);
 		return body.isEmpty() ? null : new ObjectMapper().readValue(body, SimpleObject.class);
 	}
 	

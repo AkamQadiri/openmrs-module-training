@@ -14,7 +14,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.Locale;
 
 import javax.servlet.http.HttpServletResponse;
@@ -33,7 +35,6 @@ import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -67,8 +68,7 @@ public class TrainingCourseArchiveController extends BaseRestController {
 				getCourseService().exportCourse(course, out);
 			}
 			response.setContentType("application/zip");
-			response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
-			    ContentDisposition.attachment().filename(getArchiveName(course)).build().toString());
+			response.setHeader(HttpHeaders.CONTENT_DISPOSITION, getContentDisposition(course));
 			Files.copy(archive, response.getOutputStream());
 		}
 		finally {
@@ -118,12 +118,46 @@ public class TrainingCourseArchiveController extends BaseRestController {
 	}
 	
 	/**
-	 * @return the course name in lowercase words joined by hyphens, which is safe in a header
+	 * Names the file after the course, in lowercase words joined by hyphens: in any script in
+	 * {@code filename*}, which browsers use, and in ASCII letters without accents in {@code filename},
+	 * for clients that know only that one. A name with no letters or digits in ASCII, such as an Arabic
+	 * or Chinese one, gives {@code course.zip} there.
 	 */
-	private static String getArchiveName(Course course) {
-		String name = StringUtils.defaultString(course.getName()).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
-		name = StringUtils.left(StringUtils.strip(name, "-"), 80);
-		return (name.isEmpty() ? "course" : name) + ".zip";
+	private static String getContentDisposition(Course course) {
+		String name = Normalizer.normalize(StringUtils.defaultString(course.getName()), Normalizer.Form.NFC)
+		        .toLowerCase(Locale.ROOT);
+		String asciiName = Normalizer.normalize(name, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+		return "attachment; filename=\"" + toFilename(asciiName, "[^a-z0-9]+") + "\"; filename*=UTF-8''"
+		        + percentEncode(toFilename(name, "[^\\p{L}\\p{M}\\p{N}]+"));
+	}
+	
+	/**
+	 * @param separators what to replace with a hyphen
+	 * @return the name with hyphens for the separators, at most 80 characters long, as a ZIP file name
+	 */
+	private static String toFilename(String name, String separators) {
+		String words = StringUtils.strip(name.replaceAll(separators, "-"), "-");
+		if (words.codePointCount(0, words.length()) > 80) {
+			words = StringUtils.stripEnd(words.substring(0, words.offsetByCodePoints(0, 80)), "-");
+		}
+		return (words.isEmpty() ? "course" : words) + ".zip";
+	}
+	
+	/**
+	 * @return the UTF-8 bytes of the name, with each that is not an ASCII letter, digit, hyphen or
+	 *         period as %XX, as RFC 5987 encodes a header parameter
+	 */
+	private static String percentEncode(String name) {
+		StringBuilder encoded = new StringBuilder();
+		for (byte b : name.getBytes(StandardCharsets.UTF_8)) {
+			char c = (char) (b & 0xFF);
+			if (c < 0x80 && (Character.isLetterOrDigit(c) || c == '-' || c == '.')) {
+				encoded.append(c);
+			} else {
+				encoded.append(String.format("%%%02X", b & 0xFF));
+			}
+		}
+		return encoded.toString();
 	}
 	
 	/** Sent as 409 Conflict, which REST takes from the annotation. */

@@ -156,9 +156,10 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 			return CourseArchive.read(in, jsonSchemaValidator, asCopy);
 		}
 		catch (IOException e) {
-			// Mostly a ZIP file that is broken or not a ZIP file at all.
-			throw new TrainingRuleException("training.course.archive.invalid",
-			        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+			// Mostly a ZIP file that is broken or not a ZIP file at all. The cause keeps the details for the log.
+			TrainingRuleException unreadable = new TrainingRuleException("training.course.archive.unreadable");
+			unreadable.initCause(e);
+			throw unreadable;
 		}
 	}
 	

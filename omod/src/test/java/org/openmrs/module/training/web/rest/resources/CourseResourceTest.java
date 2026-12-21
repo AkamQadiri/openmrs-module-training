@@ -14,12 +14,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
@@ -39,6 +42,11 @@ import org.springframework.mock.web.MockMultipartFile;
 public class CourseResourceTest extends BaseTrainingResourceTest {
 	
 	private static final String COURSE = "c0000000-0000-0000-0000-000000000001";
+	
+	@AfterEach
+	public void resetLocale() {
+		Context.setLocale(Locale.ENGLISH);
+	}
 	
 	@Test
 	public void search_shouldReturnOnlyPublishedCoursesWhenAsked() throws Exception {
@@ -145,10 +153,46 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	
 	@Test
 	public void create_shouldRejectANameInALocaleThatAnArchiveCannotHold() {
-		for (String locale : new String[] { "es_419", "zh_Hans", "pt-BR", "sr_RS_Latn" }) {
+		for (String locale : new String[] { "es_419", "zh_Hans", "pt-br", "sr_RS_Latn" }) {
 			assertThrows(ConversionException.class, () -> post("course", "{\"names\":{\"" + locale + "\":\"Forms\"}}"),
 			    locale);
 		}
+	}
+	
+	@Test
+	public void create_shouldRejectTwoNamesForTheSameLocale() {
+		assertThrows(ConversionException.class,
+		    () -> post("course", "{\"names\":{\"en\":\"Forms\",\"pt_BR\":\"Formulários\",\"pt-BR\":\"Fichas\"}}"));
+	}
+	
+	@Test
+	public void create_shouldTakeLanguageTagsOrJavaLocalesAndGiveLanguageTags() throws Exception {
+		SimpleObject created = post("course", "{\"names\":{\"en\":\"Forms\",\"pt_BR\":\"Formulários\","
+		        + "\"he\":\"טפסים\",\"fr-CA\":\"\u00a0Formulaires\u3000\",\"es\":\"\u00a0\"}}");
+		
+		Map<String, Object> names = get("course/" + created.get("uuid") + "?v=full").get("names");
+		
+		assertEquals(Arrays.asList("en", "fr-CA", "he", "pt-BR"), new ArrayList<>(names.keySet()));
+		assertEquals("Formulaires", names.get("fr-CA"));
+		assertEquals("Formulários", names.get("pt-BR"));
+		
+		post("course/" + created.get("uuid"), "{\"names\":{\"en\":\"Forms\",\"pt-BR\":\"Formulários do Brasil\"}}");
+		
+		names = get("course/" + created.get("uuid") + "?v=full").get("names");
+		assertEquals(Arrays.asList("en", "pt-BR"), new ArrayList<>(names.keySet()));
+		assertEquals("Formulários do Brasil", names.get("pt-BR"));
+	}
+	
+	@Test
+	public void create_shouldGiveEveryReasonARequestIsInvalidForInTheUsersLanguage() {
+		Context.setLocale(Locale.FRENCH);
+		String longName = StringUtils.repeat("x", 256);
+		
+		IllegalRequestException invalid = assertThrows(IllegalRequestException.class,
+		    () -> post("course", "{\"names\":{\"fr\":\"" + longName + "\"},\"passMark\":0}"));
+		
+		assertEquals("La note de passage doit être un pourcentage de 1 à 100. Le texte en français dépasse 255 caractères.",
+		    invalid.getMessage());
 	}
 	
 	@Test

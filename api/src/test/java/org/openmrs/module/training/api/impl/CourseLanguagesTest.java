@@ -40,6 +40,20 @@ public class CourseLanguagesTest {
 	}
 	
 	@Test
+	public void of_shouldKeepHebrewAndIndonesianWhoseLocalesHaveLegacyCodesBeforeJava17() {
+		Course course = course("en", "he", "id");
+		Lesson lesson = new Lesson();
+		lesson.getNames().add(lessonName(Locale.ENGLISH));
+		lesson.getNames().add(lessonName(new Locale("he")));
+		lesson.getNames().add(lessonName(new Locale("id")));
+		lesson.setContent("[{\"type\":\"paragraph\",\"text\":{\"en\":\"Hello\",\"he\":\"שלום\",\"id\":\"Halo\"}}]");
+		CourseModule module = new CourseModule();
+		module.setLesson(lesson);
+		
+		assertEquals(Arrays.asList("en", "he", "id"), CourseLanguages.of(course, Collections.singletonList(module)));
+	}
+	
+	@Test
 	public void of_shouldPutEnglishFirst() {
 		assertEquals(Arrays.asList("en", "ar", "fr"), CourseLanguages.of(course("fr", "en", "ar"), Collections.emptyList()));
 	}

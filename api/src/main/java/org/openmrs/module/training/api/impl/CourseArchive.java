@@ -60,7 +60,6 @@ import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonDescription;
 import org.openmrs.module.training.model.LessonName;
 import org.openmrs.module.training.model.TrainingMedia;
-import org.openmrs.util.LocaleUtility;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -147,7 +146,7 @@ final class CourseArchive {
 		ObjectNode names = (ObjectNode) root.get("name");
 		names.fields().forEachRemaining(
 		    name -> names.put(name.getKey(), Context.getMessageSourceService().getMessage("training.course.copyName",
-		        new Object[] { name.getValue().asText() }, LocaleUtility.fromSpecification(name.getKey()))));
+		        new Object[] { name.getValue().asText() }, LocalizedTextUtil.toLocale(name.getKey()))));
 		return save(root, Collections.emptyMap());
 	}
 	
@@ -252,7 +251,7 @@ final class CourseArchive {
 		ZipInputStream zip = new ZipInputStream(buffered);
 		ZipEntry entry = nextEntry(zip);
 		if (entry == null || !COURSE_ENTRY.equals(entry.getName())) {
-			throw invalid("the first entry must be " + COURSE_ENTRY);
+			throw new TrainingRuleException("training.course.archive.firstEntry");
 		}
 		JsonNode course = readCourseJson(zip, validator, asCopy);
 		
@@ -276,8 +275,8 @@ final class CourseArchive {
 			JsonNode media = mediaNodes.get(uuid);
 			// Anything else would be read for nothing, and could hide a mistake in the archive.
 			if (media == null || newMediaUuids.containsKey(uuid)) {
-				throw invalid("the entry " + StringUtils.abbreviate(name, 100) + " is not a media file of " + COURSE_ENTRY
-				        + " or is there twice");
+				throw new TrainingRuleException("training.course.archive.unexpectedEntry",
+				        StringUtils.abbreviate(name, 100));
 			}
 			byte[] data = readAtMost(zip, maxFileSize,
 			    () -> new TrainingRuleException("training.media.file.tooLarge", maxFileSize));
@@ -336,16 +335,16 @@ final class CourseArchive {
 	private static JsonNode readCourseJson(InputStream in, TrainingJsonSchemaValidator validator, boolean asCopy)
 	        throws IOException {
 		byte[] json = readAtMost(in, MAX_COURSE_JSON_SIZE,
-		    () -> invalid(COURSE_ENTRY + " is larger than " + MAX_COURSE_JSON_SIZE + " bytes"));
+		    () -> new TrainingRuleException("training.course.archive.courseJsonTooLarge", MAX_COURSE_JSON_SIZE));
 		JsonNode course;
 		try {
 			course = MAPPER.readTree(json);
 		}
 		catch (JsonProcessingException e) {
-			throw invalid(COURSE_ENTRY + " is not JSON");
+			throw new TrainingRuleException("training.course.archive.courseJsonInvalid");
 		}
 		if (course == null) {
-			throw invalid(COURSE_ENTRY + " is empty");
+			throw new TrainingRuleException("training.course.archive.courseJsonEmpty");
 		}
 		validator.validateCourseArchive(course);
 		requireUnusedUuids(course, !asCopy);
@@ -357,7 +356,7 @@ final class CourseArchive {
 	
 	private static void requireNoMedia(JsonNode course) {
 		if (course.path("media").size() > 0) {
-			throw invalid("a course with media files must be imported as a ZIP archive");
+			throw new TrainingRuleException("training.course.archive.mediaNeedsZip");
 		}
 	}
 	
@@ -391,7 +390,7 @@ final class CourseArchive {
 			if (mayRepeat && earlier.equals(node)) {
 				return;
 			}
-			throw invalid("the uuid " + uuid + " is used for more than one thing");
+			throw new TrainingRuleException("training.course.archive.uuidRepeated", uuid);
 		}
 		if (newToServer && lookUp.apply(uuid) != null) {
 			throw new CourseAlreadyImportedException(uuid);
@@ -526,14 +525,20 @@ final class CourseArchive {
 	private static <T> Set<T> toItems(JsonNode texts, Supplier<T> newItem, BiConsumer<T, Locale> setLocale,
 	        BiConsumer<T, String> setText) {
 		Set<T> items = new HashSet<>();
+		// pt-BR and pt_BR are the same locale.
+		Set<Locale> locales = new HashSet<>();
 		Iterator<Map.Entry<String, JsonNode>> fields = texts.fields();
 		while (fields.hasNext()) {
 			Map.Entry<String, JsonNode> field = fields.next();
-			Locale locale = LocaleUtility.fromSpecification(field.getKey());
-			if (StringUtils.isNotBlank(field.getValue().asText())) {
+			Locale locale = LocalizedTextUtil.toLocale(field.getKey());
+			if (!locales.add(locale)) {
+				throw new TrainingRuleException("training.course.archive.localeRepeated", locale.toLanguageTag());
+			}
+			String text = LocalizedTextUtil.strip(field.getValue().asText());
+			if (!text.isEmpty()) {
 				T item = newItem.get();
 				setLocale.accept(item, locale);
-				setText.accept(item, field.getValue().asText().trim());
+				setText.accept(item, text);
 				items.add(item);
 			}
 		}
@@ -552,9 +557,5 @@ final class CourseArchive {
 			out.write(buffer, 0, count);
 		}
 		return out.toByteArray();
-	}
-	
-	private static TrainingRuleException invalid(String reason) {
-		return new TrainingRuleException("training.course.archive.invalid", reason);
 	}
 }

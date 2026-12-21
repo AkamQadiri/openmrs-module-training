@@ -40,6 +40,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import org.apache.commons.io.IOUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.APIException;
@@ -73,6 +74,11 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	private TrainingCourseService courseService;
 	
 	private TrainingMediaService mediaService;
+	
+	@AfterEach
+	public void resetLocale() {
+		Context.setLocale(Locale.ENGLISH);
+	}
 	
 	@BeforeEach
 	public void setUp() {
@@ -219,6 +225,58 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		byte[] otherJson = "{\"formatVersion\": 2}".getBytes(StandardCharsets.UTF_8);
 		assertThrows(ValidationException.class,
 		    () -> courseService.importCourse(new ByteArrayInputStream(otherJson), false));
+	}
+	
+	@Test
+	public void importCourse_shouldGiveTheReasonAFileIsNotACourseArchiveInTheUsersLanguage() throws IOException {
+		Context.setLocale(Locale.FRENCH);
+		byte[] mediaFirst = zip(Collections.singletonMap("media/chart.png", IMAGE));
+		TrainingRuleException firstEntry = assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(mediaFirst), false));
+		assertEquals("Le fichier n'est pas une archive de cours, car sa première entrée n'est pas course.json.",
+		    firstEntry.getMessage());
+		
+		// Cut off in the name of the first entry.
+		byte[] brokenZip = Arrays.copyOf(zip(Collections.singletonMap("course.json", new byte[0])), 35);
+		TrainingRuleException unreadable = assertThrows(TrainingRuleException.class,
+		    () -> courseService.importCourse(new ByteArrayInputStream(brokenZip), false));
+		assertEquals("Le fichier n'est pas une archive de cours, ou il est endommagé.", unreadable.getMessage());
+		assertTrue(unreadable.getCause() instanceof IOException);
+	}
+	
+	@Test
+	public void exportCourse_shouldKeyTextsByLanguageTagAndImportShouldAlsoReadJavaLocales() throws IOException {
+		Course course = createCourse(null);
+		addName(course, new Locale("pt", "BR"), "Cadastro de pacientes");
+		addName(course, new Locale("he"), "רישום מטופלים");
+		courseService.saveCourse(course);
+		
+		byte[] courseJson = export(course).get("course.json");
+		
+		assertEquals(Arrays.asList("en", "he", "pt-BR"), fieldNames(MAPPER.readTree(courseJson).get("name")));
+		for (String json : new String[] { new String(courseJson, StandardCharsets.UTF_8),
+		        new String(courseJson, StandardCharsets.UTF_8).replace("\"pt-BR\"", "\"pt_BR\"") }) {
+			Course imported = courseService
+			        .importCourse(new ByteArrayInputStream(withNewUuids(json.getBytes(StandardCharsets.UTF_8))), false);
+			Context.setLocale(new Locale("pt", "BR"));
+			assertEquals("Cadastro de pacientes", imported.getName());
+			Context.setLocale(new Locale("he"));
+			assertEquals("רישום מטופלים", imported.getName());
+			Context.setLocale(Locale.ENGLISH);
+		}
+	}
+	
+	@Test
+	public void importCourse_shouldRejectTwoTextsForTheSameLocale() throws IOException {
+		Course course = createCourse(null);
+		addName(course, new Locale("pt", "BR"), "Cadastro de pacientes");
+		courseService.saveCourse(course);
+		String json = new String(export(course).get("course.json"), StandardCharsets.UTF_8).replaceFirst("\"pt-BR\"\\s*:",
+		    "\"pt_BR\":\"Registro de pacientes\",\"pt-BR\":");
+		
+		TrainingRuleException rejected = assertThrows(TrainingRuleException.class, () -> courseService
+		        .importCourse(new ByteArrayInputStream(withNewUuids(json.getBytes(StandardCharsets.UTF_8))), false));
+		assertEquals("The course.json file gives two texts for the locale pt-BR in one place.", rejected.getMessage());
 	}
 	
 	@Test
@@ -417,6 +475,20 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		assertEquals("{\"correctAnswer\":true}", copiedModules.get(1).getExercise().getValidation());
 		assertFalse(copiedModules.get(1).getRequired());
 		assertEquals(modules.get(0).getLesson().getContent(), copiedModules.get(0).getLesson().getContent());
+	}
+	
+	private static void addName(Course course, Locale locale, String text) {
+		CourseName name = new CourseName();
+		name.setCourse(course);
+		name.setLocale(locale);
+		name.setName(text);
+		course.getNames().add(name);
+	}
+	
+	private static List<String> fieldNames(JsonNode node) {
+		List<String> names = new ArrayList<>();
+		node.fieldNames().forEachRemaining(names::add);
+		return names;
 	}
 	
 	private Course createCourse(String mediaUuid) {

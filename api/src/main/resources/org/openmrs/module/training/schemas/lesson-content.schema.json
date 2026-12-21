@@ -13,7 +13,7 @@
       "type": "object",
       "description": "The text of a table cell or header by language, which can be empty: {} for an empty cell.",
       "patternProperties": {
-        "^[a-z]{2}(-[A-Z]{2})?$": { "type": "string" }
+        "^[a-z]{2,3}(-[A-Z]{2})?$": { "type": "string" }
       },
       "additionalProperties": false
     },
@@ -25,7 +25,7 @@
         "required": ["language", "uuid"],
         "additionalProperties": false,
         "properties": {
-          "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+          "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
           "uuid": {
             "type": "string",
             "description": "UUID reference to a WebVTT file stored in the OpenMRS system."

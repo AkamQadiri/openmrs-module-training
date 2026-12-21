@@ -48,10 +48,10 @@
     },
     "localizedText": {
       "type": "object",
-      "description": "Names and descriptions by Java locale, such as {\"en\": \"...\", \"fr_FR\": \"...\"}, as the module stores them. English is not required.",
+      "description": "Names and descriptions by language tag, such as {\"en\": \"...\", \"fr-FR\": \"...\"}. Java locales such as fr_FR, which older archives use, are read too. English is not required.",
       "minProperties": 1,
       "patternProperties": {
-        "^[a-z]{2,3}(_[A-Z]{2})?$": { "type": "string" }
+        "^[a-z]{2,3}([-_][A-Z]{2})?$": { "type": "string" }
       },
       "additionalProperties": false
     },

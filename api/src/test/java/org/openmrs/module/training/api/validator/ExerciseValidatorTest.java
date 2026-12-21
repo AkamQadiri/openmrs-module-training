@@ -75,6 +75,52 @@ public class ExerciseValidatorTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void validate_shouldCompareAnswersWithOptionsAsTheGraderDoes() {
+		String content = FILL_IN_BLANK.replace("\"en\":\"concept\"", "\"en\":\"Caf\u00e9\"");
+		
+		assertValid(ExerciseType.FILL_IN_BLANK, content,
+		    "{\"correctAnswers\":{\"1\":\"\ufeffCafe\u0301\u00a0\",\"2\":\"form\"}}");
+	}
+	
+	@Test
+	public void validate_shouldRejectTwoOptionsWithTheSameEnglishText() {
+		String content = FILL_IN_BLANK.replace("\"en\":\"form\"", "\"en\":\"Concept \"");
+		
+		Errors errors = validate(
+		    exercise(ExerciseType.FILL_IN_BLANK, content, "{\"correctAnswers\":{\"1\":\"concept\",\"2\":\"Concept\"}}"));
+		
+		assertEquals("training.exercise.content.optionsRepeated", errors.getFieldError("content").getCode());
+	}
+	
+	@Test
+	public void validate_shouldRejectAFormPageSectionOrQuestionWithoutEnglishText() {
+		String form = "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},\"description\":{\"en\":\"\"},\"version\":\"1\","
+		        + "\"encounterType\":\"\",\"pages\":[{\"label\":{\"en\":\"Visit\"},\"sections\":[{\"label\":LABEL,"
+		        + "\"questions\":[]}]}]}}";
+		
+		assertValid(ExerciseType.FORM_CREATION, form.replace("LABEL", "{\"en\":\"Vitals\"}"), null);
+		Errors errors = validate(
+		    exercise(ExerciseType.FORM_CREATION, form.replace("LABEL", "{\"en\":\" \",\"fr\":\"Signes\"}"), null));
+		assertEquals("training.exercise.content.formTextsNeedEnglish", errors.getFieldError("content").getCode());
+	}
+	
+	@Test
+	public void validate_shouldRejectAnExerciseWithoutATypeWhoseContentIsNotJson() {
+		Errors errors = validate(exercise(null, "{", null));
+		
+		assertEquals("training.exercise.type.required", errors.getFieldError("exerciseType").getCode());
+	}
+	
+	@Test
+	public void validate_shouldRejectAConceptSetMemberOrAnswerWithoutAnEnglishName() {
+		String concept = "{\"requirements\":{\"codedProperties\":[{\"conceptName\":NAME}]}}";
+		
+		assertValid(ExerciseType.CONCEPT_CREATION, concept.replace("NAME", "{\"en\":\"Yes\"}"), null);
+		Errors errors = validate(exercise(ExerciseType.CONCEPT_CREATION, concept.replace("NAME", "{\"en\":\"\"}"), null));
+		assertEquals("training.exercise.content.conceptNamesNeedEnglish", errors.getFieldError("content").getCode());
+	}
+	
+	@Test
 	public void validate_shouldRejectATranslationThatLacksABlank() {
 		String content = FILL_IN_BLANK.replace("Un {1} et un {2}.", "Un {1} et un formulaire.");
 		

@@ -14,11 +14,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Locale;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.openmrs.Concept;
 import org.openmrs.ConceptDescription;
 import org.openmrs.ConceptName;
@@ -120,30 +123,24 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void evaluateResponse_shouldAcceptFillInBlankAnswersInTheUsersLanguage() {
+	public void evaluateResponse_shouldGradeFillInBlankByTheEnglishTextOfTheOptionWhateverTheUsersLanguage() {
 		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
 		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\"}]}",
 		    "{\"correctAnswers\":{\"1\":\"Form\"}}");
 		Context.setLocale(Locale.FRENCH);
-		assertTrue(isCorrect(exercise, "{\"1\":\"formulaire\"}"));
-	}
-	
-	@Test
-	public void evaluateResponse_shouldAcceptFillInBlankAnswersInTheUsersRegionalLanguage() {
-		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
-		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\",\"fr-CA\":\"Formule\"}]}",
-		    "{\"correctAnswers\":{\"1\":\"Form\"}}");
-		Context.setLocale(Locale.CANADA_FRENCH);
-		assertTrue(isCorrect(exercise, "{\"1\":\"formule\"}"));
-	}
-	
-	@Test
-	public void evaluateResponse_shouldAcceptFillInBlankAnswersInHebrew() {
-		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
-		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Form\",\"he\":\"טופס\"}]}",
-		    "{\"correctAnswers\":{\"1\":\"Form\"}}");
+		assertTrue(isCorrect(exercise, "{\"1\":\"Form\"}"));
+		assertFalse(isCorrect(exercise, "{\"1\":\"Formulaire\"}"));
+		
 		Context.setLocale(new Locale("he", "IL"));
-		assertTrue(isCorrect(exercise, "{\"1\":\"טופס\"}"));
+		assertTrue(isCorrect(exercise, "{\"1\":\"Form\"}"));
+	}
+	
+	@Test
+	public void evaluateResponse_shouldAcceptAFillInBlankAnswerWithAccentsAsCombiningMarks() {
+		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
+		    "{\"text\":{\"en\":\"Fill in a ___.\"},\"options\":[{\"en\":\"Ph\u1edf\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Ph\u1edf\"}}");
+		assertTrue(isCorrect(exercise, "{\"1\":\"Pho\u031b\u0309\"}"));
 	}
 	
 	@Test
@@ -307,14 +304,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	
 	@Test
 	public void evaluateResponse_shouldAcceptANumericConceptWithoutNumericPropertiesOrAnUnfinishedMapping() {
-		ConceptService conceptService = Context.getConceptService();
-		ConceptNumeric concept = new ConceptNumeric();
-		ConceptName name = new ConceptName("Weight - " + Context.getAuthenticatedUser().getUsername(), Locale.ENGLISH);
-		name.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
-		concept.addName(name);
-		concept.setConceptClass(conceptService.getConceptClassByName("Test"));
-		concept.setDatatype(conceptService.getConceptDatatypeByName("Numeric"));
-		concept = (ConceptNumeric) conceptService.saveConcept(concept);
+		ConceptNumeric concept = saveNumericConcept("Weight - " + Context.getAuthenticatedUser().getUsername());
 		// An editor's new mapping row has a relationship before the author fills in its source and code.
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
 		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}},"
@@ -430,6 +420,22 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void validateSectionProperties_shouldTakeAnExpandedFlagLeftOutAsNotExpanded() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		EvaluationResult result = new EvaluationResult();
+		
+		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{}"),
+		    mapper.readTree("{\"isExpanded\":false}"));
+		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{\"isExpanded\":\"false\"}"),
+		    mapper.readTree("{}"));
+		assertEquals(Collections.emptyList(), result.getErrors());
+		
+		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{\"isExpanded\":\"true\"}"),
+		    mapper.readTree("{\"isExpanded\":false}"));
+		assertEquals(Collections.singletonList("Section is kept expanded but should be collapsed"), result.getErrors());
+	}
+	
+	@Test
 	public void getCorrectAnswer_shouldGiveTheAnswerInTheShapeOfAResponse() {
 		assertEquals("{\"selectedOption\":\"b\"}", ExerciseResponseEvaluator
 		        .getCorrectAnswer(exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswer\":\"b\"}")));
@@ -444,12 +450,96 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void getCorrectAnswer_shouldGiveFillInBlankAnswersInTheUsersLanguage() {
+	public void getCorrectAnswer_shouldGiveFillInBlankAnswersInEnglish() {
 		Exercise exercise = exercise(ExerciseType.FILL_IN_BLANK,
-		    "{\"text\":{\"en\":\"Fill in a ___ and a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\"}]}",
-		    "{\"correctAnswers\":{\"1\":\"form\",\"2\":\"Concept\"}}");
+		    "{\"text\":{\"en\":\"Fill in a ___ and a ___.\"},\"options\":[{\"en\":\"Form\",\"fr\":\"Formulaire\"},"
+		            + "{\"en\":\"Concept\"}]}",
+		    "{\"correctAnswers\":{\"1\":\"Form\",\"2\":\"Concept\"}}");
 		Context.setLocale(Locale.FRENCH);
-		assertEquals("{\"1\":\"Formulaire\",\"2\":\"Concept\"}", ExerciseResponseEvaluator.getCorrectAnswer(exercise));
+		assertEquals("{\"1\":\"Form\",\"2\":\"Concept\"}", ExerciseResponseEvaluator.getCorrectAnswer(exercise));
+	}
+	
+	@Test
+	public void evaluateResponse_shouldCompareConceptNamesWithAccentsAsCombiningMarks() {
+		// "Phở" typed as o, a horn and a hook above, as some keyboards type Vietnamese.
+		Concept concept = saveConcept("Pho\u031b\u0309 - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Ph\u1edf\"}}}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldFindAConceptByARequiredNameWithAccentsAsCombiningMarks() {
+		saveConcept("Ph\u1edf - " + Context.getAuthenticatedUser().getUsername(), Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Pho\u031b\u0309\"}}}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{}");
+		
+		assertTrue(result.isCorrect(), result.getErrors().toString());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldSayYesOrNoInTheUsersLanguageRatherThanTrueOrFalse() {
+		Concept concept = saveConcept("Vitals - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Vitals\"}},\"isSet\":true}}", null);
+		Context.setLocale(Locale.FRENCH);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(
+		    Collections.singletonList("Le drapeau d'ensemble de concept (non) ne correspond pas à la valeur requise : oui"),
+		    result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldSayThatAValueIsEmptyRatherThanNull() {
+		Concept concept = saveConcept("Weight - " + Context.getAuthenticatedUser().getUsername(),
+		    Context.getAuthenticatedUser());
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}},\"version\":\"1.0\"}}", null);
+		
+		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
+		
+		assertEquals(Collections.singletonList("Concept version is empty, but the required value is: 1.0"),
+		    result.getErrors());
+	}
+	
+	@Test
+	public void evaluateResponse_shouldShowEveryDecimalOfANumericValueInTheUsersLocale() {
+		ConceptNumeric concept = saveNumericConcept("Dose - " + Context.getAuthenticatedUser().getUsername());
+		concept.setHiAbsolute(0.0004);
+		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Dose\"}},"
+		            + "\"numericProperties\":{\"hiAbsolute\":0.00045,\"lowAbsolute\":0.0001}}}",
+		    null);
+		String response = "{\"conceptUuid\":\"" + concept.getUuid() + "\"}";
+		
+		assertEquals(Arrays.asList("High absolute value (0.0004) does not match the required value: 0.00045",
+		    "Low absolute value is empty, but the required value is: 0.0001"), evaluate(exercise, response).getErrors());
+		
+		Context.setLocale(Locale.FRENCH);
+		assertEquals(
+		    Arrays.asList("La valeur haute absolue (0,0004) ne correspond pas à la valeur requise : 0,00045",
+		        "La valeur basse absolue est vide, mais la valeur requise est : 0,0001"),
+		    evaluate(exercise, response).getErrors());
+	}
+	
+	private ConceptNumeric saveNumericConcept(String fullySpecifiedName) {
+		ConceptService conceptService = Context.getConceptService();
+		ConceptNumeric concept = new ConceptNumeric();
+		ConceptName name = new ConceptName(fullySpecifiedName, Locale.ENGLISH);
+		name.setConceptNameType(ConceptNameType.FULLY_SPECIFIED);
+		concept.addName(name);
+		concept.setConceptClass(conceptService.getConceptClassByName("Test"));
+		concept.setDatatype(conceptService.getConceptDatatypeByName("Numeric"));
+		return (ConceptNumeric) conceptService.saveConcept(concept);
 	}
 	
 	private static Form saveForm(String name) {

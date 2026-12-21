@@ -25,33 +25,48 @@ final class LocalizedTextSelector {
 	}
 	
 	/**
-	 * @return the unvoided item in the user's locale, else one in the user's language, else one in
-	 *         English, else any unvoided item, or null if there is none
+	 * @return the unvoided item in the user's locale, else one in the user's language without a region,
+	 *         else one in another region of the user's language, else one in English, else any unvoided
+	 *         item, or null if there is none. Of the items that fit equally well, the one whose
+	 *         language tag comes first alphabetically, so that the choice does not change between
+	 *         requests.
 	 */
 	static <T extends BaseOpenmrsData> T select(Set<T> items, Function<T, Locale> locale) {
-		Locale userLocale = Context.getLocale();
+		String userTag = Context.getLocale().toLanguageTag();
 		T best = null;
 		int bestRank = Integer.MAX_VALUE;
+		String bestTag = null;
 		for (T item : items) {
 			if (item.getVoided()) {
 				continue;
 			}
-			int rank = rank(locale.apply(item), userLocale);
-			if (rank < bestRank) {
+			String tag = locale.apply(item).toLanguageTag();
+			int rank = rank(tag, userTag);
+			if (rank < bestRank || rank == bestRank && tag.compareTo(bestTag) < 0) {
 				best = item;
 				bestRank = rank;
+				bestTag = tag;
 			}
 		}
 		return best;
 	}
 	
-	private static int rank(Locale itemLocale, Locale userLocale) {
-		if (itemLocale.equals(userLocale)) {
+	/**
+	 * Compares language tags, because before Java 17 a locale's language is a legacy code such as "iw"
+	 * for Hebrew.
+	 */
+	private static int rank(String itemTag, String userTag) {
+		if (itemTag.equals(userTag)) {
 			return 0;
 		}
-		if (itemLocale.getLanguage().equals(userLocale.getLanguage())) {
-			return 1;
+		String itemLanguage = language(itemTag);
+		if (itemLanguage.equals(language(userTag))) {
+			return itemTag.equals(itemLanguage) ? 1 : 2;
 		}
-		return itemLocale.getLanguage().equals(Locale.ENGLISH.getLanguage()) ? 2 : 3;
+		return itemLanguage.equals("en") ? 3 : 4;
+	}
+	
+	private static String language(String tag) {
+		return tag.split("-")[0];
 	}
 }

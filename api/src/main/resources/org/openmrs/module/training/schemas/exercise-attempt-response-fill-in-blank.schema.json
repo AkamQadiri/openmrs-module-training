@@ -7,7 +7,7 @@
     "^[1-9][0-9]{0,3}$": {
       "type": "string",
       "maxLength": 1000,
-      "description": "Answer for blank with given ID"
+      "description": "The English text of the option chosen for the blank with the given ID, as in the content's options[].en, whatever language the options were shown in"
     }
   },
   "additionalProperties": false,

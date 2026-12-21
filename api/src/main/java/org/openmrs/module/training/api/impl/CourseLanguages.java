@@ -41,7 +41,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  */
 final class CourseLanguages {
 	
-	private static final Pattern LANGUAGE_KEY = Pattern.compile("[a-z]{2}(-[A-Z]{2})?");
+	private static final Pattern LANGUAGE_KEY = Pattern.compile("[a-z]{2,3}(-[A-Z]{2})?");
 	
 	private Set<String> common;
 	

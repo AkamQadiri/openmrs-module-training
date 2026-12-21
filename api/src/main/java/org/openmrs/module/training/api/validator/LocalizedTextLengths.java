@@ -50,8 +50,8 @@ final class LocalizedTextLengths {
 				errors.rejectValue(field, "training.localizedText.locale.tooLong",
 				    new Object[] { itemLocale, maxLocaleLength }, null);
 			} else if (itemText != null && itemText.length() > maxTextLength) {
-				errors.rejectValue(field, "training.localizedText.tooLong", new Object[] { itemLocale, maxTextLength },
-				    null);
+				errors.rejectValue(field, "training.localizedText.tooLong",
+				    new Object[] { locale.apply(item).getDisplayName(Context.getLocale()), maxTextLength }, null);
 			}
 		}
 	}

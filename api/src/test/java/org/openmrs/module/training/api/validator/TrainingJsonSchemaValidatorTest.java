@@ -10,11 +10,16 @@
 package org.openmrs.module.training.api.validator;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
+
 import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.ValidationException;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,8 +34,20 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	@Autowired
 	private TrainingJsonSchemaValidator validator;
 	
+	@AfterEach
+	public void resetLocale() {
+		Context.setLocale(Locale.ENGLISH);
+	}
+	
 	private static String imageBlock(String url) {
 		return "{\"type\":\"image\",\"properties\":{\"url\":\"" + url + "\",\"alt\":{\"en\":\"A picture\"}}}";
+	}
+	
+	@Test
+	public void validateLessonContent_shouldSayThatThereIsNoJsonInTheUsersLanguage() {
+		Context.setLocale(Locale.FRENCH);
+		ValidationException exception = assertThrows(ValidationException.class, () -> validator.validateLessonContent(" "));
+		assertEquals("La validation JSON a échoué : il n'y a pas de JSON", exception.getMessage());
 	}
 	
 	@Test

@@ -12,9 +12,11 @@ package org.openmrs.module.training.web.rest.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.lang.reflect.Proxy;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,10 +48,26 @@ public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTes
 		MockHttpServletResponse response = download("coursearchive/" + COURSE);
 		
 		assertEquals("application/zip", response.getContentType());
-		assertEquals("attachment; filename=\"introduction-to-openmrs.zip\"", response.getHeader("Content-Disposition"));
+		assertEquals("attachment; filename=\"introduction-to-openmrs.zip\"; filename*=UTF-8''introduction-to-openmrs.zip",
+		    response.getHeader("Content-Disposition"));
 		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(response.getContentAsByteArray()))) {
 			assertEquals("course.json", zip.getNextEntry().getName());
 		}
+	}
+	
+	@Test
+	public void exportCourse_shouldNameTheFileInTheCoursesScriptAndInAsciiForClientsThatNeedIt() throws Exception {
+		String french = (String) post("course", "{\"names\":{\"en\":\"Rédiger des notes cliniques\"}}").get("uuid");
+		assertEquals(
+		    "attachment; filename=\"rediger-des-notes-cliniques.zip\";"
+		            + " filename*=UTF-8''r%C3%A9diger-des-notes-cliniques.zip",
+		    download("coursearchive/" + french).getHeader("Content-Disposition"));
+		
+		String arabic = (String) post("course", "{\"names\":{\"en\":\"كتابة الملاحظات السريرية\"}}").get("uuid");
+		String header = download("coursearchive/" + arabic).getHeader("Content-Disposition");
+		assertTrue(header.startsWith("attachment; filename=\"course.zip\"; filename*=UTF-8''"), header);
+		assertEquals("كتابة-الملاحظات-السريرية.zip",
+		    URLDecoder.decode(header.substring(header.indexOf("''") + 2), StandardCharsets.UTF_8.name()));
 	}
 	
 	@Test
