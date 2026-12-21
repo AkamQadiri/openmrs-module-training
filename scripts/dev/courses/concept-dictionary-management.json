@@ -127,8 +127,8 @@
           {
             "type": "alert",
             "content": {
-              "en": "Retire, don't delete: Once a concept is in use, retire it instead of deleting it. OpenMRS refuses to delete a concept that observations use. O3 forms refer to concepts by UUID or by a mapping code such as CIEL:5089, with no database link, so deleting a concept that a form uses breaks the form without warning. A retired concept no longer appears in concept searches, but the patient history that uses it stays readable. Forms that already use it keep working and keep recording it, so update them to use its replacement.",
-              "fr": "Retirer plutôt que supprimer : une fois qu'un concept est utilisé, retirez-le au lieu de le supprimer. OpenMRS refuse de supprimer un concept utilisé par des observations. Les formulaires O3 désignent les concepts par leur UUID ou par un code de correspondance comme CIEL:5089, sans lien dans la base de données : supprimer un concept utilisé par un formulaire casse ce formulaire sans avertissement. Un concept retiré n'apparaît plus dans les recherches de concepts, mais l'historique des patients qui l'utilise reste lisible. Les formulaires qui l'utilisent déjà continuent de fonctionner et de l'enregistrer : modifiez-les pour qu'ils utilisent le concept qui le remplace."
+              "en": "Retire, don't delete: Once a concept is in use, retire it instead of deleting it. OpenMRS refuses to delete a concept that observations use. O3 forms refer to concepts by UUID or by a mapping code such as CIEL:5089, with no database link, so deleting a concept that a form uses breaks the form without warning. A retired concept no longer appears in concept searches by default, but the patient history that uses it stays readable. Forms that already use it keep working and keep recording it, so update them to use its replacement.",
+              "fr": "Retirer plutôt que supprimer : une fois qu'un concept est utilisé, retirez-le au lieu de le supprimer. OpenMRS refuse de supprimer un concept utilisé par des observations. Les formulaires O3 désignent les concepts par leur UUID ou par un code de correspondance comme CIEL:5089, sans lien dans la base de données : supprimer un concept utilisé par un formulaire casse ce formulaire sans avertissement. Par défaut, un concept retiré n'apparaît plus dans les recherches de concepts, mais l'historique des patients qui l'utilise reste lisible. Les formulaires qui l'utilisent déjà continuent de fonctionner et de l'enregistrer : modifiez-les pour qu'ils utilisent le concept qui le remplace."
             },
             "properties": {
               "variant": "warning"
@@ -597,8 +597,8 @@
                 "fr": "Gardez les listes de réponses raisonnablement courtes (moins de 10 options si possible). Les longues listes sont difficiles pour les utilisateurs et peuvent indiquer la nécessité d'une structure de question différente."
               },
               {
-                "en": "Standardize common answer sets (Yes/No, Male/Female, etc.) across your dictionary to maintain consistency.",
-                "fr": "Standardisez les ensembles de réponses courants (Oui/Non, Homme/Femme, etc.) dans votre dictionnaire pour maintenir la cohérence."
+                "en": "Standardize common answer lists (Yes/No, Male/Female, etc.) across your dictionary to maintain consistency.",
+                "fr": "Standardisez les listes de réponses courantes (Oui/Non, Homme/Femme, etc.) dans votre dictionnaire pour maintenir la cohérence."
               }
             ],
             "properties": {
@@ -630,8 +630,8 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a coded concept for Blood Type with the eight ABO and Rh blood groups as answers. In production you would reuse CIEL's Blood typing concept (CIEL 300); here you build a practice copy. The answer concepts (A positive, A negative, and so on) already exist in the dictionary: search for each one and add it as an answer instead of creating it.",
-            "fr": "Créez un concept codé pour le groupe sanguin avec les huit groupes ABO et rhésus comme réponses. En production, vous réutiliseriez le concept de groupe sanguin de CIEL (CIEL 300) ; ici, vous en créez une copie d'exercice. Les concepts de réponse (A positif, A négatif, etc.) existent déjà dans le dictionnaire : recherchez chacun d'eux et ajoutez-le comme réponse au lieu de le créer. Dans CIEL, « AB negatif » s'écrit sans accent."
+            "en": "Create a coded concept for Blood Type with the eight ABO and Rh blood groups as answers. In production you would reuse CIEL's Blood typing concept (CIEL 300); here you build a practice copy. The answer concepts (A positive, A negative, and so on) already exist in the dictionary: search for each one and add it as an answer instead of creating it. Add them in the order listed below: the Form Builder offers a concept's answers in that order.",
+            "fr": "Créez un concept codé pour le groupe sanguin avec les huit groupes ABO et rhésus comme réponses. En production, vous réutiliseriez le concept de groupe sanguin de CIEL (CIEL 300) ; ici, vous en créez une copie d'exercice. Les concepts de réponse (A positif, A négatif, etc.) existent déjà dans le dictionnaire : recherchez chacun d'eux et ajoutez-le comme réponse au lieu de le créer. Ajoutez-les dans l'ordre indiqué ci-dessous : l'outil de création de formulaires propose les réponses d'un concept dans cet ordre. Dans CIEL, « AB negatif » s'écrit sans accent."
           },
           "requirements": {
             "name": {
@@ -806,8 +806,8 @@
         },
         "feedback": {
           "correct": {
-            "en": "Correct! Answer concepts should be reused across questions. Creating one set of Yes/No concepts and using them in all yes/no questions keeps your dictionary clean and improves data consistency.",
-            "fr": "Correct ! Les concepts de réponse doivent être réutilisés entre les questions. Créer un ensemble de concepts Oui/Non et les utiliser dans toutes les questions oui/non garde votre dictionnaire propre et améliore la cohérence des données."
+            "en": "Correct! Answer concepts should be reused across questions. Using the same Yes and No concepts (CIEL 1065 and 1066) in all yes/no questions keeps your dictionary clean and improves data consistency.",
+            "fr": "Correct ! Les concepts de réponse doivent être réutilisés entre les questions. Utiliser les mêmes concepts Oui et Non (CIEL 1065 et 1066) dans toutes les questions oui/non garde votre dictionnaire propre et améliore la cohérence des données."
           },
           "incorrect": {
             "en": "Incorrect. Answer concept reusability is a best practice. Common answers like Yes/No, Male/Female should be created once and reused across all applicable questions.",
@@ -897,8 +897,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "You can add multiple mappings to a single concept. For example, a Weight concept might map to both a LOINC code (for the observation itself) and a SNOMED CT code (for the clinical finding). This flexibility allows interoperability with different systems that use different standards.",
-              "fr": "Vous pouvez ajouter plusieurs correspondances à un même concept. Par exemple, un concept de poids peut correspondre à la fois à un code LOINC (pour l'observation elle-même) et à un code SNOMED CT (pour le constat clinique). Cette souplesse permet l'interopérabilité avec des systèmes qui utilisent des normes différentes."
+              "en": "You can add multiple mappings to a single concept. For example, a Weight concept might map with SAME-AS to both the LOINC code and the SNOMED CT code for body weight, since both describe the same measurement. This flexibility allows interoperability with different systems that use different standards.",
+              "fr": "Vous pouvez ajouter plusieurs correspondances à un même concept. Par exemple, un concept de poids peut correspondre en SAME-AS à la fois au code LOINC et au code SNOMED CT du poids corporel, car tous deux décrivent la même mesure. Cette souplesse permet l'interopérabilité avec des systèmes qui utilisent des normes différentes."
             }
           },
           {
@@ -914,8 +914,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The Columbia International eHealth Laboratory (CIEL) maintains an interface terminology of more than 50,000 OpenMRS concepts. CIEL is not an international standard: its concepts are written for clinical use and mapped to standards such as SNOMED CT, LOINC, and ICD-10. The OpenMRS reference application ships with a subset of CIEL (about 4,000 concepts), and others can be imported from Open Concept Lab (OCL). Before creating a concept, search your dictionary for an existing one. Using CIEL concepts saves time and gives your data vetted mappings. To see how CIEL models a concept, open it in the dictionary: for example, search for Haemoglobin to open CIEL concept 21 and review its names, ranges, and mappings.",
-              "fr": "Le Columbia International eHealth Laboratory (CIEL) maintient une terminologie d'interface de plus de 50 000 concepts OpenMRS. CIEL n'est pas une norme internationale : ses concepts sont conçus pour l'usage clinique et mis en correspondance avec des normes comme SNOMED CT, LOINC et la CIM-10. L'application de référence OpenMRS est fournie avec une partie de CIEL (environ 4 000 concepts), et les autres peuvent être importés depuis Open Concept Lab (OCL). Avant de créer un concept, cherchez s'il existe déjà dans votre dictionnaire. Utiliser les concepts CIEL fait gagner du temps et apporte à vos données des correspondances vérifiées. Pour voir comment CIEL modélise un concept, ouvrez-le dans le dictionnaire : par exemple, recherchez Hémoglobine pour ouvrir le concept CIEL 21 et examiner ses noms, ses plages et ses correspondances."
+              "en": "The Columbia International eHealth Laboratory (CIEL) maintains an interface terminology of more than 50,000 OpenMRS concepts. CIEL is not an international standard: its concepts are written for clinical use and mapped to standards such as SNOMED CT, LOINC, and ICD-10. The OpenMRS reference application ships with a subset of CIEL (about 4,000 concepts), and others can be imported from Open Concept Lab (OCL). Before creating a concept, search your dictionary for an existing one. Using CIEL concepts saves time and gives your data vetted mappings. To see how CIEL models a concept, open it in the dictionary: for example, search for Haemoglobin to open CIEL concept 21 and review its names, ranges, and mappings. A CIEL number such as 21 is CIEL's code, listed in the concept's CIEL mapping, not the concept ID that the dictionary shows, so search by name: searching for 21 opens a different concept.",
+              "fr": "Le Columbia International eHealth Laboratory (CIEL) maintient une terminologie d'interface de plus de 50 000 concepts OpenMRS. CIEL n'est pas une norme internationale : ses concepts sont conçus pour l'usage clinique et mis en correspondance avec des normes comme SNOMED CT, LOINC et la CIM-10. L'application de référence OpenMRS est fournie avec une partie de CIEL (environ 4 000 concepts), et les autres peuvent être importés depuis Open Concept Lab (OCL). Avant de créer un concept, cherchez s'il existe déjà dans votre dictionnaire. Utiliser les concepts CIEL fait gagner du temps et apporte à vos données des correspondances vérifiées. Pour voir comment CIEL modélise un concept, ouvrez-le dans le dictionnaire : par exemple, recherchez Hémoglobine pour ouvrir le concept CIEL 21 et examiner ses noms, ses plages et ses correspondances. Un numéro CIEL comme 21 est le code CIEL, indiqué dans la correspondance CIEL du concept, et non l'identifiant de concept affiché par le dictionnaire : recherchez donc par nom, car une recherche sur 21 ouvre un autre concept."
             }
           },
           {
@@ -1144,8 +1144,8 @@
               "fr": "Associated with"
             },
             {
-              "en": "Q-AND-A",
-              "fr": "Q-AND-A"
+              "en": "MAPS TO",
+              "fr": "MAPS TO"
             }
           ]
         },

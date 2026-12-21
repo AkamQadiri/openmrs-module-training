@@ -226,8 +226,8 @@
         },
         "feedback": {
           "correct": {
-            "en": "Correct! The primary benefit of linking questions to concepts is data standardization. When multiple forms use the same Weight concept, all weight data across your system is collected with the same units, validation rules, and structure. This makes data comparable and enables meaningful reports. The concept also carries international mappings, making your data interoperable. This is why the Concept Dictionary is so fundamental to OpenMRS - it ensures that everyone in your organization records information the same way.",
-            "fr": "Correct ! L'avantage principal de lier les questions aux concepts est la standardisation des données. Lorsque plusieurs formulaires utilisent le même concept de Poids, toutes les données de poids de votre système sont collectées avec les mêmes unités, règles de validation et structure. Cela rend les données comparables et permet des rapports significatifs. Le concept porte aussi les correspondances avec les normes internationales, ce qui rend vos données interopérables. C'est pourquoi le Dictionnaire de concepts est si fondamental pour OpenMRS - il garantit que tout le monde dans votre organisation enregistre les informations de la même manière."
+            "en": "Correct! The primary benefit of linking questions to concepts is data standardization. When multiple forms use the same Weight concept, all weight data across your system is stored with the same datatype, units, and absolute range. This makes data comparable and enables meaningful reports. When the concept has mappings to international standards, your data also becomes interoperable. This is why the Concept Dictionary is so fundamental to OpenMRS - it ensures that everyone in your organization records information the same way.",
+            "fr": "Correct ! L'avantage principal de lier les questions aux concepts est la standardisation des données. Lorsque plusieurs formulaires utilisent le même concept de Poids, toutes les données de poids de votre système sont stockées avec le même type de données, les mêmes unités et la même plage absolue. Cela rend les données comparables et permet des rapports significatifs. Lorsque le concept est mis en correspondance avec des normes internationales, vos données deviennent en outre interopérables. C'est pourquoi le Dictionnaire de concepts est si fondamental pour OpenMRS - il garantit que tout le monde dans votre organisation enregistre les informations de la même manière."
           },
           "incorrect": {
             "en": "Not quite. Review the Connection to the Concept Dictionary section. The key benefit is data standardization - when different forms use the same concepts, the data they collect is automatically consistent and comparable. This enables reporting and analysis across your entire system.",
@@ -421,8 +421,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "To keep related questions together, such as systolic and diastolic blood pressure, put them in the same section. When the answers must be stored as one unit, use an obs group. In the Form Builder, set the question type to obsGroup, select the grouping concept, and add each member question with Add a grouped question. The answers are then saved as members of one observation of the grouping concept.",
-              "fr": "Pour rapprocher des questions connexes, comme la tension systolique et la tension diastolique, placez-les dans la même section. Lorsque les réponses doivent être enregistrées comme un tout, utilisez un groupe d'observations. Dans l'outil de création de formulaires, choisissez le type de question obsGroup, sélectionnez le concept de regroupement et ajoutez chaque question membre avec « Ajouter une question groupée ». Les réponses sont alors enregistrées comme membres d'une seule observation du concept de regroupement."
+              "en": "To keep related questions together, such as systolic and diastolic blood pressure, put them in the same section. When the answers must be stored as one unit, use an obs group. In the Form Builder, set the question type to obsGroup and the rendering type to group, select the grouping concept, and add each member question with Add a grouped question. The answers are then saved as members of one observation of the grouping concept.",
+              "fr": "Pour rapprocher des questions connexes, comme la tension systolique et la tension diastolique, placez-les dans la même section. Lorsque les réponses doivent être enregistrées comme un tout, utilisez un groupe d'observations. Dans l'outil de création de formulaires, choisissez le type de question obsGroup et le type de rendu group, sélectionnez le concept de regroupement et ajoutez chaque question membre avec « Ajouter une question groupée ». Les réponses sont alors enregistrées comme membres d'une seule observation du concept de regroupement."
             }
           },
           {
@@ -582,20 +582,20 @@
                 "fr": "Cliquez sur « Ajouter une page » et saisissez le titre de la page."
               },
               {
-                "en": "Click Add Section, enter the section title, and leave Keep section expanded checked if the section should open expanded.",
-                "fr": "Cliquez sur « Ajouter une section », saisissez le titre de la section et laissez « Maintenir la section développée » coché si la section doit s'ouvrir développée."
+                "en": "Click Add Section, enter the section title, and leave Keep section expanded checked. The O3 form engine currently ignores this setting and opens every section expanded.",
+                "fr": "Cliquez sur « Ajouter une section », saisissez le titre de la section et laissez « Maintenir la section développée » coché. Le moteur de formulaires d'O3 ignore actuellement ce réglage et ouvre toutes les sections développées."
               },
               {
-                "en": "Expand the section and click Add Question. Enter the label and a question ID that is unique within the form, such as weight. Choose whether the question is required, set the question type to obs and the rendering type to number, search for the concept by name and select it without checking a mapping, then enter the min and max values. Save the question.",
-                "fr": "Développez la section et cliquez sur « Ajouter une question ». Saisissez le libellé et un ID de question unique dans le formulaire, par exemple poids. Indiquez si la question est obligatoire, choisissez le type de question obs et le type de rendu number, recherchez le concept par son nom et sélectionnez-le sans cocher de correspondance, puis saisissez les valeurs minimale et maximale. Enregistrez la question."
+                "en": "Expand the section and click Add Question. Enter the label and a question ID that is unique within the form, such as weight. Set the question type to obs and the rendering type to number, and choose whether the question is required or optional. Search for the concept by name and select it without checking any of its mappings, so that the question stores the concept's UUID, then enter the min and max values. Save the question.",
+                "fr": "Développez la section et cliquez sur « Ajouter une question ». Saisissez le libellé et un ID de question unique dans le formulaire, par exemple poids. Choisissez le type de question obs et le type de rendu number, puis indiquez si la question est obligatoire ou facultative. Recherchez le concept par son nom et sélectionnez-le sans cocher aucune de ses correspondances, pour que la question enregistre l'UUID du concept, puis saisissez les valeurs minimale et maximale. Enregistrez la question."
               },
               {
-                "en": "Click Save form. In the dialog, enter the form name, version, encounter type, and description, which are all required, then save.",
-                "fr": "Cliquez sur « Enregistrer le formulaire ». Dans la boîte de dialogue, saisissez le nom, la version, le type de consultation et la description du formulaire, tous obligatoires, puis enregistrez."
+                "en": "Click Save form. The dialog requires the form name, version, encounter type, and description; the name and description are filled in from step 2, so enter the version and choose the encounter type, then save.",
+                "fr": "Cliquez sur « Enregistrer le formulaire ». La boîte de dialogue exige le nom, la version, le type de consultation et la description du formulaire ; le nom et la description sont repris de l'étape 2 : saisissez donc la version et choisissez le type de consultation, puis enregistrez."
               },
               {
-                "en": "When the form is tested and ready for clinicians, click Publish form.",
-                "fr": "Lorsque le formulaire est testé et prêt pour les cliniciens, cliquez sur le bouton de publication (« Formulaire publié » dans l'interface française)."
+                "en": "Click Publish form to make the form available in the patient chart: on a development server to test it, and on production once it is tested and ready for clinicians.",
+                "fr": "Cliquez sur le bouton de publication (« Formulaire publié » dans l'interface française) pour rendre le formulaire disponible dans le dossier du patient : sur un serveur de développement pour le tester, et en production une fois qu'il est testé et prêt pour les cliniciens."
               }
             ],
             "properties": {
@@ -615,8 +615,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "Always test forms thoroughly in a development environment before publishing to production. Testing should include:",
-              "fr": "Testez toujours soigneusement les formulaires dans un environnement de développement avant de les publier en production. Les tests devraient inclure :"
+              "en": "Always test forms thoroughly in a development environment before publishing to production. While you build, the Form Builder's Preview tab shows the form as the form engine renders it. To fill it in from a test patient's chart, save and publish it on the development server, because the patient chart lists only published forms. Testing should include:",
+              "fr": "Testez toujours soigneusement les formulaires dans un environnement de développement avant de les publier en production. Pendant la construction, l'onglet « Aperçu » de l'outil de création de formulaires montre le formulaire tel que le moteur de formulaires l'affiche. Pour le remplir depuis le dossier d'un patient de test, enregistrez-le et publiez-le sur le serveur de développement, car le dossier du patient ne liste que les formulaires publiés. Les tests devraient inclure :"
             }
           },
           {
@@ -682,8 +682,8 @@
                 "fr": "Vérifiez le type de consultation choisi dans la boîte de dialogue d'enregistrement : il détermine les consultations que le formulaire crée et, par les privilèges de ce type de consultation, qui peut utiliser le formulaire"
               },
               {
-                "en": "Click Publish form in the Form Builder to make the form available in the patient chart",
-                "fr": "Cliquez sur le bouton de publication dans l'outil de création de formulaires pour rendre le formulaire disponible dans le dossier du patient"
+                "en": "Create the form on the production server from the tested schema: download it with Download schema on the development server, then in the production Form Builder click Create a new form, load the file with Import schema in the Schema editor, and save it. The questions refer to concepts in the dictionary, so the production server must have the same concepts. Click Publish form to make the form available in the patient chart",
+                "fr": "Créez le formulaire sur le serveur de production à partir du schéma testé : téléchargez-le avec « Télécharger le schéma » sur le serveur de développement, puis, dans l'outil de création de formulaires de production, cliquez sur « Créer un nouveau formulaire », chargez le fichier avec « Importer le schéma » dans l'éditeur de schéma et enregistrez-le. Les questions désignent des concepts du dictionnaire : le serveur de production doit donc avoir les mêmes concepts. Cliquez sur le bouton de publication (« Formulaire publié » dans l'interface française) pour rendre le formulaire disponible dans le dossier du patient"
               },
               {
                 "en": "Train staff on the new form before widespread deployment",
@@ -843,8 +843,8 @@
         "exerciseType": "FORM_CREATION",
         "content": {
           "instructions": {
-            "en": "Build a Vital Signs form in the Form Builder to the specifications below, following the steps in the Building & Publishing Forms lesson. Link the questions to the existing CIEL concepts Weight (kg), Height (cm), and Temperature (c); each question's min and max lie within its concept's absolute range. Save the form with version 1.0 and the Vitals encounter type, but don't publish it: published forms appear in the Clinical forms list of every patient chart, and this one is only for practice.",
-            "fr": "Construisez un formulaire de signes vitaux dans l'outil de création de formulaires selon les spécifications ci-dessous, en suivant les étapes de la leçon Construire et publier des formulaires. Liez les questions aux concepts CIEL existants Poids (kg), Taille (cm) et Température (c) ; les valeurs minimale et maximale de chaque question restent dans la plage absolue de son concept. Enregistrez le formulaire avec la version 1.0 et le type de consultation Vitals, mais ne le publiez pas : les formulaires publiés apparaissent dans la liste des formulaires cliniques de chaque dossier patient, et celui-ci ne sert qu'à l'exercice."
+            "en": "Build a Vital Signs form in the Form Builder to the specifications below, following the steps in the Building & Publishing Forms lesson. Link the questions to the existing CIEL concepts Weight (kg), Height (cm), and Temperature (c), and select each concept without checking a mapping, because your form is checked against the concepts' UUIDs; each question's min and max lie within its concept's absolute range. Save the form with version 1.0 and the Vitals encounter type, but don't publish it: published forms appear in the Clinical forms list of every patient chart, and this one is only for practice.",
+            "fr": "Construisez un formulaire de signes vitaux dans l'outil de création de formulaires selon les spécifications ci-dessous, en suivant les étapes de la leçon Construire et publier des formulaires. Liez les questions aux concepts CIEL existants Poids (kg), Taille (cm) et Température (c), et sélectionnez chaque concept sans cocher de correspondance, car votre formulaire est vérifié par rapport aux UUID des concepts ; les valeurs minimale et maximale de chaque question restent dans la plage absolue de son concept. Enregistrez le formulaire avec la version 1.0 et le type de consultation Vitals, mais ne le publiez pas : les formulaires publiés apparaissent dans la liste des formulaires cliniques de chaque dossier patient, et celui-ci ne sert qu'à l'exercice."
           },
           "requirements": {
             "name": {

@@ -45,16 +45,16 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS aims to improve health care delivery in resource-constrained environments by coordinating a global community to create and support open-source software. It is used in more than 70 countries, at more than 8,000 health facilities.",
-              "fr": "OpenMRS vise à améliorer la prestation des soins de santé dans les environnements à ressources limitées en coordonnant une communauté mondiale qui crée et maintient des logiciels open source. Il est utilisé dans plus de 70 pays, dans plus de 8 000 établissements de santé."
+              "en": "OpenMRS aims to improve health care delivery in resource-constrained environments by coordinating a global community to create and support open-source software. It is used in more than 80 countries, at more than 8,000 health facilities.",
+              "fr": "OpenMRS vise à améliorer la prestation des soins de santé dans les environnements à ressources limitées en coordonnant une communauté mondiale qui crée et maintient des logiciels open source. Il est utilisé dans plus de 80 pays, dans plus de 8 000 établissements de santé."
             }
           },
           {
             "type": "list",
             "items": [
               {
-                "en": "Open Source: Free to use, modify, and distribute under the Mozilla Public License",
-                "fr": "Open source : libre d'utilisation, de modification et de distribution sous la licence publique Mozilla"
+                "en": "Open Source: Free to use, modify, and distribute under the Mozilla Public License 2.0, with a healthcare disclaimer",
+                "fr": "Open source : libre d'utilisation, de modification et de distribution sous la licence publique Mozilla 2.0, avec une clause de non-responsabilité propre aux soins de santé"
               },
               {
                 "en": "Community-Driven: Developed and maintained by a global community of contributors",
@@ -122,7 +122,7 @@
             "type": "paragraph",
             "content": {
               "en": "These entities form a hierarchy: A Patient has Visits, each Visit contains Encounters, each Encounter contains Observations, and each Observation is defined by a Concept. Most clinical data, such as vital signs and form answers, is stored this way; orders, conditions, allergies, and diagnoses have their own records, which also refer to concepts. This structure ensures data consistency and enables reporting.",
-              "fr": "Ces entités forment une hiérarchie : un patient a des visites, chaque visite contient des consultations, chaque consultation contient des observations, et chaque observation est définie par un concept. La plupart des données cliniques, comme les signes vitaux et les réponses aux formulaires, sont stockées ainsi ; les prescriptions, les affections, les allergies et les diagnostics ont leurs propres enregistrements, qui font eux aussi référence à des concepts. Cette structure garantit la cohérence des données et permet les rapports."
+              "fr": "Ces entités forment une hiérarchie : un patient a des visites, chaque visite contient des consultations, chaque consultation contient des observations, et chaque observation est définie par un concept. La plupart des données cliniques, comme les signes vitaux et les réponses aux formulaires, sont stockées ainsi ; les ordonnances, les conditions médicales, les allergies et les diagnostics ont leurs propres enregistrements, qui font eux aussi référence à des concepts. Cette structure garantit la cohérence des données et permet les rapports."
             }
           },
           {
@@ -286,8 +286,8 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS 3 uses a modern microfrontend architecture with key navigation elements:",
-              "fr": "OpenMRS 3 utilise une architecture moderne de micro-interfaces (microfrontends), avec quelques éléments de navigation clés :"
+              "en": "In OpenMRS 3, you move around with a few key navigation elements:",
+              "fr": "Dans OpenMRS 3, vous vous déplacez avec quelques éléments de navigation clés :"
             }
           },
           {
@@ -295,11 +295,11 @@
             "items": [
               {
                 "en": "App Menu (top right): Opens apps such as System Administration, Dispensing, and Fast Data Entry. Other apps, such as Appointments and Patient lists, are in the menu on the left of the home page.",
-                "fr": "Menu Applications (en haut à droite) : ouvre des applications comme Administration du système, Dispensation et Saisie rapide de données. D'autres applications, comme les rendez-vous et les listes de patients, se trouvent dans le menu à gauche de la page d'accueil."
+                "fr": "Menu « Applications » (en haut à droite) : ouvre des applications comme Administration du système, Dispensation et Saisie rapide de données. D'autres applications, comme les rendez-vous et les listes de patients, se trouvent dans le menu à gauche de la page d'accueil."
               },
               {
-                "en": "Patient Search: Find existing patients by name, identifier, or demographic information",
-                "fr": "Recherche de patients : trouvez des patients existants par nom, identifiant ou informations démographiques"
+                "en": "Patient Search: Find existing patients by name or identifier, then narrow the results with Refine search, for example by sex or age",
+                "fr": "Recherche de patients : trouvez des patients existants par nom ou identifiant, puis réduisez les résultats avec « Affiner la recherche », par exemple par sexe ou par âge"
               },
               {
                 "en": "Patient Chart: View a patient's visits, forms, and clinical summaries, and start or end visits",
@@ -339,8 +339,8 @@
                 "fr": "Démarrer une visite : ouvrez Actions → « Ajouter une visite », choisissez le type de visite et cliquez sur « Démarrer la visite ». Cela enregistre l'arrivée du patient pour des soins à un moment et en un lieu précis. Démarrer une visite ne crée pas de consultation."
               },
               {
-                "en": "Capture Clinical Data: Use forms to record vital signs, symptoms, diagnoses, and treatment plans. Each saved form adds an encounter to the visit, and its data counts as soon as it is saved.",
-                "fr": "Saisir les données cliniques : utilisez des formulaires pour enregistrer les signes vitaux, les symptômes, les diagnostics et les plans de traitement. Chaque formulaire enregistré ajoute une consultation à la visite, et ses données comptent dès l'enregistrement."
+                "en": "Capture Clinical Data: Use forms to record vital signs, symptoms, diagnoses, and treatment plans. Each saved form adds an encounter to the visit, and its data is stored as soon as you save the form.",
+                "fr": "Saisir les données cliniques : utilisez des formulaires pour enregistrer les signes vitaux, les symptômes, les diagnostics et les plans de traitement. Chaque formulaire enregistré ajoute une consultation à la visite, et ses données sont conservées dès que vous enregistrez le formulaire."
               },
               {
                 "en": "End Visit: When the patient leaves, open Actions → End active visit and confirm with End Visit. This closes the visit; the data was already saved with each form.",
@@ -371,7 +371,7 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "OpenMRS is designed to integrate into clinical settings. The system supports multiple concurrent users, offline capabilities in some implementations, and can be customized to match local healthcare workflows. User roles can be configured with privileges to ensure that staff only access features relevant to their responsibilities.",
+              "en": "OpenMRS is designed to integrate into clinical settings. The system supports multiple concurrent users, works offline in some implementations, and can be customized to match local healthcare workflows. User roles can be configured with privileges to ensure that staff only access features relevant to their responsibilities.",
               "fr": "OpenMRS est conçu pour s'intégrer aux environnements cliniques. Le système prend en charge de nombreux utilisateurs simultanés, fonctionne hors ligne dans certains déploiements et peut être adapté aux flux de travail locaux. Des rôles d'utilisateur peuvent être configurés avec des privilèges, pour que le personnel n'accède qu'aux fonctionnalités utiles à ses responsabilités."
             }
           },
@@ -486,7 +486,7 @@
         "exerciseType": "MATCHING",
         "content": {
           "instructions": {
-            "en": "Match each OpenMRS component with its primary function. These are the three critical components you learned about in the Key Components lesson.",
+            "en": "Match each OpenMRS component with its primary function. These are the three critical components you learned about in the Key Components Overview lesson.",
             "fr": "Associez chaque composant d'OpenMRS à sa fonction principale. Ce sont les trois composants essentiels que vous avez étudiés dans la leçon Aperçu des composants clés."
           },
           "leftItems": [
@@ -546,7 +546,7 @@
         "feedback": {
           "correct": {
             "en": "Excellent! You understand how the three key components work together. The Concept Dictionary provides the medical vocabulary, Forms use that vocabulary to collect data consistently, and Reports analyze that standardized data to generate insights. In the courses Concept Dictionary Management and Form Design and Development, you will learn to work with these components in detail.",
-            "fr": "Excellent ! Vous comprenez comment les trois composants clés fonctionnent ensemble. Le Dictionnaire de concepts fournit le vocabulaire médical, les Formulaires utilisent ce vocabulaire pour collecter des données de manière cohérente, et les Rapports analysent ces données standardisées pour générer des informations. Dans les cours Gestion du dictionnaire de concepts et Conception et développement de formulaires, vous apprendrez à travailler avec ces composants en détail."
+            "fr": "Excellent ! Vous comprenez comment les trois composants clés fonctionnent ensemble. Le dictionnaire de concepts fournit le vocabulaire médical, les formulaires utilisent ce vocabulaire pour collecter des données de manière cohérente et les rapports analysent ces données standardisées pour générer des informations. Dans les cours Gestion du dictionnaire de concepts et Conception et développement de formulaires, vous apprendrez à travailler avec ces composants en détail."
           },
           "incorrect": {
             "en": "Review the Key Components Overview lesson. Remember: (1) The Concept Dictionary is the terminology repository that stores all medical terms, (2) Forms are the data collection interfaces that use concepts to standardize what is captured, and (3) Reports analyze the standardized data to provide insights. Think about the flow: terminology → data collection → analysis. Each component has a specific role in this workflow.",
