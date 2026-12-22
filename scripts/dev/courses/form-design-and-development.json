@@ -1945,21 +1945,21 @@
               }
             },
             {
-              "id": "b",
+              "id": "e",
               "text": {
-                "en": "Selecting a patient's blood type from a predefined list of options",
-                "fr": "Sélectionner le groupe sanguin d'un patient dans une liste d'options prédéfinies",
-                "es": "Seleccionar el grupo sanguíneo de un paciente en una lista predefinida de opciones",
-                "pt": "Selecionar o grupo sanguíneo de um utente a partir de uma lista predefinida de opções",
-                "it": "Selezionare il gruppo sanguigno di un paziente da un elenco predefinito di opzioni",
-                "ro": "Selectarea grupei sanguine a unui pacient dintr-o listă predefinită de opțiuni",
-                "zh": "从预定义的选项列表中选择患者的血型",
-                "vi": "Chọn nhóm máu của bệnh nhân từ một danh sách lựa chọn định sẵn",
-                "ka": "პაციენტის სისხლის ჯგუფის არჩევა წინასწარ განსაზღვრული ვარიანტების სიიდან",
-                "ar": "اختيار فصيلة دم المريض من قائمة خيارات محددة مسبقًا",
-                "he": "בחירת סוג הדם של מטופל מתוך רשימה מוגדרת מראש של אפשרויות",
-                "id": "Memilih golongan darah pasien dari daftar pilihan yang sudah ditentukan",
-                "km": "ការជ្រើសរើសក្រុមឈាមរបស់អ្នកជំងឺពីបញ្ជីជម្រើសដែលបានកំណត់ទុកជាមុន"
+                "en": "Recording a patient's temperature reading in degrees Celsius",
+                "fr": "Enregistrer la température d'un patient en degrés Celsius",
+                "es": "Registrar la temperatura de un paciente en grados Celsius",
+                "pt": "Registar a temperatura de um utente em graus Celsius",
+                "it": "Registrare la temperatura di un paziente in gradi Celsius",
+                "ro": "Înregistrarea temperaturii unui pacient în grade Celsius",
+                "zh": "以摄氏度记录患者的体温读数",
+                "vi": "Ghi lại nhiệt độ của bệnh nhân theo độ C",
+                "ka": "პაციენტის ტემპერატურის ჩაწერა ცელსიუსის გრადუსებში",
+                "ar": "تسجيل قراءة درجة حرارة المريض بالدرجات المئوية",
+                "he": "רישום מדידת החום של מטופל במעלות צלזיוס",
+                "id": "Mencatat hasil pengukuran suhu pasien dalam derajat Celsius",
+                "km": "ការកត់ត្រាលទ្ធផលវាស់សីតុណ្ហភាពរបស់អ្នកជំងឺជាអង្សាសេ"
               }
             },
             {
@@ -1999,21 +1999,21 @@
               }
             },
             {
-              "id": "e",
+              "id": "b",
               "text": {
-                "en": "Recording a patient's temperature reading in degrees Celsius",
-                "fr": "Enregistrer la température d'un patient en degrés Celsius",
-                "es": "Registrar la temperatura de un paciente en grados Celsius",
-                "pt": "Registar a temperatura de um utente em graus Celsius",
-                "it": "Registrare la temperatura di un paziente in gradi Celsius",
-                "ro": "Înregistrarea temperaturii unui pacient în grade Celsius",
-                "zh": "以摄氏度记录患者的体温读数",
-                "vi": "Ghi lại nhiệt độ của bệnh nhân theo độ C",
-                "ka": "პაციენტის ტემპერატურის ჩაწერა ცელსიუსის გრადუსებში",
-                "ar": "تسجيل قراءة درجة حرارة المريض بالدرجات المئوية",
-                "he": "רישום מדידת החום של מטופל במעלות צלזיוס",
-                "id": "Mencatat hasil pengukuran suhu pasien dalam derajat Celsius",
-                "km": "ការកត់ត្រាលទ្ធផលវាស់សីតុណ្ហភាពរបស់អ្នកជំងឺជាអង្សាសេ"
+                "en": "Selecting a patient's blood type from a predefined list of options",
+                "fr": "Sélectionner le groupe sanguin d'un patient dans une liste d'options prédéfinies",
+                "es": "Seleccionar el grupo sanguíneo de un paciente en una lista predefinida de opciones",
+                "pt": "Selecionar o grupo sanguíneo de um utente a partir de uma lista predefinida de opções",
+                "it": "Selezionare il gruppo sanguigno di un paziente da un elenco predefinito di opzioni",
+                "ro": "Selectarea grupei sanguine a unui pacient dintr-o listă predefinită de opțiuni",
+                "zh": "从预定义的选项列表中选择患者的血型",
+                "vi": "Chọn nhóm máu của bệnh nhân từ một danh sách lựa chọn định sẵn",
+                "ka": "პაციენტის სისხლის ჯგუფის არჩევა წინასწარ განსაზღვრული ვარიანტების სიიდან",
+                "ar": "اختيار فصيلة دم المريض من قائمة خيارات محددة مسبقًا",
+                "he": "בחירת סוג הדם של מטופל מתוך רשימה מוגדרת מראש של אפשרויות",
+                "id": "Memilih golongan darah pasien dari daftar pilihan yang sudah ditentukan",
+                "km": "ការជ្រើសរើសក្រុមឈាមរបស់អ្នកជំងឺពីបញ្ជីជម្រើសដែលបានកំណត់ទុកជាមុន"
               }
             }
           ]

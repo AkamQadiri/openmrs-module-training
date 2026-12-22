@@ -614,21 +614,21 @@
           ],
           "rightItems": [
             {
-              "id": "a",
+              "id": "d",
               "text": {
-                "en": "Question",
-                "fr": "Question",
-                "es": "Question",
-                "pt": "Question (pergunta)",
-                "it": "Question (domanda)",
-                "ro": "Question (întrebare)",
-                "zh": "Question（问题）",
-                "vi": "Question (câu hỏi)",
-                "ka": "Question (კითხვა)",
-                "ar": "Question (سؤال)",
-                "he": "Question (שאלה)",
-                "id": "Question",
-                "km": "Question (សំណួរ)"
+                "en": "Procedure",
+                "fr": "Procedure (intervention)",
+                "es": "Procedure (procedimiento)",
+                "pt": "Procedure (procedimento)",
+                "it": "Procedure (procedura)",
+                "ro": "Procedure (procedură)",
+                "zh": "Procedure（操作）",
+                "vi": "Procedure (thủ thuật)",
+                "ka": "Procedure (პროცედურა)",
+                "ar": "Procedure (إجراء)",
+                "he": "Procedure (הליך)",
+                "id": "Procedure (prosedur)",
+                "km": "Procedure (នីតិវិធី)"
               }
             },
             {
@@ -650,6 +650,24 @@
               }
             },
             {
+              "id": "e",
+              "text": {
+                "en": "Test",
+                "fr": "Test (examen)",
+                "es": "Test (prueba)",
+                "pt": "Test (teste)",
+                "it": "Test (esame)",
+                "ro": "Test (analiză)",
+                "zh": "Test（检验）",
+                "vi": "Test (xét nghiệm)",
+                "ka": "Test (გამოკვლევა)",
+                "ar": "Test (فحص)",
+                "he": "Test (בדיקה)",
+                "id": "Test (pemeriksaan)",
+                "km": "Test (តេស្ត)"
+              }
+            },
+            {
               "id": "c",
               "text": {
                 "en": "Diagnosis",
@@ -668,39 +686,21 @@
               }
             },
             {
-              "id": "d",
+              "id": "a",
               "text": {
-                "en": "Procedure",
-                "fr": "Procedure (intervention)",
-                "es": "Procedure (procedimiento)",
-                "pt": "Procedure (procedimento)",
-                "it": "Procedure (procedura)",
-                "ro": "Procedure (procedură)",
-                "zh": "Procedure（操作）",
-                "vi": "Procedure (thủ thuật)",
-                "ka": "Procedure (პროცედურა)",
-                "ar": "Procedure (إجراء)",
-                "he": "Procedure (הליך)",
-                "id": "Procedure (prosedur)",
-                "km": "Procedure (នីតិវិធី)"
-              }
-            },
-            {
-              "id": "e",
-              "text": {
-                "en": "Test",
-                "fr": "Test (examen)",
-                "es": "Test (prueba)",
-                "pt": "Test (teste)",
-                "it": "Test (esame)",
-                "ro": "Test (analiză)",
-                "zh": "Test（检验）",
-                "vi": "Test (xét nghiệm)",
-                "ka": "Test (გამოკვლევა)",
-                "ar": "Test (فحص)",
-                "he": "Test (בדיקה)",
-                "id": "Test (pemeriksaan)",
-                "km": "Test (តេស្ត)"
+                "en": "Question",
+                "fr": "Question",
+                "es": "Question",
+                "pt": "Question (pergunta)",
+                "it": "Question (domanda)",
+                "ro": "Question (întrebare)",
+                "zh": "Question（问题）",
+                "vi": "Question (câu hỏi)",
+                "ka": "Question (კითხვა)",
+                "ar": "Question (سؤال)",
+                "he": "Question (שאלה)",
+                "id": "Question",
+                "km": "Question (សំណួរ)"
               }
             }
           ]

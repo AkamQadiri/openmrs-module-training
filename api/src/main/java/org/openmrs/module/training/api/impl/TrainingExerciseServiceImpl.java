@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -46,6 +47,7 @@ import org.openmrs.validator.ValidateUtil;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
@@ -116,32 +118,136 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		if (savedType != null && savedType != exercise.getExerciseType() && dao.hasExerciseAttempts(exercise)) {
 			throw new TrainingRuleException("training.exercise.type.answered");
 		}
-		if (exercise.getExerciseType() == ExerciseType.ORDERING) {
-			exercise.setContent(withItemsOutOfOrder(exercise.getContent(), exercise.getValidation()));
+		ExerciseType type = exercise.getExerciseType();
+		if (type == ExerciseType.ORDERING || type == ExerciseType.MATCHING) {
+			placeItems(exercise, type == ExerciseType.ORDERING);
 		}
 		return dao.saveExercise(exercise);
 	}
 	
 	/**
+	 * Puts the items of an ordering exercise, or the right items of a matching exercise, in an order
+	 * that does not give the answer away. Reordering only when needed keeps the items where a student
+	 * in the middle of the exercise saw them.
+	 */
+	private void placeItems(Exercise exercise, boolean ordering) {
+		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
+		JsonNode validation = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
+		if (content == null || !content.isObject() || validation == null) {
+			return;
+		}
+		JsonNode savedContent = TrainingJsonUtil.parseJsonNode(dao.getSavedContent(exercise));
+		boolean changed = ordering ? itemsChanged(savedContent, content, "items")
+		        : itemsChanged(savedContent, content, "leftItems", "rightItems");
+		if (!changed) {
+			// The editor posts the items as it shows them, an ordering exercise's in the correct order.
+			putInSavedOrder((ObjectNode) content, savedContent, ordering ? "items" : "rightItems");
+		}
+		if (ordering && (changed || isInCorrectOrder(content, validation))) {
+			putItemsOutOfOrder((ObjectNode) content, validation);
+		} else if (!ordering && (changed || hasMatchBesideItsRow(content, validation))) {
+			putMatchesOffTheirRows((ObjectNode) content, validation);
+		}
+		exercise.setContent(TrainingJsonUtil.toJson(content));
+	}
+	
+	/**
+	 * @return whether the content has other items than the saved content, or there is no saved content
+	 */
+	private static boolean itemsChanged(JsonNode savedContent, JsonNode content, String... fields) {
+		if (savedContent == null) {
+			return true;
+		}
+		for (String field : fields) {
+			if (!itemIds(savedContent, field).stream().sorted().collect(Collectors.toList())
+			        .equals(itemIds(content, field).stream().sorted().collect(Collectors.toList()))) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	private static void putInSavedOrder(ObjectNode content, JsonNode savedContent, String field) {
+		Map<String, JsonNode> posted = new HashMap<>();
+		content.path(field).forEach(item -> posted.put(item.path("id").asText(), item));
+		ArrayNode items = content.putArray(field);
+		savedContent.path(field).forEach(saved -> items.add(posted.get(saved.path("id").asText())));
+	}
+	
+	private static List<String> itemIds(JsonNode content, String field) {
+		List<String> ids = new ArrayList<>();
+		content.path(field).forEach(item -> ids.add(item.path("id").asText()));
+		return ids;
+	}
+	
+	private static boolean isInCorrectOrder(JsonNode content, JsonNode validation) {
+		List<String> correctOrder = new ArrayList<>();
+		validation.path("correctOrder").forEach(id -> correctOrder.add(id.asText()));
+		return itemIds(content, "items").equals(correctOrder);
+	}
+	
+	private static boolean hasMatchBesideItsRow(JsonNode content, JsonNode validation) {
+		List<String> leftIds = itemIds(content, "leftItems");
+		List<String> rightIds = itemIds(content, "rightItems");
+		JsonNode correctMatches = validation.path("correctMatches");
+		for (int row = 0; row < Math.min(leftIds.size(), rightIds.size()); row++) {
+			if (rightIds.get(row).equals(correctMatches.path(leftIds.get(row)).asText(null))) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	/**
 	 * Shuffles the items, and swaps the first two if the shuffle left them in the correct order.
 	 */
-	private static String withItemsOutOfOrder(String content, String validation) {
-		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(content);
-		JsonNode validationNode = TrainingJsonUtil.parseJsonNode(validation);
-		if (contentNode == null || validationNode == null || !contentNode.path("items").isArray()) {
-			return content;
+	private static void putItemsOutOfOrder(ObjectNode content, JsonNode validation) {
+		if (!content.path("items").isArray()) {
+			return;
 		}
 		List<JsonNode> items = new ArrayList<>();
-		contentNode.path("items").forEach(items::add);
+		content.path("items").forEach(items::add);
 		Collections.shuffle(items);
 		List<String> correctOrder = new ArrayList<>();
-		validationNode.path("correctOrder").forEach(id -> correctOrder.add(id.asText()));
+		validation.path("correctOrder").forEach(id -> correctOrder.add(id.asText()));
 		if (items.size() > 1
 		        && items.stream().map(item -> item.path("id").asText()).collect(Collectors.toList()).equals(correctOrder)) {
 			Collections.swap(items, 0, 1);
 		}
-		((ObjectNode) contentNode).putArray("items").addAll(items);
-		return TrainingJsonUtil.toJson(contentNode);
+		content.putArray("items").addAll(items);
+	}
+	
+	/**
+	 * Shuffles the right items, then swaps each one that sits beside the left item it matches with one
+	 * that sits beside a left item matching something else, or beside no left item. Neither item then
+	 * sits beside its match. Only when there are no more right items than rows and every row's left
+	 * item matches the same right item, such as with a single pair, is there nothing to swap with, and
+	 * that right item stays beside its match.
+	 */
+	private static void putMatchesOffTheirRows(ObjectNode content, JsonNode validation) {
+		if (!content.path("leftItems").isArray() || !content.path("rightItems").isArray()) {
+			return;
+		}
+		JsonNode correctMatches = validation.path("correctMatches");
+		List<String> rowMatches = new ArrayList<>();
+		content.path("leftItems")
+		        .forEach(item -> rowMatches.add(correctMatches.path(item.path("id").asText()).asText(null)));
+		List<JsonNode> rightItems = new ArrayList<>();
+		content.path("rightItems").forEach(rightItems::add);
+		Collections.shuffle(rightItems);
+		for (int row = 0; row < Math.min(rowMatches.size(), rightItems.size()); row++) {
+			String match = rowMatches.get(row);
+			if (match == null || !match.equals(rightItems.get(row).path("id").asText())) {
+				continue;
+			}
+			for (int other = 0; other < rightItems.size(); other++) {
+				if (other >= rowMatches.size() || !match.equals(rowMatches.get(other))) {
+					Collections.swap(rightItems, row, other);
+					break;
+				}
+			}
+		}
+		content.putArray("rightItems").addAll(rightItems);
 	}
 	
 	@Override

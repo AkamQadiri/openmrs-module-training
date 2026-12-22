@@ -18,6 +18,7 @@ import java.util.Locale;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.FlushMode;
 import org.hibernate.Query;
+import org.hibernate.type.StandardBasicTypes;
 import org.openmrs.Concept;
 import org.openmrs.Form;
 import org.openmrs.User;
@@ -103,6 +104,16 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 		Object type = getSession().createSQLQuery("select exercise_type from training_exercise where exercise_id = :id")
 		        .setParameter("id", exercise.getId()).setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
 		return type == null ? null : ExerciseType.valueOf(type.toString());
+	}
+	
+	@Override
+	public String getSavedContent(Exercise exercise) {
+		if (exercise.getId() == null) {
+			return null;
+		}
+		return (String) getSession().createSQLQuery("select content from training_exercise where exercise_id = :id")
+		        .addScalar("content", StandardBasicTypes.TEXT).setParameter("id", exercise.getId())
+		        .setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
 	}
 	
 	@Override

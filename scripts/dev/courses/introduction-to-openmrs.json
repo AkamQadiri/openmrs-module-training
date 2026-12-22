@@ -1251,21 +1251,21 @@
           ],
           "rightItems": [
             {
-              "id": "a",
+              "id": "c",
               "text": {
-                "en": "Structured interfaces that guide data collection using standardized concepts",
-                "fr": "Interfaces structurées qui guident la collecte de données en utilisant des concepts standardisés",
-                "es": "Interfaces estructuradas que guían la recogida de datos con conceptos estandarizados",
-                "pt": "Interfaces estruturadas que orientam a recolha de dados com conceitos normalizados",
-                "it": "Interfacce strutturate che guidano la raccolta dei dati con concetti standardizzati",
-                "ro": "Interfețe structurate care ghidează colectarea datelor folosind concepte standardizate",
-                "zh": "使用标准化概念引导数据采集的结构化界面",
-                "vi": "Giao diện có cấu trúc hướng dẫn việc thu thập dữ liệu bằng các khái niệm chuẩn hóa",
-                "ka": "სტრუქტურირებული ინტერფეისები, რომლებიც სტანდარტიზებული ცნებებით მონაცემთა შეგროვებას წარმართავენ",
-                "ar": "واجهات منظّمة توجّه جمع البيانات باستخدام مفاهيم موحّدة",
-                "he": "ממשקים מובנים שמנחים את איסוף הנתונים באמצעות מושגים מתוקננים",
-                "id": "Antarmuka terstruktur yang memandu pengumpulan data menggunakan konsep terstandar",
-                "km": "ចំណុចប្រទាក់មានរចនាសម្ព័ន្ធដែលណែនាំការប្រមូលទិន្នន័យដោយប្រើបញ្ញត្តិស្តង់ដារ"
+                "en": "Transform collected data into insights for clinical management and research",
+                "fr": "Transforment les données collectées en informations pour la gestion clinique et la recherche",
+                "es": "Transforman los datos recogidos en información útil para la gestión clínica y la investigación",
+                "pt": "Transformam os dados recolhidos em informação útil para a gestão clínica e a investigação",
+                "it": "Trasformano i dati raccolti in informazioni utili per la gestione clinica e la ricerca",
+                "ro": "Transformă datele colectate în informații utile pentru managementul clinic și cercetare",
+                "zh": "将采集的数据转化为用于临床管理和研究的有用信息",
+                "vi": "Biến dữ liệu thu thập được thành thông tin hữu ích cho quản lý lâm sàng và nghiên cứu",
+                "ka": "შეგროვებულ მონაცემებს ცოდნად აქცევენ კლინიკური მართვისა და კვლევისთვის",
+                "ar": "تحويل البيانات المجموعة إلى معلومات مفيدة للإدارة السريرية والبحث العلمي",
+                "he": "הופכים את הנתונים שנאספו לתובנות לניהול קליני ולמחקר",
+                "id": "Mengubah data yang dikumpulkan menjadi wawasan untuk manajemen klinis dan penelitian",
+                "km": "បំប្លែងទិន្នន័យដែលប្រមូលបានទៅជាការយល់ដឹងសម្រាប់ការគ្រប់គ្រងគ្លីនិក និងការស្រាវជ្រាវ"
               }
             },
             {
@@ -1287,21 +1287,21 @@
               }
             },
             {
-              "id": "c",
+              "id": "a",
               "text": {
-                "en": "Transform collected data into insights for clinical management and research",
-                "fr": "Transforment les données collectées en informations pour la gestion clinique et la recherche",
-                "es": "Transforman los datos recogidos en información útil para la gestión clínica y la investigación",
-                "pt": "Transformam os dados recolhidos em informação útil para a gestão clínica e a investigação",
-                "it": "Trasformano i dati raccolti in informazioni utili per la gestione clinica e la ricerca",
-                "ro": "Transformă datele colectate în informații utile pentru managementul clinic și cercetare",
-                "zh": "将采集的数据转化为用于临床管理和研究的有用信息",
-                "vi": "Biến dữ liệu thu thập được thành thông tin hữu ích cho quản lý lâm sàng và nghiên cứu",
-                "ka": "შეგროვებულ მონაცემებს ცოდნად აქცევენ კლინიკური მართვისა და კვლევისთვის",
-                "ar": "تحويل البيانات المجموعة إلى معلومات مفيدة للإدارة السريرية والبحث العلمي",
-                "he": "הופכים את הנתונים שנאספו לתובנות לניהול קליני ולמחקר",
-                "id": "Mengubah data yang dikumpulkan menjadi wawasan untuk manajemen klinis dan penelitian",
-                "km": "បំប្លែងទិន្នន័យដែលប្រមូលបានទៅជាការយល់ដឹងសម្រាប់ការគ្រប់គ្រងគ្លីនិក និងការស្រាវជ្រាវ"
+                "en": "Structured interfaces that guide data collection using standardized concepts",
+                "fr": "Interfaces structurées qui guident la collecte de données en utilisant des concepts standardisés",
+                "es": "Interfaces estructuradas que guían la recogida de datos con conceptos estandarizados",
+                "pt": "Interfaces estruturadas que orientam a recolha de dados com conceitos normalizados",
+                "it": "Interfacce strutturate che guidano la raccolta dei dati con concetti standardizzati",
+                "ro": "Interfețe structurate care ghidează colectarea datelor folosind concepte standardizate",
+                "zh": "使用标准化概念引导数据采集的结构化界面",
+                "vi": "Giao diện có cấu trúc hướng dẫn việc thu thập dữ liệu bằng các khái niệm chuẩn hóa",
+                "ka": "სტრუქტურირებული ინტერფეისები, რომლებიც სტანდარტიზებული ცნებებით მონაცემთა შეგროვებას წარმართავენ",
+                "ar": "واجهات منظّمة توجّه جمع البيانات باستخدام مفاهيم موحّدة",
+                "he": "ממשקים מובנים שמנחים את איסוף הנתונים באמצעות מושגים מתוקננים",
+                "id": "Antarmuka terstruktur yang memandu pengumpulan data menggunakan konsep terstandar",
+                "km": "ចំណុចប្រទាក់មានរចនាសម្ព័ន្ធដែលណែនាំការប្រមូលទិន្នន័យដោយប្រើបញ្ញត្តិស្តង់ដារ"
               }
             }
           ]

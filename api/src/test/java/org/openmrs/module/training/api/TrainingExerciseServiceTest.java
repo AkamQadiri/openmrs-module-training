@@ -11,6 +11,7 @@ package org.openmrs.module.training.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,9 +20,12 @@ import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATA
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.SERVICE_DATASET;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.STUDENT;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -291,6 +295,106 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
+	public void saveExercise_shouldStoreTheRightItemsOfAMatchingExerciseAwayFromTheLeftItemsTheyMatch() {
+		Exercise exercise = newExercise(ExerciseType.MATCHING, matchingContent(2, 2), "Match the pairs");
+		exercise.setValidation("{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\"}}");
+		
+		service.saveExercise(exercise);
+		
+		JsonNode rightItems = TrainingJsonUtil.parseJsonNode(exercise.getContent()).get("rightItems");
+		assertEquals("b", rightItems.get(0).get("id").asText());
+		assertEquals("Right b", rightItems.get(0).get("text").get("en").asText());
+		assertEquals("a", rightItems.get(1).get("id").asText());
+	}
+	
+	@Test
+	public void saveExercise_shouldStoreNoRightItemBesideTheLeftItemItMatches() {
+		// Items 1 and 2 match the same right item, and e matches nothing.
+		String validation = "{\"correctMatches\":{\"1\":\"a\",\"2\":\"a\",\"3\":\"b\",\"4\":\"c\",\"5\":\"d\"}}";
+		for (int save = 0; save < 20; save++) {
+			Exercise exercise = newExercise(ExerciseType.MATCHING, matchingContent(5, 5), "Match the pairs");
+			exercise.setValidation(validation);
+			
+			service.saveExercise(exercise);
+			
+			JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
+			JsonNode matches = TrainingJsonUtil.parseJsonNode(validation).get("correctMatches");
+			List<String> rightIds = new ArrayList<>();
+			content.get("rightItems").forEach(item -> rightIds.add(item.get("id").asText()));
+			assertEquals(Arrays.asList("a", "b", "c", "d", "e"), rightIds.stream().sorted().collect(Collectors.toList()));
+			for (int row = 0; row < 5; row++) {
+				assertNotEquals(matches.get(content.get("leftItems").get(row).get("id").asText()).asText(),
+				    rightIds.get(row));
+			}
+		}
+	}
+	
+	@Test
+	public void saveExercise_shouldKeepTheSavedOrderWhenNeitherTheItemsNorTheAnswerChanged() {
+		StringBuilder content = new StringBuilder("{\"instructions\":{\"en\":\"Order the steps.\"},\"items\":[");
+		for (int i = 1; i <= 6; i++) {
+			content.append(i > 1 ? "," : "").append("{\"id\":\"").append(i).append("\",\"text\":{\"en\":\"Step ").append(i)
+			        .append("\"}}");
+		}
+		Exercise ordering = newExercise(ExerciseType.ORDERING, content.append("]}").toString(), "Order the steps");
+		ordering.setValidation("{\"correctOrder\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\"]}");
+		service.saveExercise(ordering);
+		Exercise matching = newExercise(ExerciseType.MATCHING, matchingContent(6, 6), "Match the pairs");
+		matching.setValidation(
+		    "{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\",\"3\":\"c\",\"4\":\"d\",\"5\":\"e\",\"6\":\"f\"}}");
+		service.saveExercise(matching);
+		Context.flushSession();
+		String orderingContent = ordering.getContent();
+		String matchingContent = matching.getContent();
+		
+		ordering.getNames().iterator().next().setName("Order the six steps");
+		service.saveExercise(ordering);
+		matching.getNames().iterator().next().setName("Match the six pairs");
+		service.saveExercise(matching);
+		
+		assertEquals(orderingContent, ordering.getContent());
+		assertEquals(matchingContent, matching.getContent());
+	}
+	
+	@Test
+	public void saveExercise_shouldKeepTheSavedOrderWhenTheEditorPostsTheItemsInTheCorrectOrder() {
+		StringBuilder content = new StringBuilder("{\"instructions\":{\"en\":\"Order the steps.\"},\"items\":[");
+		for (int i = 1; i <= 6; i++) {
+			content.append(i > 1 ? "," : "").append("{\"id\":\"").append(i).append("\",\"text\":{\"en\":\"Step ").append(i)
+			        .append("\"}}");
+		}
+		String correctOrder = content.append("]}").toString();
+		Exercise ordering = newExercise(ExerciseType.ORDERING, correctOrder, "Order the steps");
+		ordering.setValidation("{\"correctOrder\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\"]}");
+		service.saveExercise(ordering);
+		Exercise matching = newExercise(ExerciseType.MATCHING, matchingContent(6, 6), "Match the pairs");
+		matching.setValidation(
+		    "{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\",\"3\":\"c\",\"4\":\"d\",\"5\":\"e\",\"6\":\"f\"}}");
+		service.saveExercise(matching);
+		Context.flushSession();
+		String orderingContent = ordering.getContent();
+		String matchingContent = matching.getContent();
+		
+		ordering.setContent(correctOrder);
+		service.saveExercise(ordering);
+		matching.setContent(matchingContent(6, 6));
+		service.saveExercise(matching);
+		
+		assertEquals(orderingContent, ordering.getContent());
+		assertEquals(matchingContent, matching.getContent());
+	}
+	
+	@Test
+	public void saveExercise_shouldKeepASinglePairOfAMatchingExercise() {
+		Exercise exercise = newExercise(ExerciseType.MATCHING, matchingContent(1, 1), "Match the pair");
+		exercise.setValidation("{\"correctMatches\":{\"1\":\"a\"}}");
+		
+		assertNotNull(service.saveExercise(exercise).getId());
+		
+		assertEquals("a", TrainingJsonUtil.parseJsonNode(exercise.getContent()).get("rightItems").get(0).get("id").asText());
+	}
+	
+	@Test
 	public void saveExercise_shouldRefuseToChangeTheTypeOfAnAnsweredExercise() {
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		Exercise answered = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
@@ -408,6 +512,22 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		attempt.setMetadataUuid(conceptUuid);
 		attempt.setCorrect(false);
 		exerciseDao.saveExerciseAttempt(attempt);
+	}
+	
+	/** Left items 1, 2, ... and right items a, b, ..., each in that order. */
+	private static String matchingContent(int leftItems, int rightItems) {
+		StringBuilder content = new StringBuilder("{\"instructions\":{\"en\":\"Match the pairs.\"},\"leftItems\":[");
+		for (int i = 1; i <= leftItems; i++) {
+			content.append(i > 1 ? "," : "").append("{\"id\":\"").append(i).append("\",\"text\":{\"en\":\"Left ").append(i)
+			        .append("\"}}");
+		}
+		content.append("],\"rightItems\":[");
+		for (int i = 0; i < rightItems; i++) {
+			char id = (char) ('a' + i);
+			content.append(i > 0 ? "," : "").append("{\"id\":\"").append(id).append("\",\"text\":{\"en\":\"Right ")
+			        .append(id).append("\"}}");
+		}
+		return content.append("]}").toString();
 	}
 	
 	private static Exercise newExercise(ExerciseType type, String content, String englishName) {

@@ -45,6 +45,12 @@ public interface TrainingExerciseDao {
 	ExerciseType getSavedExerciseType(Exercise exercise);
 	
 	/**
+	 * @return the exercise's content as the database holds it, without writing the changes made to the
+	 *         exercise, or null if it was never saved
+	 */
+	String getSavedContent(Exercise exercise);
+	
+	/**
 	 * Deletes the exercise with its names.
 	 */
 	void deleteExercise(Exercise exercise);
