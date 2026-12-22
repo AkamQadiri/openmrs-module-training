@@ -116,9 +116,9 @@ The module defines five privileges:
 
 ### Roles
 
-When the module starts, it creates three roles if they do not exist yet. Their uuids are fixed, so that clients can assign them through the REST API.
+When the module starts, it creates three roles with the privileges below if they do not exist yet. Their uuids are fixed, so that clients can assign them through the REST API. Existing roles are changed only when a module upgrade brings a new version of their privileges: the first start of that version gives each role the privileges it lacks, and records the version in the `training.roleVersion` global property. Otherwise the module leaves the roles alone, so that privileges an administrator adds or takes away stay.
 
-- **Training: Student** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a01`): Get Training Courses and Take Training Courses, Get People (O3 needs it to sign the user in), Get Users (O3 and the module look up the signed-in user by uuid), and the core privileges the exercises need, such as registering patients and creating concepts and forms
+- **Training: Student** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a01`): Get Training Courses and Take Training Courses, Get People (O3 needs it to sign the user in), Get Users (O3 and the module look up the signed-in user by uuid), and the core privileges the exercises need, such as registering patients and creating concepts and forms, but not deleting patients or managing other metadata such as concept classes, concept sources or encounter types
 - **Training: Instructor** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a02`): Manage Training Courses, View Users, Get People, View People, Get Providers, Get Roles and Get Locations; inherits the Student and Analyst roles. Instructors create student accounts through the module's `student` endpoint, so the role has no privilege to add, edit or delete people or users: core lets whoever can add people edit any person, whoever can add users give them any role whose privileges they hold, and whoever can edit users change any user's password, an administrator's included
 - **Training: Analyst** (`4d8a8a2e-7b8e-4c42-9c4b-1f6e3f0b8a03`): Get Training Courses, View Training Analytics, Get People, Get Users (to search students) and Get Roles (to filter the report of assigned training by role)
 
@@ -126,6 +126,7 @@ When the module starts, it creates three roles if they do not exist yet. Their u
 
 - **training.media.maxFileSize**: Largest media file in bytes that can be uploaded, a whole number from 1. Default: 52428800 (50 MB)
 - **training.media.allowedMimeTypes**: Comma-separated MIME types that can be uploaded. Default: JPEG, PNG, GIF and WebP images, MP4 and WebM video, PDF, MP3, WebM, MP4 and Ogg audio, and WebVTT captions. SVG is left out because an SVG file can contain scripts.
+- **training.roleVersion**: The version of the training roles' privileges last applied to the roles, which the module sets. Lowering or deleting it makes the next start apply the current version again.
 
 Each media file has a row in the `training_media` table, and the file itself is stored in the `training/media` folder of the OpenMRS application data directory, named by the media's uuid. A lesson links to the file through `/ws/rest/v1/training/media/{uuid}`. Deleting media voids its row and keeps the file, as voided data stays in the database.
 

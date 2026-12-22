@@ -9,10 +9,13 @@
  */
 package org.openmrs.module.training;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.openmrs.Privilege;
+import org.openmrs.Role;
 import org.openmrs.api.UserService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.util.TrainingRoleConstants;
@@ -47,5 +50,58 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 				assertFalse(userService.getRole(role).hasPrivilege(privilege), role + " has " + privilege);
 			}
 		}
+	}
+	
+	@Test
+	public void started_shouldCreateTheRolesOnAFreshInstallAndRecordTheRoleVersion() {
+		new TrainingModuleActivator().started();
+		
+		UserService userService = Context.getUserService();
+		assertTrue(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Take Training Courses"));
+		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Manage Training Courses"));
+		assertEquals(String.valueOf(TrainingModuleActivator.ROLE_VERSION),
+		    Context.getAdministrationService().getGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY));
+	}
+	
+	@Test
+	public void started_shouldKeepThePrivilegesAnAdministratorAddedOrTookAway() {
+		UserService userService = Context.getUserService();
+		new TrainingModuleActivator().started();
+		Role instructor = userService.getRole(TrainingRoleConstants.INSTRUCTOR);
+		instructor.addPrivilege(privilege("Edit Users"));
+		instructor.removePrivilege(userService.getPrivilege("Get Locations"));
+		userService.saveRole(instructor);
+		
+		new TrainingModuleActivator().started();
+		
+		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Edit Users"));
+		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+	}
+	
+	@Test
+	public void started_shouldGiveTheExistingRolesTheMissingPrivilegesOncePerRoleVersion() {
+		UserService userService = Context.getUserService();
+		new TrainingModuleActivator().started();
+		Role instructor = userService.getRole(TrainingRoleConstants.INSTRUCTOR);
+		instructor.addPrivilege(privilege("Edit User Passwords"));
+		instructor.removePrivilege(userService.getPrivilege("Get Locations"));
+		userService.saveRole(instructor);
+		Context.getAdministrationService().setGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY, "0");
+		
+		new TrainingModuleActivator().started();
+		
+		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Edit User Passwords"));
+		instructor.removePrivilege(userService.getPrivilege("Get Locations"));
+		userService.saveRole(instructor);
+		
+		new TrainingModuleActivator().started();
+		
+		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+	}
+	
+	private static Privilege privilege(String name) {
+		Privilege privilege = Context.getUserService().getPrivilege(name);
+		return privilege != null ? privilege : Context.getUserService().savePrivilege(new Privilege(name, null));
 	}
 }
