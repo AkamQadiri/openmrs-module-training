@@ -106,7 +106,7 @@ public class TrainingCourseArchiveControllerTest extends BaseTrainingResourceTes
 		
 		SimpleObject copy = upload("coursearchive?asCopy=true", file);
 		assertNotEquals("c9000000-0000-0000-0000-000000000001", copy.get("uuid"));
-		assertEquals("Imported", copy.get("name"));
+		assertEquals("Imported (copy)", copy.get("name"));
 	}
 	
 	@Test

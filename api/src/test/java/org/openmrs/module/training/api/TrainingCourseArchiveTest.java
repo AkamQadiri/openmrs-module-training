@@ -110,8 +110,10 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	@Test
 	public void importCourse_shouldCreateAnUnpublishedDraftThatShowsItsMediaStoredAgain() throws IOException {
 		String mediaUuid = mediaService.uploadTrainingMedia(IMAGE, "chart.png", "image/png").getUuid();
-		Map<String, byte[]> entries = export(createCourse(mediaUuid));
+		Course course = createCourse(mediaUuid);
+		Map<String, byte[]> entries = export(course);
 		entries.put("course.json", withNewUuids(entries.get("course.json")));
+		courseService.retireCourse(course, "Moved to another server");
 		
 		Course imported = courseService.importCourse(new ByteArrayInputStream(zip(entries)), false);
 		
@@ -170,7 +172,6 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		Course copy = courseService.importCourse(new ByteArrayInputStream(archive), true);
 		
 		assertNotEquals(course.getUuid(), copy.getUuid());
-		assertEquals(course.getName(), copy.getName());
 		assertFalse(copy.getPublished());
 		List<CourseModule> copiedModules = courseService.getCourseModulesByCourse(copy);
 		assertEquals(modules.size(), copiedModules.size());
@@ -178,6 +179,31 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		assertNotEquals(modules.get(0).getLesson().getUuid(), copiedModules.get(0).getLesson().getUuid());
 		assertNotEquals(modules.get(1).getExercise().getUuid(), copiedModules.get(1).getExercise().getUuid());
 		assertEquals(modules.size(), courseService.getCourseModulesByCourse(course).size());
+	}
+	
+	@Test
+	public void importCourse_shouldAddTheWordForACopyToTheNamesWhenACourseThatIsNotRetiredHasOne() throws IOException {
+		Course course = createCourse(null);
+		addName(course, Locale.FRENCH, "Enregistrer des patients");
+		courseService.saveCourse(course);
+		byte[] archive = zip(export(course));
+		
+		Course copy = courseService.importCourse(new ByteArrayInputStream(archive), true);
+		
+		assertEquals("Registering patients (copy)", copy.getName());
+		Context.setLocale(Locale.FRENCH);
+		assertEquals("Enregistrer des patients (copie)", copy.getName());
+	}
+	
+	@Test
+	public void importCourse_shouldKeepTheNamesThatOnlyARetiredCourseHas() throws IOException {
+		Course course = createCourse(null);
+		byte[] archive = zip(export(course));
+		courseService.retireCourse(course, "Replaced");
+		
+		Course copy = courseService.importCourse(new ByteArrayInputStream(archive), true);
+		
+		assertEquals("Registering patients", copy.getName());
 	}
 	
 	@Test
@@ -252,6 +278,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		courseService.saveCourse(course);
 		
 		byte[] courseJson = export(course).get("course.json");
+		courseService.retireCourse(course, "Moved to another server");
 		
 		assertEquals(Arrays.asList("en", "he", "pt-BR"), fieldNames(MAPPER.readTree(courseJson).get("name")));
 		for (String json : new String[] { new String(courseJson, StandardCharsets.UTF_8),
@@ -263,6 +290,7 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 			Context.setLocale(new Locale("he"));
 			assertEquals("רישום מטופלים", imported.getName());
 			Context.setLocale(Locale.ENGLISH);
+			courseService.retireCourse(imported, "Imported again");
 		}
 	}
 	

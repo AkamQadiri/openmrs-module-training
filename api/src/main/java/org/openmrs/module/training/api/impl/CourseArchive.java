@@ -143,11 +143,30 @@ final class CourseArchive {
 	static Course copy(Course course, List<CourseModule> modules) {
 		ObjectNode root = toCourseNode(course, modules, new HashMap<>());
 		giveNewUuids(root);
-		ObjectNode names = (ObjectNode) root.get("name");
-		names.fields().forEachRemaining(
-		    name -> names.put(name.getKey(), Context.getMessageSourceService().getMessage("training.course.copyName",
-		        new Object[] { name.getValue().asText() }, LocalizedTextUtil.toLocale(name.getKey()))));
+		addCopyToNames(root);
 		return save(root, Collections.emptyMap());
+	}
+	
+	private static void addCopyToNames(ObjectNode course) {
+		ObjectNode names = (ObjectNode) course.get("name");
+		names.fields()
+		        .forEachRemaining(name -> names.put(name.getKey(),
+		            Context.getMessageSourceService().getMessage("training.course.copyName",
+		                new Object[] { LocalizedTextUtil.strip(name.getValue().asText()) },
+		                LocalizedTextUtil.toLocale(name.getKey()))));
+	}
+	
+	/**
+	 * Whether a course that is not retired has one of the course's names in the same language, so that
+	 * students would see two courses of that name.
+	 */
+	private static boolean sharesANameWithAnOpenCourse(JsonNode course) {
+		Map<Locale, String> names = new HashMap<>();
+		course.get("name").fields().forEachRemaining(
+		    name -> names.put(LocalizedTextUtil.toLocale(name.getKey()), LocalizedTextUtil.strip(name.getValue().asText())));
+		return Context.getService(TrainingCourseService.class).getAllCourses(false).stream()
+		        .flatMap(openCourse -> openCourse.getNames().stream())
+		        .anyMatch(name -> !name.getVoided() && name.getName().equals(names.get(name.getLocale())));
 	}
 	
 	/**
@@ -231,7 +250,8 @@ final class CourseArchive {
 	/**
 	 * Creates the course as an unpublished draft. Its modules, lessons and exercises keep their uuids,
 	 * unless it is read as a copy; its media files are stored again, under new uuids that the lessons
-	 * then show.
+	 * then show. Its names add the word for a copy, as a duplicate's do, when a course that is not
+	 * retired has one of them in the same language.
 	 *
 	 * @param asCopy whether to give the course, its modules, lessons and exercises new uuids
 	 * @throws CourseAlreadyImportedException if a uuid in the file is taken and it is not read as a
@@ -350,6 +370,9 @@ final class CourseArchive {
 		requireUnusedUuids(course, !asCopy);
 		if (asCopy) {
 			giveNewUuids((ObjectNode) course);
+		}
+		if (sharesANameWithAnOpenCourse(course)) {
+			addCopyToNames((ObjectNode) course);
 		}
 		return course;
 	}
