@@ -164,7 +164,9 @@ public interface TrainingCourseService extends OpenmrsService {
 	Integer getEstimatedMinutes(Course course);
 	
 	/**
-	 * Saves the course module.
+	 * Saves the course module and updates the progress of the enrollments not completed yet, see
+	 * {@link TrainingEnrollmentService#updateProgressAfterRequiredChanged(CourseModule)}. Completed
+	 * enrollments keep their result and progress.
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the module is invalid, such as a lesson module
 	 *             without a lesson

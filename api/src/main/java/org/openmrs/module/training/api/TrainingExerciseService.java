@@ -137,8 +137,9 @@ public interface TrainingExerciseService extends OpenmrsService {
 	ExerciseAttempt startExerciseAttempt(CourseEnrollment enrollment, Exercise exercise);
 	
 	/**
-	 * Evaluates the response, completes the attempt and, when the attempt was correct or the exercise
-	 * allows no retries, completes the exercise's module.
+	 * Evaluates the response, completes the attempt and, when the exercise is then done, completes its
+	 * module: an optional exercise is done once answered, a required one once an answer was correct or
+	 * the exercise allows no retries.
 	 * 
 	 * @param response the student's answer as JSON
 	 * @throws TrainingRuleException if the response is blank or larger than 64 KB, or the attempt is

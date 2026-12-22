@@ -49,6 +49,15 @@ public interface TrainingCourseDao {
 	void lockCourseAndOpenEnrollments(Course course);
 	
 	/**
+	 * Locks the module's course and its enrollments that are not completed, as
+	 * {@link #lockCourseAndOpenEnrollments(Course)} does, and reads whether the module is required
+	 * after the locks and before writing the change to it.
+	 * 
+	 * @return whether the module is required as the database holds it, or null if it was never saved
+	 */
+	Boolean lockCourseAndGetSavedRequired(CourseModule courseModule);
+	
+	/**
 	 * Reloads the course without locking it, so that a decision on it sees what other transactions
 	 * committed. Call it first, right after the locks, for the reasons given at
 	 * {@link TrainingEnrollmentDao#lockCourseEnrollment(CourseEnrollment)}.

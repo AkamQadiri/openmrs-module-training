@@ -163,6 +163,16 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	void updateProgressInCourse(Course course);
 	
 	/**
+	 * Brings the progress of the course's enrollments that are not completed in line with a module
+	 * whose required flag changed: an exercise counts as done by the rule for its new flag, and the
+	 * rest is as in {@link #updateProgressInCourse(Course)}. Completed enrollments keep their result,
+	 * completion records and progress. Lock the course and its enrollments that are not completed
+	 * first.
+	 */
+	@Authorized(MANAGE_COURSES)
+	void updateProgressAfterRequiredChanged(CourseModule courseModule);
+	
+	/**
 	 * Lists the roles that a course can be assigned to and the assigned training report can be filtered
 	 * by, without the privilege to manage roles that listing them through the user service needs. Every
 	 * user has the Anonymous and Authenticated roles, which are left out.
@@ -190,7 +200,8 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	
 	/**
 	 * Records that the student opened the module and updates the enrollment's progress. Moving on from
-	 * a lesson or an optional exercise completes it.
+	 * a lesson completes it; an exercise is completed once it is done, see
+	 * {@link #completeModule(CourseEnrollment, CourseModule)}.
 	 * 
 	 * @return the module's progress
 	 * @throws TrainingRuleException if the module is not in the course or a required module before it
@@ -203,12 +214,13 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	/**
 	 * Marks the module as completed and updates the enrollment's progress. The progress counts the
 	 * required modules, or all modules if the course has none, and the course is completed once they
-	 * are, which adds a completion record.
+	 * are, which adds a completion record. An exercise is done once the student answered it; a required
+	 * one only once an answer was correct or used up the only try. A module that is completed already
+	 * stays completed, also when a regrade has turned the answer wrong since.
 	 * 
 	 * @return the module's progress
 	 * @throws TrainingRuleException if the module is not in the course, a required module before it is
-	 *             not completed, or it is a required exercise without an attempt that was correct or
-	 *             that used up the only try
+	 *             not completed, or it is an exercise that is not done
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
 	 */
 	@Authorized(TAKE_COURSES)

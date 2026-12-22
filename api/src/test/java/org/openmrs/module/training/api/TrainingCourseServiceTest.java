@@ -341,6 +341,13 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void saveCourseModule_shouldRejectAModuleWithoutTheRequiredFlag() {
+		CourseModule module = service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		module.setRequired(null);
+		assertThrows(ValidationException.class, () -> service.saveCourseModule(module));
+	}
+	
+	@Test
 	public void saveCourseModule_shouldLetAModuleKeepItsExercise() {
 		CourseModule module = service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
 		module.setSortWeight(5);

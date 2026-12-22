@@ -141,6 +141,12 @@ public interface TrainingEnrollmentDao {
 	List<ModuleProgress> getModuleProgressByEnrollment(CourseEnrollment enrollment);
 	
 	/**
+	 * @return the progress in the module that is not voided, of the enrollments that are not voided or
+	 *         completed
+	 */
+	List<ModuleProgress> getOpenModuleProgressByModule(CourseModule courseModule);
+	
+	/**
 	 * @return the progress that is not voided, of the enrollments in the course that are not voided or
 	 *         tests
 	 */

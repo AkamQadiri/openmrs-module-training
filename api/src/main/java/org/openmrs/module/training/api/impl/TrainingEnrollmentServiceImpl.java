@@ -317,6 +317,35 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	@Override
+	public void updateProgressAfterRequiredChanged(CourseModule courseModule) {
+		if (courseModule.getModuleType() == CourseModuleType.EXERCISE && !Boolean.TRUE.equals(courseModule.getVoided())) {
+			updateExerciseProgress(courseModule);
+		}
+		updateProgressInCourse(courseModule.getCourse());
+	}
+	
+	/**
+	 * Completes the exercise's module for the open enrollments for which it is now done, such as after
+	 * it was made optional, and opens it again for those for which it no longer is.
+	 */
+	private void updateExerciseProgress(CourseModule courseModule) {
+		Map<CourseEnrollment, List<ExerciseAttempt>> gradedAttempts = exerciseDao
+		        .getGradedAttempts(courseModule.getExercise()).stream()
+		        .collect(Collectors.groupingBy(ExerciseAttempt::getEnrollment));
+		for (ModuleProgress progress : dao.getOpenModuleProgressByModule(courseModule)) {
+			boolean done = isDone(courseModule,
+			    gradedAttempts.getOrDefault(progress.getEnrollment(), Collections.emptyList()));
+			if (done && !progress.getCompleted()) {
+				markCompleted(progress.getEnrollment(), courseModule);
+			} else if (!done && progress.getCompleted()) {
+				progress.setCompleted(false);
+				progress.setDateCompleted(null);
+				dao.saveModuleProgress(progress);
+			}
+		}
+	}
+	
+	@Override
 	@Transactional(readOnly = true)
 	public ModuleProgress getModuleProgressByUuid(String uuid) {
 		ModuleProgress progress = dao.getModuleProgressByUuid(uuid);
@@ -368,10 +397,15 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		EnrollmentAccess.requireOwner(enrollment);
 		dao.lockCourseEnrollment(enrollment);
 		List<CourseModule> modules = courseDao.getCourseModulesByCourse(enrollment.getCourse());
-		requireRequiredModulesBeforeCompleted(enrollment, modules, indexOf(modules, courseModule));
-		if (courseModule.getModuleType() == CourseModuleType.EXERCISE && courseModule.getRequired()
-		        && !exerciseIsDone(enrollment, courseModule)) {
-			throw new TrainingRuleException("training.courseModule.exercise.notDone");
+		int index = indexOf(modules, courseModule);
+		// A completed module stays completed, such as an exercise whose answer a regrade turned wrong since.
+		ModuleProgress saved = dao.getModuleProgress(enrollment, courseModule);
+		if (saved == null || !saved.getCompleted()) {
+			requireRequiredModulesBeforeCompleted(enrollment, modules, index);
+			if (courseModule.getModuleType() == CourseModuleType.EXERCISE && !exerciseIsDone(enrollment, courseModule)) {
+				throw new TrainingRuleException(courseModule.getRequired() ? "training.courseModule.exercise.notDone"
+				        : "training.courseModule.exercise.notAnswered");
+			}
 		}
 		
 		ModuleProgress progress = markCompleted(enrollment, courseModule);
@@ -381,13 +415,11 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	/**
-	 * Leaving a lesson or an optional exercise completes it; a required exercise stays open until it is
-	 * done.
+	 * Leaving a lesson completes it; an exercise stays open until it is done.
 	 */
 	private void completePreviousModuleWhenLeft(CourseEnrollment enrollment, CourseModule previous) {
 		ModuleProgress progress = dao.getModuleProgress(enrollment, previous);
-		boolean completesWhenLeft = previous.getModuleType() == CourseModuleType.LESSON || !previous.getRequired();
-		if (progress != null && !progress.getCompleted() && completesWhenLeft) {
+		if (progress != null && !progress.getCompleted() && previous.getModuleType() == CourseModuleType.LESSON) {
 			markCompleted(enrollment, previous);
 		}
 	}
@@ -408,10 +440,20 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	private boolean exerciseIsDone(CourseEnrollment enrollment, CourseModule courseModule) {
-		boolean allowRetry = courseModule.getExercise().getAllowRetry();
-		return exerciseDao.getExerciseAttempts(enrollment, courseModule.getExercise()).stream()
-		        .anyMatch(attempt -> attempt.getStatus() == ExerciseAttemptStatus.COMPLETED
-		                && (Boolean.TRUE.equals(attempt.getCorrect()) || !allowRetry));
+		return isDone(courseModule, exerciseDao.getExerciseAttempts(enrollment, courseModule.getExercise()));
+	}
+	
+	/**
+	 * An exercise is done once the student answered it, so that moving past it does not count it as
+	 * done or, in the score, as wrong. A required exercise is done only once an answer was correct or
+	 * used up the only try.
+	 * 
+	 * @param attempts the student's attempts at the module's exercise
+	 */
+	private static boolean isDone(CourseModule courseModule, Collection<ExerciseAttempt> attempts) {
+		boolean needsCorrectAnswer = courseModule.getRequired() && courseModule.getExercise().getAllowRetry();
+		return attempts.stream().anyMatch(attempt -> attempt.getStatus() == ExerciseAttemptStatus.COMPLETED
+		        && attempt.getCorrect() != null && (Boolean.TRUE.equals(attempt.getCorrect()) || !needsCorrectAnswer));
 	}
 	
 	private ModuleProgress markCompleted(CourseEnrollment enrollment, CourseModule courseModule) {

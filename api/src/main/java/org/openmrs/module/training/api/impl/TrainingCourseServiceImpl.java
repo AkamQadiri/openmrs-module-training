@@ -200,7 +200,7 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public CourseModule saveCourseModule(CourseModule courseModule) {
 		Course course = courseModule.getCourse();
-		dao.lockCourseAndOpenEnrollments(course);
+		Boolean savedRequired = dao.lockCourseAndGetSavedRequired(courseModule);
 		// The validator checked this before the lock, so two requests at once could both have passed it.
 		if (courseModule.getExercise() != null && !Boolean.TRUE.equals(courseModule.getVoided())
 		        && dao.getCourseModulesByCourse(course).stream().anyMatch(
@@ -208,7 +208,12 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 			throw new TrainingRuleException("training.courseModule.exercise.alreadyInCourse");
 		}
 		dao.saveCourseModule(courseModule);
-		Context.getService(TrainingEnrollmentService.class).updateProgressInCourse(course);
+		// Only a change to the flag reopens an exercise, such as one whose answer a regrade turned wrong.
+		if (savedRequired != null && !savedRequired.equals(courseModule.getRequired())) {
+			Context.getService(TrainingEnrollmentService.class).updateProgressAfterRequiredChanged(courseModule);
+		} else {
+			Context.getService(TrainingEnrollmentService.class).updateProgressInCourse(course);
+		}
 		return courseModule;
 	}
 	

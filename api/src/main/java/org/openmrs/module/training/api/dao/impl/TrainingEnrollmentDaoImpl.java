@@ -313,6 +313,15 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
+	public List<ModuleProgress> getOpenModuleProgressByModule(CourseModule courseModule) {
+		return getSession()
+		        .createQuery("from ModuleProgress p where p.courseModule = :courseModule and p.voided = false"
+		                + " and p.enrollment.voided = false and p.enrollment.dateCompleted is null")
+		        .setParameter("courseModule", courseModule).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
 	public List<ProgressRecord> getProgressRecordsInCourse(Course course) {
 		return getSession()
 		        .createQuery("select new " + ProgressRecord.class.getName()

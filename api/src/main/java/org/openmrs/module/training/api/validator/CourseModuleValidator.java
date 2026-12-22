@@ -43,6 +43,7 @@ public class CourseModuleValidator implements Validator {
 		ValidationUtils.rejectIfEmpty(errors, "course", "training.courseModule.course.required");
 		ValidationUtils.rejectIfEmpty(errors, "moduleType", "training.courseModule.type.required");
 		ValidationUtils.rejectIfEmpty(errors, "sortWeight", "training.courseModule.sortWeight.required");
+		ValidationUtils.rejectIfEmpty(errors, "required", "training.courseModule.required.required");
 		
 		if (module.getModuleType() != null) {
 			if (module.getModuleType() == CourseModuleType.LESSON) {

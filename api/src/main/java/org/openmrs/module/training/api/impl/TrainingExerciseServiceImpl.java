@@ -514,9 +514,15 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
 		dao.saveExerciseAttempt(attempt);
 		
+		// A wrong answer that can be retried is kept even if the module was removed from the course meanwhile.
 		if (evaluation.isCorrect() || !exercise.getAllowRetry()) {
 			Context.getService(TrainingEnrollmentService.class).completeModule(enrollment,
 			    getCourseModule(enrollment, exercise));
+		} else {
+			CourseModule courseModule = findCourseModule(enrollment, exercise);
+			if (courseModule != null && !courseModule.getRequired()) {
+				Context.getService(TrainingEnrollmentService.class).completeModule(enrollment, courseModule);
+			}
 		}
 		return new ExerciseSubmissionResult(attempt, evaluation);
 	}
@@ -633,8 +639,18 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	 * @throws TrainingRuleException if the exercise is not part of the enrollment's course
 	 */
 	private CourseModule getCourseModule(CourseEnrollment enrollment, Exercise exercise) {
+		CourseModule courseModule = findCourseModule(enrollment, exercise);
+		if (courseModule == null) {
+			throw new TrainingRuleException("training.exercise.notInCourse");
+		}
+		return courseModule;
+	}
+	
+	/**
+	 * @return the module of the enrollment's course that holds the exercise, or null if there is none
+	 */
+	private CourseModule findCourseModule(CourseEnrollment enrollment, Exercise exercise) {
 		return courseDao.getCourseModulesByCourse(enrollment.getCourse()).stream()
-		        .filter(module -> exercise.equals(module.getExercise())).findFirst()
-		        .orElseThrow(() -> new TrainingRuleException("training.exercise.notInCourse"));
+		        .filter(module -> exercise.equals(module.getExercise())).findFirst().orElse(null);
 	}
 }

@@ -16,6 +16,7 @@ import java.util.Locale;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.FlushMode;
 import org.hibernate.Query;
+import org.hibernate.type.StandardBasicTypes;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -87,13 +88,34 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		lockCourse(course, true);
 	}
 	
+	@Override
+	public Boolean lockCourseAndGetSavedRequired(CourseModule courseModule) {
+		DbSession session = getSession();
+		lockRows(session, courseModule.getCourse(), true);
+		Boolean savedRequired = courseModule.getId() == null ? null
+		        : (Boolean) session
+		                .createSQLQuery("select required from training_course_module where course_module_id = :id")
+		                .addScalar("required", StandardBasicTypes.BOOLEAN).setParameter("id", courseModule.getId())
+		                .setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
+		flushAndRefresh(session, courseModule.getCourse());
+		return savedRequired;
+	}
+	
 	private void lockCourse(Course course, boolean withOpenEnrollments) {
 		DbSession session = getSession();
+		lockRows(session, course, withOpenEnrollments);
+		flushAndRefresh(session, course);
+	}
+	
+	private static void lockRows(DbSession session, Course course, boolean withOpenEnrollments) {
 		RowLocks.lockUsersAndAuthenticatedUser(session);
 		RowLocks.lockCourse(session, course.getId());
 		if (withOpenEnrollments) {
 			RowLocks.lockOpenCourseEnrollments(session, course.getId());
 		}
+	}
+	
+	private static void flushAndRefresh(DbSession session, Course course) {
 		// Refreshing discards changes that this transaction has not written yet.
 		session.flush();
 		session.refresh(course);

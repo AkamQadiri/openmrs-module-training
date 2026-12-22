@@ -561,6 +561,139 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void startModule_shouldNotCompleteAnOptionalExerciseTheStudentMovesOnFromWithoutAnswering() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		exercise.setRequired(false);
+		
+		service.startModule(enrollment, exercise);
+		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"));
+		
+		assertFalse(isCompleted(enrollment, exercise));
+		TrainingRuleException refused = assertThrows(TrainingRuleException.class,
+		    () -> service.completeModule(enrollment, exercise));
+		assertEquals(Context.getMessageSourceService().getMessage("training.courseModule.exercise.notAnswered"),
+		    refused.getMessage());
+	}
+	
+	@Test
+	public void submitExerciseAttempt_shouldCompleteAnOptionalExerciseAnsweredWrongly() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		exercise.setRequired(false);
+		
+		answerExerciseOne(enrollment, false);
+		
+		assertTrue(isCompleted(enrollment, exercise));
+	}
+	
+	@Test
+	public void completeModule_shouldNotCompleteACourseWithoutRequiredModulesBeforeEveryExerciseIsAnswered() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule skipped = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		CourseModule lesson = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001");
+		courseService.getCourseModulesByCourse(enrollment.getCourse()).forEach(module -> module.setRequired(false));
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		
+		service.startModule(enrollment, skipped);
+		service.startModule(enrollment, lesson);
+		exerciseService.submitExerciseAttempt(exerciseService.startExerciseAttempt(enrollment,
+		    exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000003")), "{\"answer\":true}");
+		
+		assertEquals(66, enrollment.getProgressPercentage());
+		assertNull(enrollment.getDateCompleted());
+		
+		answerExerciseOne(enrollment, true);
+		
+		assertNotNull(enrollment.getDateCompleted());
+		assertEquals(100, enrollment.getScore());
+	}
+	
+	@Test
+	public void saveCourseModule_shouldCompleteAnOpenEnrollmentAndLeaveItsResultAndProgressOnceCompleted() {
+		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exerciseThree = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004");
+		CourseModule exerciseOne = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		exerciseThree.setRequired(false);
+		courseService.saveCourseModule(exerciseThree);
+		Context.flushSession();
+		Context.refreshEntity(enrollment);
+		Date dateCompleted = enrollment.getDateCompleted();
+		assertNotNull(dateCompleted);
+		Integer score = enrollment.getScore();
+		CourseCompletion completion = service.getCurrentCourseCompletion(enrollment);
+		
+		// Exercise 1 is done without a graded attempt, which an open enrollment would no longer count.
+		exerciseOne.setRequired(false);
+		courseService.saveCourseModule(exerciseOne);
+		exerciseThree.setRequired(true);
+		courseService.saveCourseModule(exerciseThree);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		Context.flushSession();
+		Context.refreshEntity(enrollment);
+		
+		assertEquals(dateCompleted, enrollment.getDateCompleted());
+		assertEquals(score, enrollment.getScore());
+		assertEquals(100, enrollment.getProgressPercentage());
+		assertTrue(isCompleted(enrollment, exerciseOne));
+		assertEquals(completion, service.getCurrentCourseCompletion(enrollment));
+		assertEquals(Collections.singletonList(completion), service.getCourseCompletions(enrollment.getUser()));
+	}
+	
+	@Test
+	public void saveCourseModule_shouldCountAnExerciseAnsweredWronglyAsDoneOnlyWhileItIsOptional() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		answerExerciseOne(enrollment, false);
+		assertFalse(isCompleted(enrollment, exercise));
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		exercise.setRequired(false);
+		courseService.saveCourseModule(exercise);
+		assertTrue(isCompleted(enrollment, exercise));
+		
+		exercise.setRequired(true);
+		courseService.saveCourseModule(exercise);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		assertFalse(isCompleted(enrollment, exercise));
+	}
+	
+	@Test
+	public void completeModule_shouldKeepACompletedExerciseWhoseAnswerARegradeTurnedWrong() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exerciseModule = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		answerExerciseOne(enrollment, true);
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		Exercise exercise = exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		exercise.setValidation("{\"correctAnswer\":true}");
+		assertEquals(1, exerciseService.regradeExercise(exercise).getChanged());
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		assertTrue(service.completeModule(enrollment, exerciseModule).getCompleted());
+	}
+	
+	@Test
+	public void saveCourseModule_shouldKeepACompletedExerciseWhoseAnswerARegradeTurnedWrongWhenTheModuleMoves() {
+		CourseEnrollment enrollment = studentEnrollment();
+		CourseModule exerciseModule = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		answerExerciseOne(enrollment, true);
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		Exercise exercise = exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		exercise.setValidation("{\"correctAnswer\":true}");
+		exerciseService.regradeExercise(exercise);
+		
+		exerciseModule.setSortWeight(exerciseModule.getSortWeight() + 1);
+		courseService.saveCourseModule(exerciseModule);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		
+		assertTrue(isCompleted(enrollment, exerciseModule));
+	}
+	
+	@Test
 	public void completeModule_shouldNotAddACompletionRecordToATestEnrollment() {
 		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
 		CourseEnrollment enrollment = studentEnrollment();
@@ -668,6 +801,11 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		completion.setDateCompleted(other.getDateCompleted());
 		completion.setVerificationCode("3333333333");
 		return enrollmentDao.saveCourseCompletion(completion);
+	}
+	
+	private boolean isCompleted(CourseEnrollment enrollment, CourseModule module) {
+		return service.getModuleProgress(enrollment).stream()
+		        .anyMatch(progress -> progress.getCourseModule().equals(module) && progress.getCompleted());
 	}
 	
 	private void answerExerciseOne(CourseEnrollment enrollment, boolean correctly) {
