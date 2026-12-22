@@ -13,6 +13,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.openmrs.api.PasswordException;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.messagesource.MessageSourceService;
@@ -57,13 +58,14 @@ public final class TrainingResources {
 	}
 	
 	/**
-	 * Runs a call and reports a broken training rule or invalid data as a bad request (HTTP 400) whose
-	 * message gives the reasons with their arguments filled in. Without this, REST 2.x reports a
-	 * {@link TrainingRuleException} or a core {@link ValidationException} as a server error, and
-	 * reports the REST {@link org.openmrs.module.webservices.validation.ValidationException}, which it
-	 * throws itself before a create or update reaches the service, without the arguments of its
-	 * messages. The bad request does not keep the exception as its cause, because REST would append the
-	 * cause's message, which starts with a dump of the object, to the response.
+	 * Runs a call and reports a broken training rule, invalid data or a password that the password
+	 * policy rejects as a bad request (HTTP 400) whose message gives the reasons with their arguments
+	 * filled in. Without this, REST 2.x reports a {@link TrainingRuleException}, a core
+	 * {@link ValidationException} or a {@link PasswordException} as a server error, and reports the
+	 * REST {@link org.openmrs.module.webservices.validation.ValidationException}, which it throws
+	 * itself before a create or update reaches the service, without the arguments of its messages. The
+	 * bad request does not keep the exception as its cause, because REST would append the cause's
+	 * message, which starts with a dump of the object, to the response.
 	 */
 	public static <T> T asBadRequest(Supplier<T> call) {
 		try {
@@ -77,6 +79,11 @@ public final class TrainingResources {
 		}
 		catch (org.openmrs.module.webservices.validation.ValidationException e) {
 			throw new IllegalRequestException(describe(e.getErrors(), e.getMessage()));
+		}
+		catch (PasswordException e) {
+			// Core gives some of these exceptions a message key in place of the message.
+			throw new IllegalRequestException(
+			        Context.getMessageSourceService().getMessage(e.getMessage(), null, e.getMessage(), Context.getLocale()));
 		}
 	}
 	

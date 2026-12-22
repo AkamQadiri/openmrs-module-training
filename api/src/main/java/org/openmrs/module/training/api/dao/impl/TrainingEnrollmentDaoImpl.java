@@ -189,6 +189,11 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	}
 	
 	@Override
+	public Role getRole(String name) {
+		return (Role) getSession().createQuery("from Role r where r.role = :name").setParameter("name", name).uniqueResult();
+	}
+	
+	@Override
 	public void updateProgressInCourse(Course course, List<CourseModule> countedModules) {
 		DbSession session = getSession();
 		// Writes the changes of this transaction first, which the statement would otherwise not see.

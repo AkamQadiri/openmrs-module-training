@@ -72,6 +72,11 @@ public interface TrainingEnrollmentDao {
 	List<Role> getRoles(Collection<String> excluded);
 	
 	/**
+	 * @return the role with the name, or null if there is none
+	 */
+	Role getRole(String name);
+	
+	/**
 	 * Sets the progress of the course's enrollments that are not completed or voided to the share of
 	 * the counted modules they completed. Lock the course first, so that its modules don't change
 	 * meanwhile.

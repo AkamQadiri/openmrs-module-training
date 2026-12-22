@@ -17,6 +17,9 @@ import org.openmrs.Role;
 import org.openmrs.api.UserService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.BaseModuleActivator;
+import org.openmrs.module.DaemonToken;
+import org.openmrs.module.DaemonTokenAware;
+import org.openmrs.module.training.api.util.TrainingDaemon;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.api.util.TrainingRoleConstants;
 import org.slf4j.Logger;
@@ -25,7 +28,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Creates the training roles when the module starts, if they do not exist yet.
  */
-public class TrainingModuleActivator extends BaseModuleActivator {
+public class TrainingModuleActivator extends BaseModuleActivator implements DaemonTokenAware {
 	
 	private static final Logger log = LoggerFactory.getLogger(TrainingModuleActivator.class);
 	
@@ -59,11 +62,19 @@ public class TrainingModuleActivator extends BaseModuleActivator {
 	private static final String[] ANALYST_PRIVILEGES = { TrainingPrivilegeConstants.GET_COURSES,
 	        TrainingPrivilegeConstants.VIEW_ANALYTICS, SIGN_IN_TO_O3, "Get Users", "Get Roles" };
 	
-	/** Instructors also create student accounts. */
-	private static final String[] INSTRUCTOR_PRIVILEGES = { TrainingPrivilegeConstants.MANAGE_COURSES, "Add Users",
-	        "Delete Users", "Edit Users", "View Users", "Edit User Passwords", "Provider Management API",
-	        "Provider Management - Admin", "Manage Providers", "Get Providers", "Add People", "Delete People", "Edit People",
-	        "Get People", "View People", "Get Roles", "Get Locations" };
+	/**
+	 * Instructors also create student accounts, through the module, which adds the person and the user
+	 * for them. The role has no privilege to add or edit people or users, since core lets whoever may
+	 * add people edit any person, whoever may add users give them any role whose privileges they hold,
+	 * and whoever may edit users change any user's password, an administrator's included.
+	 */
+	private static final String[] INSTRUCTOR_PRIVILEGES = { TrainingPrivilegeConstants.MANAGE_COURSES, "View Users",
+	        "Get Providers", "Get People", "View People", "Get Roles", "Get Locations" };
+	
+	@Override
+	public void setDaemonToken(DaemonToken token) {
+		TrainingDaemon.setDaemonToken(token);
+	}
 	
 	@Override
 	public void started() {

@@ -31,13 +31,23 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openmrs.Location;
+import org.openmrs.Person;
+import org.openmrs.PersonName;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.APIAuthenticationException;
+import org.openmrs.api.PasswordException;
+import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.TrainingModuleActivator;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
+import org.openmrs.module.training.api.impl.TrainingEnrollmentServiceImpl;
+import org.openmrs.module.training.api.util.InThreadTrainingDaemon;
+import org.openmrs.module.training.api.util.TrainingRoleConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -49,6 +59,7 @@ import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ModuleProgress;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
+import org.openmrs.util.OpenmrsConstants;
 import org.openmrs.util.PrivilegeConstants;
 import org.openmrs.util.RoleConstants;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,13 +76,22 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	@Autowired
 	private TrainingEnrollmentDao enrollmentDao;
 	
+	private final InThreadTrainingDaemon daemon = new InThreadTrainingDaemon();
+	
 	@BeforeEach
 	public void setUp() {
 		executeDataSet(DAO_DATASET);
 		executeDataSet(SERVICE_DATASET);
 		service = Context.getService(TrainingEnrollmentService.class);
+		InThreadTrainingDaemon.<TrainingEnrollmentServiceImpl> implementationOf(service).setDaemon(daemon);
 		courseService = Context.getService(TrainingCourseService.class);
 		Context.becomeUser(STUDENT);
+	}
+	
+	@AfterEach
+	public void restoreDaemon() {
+		InThreadTrainingDaemon.<TrainingEnrollmentServiceImpl> implementationOf(service)
+		        .setDaemon(InThreadTrainingDaemon.realDaemon());
 	}
 	
 	@Test
@@ -147,6 +167,114 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	@Test
 	public void getAssignableRoles_shouldRejectAStudent() {
 		assertThrows(APIAuthenticationException.class, () -> service.getAssignableRoles());
+	}
+	
+	@Test
+	public void createStudent_shouldHaveTheDaemonSaveAStudentForAnInstructorWithoutThePrivilegesToAddPeopleOrUsers() {
+		User instructor = becomeInstructor();
+		Location location = Context.getLocationService().getLocation(1);
+		
+		User student = service.createStudent("nadia", "Shared123", "Nadia", "", "F", location);
+		assertEquals(1, daemon.getRuns());
+		
+		assertEquals(Collections.singleton(TrainingRoleConstants.STUDENT),
+		    student.getRoles().stream().map(Role::getName).collect(Collectors.toSet()));
+		assertEquals(instructor, student.getCreator());
+		assertEquals(instructor, student.getPerson().getPersonCreator());
+		assertEquals(instructor, student.getPersonName().getCreator());
+		assertEquals("Nadia", student.getPersonName().getGivenName());
+		assertNull(student.getPersonName().getFamilyName());
+		assertEquals("F", student.getPerson().getGender());
+		assertEquals("true", student.getUserProperty(OpenmrsConstants.USER_PROPERTY_CHANGE_PASSWORD));
+		assertEquals(location.getUuid(), student.getUserProperty(OpenmrsConstants.USER_PROPERTY_DEFAULT_LOCATION));
+	}
+	
+	@Test
+	public void createStudent_shouldRejectACallerWhoCannotManageCourses() {
+		assertThrows(APIAuthenticationException.class,
+		    () -> service.createStudent("nadia", "Shared123", "Nadia", null, "F", null));
+	}
+	
+	@Test
+	public void createStudent_shouldRejectACallerWithoutThePrivilegesOfTheStudentRole() {
+		authenticate();
+		new TrainingModuleActivator().started();
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		
+		assertThrows(TrainingRuleException.class,
+		    () -> service.createStudent("nadia", "Shared123", "Nadia", null, "F", null));
+		assertEquals(0, daemon.getRuns());
+	}
+	
+	@Test
+	public void createStudent_shouldRejectInvalidDataBeforeTheDaemonSavesAnything() {
+		becomeInstructor();
+		Location retired = Context.getLocationService().getLocation(1);
+		retired.setRetired(true);
+		
+		assertThrows(TrainingRuleException.class,
+		    () -> service.createStudent("admin", "Shared123", "Nadia", null, "F", null));
+		assertThrows(TrainingRuleException.class, () -> service.createStudent(" ", "Shared123", "Nadia", null, "F", null));
+		assertThrows(TrainingRuleException.class, () -> service.createStudent("nadia", "", "Nadia", null, "F", null));
+		assertThrows(TrainingRuleException.class,
+		    () -> service.createStudent("nadia", "Shared123", "Nadia", null, null, null));
+		assertThrows(TrainingRuleException.class,
+		    () -> service.createStudent("nadia", "Shared123", "Nadia", null, "f", null));
+		assertThrows(TrainingRuleException.class,
+		    () -> service.createStudent("nadia", "Shared123", "Nadia", null, "F", retired));
+		assertThrows(ValidationException.class,
+		    () -> service.createStudent("na dia", "Shared123", "Nadia", null, "F", null));
+		assertThrows(ValidationException.class, () -> service.createStudent("nadia", "Shared123", " ", null, "F", null));
+		assertThrows(PasswordException.class, () -> service.createStudent("nadia", "short", "Nadia", null, "F", null));
+		assertEquals(0, daemon.getRuns());
+	}
+	
+	@Test
+	public void createStudent_shouldRefuseAUsernameAnotherRequestTookWhileItWaitedForTheDaemon() {
+		becomeInstructor();
+		InThreadTrainingDaemon.<TrainingEnrollmentServiceImpl> implementationOf(service)
+		        .setDaemon(new InThreadTrainingDaemon() {
+			        
+			        @Override
+			        public <T> T runAndWait(Supplier<T> work) {
+				        super.runAndWait(() -> {
+					        Person person = new Person();
+					        person.addName(new PersonName("Nadia", null, "Other"));
+					        person.setGender("F");
+					        Context.getPersonService().savePerson(person);
+					        User other = new User(person);
+					        other.setUsername("nadia");
+					        return Context.getUserService().createUser(other, "Other1234");
+				        });
+				        return super.runAndWait(work);
+			        }
+		        });
+		
+		assertThrows(TrainingRuleException.class,
+		    () -> service.createStudent("nadia", "Shared123", "Nadia", null, "F", null));
+	}
+	
+	/**
+	 * Signs in as a new user with the module's instructor role, which has no privilege to add people or
+	 * users.
+	 */
+	private User becomeInstructor() {
+		authenticate();
+		new TrainingModuleActivator().started();
+		Person person = new Person();
+		person.addName(new PersonName("Ines", null, "Instructor"));
+		person.setGender("F");
+		Context.getPersonService().savePerson(person);
+		User instructor = new User(person);
+		instructor.setUsername("instructor");
+		instructor.addRole(Context.getUserService().getRole(TrainingRoleConstants.INSTRUCTOR));
+		Context.getUserService().createUser(instructor, "Instruct123");
+		Context.becomeUser(instructor.getSystemId());
+		assertTrue(Context.hasPrivilege(MANAGE_COURSES));
+		assertFalse(Context.hasPrivilege(PrivilegeConstants.ADD_PERSONS));
+		assertFalse(Context.hasPrivilege(PrivilegeConstants.ADD_USERS));
+		return Context.getAuthenticatedUser();
 	}
 	
 	@Test
@@ -372,7 +500,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void assignCourse_shouldAssignAUserWhoTakesCoursesThroughTheAuthenticatedRole() {
+	public void assignCourse_shouldAssignAUserWhoTakesCoursesThroughTheAuthenticatedRoleWithoutThePrivilegeToGetRoles() {
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		Context.addProxyPrivilege(PrivilegeConstants.GET_ROLES);
 		Context.addProxyPrivilege(PrivilegeConstants.MANAGE_ROLES);
@@ -382,6 +510,9 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
 		User withoutTrainingRole = Context.getUserService().getUser(501);
 		withoutTrainingRole.setRetired(false);
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_ROLES);
+		Context.removeProxyPrivilege(PrivilegeConstants.MANAGE_ROLES);
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_PRIVILEGES);
 		
 		assertEquals(1, service.assignCourse(course, Collections.singletonList(withoutTrainingRole), null).size());
 	}

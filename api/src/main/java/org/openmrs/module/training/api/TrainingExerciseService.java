@@ -187,12 +187,15 @@ public interface TrainingExerciseService extends OpenmrsService {
 	
 	/**
 	 * Retires a concept or form that a student created in an exercise, which course managers can do
-	 * without the privileges to manage concepts and forms.
+	 * without the privileges to manage concepts and forms: the daemon user retires it, and records the
+	 * caller as who retired it. Core records the daemon user as who last changed it. Call it outside a
+	 * transaction, as it waits for the daemon.
 	 * 
 	 * @param reason why it is retired, or null for a default reason
-	 * @throws TrainingRuleException if no graded attempt at a concept or form creation exercise names
-	 *             it
+	 * @return false if {@link #getStudentMetadata} does not find it, and true if it is retired, also if
+	 *         it already was
+	 * @throws TrainingRuleException if the reason is longer than 255 characters
 	 */
 	@Authorized(MANAGE_COURSES)
-	void retireStudentMetadata(String uuid, String reason);
+	boolean retireStudentMetadata(String uuid, String reason);
 }

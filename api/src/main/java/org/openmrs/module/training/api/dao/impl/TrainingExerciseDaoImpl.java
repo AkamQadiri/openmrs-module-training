@@ -181,16 +181,20 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	 * Finds, for each concept or form a student created, the latest graded attempt that names it as
 	 * that student's work. A student created one if they are its creator and it is no older than their
 	 * enrollment. That leaves out one the student only named, such as a clinical concept named in a
-	 * wrong answer, which course managers must not be able to retire.
+	 * wrong answer, which course managers must not be able to retire. An attempt at a concept creation
+	 * exercise names a concept, and one at a form creation exercise a form, so that a form attempt
+	 * naming the uuid of a concept someone else created does not count.
 	 */
 	private Query createStudentMetadataQuery(String select, String uuid, String query, String orderBy) {
 		StringBuilder hql = new StringBuilder(select).append(" from ExerciseAttempt a join a.enrollment e")
 		        .append(" where a.metadataUuid is not null")
 		        .append(" and a.id = (select max(b.id) from ExerciseAttempt b join b.enrollment be")
 		        .append(" where b.metadataUuid = a.metadataUuid and b.correct is not null")
-		        .append(" and (exists (select c.id from Concept c where c.uuid = b.metadataUuid")
+		        .append(" and (b.exercise.exerciseType = :conceptCreation")
+		        .append(" and exists (select c.id from Concept c where c.uuid = b.metadataUuid")
 		        .append(" and c.creator = be.user and c.dateCreated >= be.dateEnrolled)")
-		        .append(" or exists (select f.id from Form f where f.uuid = b.metadataUuid")
+		        .append(" or b.exercise.exerciseType = :formCreation")
+		        .append(" and exists (select f.id from Form f where f.uuid = b.metadataUuid")
 		        .append(" and f.creator = be.user and f.dateCreated >= be.dateEnrolled)))");
 		if (uuid != null) {
 			hql.append(" and a.metadataUuid = :uuid");
@@ -210,7 +214,9 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 			        .append(" or exists (select k.id from CourseName k where k.course = e.course and k.voided = false")
 			        .append(" and lower(k.name) like ").append(word).append("))");
 		}
-		Query attempts = getSession().createQuery(hql.append(orderBy).toString());
+		Query attempts = getSession().createQuery(hql.append(orderBy).toString())
+		        .setParameter("conceptCreation", ExerciseType.CONCEPT_CREATION)
+		        .setParameter("formCreation", ExerciseType.FORM_CREATION);
 		if (uuid != null) {
 			attempts.setParameter("uuid", uuid);
 		}

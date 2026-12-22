@@ -19,6 +19,7 @@ import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.RestUtil;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -59,7 +60,10 @@ public class TrainingStudentMetadataController extends BaseRestController {
 	public void retireStudentMetadata(@PathVariable("uuid") String uuid,
 	        @RequestParam(value = "reason", required = false) String reason) {
 		TrainingResources.asBadRequest(() -> {
-			getService().retireStudentMetadata(uuid, reason);
+			if (!getService().retireStudentMetadata(uuid, reason)) {
+				throw new ObjectNotFoundException(
+				        Context.getMessageSourceService().getMessage("training.studentMetadata.notFound"));
+			}
 			return null;
 		});
 	}

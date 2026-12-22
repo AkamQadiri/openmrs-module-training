@@ -28,9 +28,11 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.Concept;
+import org.openmrs.Form;
 import org.openmrs.ConceptName;
 import org.openmrs.User;
 import org.openmrs.api.APIAuthenticationException;
@@ -39,6 +41,8 @@ import org.openmrs.api.ConceptService;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.impl.TrainingExerciseServiceImpl;
+import org.openmrs.module.training.api.util.InThreadTrainingDaemon;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.CourseCompletion;
@@ -79,9 +83,17 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		executeDataSet(SERVICE_DATASET);
 		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
 		service = Context.getService(TrainingExerciseService.class);
+		InThreadTrainingDaemon.<TrainingExerciseServiceImpl> implementationOf(service)
+		        .setDaemon(new InThreadTrainingDaemon());
 		Context.becomeUser(STUDENT);
 		enrollment = Context.getService(TrainingEnrollmentService.class)
 		        .getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000005");
+	}
+	
+	@AfterEach
+	public void restoreDaemon() {
+		InThreadTrainingDaemon.<TrainingExerciseServiceImpl> implementationOf(service)
+		        .setDaemon(InThreadTrainingDaemon.realDaemon());
 	}
 	
 	@Test
@@ -439,6 +451,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		concept.setCreator(enrollment.getUser());
 		concept.setDateCreated(new Date());
 		submitCreatedConcept(concept.getUuid());
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
 		List<StudentMetadata> metadata = service.getStudentMetadata(null, null, null);
@@ -454,8 +467,10 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		
 		service.retireStudentMetadata(concept.getUuid(), "Practice");
 		
+		assertFalse(Context.hasPrivilege(PrivilegeConstants.MANAGE_CONCEPTS));
 		assertTrue(concept.getRetired());
 		assertEquals("Practice", concept.getRetireReason());
+		assertEquals(Context.getAuthenticatedUser(), concept.getRetiredBy());
 	}
 	
 	@Test
@@ -466,7 +481,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
 		assertTrue(service.getStudentMetadata(null, null, null).isEmpty());
-		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
+		assertFalse(service.retireStudentMetadata(uuid, "Practice"));
 	}
 	
 	@Test
@@ -475,7 +490,47 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		String uuid = Context.getConceptService().getConcept(3).getUuid();
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
-		assertThrows(TrainingRuleException.class, () -> service.retireStudentMetadata(uuid, "Practice"));
+		assertFalse(service.retireStudentMetadata(uuid, "Practice"));
+	}
+	
+	@Test
+	public void getStudentMetadata_shouldLeaveOutAConceptTheStudentCreatedButNamedInAFormCreationAttempt() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Concept concept = Context.getConceptService().getConcept(3);
+		concept.setCreator(enrollment.getUser());
+		concept.setDateCreated(new Date());
+		submitCreated(ExerciseType.FORM_CREATION, concept.getUuid(), enrollment);
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		assertTrue(service.getStudentMetadata(null, null, null).isEmpty());
+		assertFalse(service.retireStudentMetadata(concept.getUuid(), "Practice"));
+		assertFalse(concept.getRetired());
+	}
+	
+	@Test
+	public void retireStudentMetadata_shouldRetireTheStudentsFormAndNotAConceptWithItsUuid() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Context.addProxyPrivilege(PrivilegeConstants.MANAGE_FORMS);
+		Concept concept = Context.getConceptService().getConcept(3);
+		Form form = new Form();
+		form.setName("Intake");
+		form.setVersion("1.0");
+		form.setUuid(concept.getUuid());
+		form.setCreator(enrollment.getUser());
+		form.setDateCreated(new Date());
+		Context.getFormService().saveForm(form);
+		submitCreated(ExerciseType.FORM_CREATION, form.getUuid(), enrollment);
+		Context.removeProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Context.removeProxyPrivilege(PrivilegeConstants.MANAGE_FORMS);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		List<StudentMetadata> metadata = service.getStudentMetadata(null, null, null);
+		assertEquals(1, metadata.size());
+		assertEquals(StudentMetadata.Type.FORM, metadata.get(0).getType());
+		assertTrue(service.retireStudentMetadata(form.getUuid(), "Practice"));
+		assertTrue(form.getRetired());
+		assertFalse(concept.getRetired());
 	}
 	
 	@Test

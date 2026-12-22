@@ -21,11 +21,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseChangeableOpenmrsData;
+import org.openmrs.Location;
+import org.openmrs.Person;
+import org.openmrs.PersonName;
+import org.openmrs.Privilege;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
@@ -35,7 +41,9 @@ import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.util.TrainingDaemon;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
+import org.openmrs.module.training.api.util.TrainingRoleConstants;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -46,10 +54,15 @@ import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.ModuleProgress;
-import org.openmrs.util.PrivilegeConstants;
+import org.openmrs.util.OpenmrsConstants;
+import org.openmrs.util.OpenmrsUtil;
 import org.openmrs.util.RoleConstants;
+import org.openmrs.validator.ValidateUtil;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Default implementation of {@link TrainingEnrollmentService}.
@@ -69,11 +82,26 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	private static final SecureRandom RANDOM = new SecureRandom();
 	
+	/** The genders that O3 offers: male, female, other and unknown. */
+	private static final Set<String> STUDENT_GENDERS = new HashSet<>(Arrays.asList("M", "F", "O", "U"));
+	
 	private TrainingEnrollmentDao dao;
 	
 	private TrainingCourseDao courseDao;
 	
 	private TrainingExerciseDao exerciseDao;
+	
+	private TrainingDaemon daemon;
+	
+	/**
+	 * Static, because starting or stopping another module builds a new instance of this service while
+	 * requests may still run on the old one.
+	 */
+	private static final ReentrantLock STUDENT_CREATION = new ReentrantLock();
+	
+	public void setDaemon(TrainingDaemon daemon) {
+		this.daemon = daemon;
+	}
 	
 	public void setDao(TrainingEnrollmentDao dao) {
 		this.dao = dao;
@@ -215,20 +243,11 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	/**
 	 * A user's own roles leave out the Authenticated role, which a training server may give the
-	 * privilege to. Reading that role needs no privilege of the manager's own.
+	 * privilege to. The role is read without core's privilege check, which a manager may not pass.
 	 */
 	private boolean canTakeCourses(User user) {
-		if (user.hasPrivilege(TrainingPrivilegeConstants.TAKE_COURSES)) {
-			return true;
-		}
-		try {
-			Context.addProxyPrivilege(PrivilegeConstants.GET_ROLES);
-			return Context.getUserService().getRole(RoleConstants.AUTHENTICATED)
-			        .hasPrivilege(TrainingPrivilegeConstants.TAKE_COURSES);
-		}
-		finally {
-			Context.removeProxyPrivilege(PrivilegeConstants.GET_ROLES);
-		}
+		return user.hasPrivilege(TrainingPrivilegeConstants.TAKE_COURSES)
+		        || dao.getRole(RoleConstants.AUTHENTICATED).hasPrivilege(TrainingPrivilegeConstants.TAKE_COURSES);
 	}
 	
 	@Override
@@ -326,6 +345,110 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	@Transactional(readOnly = true)
 	public List<Role> getAssignableRoles() {
 		return dao.getRoles(Arrays.asList(RoleConstants.ANONYMOUS, RoleConstants.AUTHENTICATED));
+	}
+	
+	/**
+	 * Checks everything the caller can fix on the caller's thread, in a transaction that ends before
+	 * the wait, and leaves only the saving to the daemon, which has core's privileges. Students are
+	 * created one at a time, and the daemon checks the username again, as core finds a taken username
+	 * only among committed users. The lock is this server's, which serializes them as OpenMRS runs on
+	 * one server; a database lock could deadlock with core's saves of users and roles. Callers wait for
+	 * it without a database connection.
+	 */
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public User createStudent(String username, String password, String givenName, String familyName, String gender,
+	        Location defaultLocation) {
+		daemon.requireNoTransaction();
+		String locationUuid = defaultLocation != null ? defaultLocation.getUuid() : null;
+		TransactionTemplate checks = new TransactionTemplate(
+		        Context.getRegisteredComponent("transactionManager", PlatformTransactionManager.class));
+		checks.setReadOnly(true);
+		String creatorUuid = checks.execute(status -> {
+			if (StringUtils.isBlank(username)) {
+				throw new TrainingRuleException("training.student.username.required");
+			}
+			if (StringUtils.isEmpty(password)) {
+				throw new TrainingRuleException("User.creating.password.required");
+			}
+			if (!STUDENT_GENDERS.contains(gender)) {
+				throw new TrainingRuleException("training.student.gender.invalid");
+			}
+			if (defaultLocation != null && Boolean.TRUE.equals(defaultLocation.getRetired())) {
+				throw new TrainingRuleException("training.student.defaultLocation.retired", defaultLocation.getName());
+			}
+			requireStudentRolePrivileges(getStudentRole());
+			User student = newStudent(username, givenName, familyName, gender, locationUuid);
+			ValidateUtil.validate(student);
+			OpenmrsUtil.validatePassword(username, password, null);
+			requireFreeUsername(student);
+			return Context.getAuthenticatedUser().getUuid();
+		});
+		STUDENT_CREATION.lock();
+		try {
+			return daemon.runAndWait(() -> {
+				User user = newStudent(username, givenName, familyName, gender, locationUuid);
+				requireFreeUsername(user);
+				User creator = Context.getUserService().getUserByUuid(creatorUuid);
+				user.addRole(getStudentRole());
+				user.setCreator(creator);
+				user.getPerson().setPersonCreator(creator);
+				user.getPerson().getNames().forEach(name -> name.setCreator(creator));
+				Context.getPersonService().savePerson(user.getPerson());
+				return Context.getUserService().createUser(user, password);
+			});
+		}
+		finally {
+			STUDENT_CREATION.unlock();
+		}
+	}
+	
+	/**
+	 * Core reports a taken username or system id as a database error.
+	 */
+	private static void requireFreeUsername(User user) {
+		if (Context.getUserService().hasDuplicateUsername(user)) {
+			throw new TrainingRuleException("training.student.username.taken", user.getUsername());
+		}
+	}
+	
+	private static Role getStudentRole() {
+		Role role = Context.getUserService().getRole(TrainingRoleConstants.STUDENT);
+		if (role == null) {
+			throw new IllegalStateException(
+			        "The " + TrainingRoleConstants.STUDENT + " role is missing; restarting the module creates it");
+		}
+		return role;
+	}
+	
+	/**
+	 * Core lets a user give a role only with all its privileges, so that nobody can make an account
+	 * that can do more than they can. The daemon has every privilege, so the rule is applied here.
+	 * 
+	 * @throws TrainingRuleException if the caller lacks a privilege of the role or the roles it
+	 *             inherits
+	 */
+	private static void requireStudentRolePrivileges(Role role) {
+		String missing = Stream.concat(Stream.of(role), role.getAllParentRoles().stream())
+		        .flatMap(each -> each.getPrivileges().stream()).map(Privilege::getPrivilege)
+		        .filter(privilege -> !Context.hasPrivilege(privilege)).distinct().sorted().collect(Collectors.joining(", "));
+		if (!missing.isEmpty()) {
+			throw new TrainingRuleException("User.you.must.have.privileges", missing);
+		}
+	}
+	
+	private static User newStudent(String username, String givenName, String familyName, String gender,
+	        String defaultLocationUuid) {
+		Person person = new Person();
+		person.addName(new PersonName(givenName, null, StringUtils.trimToNull(familyName)));
+		person.setGender(gender);
+		User user = new User(person);
+		user.setUsername(username);
+		user.setUserProperty(OpenmrsConstants.USER_PROPERTY_CHANGE_PASSWORD, "true");
+		if (defaultLocationUuid != null) {
+			user.setUserProperty(OpenmrsConstants.USER_PROPERTY_DEFAULT_LOCATION, defaultLocationUuid);
+		}
+		return user;
 	}
 	
 	/**

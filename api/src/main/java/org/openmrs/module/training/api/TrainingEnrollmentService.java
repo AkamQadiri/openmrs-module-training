@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
+import org.openmrs.Location;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
@@ -184,6 +185,28 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized({ MANAGE_COURSES, VIEW_ANALYTICS })
 	List<Role> getAssignableRoles();
+	
+	/**
+	 * Creates a user with the Training: Student role only, and a person with the name and gender, and
+	 * flags the user to change the password at the next sign-in. The daemon user saves them, so the
+	 * caller needs no privilege to add people or users, which core would let them use to edit any
+	 * person. The caller must still hold the student role's privileges, as core requires to give a
+	 * role, which the Training: Instructor role does through inheriting it. The caller is recorded as
+	 * the creator. Call it outside a transaction, as it waits for the daemon.
+	 * 
+	 * @param familyName the family name, or blank for none
+	 * @param gender M, F, O or U
+	 * @param defaultLocation the user's default location, or null for none
+	 * @return the new user, detached from the session
+	 * @throws TrainingRuleException if the username is blank or another user has it as a username or
+	 *             system id, the password is empty, the gender is not one of the four, the location is
+	 *             retired, or the caller lacks a privilege of the student role
+	 * @throws org.openmrs.api.ValidationException if core rejects the username or the name
+	 * @throws org.openmrs.api.PasswordException if the password does not meet the password policy
+	 */
+	@Authorized(MANAGE_COURSES)
+	User createStudent(String username, String password, String givenName, String familyName, String gender,
+	        Location defaultLocation);
 	
 	/**
 	 * @return the module progress with the given uuid, or null if there is none

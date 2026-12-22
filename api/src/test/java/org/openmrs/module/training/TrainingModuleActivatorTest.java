@@ -9,9 +9,11 @@
  */
 package org.openmrs.module.training;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.openmrs.api.UserService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.util.TrainingRoleConstants;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
@@ -31,5 +33,19 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 		new TrainingModuleActivator().started();
 		
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get Roles"));
+	}
+	
+	@Test
+	public void started_shouldGiveNoRoleThePrivilegesToAddEditOrDeletePeopleOrUsers() {
+		new TrainingModuleActivator().started();
+		
+		UserService userService = Context.getUserService();
+		for (String role : new String[] { TrainingRoleConstants.STUDENT, TrainingRoleConstants.ANALYST,
+		        TrainingRoleConstants.INSTRUCTOR }) {
+			for (String privilege : new String[] { "Add Users", "Edit Users", "Edit User Passwords", "Delete Users",
+			        "Add People", "Edit People", "Delete People" }) {
+				assertFalse(userService.getRole(role).hasPrivilege(privilege), role + " has " + privilege);
+			}
+		}
 	}
 }

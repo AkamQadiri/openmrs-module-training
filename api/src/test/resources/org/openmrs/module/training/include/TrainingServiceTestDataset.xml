@@ -22,6 +22,9 @@
 	<role_privilege role="Training Test Student" privilege="Take Training Courses"/>
 	<role_privilege role="Training Test Student" privilege="Get Users"/>
 	<user_role user_id="502" role="Training Test Student"/>
+	<!-- Core's data gives every user this privilege, which core 2.8 needs to read the allowed locales. -->
+	<privilege privilege="Get Global Properties" description="" uuid="d0000000-0000-0000-0000-000000000006"/>
+	<role_privilege role="Authenticated" privilege="Get Global Properties"/>
 
 	<!-- Exercise 1 gets an answer, "false". Exercise 3 answers "true" and allows one try; it follows the lesson in course 1. -->
 	<training_exercise exercise_id="1" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{}" validation="{&quot;correctAnswer&quot;:false}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>

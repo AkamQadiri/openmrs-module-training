@@ -39,6 +39,8 @@
 	<bean id="trainingMediaDao" class="org.openmrs.module.training.api.dao.impl.TrainingMediaDaoImpl">
 		<constructor-arg ref="dbSessionFactory" />
 	</bean>
+	
+	<bean id="trainingDaemon" class="org.openmrs.module.training.api.util.TrainingDaemon" />
 
 	<!-- Each service is wrapped like core's services, so that serviceInterceptors enforce @Authorized
 	     and run the save, void and retire handlers and validators. -->
@@ -93,6 +95,7 @@
 				<property name="dao" ref="trainingEnrollmentDao" />
 				<property name="courseDao" ref="trainingCourseDao" />
 				<property name="exerciseDao" ref="trainingExerciseDao" />
+				<property name="daemon" ref="trainingDaemon" />
 			</bean>
 		</property>
 		<property name="preInterceptors" ref="serviceInterceptors" />
@@ -115,6 +118,7 @@
 				<property name="dao" ref="trainingExerciseDao" />
 				<property name="courseDao" ref="trainingCourseDao" />
 				<property name="enrollmentDao" ref="trainingEnrollmentDao" />
+				<property name="daemon" ref="trainingDaemon" />
 			</bean>
 		</property>
 		<property name="preInterceptors" ref="serviceInterceptors" />

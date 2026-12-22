@@ -80,7 +80,7 @@ public abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensi
 		return respond(request);
 	}
 	
-	private SimpleObject handle(MockHttpServletRequest request) throws Exception {
+	protected SimpleObject handle(MockHttpServletRequest request) throws Exception {
 		String body = respond(request).getContentAsString(StandardCharsets.UTF_8);
 		return body.isEmpty() ? null : new ObjectMapper().readValue(body, SimpleObject.class);
 	}

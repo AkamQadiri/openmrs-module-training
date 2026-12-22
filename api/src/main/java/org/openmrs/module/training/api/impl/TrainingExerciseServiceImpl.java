@@ -19,10 +19,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -37,6 +37,7 @@ import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.util.TrainingDaemon;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -51,9 +52,9 @@ import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.StudentMetadata;
 import org.openmrs.util.LocaleUtility;
 import org.openmrs.util.OpenmrsConstants;
-import org.openmrs.util.PrivilegeConstants;
 import org.openmrs.validator.ValidateUtil;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -76,21 +77,23 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	 * What reading the concepts and forms that students created needs. A concept's name depends on the
 	 * allowed locales, which are a global property.
 	 */
-	private static final String[] READ_METADATA_PRIVILEGES = { PrivilegeConstants.GET_CONCEPTS, PrivilegeConstants.GET_FORMS,
-	        PrivilegeConstants.GET_GLOBAL_PROPERTIES };
-	
-	private static final String[] RETIRE_METADATA_PRIVILEGES = { PrivilegeConstants.GET_CONCEPTS,
-	        PrivilegeConstants.GET_FORMS, PrivilegeConstants.GET_GLOBAL_PROPERTIES, PrivilegeConstants.MANAGE_CONCEPTS,
-	        PrivilegeConstants.MANAGE_FORMS };
-	
 	/** Stored in English, as the reason does not depend on who retired the item. */
 	private static final String RETIRE_REASON = "Created by a student in an exercise";
+	
+	/** The length of the retire_reason column of the concept and form tables. */
+	private static final int RETIRE_REASON_MAX_LENGTH = 255;
 	
 	private TrainingExerciseDao dao;
 	
 	private TrainingCourseDao courseDao;
 	
 	private TrainingEnrollmentDao enrollmentDao;
+	
+	private TrainingDaemon daemon;
+	
+	public void setDaemon(TrainingDaemon daemon) {
+		this.daemon = daemon;
+	}
 	
 	public void setDao(TrainingExerciseDao dao) {
 		this.dao = dao;
@@ -563,50 +566,78 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		return dao.getCountOfStudentMetadataAttempts(query);
 	}
 	
+	/**
+	 * Leaves the finding to the daemon too, so that the caller holds no database connection while it
+	 * waits, and so that the daemon retires only what it finds a student created.
+	 */
 	@Override
-	public void retireStudentMetadata(String uuid, String reason) {
-		StudentMetadata metadata = toStudentMetadata(dao.getStudentMetadataAttempts(uuid, null, null, null)).stream()
-		        .findFirst().orElseThrow(() -> new TrainingRuleException("training.studentMetadata.notFound"));
-		if (metadata.isRetired()) {
-			return;
-		}
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public boolean retireStudentMetadata(String uuid, String reason) {
 		String retireReason = StringUtils.isBlank(reason) ? RETIRE_REASON : reason;
-		withProxyPrivileges(RETIRE_METADATA_PRIVILEGES, () -> {
-			if (metadata.getType() == StudentMetadata.Type.CONCEPT) {
-				Context.getConceptService().retireConcept(Context.getConceptService().getConceptByUuid(uuid), retireReason);
-			} else {
-				Context.getFormService().retireForm(Context.getFormService().getFormByUuid(uuid), retireReason);
+		if (retireReason.length() > RETIRE_REASON_MAX_LENGTH) {
+			throw new TrainingRuleException("training.studentMetadata.reason.tooLong", RETIRE_REASON_MAX_LENGTH);
+		}
+		String retiredByUuid = Context.getAuthenticatedUser().getUuid();
+		return daemon.runAndWait(() -> {
+			Optional<StudentMetadata> found = toStudentMetadata(dao.getStudentMetadataAttempts(uuid, null, null, null))
+			        .stream().findFirst();
+			if (!found.isPresent()) {
+				return false;
 			}
-			return null;
+			if (found.get().isRetired()) {
+				return true;
+			}
+			User retiredBy = Context.getUserService().getUserByUuid(retiredByUuid);
+			// Null if purged since it was found.
+			if (found.get().getType() == StudentMetadata.Type.CONCEPT) {
+				Concept concept = Context.getConceptService().getConceptByUuid(uuid);
+				if (concept == null) {
+					return false;
+				}
+				concept.setRetiredBy(retiredBy);
+				Context.getConceptService().retireConcept(concept, retireReason);
+			} else {
+				Form form = Context.getFormService().getFormByUuid(uuid);
+				if (form == null) {
+					return false;
+				}
+				form.setRetiredBy(retiredBy);
+				Context.getFormService().retireForm(form, retireReason);
+			}
+			return true;
 		});
 	}
 	
 	/**
+	 * Takes a concept creation attempt's uuid as a concept's and a form creation attempt's as a form's,
+	 * as {@link TrainingExerciseDao#getStudentMetadataAttempts} does.
+	 *
 	 * @param attempts the attempts that {@link TrainingExerciseDao#getStudentMetadataAttempts} found
 	 */
 	private List<StudentMetadata> toStudentMetadata(List<ExerciseAttempt> attempts) {
-		return withProxyPrivileges(READ_METADATA_PRIVILEGES, () -> {
-			Map<String, Concept> concepts = dao
-			        .getConceptsByUuids(attempts.stream().map(ExerciseAttempt::getMetadataUuid).collect(Collectors.toSet()))
-			        .stream().collect(Collectors.toMap(Concept::getUuid, Function.identity()));
-			Map<String, Form> forms = dao
-			        .getFormsByUuids(attempts.stream().map(ExerciseAttempt::getMetadataUuid).collect(Collectors.toSet()))
-			        .stream().collect(Collectors.toMap(Form::getUuid, Function.identity()));
-			List<StudentMetadata> found = new ArrayList<>();
-			for (ExerciseAttempt attempt : attempts) {
-				String uuid = attempt.getMetadataUuid();
-				Concept concept = concepts.get(uuid);
-				Form form = forms.get(uuid);
-				if (concept != null) {
-					String name = concept.getName() != null ? concept.getName().getName() : uuid;
-					found.add(new StudentMetadata(StudentMetadata.Type.CONCEPT, uuid, name, concept.getRetired(), attempt));
-				} else if (form != null) {
-					found.add(
-					    new StudentMetadata(StudentMetadata.Type.FORM, uuid, form.getName(), form.getRetired(), attempt));
-				}
+		Map<ExerciseType, Set<String>> uuids = attempts.stream()
+		        .collect(Collectors.groupingBy(attempt -> attempt.getExercise().getExerciseType(),
+		            Collectors.mapping(ExerciseAttempt::getMetadataUuid, Collectors.toSet())));
+		Map<String, Concept> concepts = dao
+		        .getConceptsByUuids(uuids.getOrDefault(ExerciseType.CONCEPT_CREATION, Collections.emptySet())).stream()
+		        .collect(Collectors.toMap(Concept::getUuid, Function.identity()));
+		Map<String, Form> forms = dao.getFormsByUuids(uuids.getOrDefault(ExerciseType.FORM_CREATION, Collections.emptySet()))
+		        .stream().collect(Collectors.toMap(Form::getUuid, Function.identity()));
+		List<StudentMetadata> found = new ArrayList<>();
+		for (ExerciseAttempt attempt : attempts) {
+			String uuid = attempt.getMetadataUuid();
+			// Null if purged since the attempt was found.
+			Concept concept = attempt.getExercise().getExerciseType() == ExerciseType.CONCEPT_CREATION ? concepts.get(uuid)
+			        : null;
+			Form form = attempt.getExercise().getExerciseType() == ExerciseType.FORM_CREATION ? forms.get(uuid) : null;
+			if (concept != null) {
+				String name = concept.getName() != null ? concept.getName().getName() : uuid;
+				found.add(new StudentMetadata(StudentMetadata.Type.CONCEPT, uuid, name, concept.getRetired(), attempt));
+			} else if (form != null) {
+				found.add(new StudentMetadata(StudentMetadata.Type.FORM, uuid, form.getName(), form.getRetired(), attempt));
 			}
-			return found;
-		});
+		}
+		return found;
 	}
 	
 	/**
@@ -619,20 +650,6 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		}
 		return TrainingJsonUtil.parseJsonNode(response)
 		        .path(type == ExerciseType.CONCEPT_CREATION ? "conceptUuid" : "formUuid").asText(null);
-	}
-	
-	private static <T> T withProxyPrivileges(String[] privileges, Supplier<T> action) {
-		try {
-			for (String privilege : privileges) {
-				Context.addProxyPrivilege(privilege);
-			}
-			return action.get();
-		}
-		finally {
-			for (String privilege : privileges) {
-				Context.removeProxyPrivilege(privilege);
-			}
-		}
 	}
 	
 	/**
