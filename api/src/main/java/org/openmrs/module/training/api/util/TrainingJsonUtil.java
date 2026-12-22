@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.api.APIException;
@@ -97,8 +98,15 @@ public final class TrainingJsonUtil {
 	 * shows it: the language tag, such as "fr-CA", its language, then English.
 	 */
 	public static List<String> localeKeys() {
+		return localeKeys(Context.getLocale());
+	}
+	
+	/**
+	 * @return the keys locale-keyed content is looked up by for the locale, as {@link #localeKeys()}
+	 */
+	public static List<String> localeKeys(Locale locale) {
 		// The language from the tag, because Java 8's getLanguage() gives legacy codes such as "iw" for Hebrew.
-		String languageTag = Context.getLocale().toLanguageTag();
+		String languageTag = locale.toLanguageTag();
 		return Arrays.asList(languageTag, languageTag.split("-")[0], "en");
 	}
 	

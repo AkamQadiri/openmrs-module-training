@@ -119,6 +119,15 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Column(name = "retire_reason")
 	private String retireReason;
 	
+	/** Who last regraded the students' answers after a change to the correct answer, or null. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "regraded_by")
+	private User regradedBy;
+	
+	@Column(name = "date_regraded")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date dateRegraded;
+	
 	@Override
 	public Integer getId() {
 		return id;
@@ -222,6 +231,22 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Override
 	public void setRetireReason(String retireReason) {
 		this.retireReason = retireReason;
+	}
+	
+	public User getRegradedBy() {
+		return regradedBy;
+	}
+	
+	public void setRegradedBy(User regradedBy) {
+		this.regradedBy = regradedBy;
+	}
+	
+	public Date getDateRegraded() {
+		return dateRegraded;
+	}
+	
+	public void setDateRegraded(Date dateRegraded) {
+		this.dateRegraded = dateRegraded;
 	}
 	
 	@Override

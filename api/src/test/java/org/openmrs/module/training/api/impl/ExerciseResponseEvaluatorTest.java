@@ -92,7 +92,8 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	 */
 	private EvaluationResult evaluate(Exercise exercise, String response) {
 		schemaValidator.validateExerciseAttemptResponse(response, exercise.getExerciseType());
-		return ExerciseResponseEvaluator.evaluateResponse(exercise, response, dao);
+		return ExerciseResponseEvaluator.evaluateResponse(exercise, response, Context.getAuthenticatedUser(),
+		    Context.getLocale(), dao);
 	}
 	
 	private boolean isCorrect(Exercise exercise, String response) {

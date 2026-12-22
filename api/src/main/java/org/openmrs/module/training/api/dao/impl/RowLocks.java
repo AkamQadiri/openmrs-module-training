@@ -21,12 +21,12 @@ import org.openmrs.api.context.Context;
 import org.openmrs.api.db.hibernate.DbSession;
 
 /**
- * Locks rows until the transaction ends, in one order: users, then courses, then enrollments.
- * Saving a row reads the rows it names through its foreign keys, such as its creator's, and a
- * different order could deadlock. The rows are locked without loading them and without writing the
- * session's pending changes first: on MySQL the first plain read fixes what the transaction sees,
- * and a read or write before the lock would hide what the request it waited for committed, or take
- * locks out of order.
+ * Locks rows until the transaction ends, in one order: users, then courses, then enrollments, then
+ * exercises. Saving a row reads the rows it names through its foreign keys, such as its creator's,
+ * and a different order could deadlock. The rows are locked without loading them and without
+ * writing the session's pending changes first: on MySQL the first plain read fixes what the
+ * transaction sees, and a read or write before the lock would hide what the request it waited for
+ * committed, or take locks out of order.
  */
 final class RowLocks {
 	
@@ -48,6 +48,11 @@ final class RowLocks {
 	static void lockCourse(DbSession session, Integer courseId) {
 		lock(session, "select course_id from training_course where course_id in (:ids) for update",
 		    Collections.singletonList(courseId));
+	}
+	
+	static void lockExercise(DbSession session, Integer exerciseId) {
+		lock(session, "select exercise_id from training_exercise where exercise_id in (:ids) for update",
+		    Collections.singletonList(exerciseId));
 	}
 	
 	static void lockCourseEnrollments(DbSession session, List<Integer> enrollmentIds) {

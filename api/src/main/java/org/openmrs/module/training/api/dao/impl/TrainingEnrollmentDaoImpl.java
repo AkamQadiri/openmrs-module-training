@@ -30,6 +30,7 @@ import org.openmrs.module.training.api.dao.EnrollmentTotals;
 import org.openmrs.module.training.api.dao.ProgressRecord;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.EnrollmentStatus;
@@ -49,10 +50,9 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		    " and e.dateCompleted is null and e.lastAccessedModule is null" + notOverdue);
 		STATUS_CONDITIONS.put(EnrollmentStatus.IN_PROGRESS,
 		    " and e.dateCompleted is null and e.lastAccessedModule is not null" + notOverdue);
-		// See CourseEnrollment.getPassed().
 		STATUS_CONDITIONS.put(EnrollmentStatus.COMPLETED,
-		    " and e.dateCompleted is not null and (e.passMark is null or e.score is null or e.score >= e.passMark)");
-		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_PASSED, " and e.dateCompleted is not null and e.score < e.passMark");
+		    " and e.dateCompleted is not null and (e.passed is null or e.passed = true)");
+		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_PASSED, " and e.dateCompleted is not null and e.passed = false");
 		STATUS_CONDITIONS.put(EnrollmentStatus.OVERDUE, " and e.dateCompleted is null and e.dateDue < :now");
 	}
 	
@@ -251,6 +251,8 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		        .executeUpdate();
 		getSession().createQuery("delete from CourseFeedback where enrollment.id in (:ids)").setParameterList("ids", ids)
 		        .executeUpdate();
+		getSession().createQuery("delete from CourseCompletion where enrollment.id in (:ids)").setParameterList("ids", ids)
+		        .executeUpdate();
 		getSession().createQuery("delete from CourseEnrollment where id in (:ids)").setParameterList("ids", ids)
 		        .executeUpdate();
 	}
@@ -321,14 +323,14 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	public EnrollmentTotals getEnrollmentTotals(Course course, Date now) {
-		return (EnrollmentTotals) getSession().createQuery("select new " + EnrollmentTotals.class.getName() + "(count(e),"
-		        + " sum(case when e.dateCompleted is not null then 1 else 0 end),"
-		        + " sum(case when e.dateCompleted is null and e.lastAccessedModule is null then 1 else 0 end),"
-		        + " sum(case when e.assignedBy is not null then 1 else 0 end),"
-		        + " sum(case when e.dateCompleted is null and e.dateDue < :now then 1 else 0 end),"
-		        + " sum(case when e.passMark is not null and (e.score is null or e.score >= e.passMark) then 1 else 0 end),"
-		        + " avg(e.score))"
-		        + " from CourseEnrollment e where e.voided = false and e.test = false and e.course = :course")
+		return (EnrollmentTotals) getSession()
+		        .createQuery("select new " + EnrollmentTotals.class.getName() + "(count(e),"
+		                + " sum(case when e.dateCompleted is not null then 1 else 0 end),"
+		                + " sum(case when e.dateCompleted is null and e.lastAccessedModule is null then 1 else 0 end),"
+		                + " sum(case when e.assignedBy is not null then 1 else 0 end),"
+		                + " sum(case when e.dateCompleted is null and e.dateDue < :now then 1 else 0 end),"
+		                + " sum(case when e.passed = true then 1 else 0 end), avg(e.score))"
+		                + " from CourseEnrollment e where e.voided = false and e.test = false and e.course = :course")
 		        .setParameter("course", course).setParameter("now", now).uniqueResult();
 	}
 	
@@ -352,5 +354,41 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	private long count(String hql, String parameter, Object value) {
 		return ((Number) getSession().createQuery(hql).setParameter(parameter, value).uniqueResult()).longValue();
+	}
+	
+	@Override
+	public CourseCompletion saveCourseCompletion(CourseCompletion completion) {
+		getSession().saveOrUpdate(completion);
+		return completion;
+	}
+	
+	@Override
+	public CourseCompletion getCourseCompletionByUuid(String uuid) {
+		return (CourseCompletion) getSession().createQuery("from CourseCompletion where uuid = :uuid")
+		        .setParameter("uuid", uuid).uniqueResult();
+	}
+	
+	@Override
+	public CourseCompletion getCourseCompletionByVerificationCode(String verificationCode) {
+		return (CourseCompletion) getSession()
+		        .createQuery("from CourseCompletion c where c.verificationCode = :code and c.voided = false"
+		                + " and c.enrollment.voided = false")
+		        .setParameter("code", verificationCode).uniqueResult();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseCompletion> getCourseCompletions(User user) {
+		return getSession().createQuery("select c from CourseCompletion c join fetch c.enrollment e join fetch e.course"
+		        + " where e.user = :user and c.voided = false and e.voided = false"
+		        + " order by c.dateCompleted desc, c.id desc").setParameter("user", user).list();
+	}
+	
+	@Override
+	public CourseCompletion getLatestCourseCompletion(CourseEnrollment enrollment) {
+		return (CourseCompletion) getSession()
+		        .createQuery("from CourseCompletion where enrollment = :enrollment and voided = false"
+		                + " order by dateCompleted desc, id desc")
+		        .setParameter("enrollment", enrollment).setMaxResults(1).uniqueResult();
 	}
 }

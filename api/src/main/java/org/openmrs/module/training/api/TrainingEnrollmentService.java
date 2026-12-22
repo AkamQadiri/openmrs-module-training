@@ -22,6 +22,7 @@ import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.EnrollmentStatus;
@@ -202,7 +203,7 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	/**
 	 * Marks the module as completed and updates the enrollment's progress. The progress counts the
 	 * required modules, or all modules if the course has none, and the course is completed once they
-	 * are.
+	 * are, which adds a completion record.
 	 * 
 	 * @return the module's progress
 	 * @throws TrainingRuleException if the module is not in the course, a required module before it is
@@ -212,4 +213,42 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized(TAKE_COURSES)
 	ModuleProgress completeModule(CourseEnrollment enrollment, CourseModule courseModule);
+	
+	/**
+	 * @return the completion record with the given uuid, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the record belongs to another user and the
+	 *             caller can neither view analytics nor manage courses
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS, MANAGE_COURSES })
+	CourseCompletion getCourseCompletionByUuid(String uuid);
+	
+	/**
+	 * @return the user's completion records, newest first; a reset leaves the earlier ones
+	 * @throws org.openmrs.api.APIAuthenticationException if the user is not the caller and the caller
+	 *             can neither view analytics nor manage courses
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS, MANAGE_COURSES })
+	List<CourseCompletion> getCourseCompletions(User user);
+	
+	/**
+	 * Looks a certificate up by its verification code. Users who can neither view analytics nor manage
+	 * courses can look up only their own, and are refused for any other code, so that they cannot learn
+	 * which codes exist.
+	 * 
+	 * @param verificationCode the code, in any case and with spaces around it
+	 * @return the completion record with the code, or null if there is none
+	 * @throws org.openmrs.api.APIAuthenticationException if the caller can neither view analytics nor
+	 *             manage courses and the code is not that of one of the caller's records
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS, MANAGE_COURSES })
+	CourseCompletion getCourseCompletionByVerificationCode(String verificationCode);
+	
+	/**
+	 * @return the record of the enrollment's current completion, or null while the course is not
+	 *         completed
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller can neither view analytics nor manage courses
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS, MANAGE_COURSES })
+	CourseCompletion getCurrentCourseCompletion(CourseEnrollment enrollment);
 }

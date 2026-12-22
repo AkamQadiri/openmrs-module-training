@@ -41,6 +41,7 @@ import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
@@ -48,6 +49,7 @@ import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.ExerciseName;
+import org.openmrs.module.training.model.ExerciseRegradeResult;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.StudentMetadata;
@@ -493,13 +495,182 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		assertEquals(enrollment.getUser().getPersonName().getFullName(), metadata.get(0).getStudentName());
 	}
 	
-	private void submitCreatedConcept(String conceptUuid) {
-		submitCreatedConcept(conceptUuid, enrollment);
+	@Test
+	public void regradeExercise_shouldGradeTheFirstAnswerAgainAndUpdateTheResultOfTheCompletedCourse() {
+		enrollment.getCourse().setPassMark(50);
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
+		service.submitExerciseAttempt(attempt, "{\"answer\":true}");
+		Date dateCompleted = enrollment.getDateCompleted();
+		CourseCompletion completion = Context.getService(TrainingEnrollmentService.class)
+		        .getCurrentCourseCompletion(enrollment);
+		// Exercise 1 was completed without a graded attempt, so it counts as wrong.
+		assertEquals(50, completion.getScore());
+		assertTrue(completion.getPassed());
+		
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		Exercise exercise = singleTryExercise();
+		exercise.setValidation("{\"correctAnswer\":false}");
+		ExerciseRegradeResult result = service.regradeExercise(exercise);
+		
+		assertEquals(1, result.getRegraded());
+		assertEquals(1, result.getChanged());
+		assertFalse(attempt.getCorrect());
+		assertEquals(0, enrollment.getScore());
+		assertEquals(0, enrollment.getExercisesCorrect());
+		assertEquals(2, enrollment.getExercisesCounted());
+		assertFalse(enrollment.getPassed());
+		assertEquals(dateCompleted, enrollment.getDateCompleted());
+		assertEquals(0, completion.getScore());
+		assertFalse(completion.getPassed());
+		assertEquals(Context.getAuthenticatedUser(), exercise.getRegradedBy());
+		assertNotNull(exercise.getDateRegraded());
 	}
 	
-	/** Records a graded attempt at a concept creation exercise that names the concept. */
-	private void submitCreatedConcept(String conceptUuid, CourseEnrollment enrollment) {
-		Exercise exercise = newExercise(ExerciseType.CONCEPT_CREATION, "{}", "Create a concept");
+	@Test
+	public void regradeExercise_shouldKeepTheExercisesTheCourseWasCompletedWith() {
+		Exercise exercise = completeWithExerciseThreeWrongThenMakeExerciseOneOptional();
+		
+		service.regradeExercise(exercise);
+		
+		// Exercise 1 no longer counts in the course, but it did when the course was completed: 1 of 2.
+		assertEquals(1, enrollment.getExercisesCorrect());
+		assertEquals(2, enrollment.getExercisesCounted());
+		assertEquals(50, enrollment.getScore());
+		assertFalse(enrollment.getPassed());
+		CourseCompletion completion = Context.getService(TrainingEnrollmentService.class)
+		        .getCurrentCourseCompletion(enrollment);
+		assertEquals(50, completion.getScore());
+		assertFalse(completion.getPassed());
+	}
+	
+	@Test
+	public void regradeExercise_shouldLeaveAResultThatDoesNotCountTheExercise() {
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		CourseModule exerciseOneModule = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		exerciseOneModule.setRequired(false);
+		courseService.saveCourseModule(exerciseOneModule);
+		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":true}");
+		assertEquals(100, enrollment.getScore());
+		Exercise exerciseOne = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, exerciseOne), "{\"answer\":true}");
+		exerciseOne.setValidation("{\"correctAnswer\":true}");
+		
+		assertEquals(1, service.regradeExercise(exerciseOne).getChanged());
+		assertEquals(100, enrollment.getScore());
+		assertEquals(1, enrollment.getExercisesCorrect());
+		assertEquals(1, enrollment.getExercisesCounted());
+	}
+	
+	/**
+	 * Completes the course with exercise 3 answered wrongly and exercise 1 without a graded attempt (0
+	 * of 2 with a pass mark of 60), makes exercise 1 optional and fixes exercise 3's answer to match
+	 * the student's.
+	 * 
+	 * @return exercise 3
+	 */
+	private Exercise completeWithExerciseThreeWrongThenMakeExerciseOneOptional() {
+		enrollment.getCourse().setPassMark(60);
+		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":false}");
+		assertEquals(0, enrollment.getScore());
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		CourseModule exerciseOne = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		exerciseOne.setRequired(false);
+		courseService.saveCourseModule(exerciseOne);
+		Exercise exercise = singleTryExercise();
+		exercise.setValidation("{\"correctAnswer\":false}");
+		return exercise;
+	}
+	
+	@Test
+	public void regradeExercise_shouldGradeOnlyTheFirstGradedAttemptOfEachEnrollment() {
+		Exercise exercise = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		ExerciseAttempt wrong = service.startExerciseAttempt(enrollment, exercise);
+		service.submitExerciseAttempt(wrong, "{\"answer\":true}");
+		ExerciseAttempt right = service.startExerciseAttempt(enrollment, exercise);
+		service.submitExerciseAttempt(right, "{\"answer\":false}");
+		
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		exercise.setValidation("{\"correctAnswer\":true}");
+		ExerciseRegradeResult result = service.regradeExercise(exercise);
+		
+		assertEquals(1, result.getRegraded());
+		assertEquals(1, result.getChanged());
+		assertTrue(wrong.getCorrect());
+		assertTrue(right.getCorrect());
+		assertNull(enrollment.getScore());
+	}
+	
+	@Test
+	public void regradeExercise_shouldLeaveAnAttemptWhoseConceptIsGone() {
+		Exercise exercise = submitCreatedConcept("f0000000-0000-0000-0000-000000000099");
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		// Which the instructor role has through the student role.
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		
+		ExerciseRegradeResult result = service.regradeExercise(exercise);
+		
+		assertEquals(0, result.getRegraded());
+		assertEquals(0, result.getChanged());
+		assertNotNull(exercise.getDateRegraded());
+	}
+	
+	@Test
+	public void regradeExercise_shouldLeaveAConceptCreationAttemptTheStudentStartedAgainLater() {
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		Concept concept = Context.getConceptService().getConcept(3);
+		concept.setCreator(enrollment.getUser());
+		Exercise exercise = submitCreatedConcept(concept.getUuid());
+		ExerciseAttempt later = new ExerciseAttempt();
+		later.setExercise(exercise);
+		later.setEnrollment(enrollment);
+		later.setAttemptNumber(2);
+		later.setStatus(ExerciseAttemptStatus.IN_PROGRESS);
+		later.setDateStarted(new Date());
+		exerciseDao.saveExerciseAttempt(later);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		
+		assertEquals(0, service.regradeExercise(exercise).getRegraded());
+	}
+	
+	@Test
+	public void regradeExercise_shouldLeaveTheResultWhenTheFirstAnswerCameAfterTheCourseWasCompleted() {
+		enrollment.getCourse().setPassMark(50);
+		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":true}");
+		// Exercise 1 was completed without a graded attempt, so the result counts it as wrong: 1 of 2.
+		assertEquals(1, enrollment.getExercisesCorrect());
+		enrollment.setDateCompleted(new Date(enrollment.getDateCompleted().getTime() - 60000));
+		Context.flushSession();
+		Exercise exerciseOne = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		// Exercise 1's answer is false.
+		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, exerciseOne), "{\"answer\":false}");
+		
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		exerciseOne.setValidation("{\"correctAnswer\":true}");
+		
+		assertEquals(1, service.regradeExercise(exerciseOne).getChanged());
+		assertEquals(1, enrollment.getExercisesCorrect());
+		assertEquals(50, enrollment.getScore());
+		assertTrue(enrollment.getPassed());
+	}
+	
+	@Test
+	public void regradeExercise_shouldRequireTheManagePrivilege() {
+		assertThrows(APIAuthenticationException.class, () -> service.regradeExercise(singleTryExercise()));
+	}
+	
+	private Exercise submitCreatedConcept(String conceptUuid) {
+		return submitCreated(ExerciseType.CONCEPT_CREATION, conceptUuid, enrollment);
+	}
+	
+	private Exercise submitCreatedConcept(String conceptUuid, CourseEnrollment enrollment) {
+		return submitCreated(ExerciseType.CONCEPT_CREATION, conceptUuid, enrollment);
+	}
+	
+	/** Records a graded attempt at a concept or form creation exercise that names the uuid. */
+	private Exercise submitCreated(ExerciseType type, String uuid, CourseEnrollment enrollment) {
+		Exercise exercise = newExercise(type, "{}", "Create a concept");
 		exerciseDao.saveExercise(exercise);
 		ExerciseAttempt attempt = new ExerciseAttempt();
 		attempt.setExercise(exercise);
@@ -508,10 +679,12 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
 		attempt.setDateStarted(new Date());
 		attempt.setDateCompleted(new Date());
-		attempt.setResponse("{\"conceptUuid\":\"" + conceptUuid + "\"}");
-		attempt.setMetadataUuid(conceptUuid);
+		attempt.setResponse(
+		    "{\"" + (type == ExerciseType.CONCEPT_CREATION ? "conceptUuid" : "formUuid") + "\":\"" + uuid + "\"}");
+		attempt.setMetadataUuid(uuid);
 		attempt.setCorrect(false);
 		exerciseDao.saveExerciseAttempt(attempt);
+		return exercise;
 	}
 	
 	/** Left items 1, 2, ... and right items a, b, ..., each in that order. */

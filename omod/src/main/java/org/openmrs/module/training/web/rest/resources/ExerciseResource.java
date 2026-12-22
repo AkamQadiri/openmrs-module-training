@@ -43,9 +43,11 @@ import org.openmrs.module.webservices.rest.web.response.ResponseException;
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.BooleanProperty;
+import io.swagger.models.properties.DateProperty;
 import io.swagger.models.properties.IntegerProperty;
 import io.swagger.models.properties.MapProperty;
 import io.swagger.models.properties.ObjectProperty;
+import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 
 /**
@@ -135,6 +137,8 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		description.addProperty("allowRetry");
 		description.addProperty("estimatedMinutes");
 		description.addProperty("retired");
+		description.addProperty("regradedBy", Representation.REF);
+		description.addProperty("dateRegraded");
 	}
 	
 	@Override
@@ -248,7 +252,9 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		    new EnumProperty(ExerciseType.class));
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
 			model.property("name", new StringProperty()).property("allowRetry", new BooleanProperty())
-			        .property("estimatedMinutes", new IntegerProperty()).property("retired", new BooleanProperty());
+			        .property("estimatedMinutes", new IntegerProperty()).property("retired", new BooleanProperty())
+			        .property("regradedBy", new RefProperty("#/definitions/UserGetRef"))
+			        .property("dateRegraded", new DateProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("content", new ObjectProperty()).property("names", new MapProperty(new StringProperty()));

@@ -1,0 +1,98 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public License,
+ * v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ * obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+ * the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+ *
+ * Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+ * graphic logo is a trademark of OpenMRS Inc.
+ */
+package org.openmrs.module.training.web.rest.resources;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openmrs.api.APIAuthenticationException;
+import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
+import org.openmrs.module.training.model.CourseCompletion;
+import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
+import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+import org.springframework.beans.factory.annotation.Autowired;
+
+public class CourseCompletionResourceTest extends BaseTrainingResourceTest {
+	
+	private static final String ENROLLMENT = "n0000000-0000-0000-0000-000000000005";
+	
+	@Autowired
+	private TrainingEnrollmentDao enrollmentDao;
+	
+	@BeforeEach
+	public void completeTheStudentsCourse() throws Exception {
+		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
+		Context.becomeUser(STUDENT);
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
+		String attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000003\"}").get("uuid");
+		post(attemptPath + "/" + attempt, "{\"response\":{\"answer\":true}}");
+	}
+	
+	@Test
+	public void search_shouldFindTheStudentsCompletionByCodeInAnyCaseAndByUser() throws Exception {
+		String code = get("enrollment/" + ENROLLMENT + "?v=custom:(verificationCode)").get("verificationCode");
+		assertEquals(10, code.length());
+		
+		List<Map<String, Object>> byCode = get("completion?v=default&code=" + code.toLowerCase(Locale.ROOT)).get("results");
+		String userUuid = Context.getAuthenticatedUser().getUuid();
+		List<Map<String, Object>> byUser = get("completion?v=default&user=" + userUuid).get("results");
+		
+		assertEquals(1, byCode.size());
+		assertEquals(byCode, byUser);
+		Map<String, Object> completion = byCode.get(0);
+		assertEquals(code, completion.get("verificationCode"));
+		assertEquals(userUuid, ((Map<?, ?>) completion.get("user")).get("uuid"));
+		assertNotNull(((Map<?, ?>) completion.get("user")).get("display"));
+		assertEquals("c0000000-0000-0000-0000-000000000001", ((Map<?, ?>) completion.get("course")).get("uuid"));
+		assertEquals("Introduction to OpenMRS", ((Map<?, ?>) completion.get("course")).get("display"));
+		assertNotNull(completion.get("dateCompleted"));
+		assertEquals(50, completion.get("score"));
+		assertEquals(code, get("completion/" + completion.get("uuid")).get("verificationCode"));
+	}
+	
+	@Test
+	public void get_shouldRefuseAnotherUsersCompletionToAStudent() throws Exception {
+		CourseCompletion other = completeEnrollmentThree();
+		
+		assertThrows(APIAuthenticationException.class, () -> get("completion/" + other.getUuid()));
+		assertThrows(APIAuthenticationException.class, () -> get("completion?user=" + other.getUser().getUuid()));
+		assertThrows(APIAuthenticationException.class, () -> get("completion?code=" + other.getVerificationCode()));
+		
+		authenticate();
+		List<Map<String, Object>> results = get("completion?code=" + other.getVerificationCode()).get("results");
+		assertEquals(other.getUuid(), results.get(0).get("uuid"));
+	}
+	
+	@Test
+	public void create_shouldNotBeSupported() {
+		assertThrows(ResourceDoesNotSupportOperationException.class, () -> post("completion", "{}"));
+	}
+	
+	/** Completes the enrollment of user 501 in course 1 and adds its completion record. */
+	private CourseCompletion completeEnrollmentThree() {
+		CourseEnrollment other = enrollmentDao.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
+		other.setDateCompleted(new Date());
+		CourseCompletion completion = new CourseCompletion();
+		completion.setEnrollment(other);
+		completion.setDateCompleted(other.getDateCompleted());
+		completion.setVerificationCode("3333333333");
+		return enrollmentDao.saveCourseCompletion(completion);
+	}
+}

@@ -47,6 +47,23 @@ final class EnrollmentAccess {
 		}
 	}
 	
+	/**
+	 * Course managers see completion records too, since they issue the certificates.
+	 * 
+	 * @param user the user whose records are read, or null for a record that does not exist
+	 * @throws APIAuthenticationException unless the user is the authenticated user or the authenticated
+	 *             user can view analytics or manage courses
+	 */
+	static void requireSelfOrCompletionReader(User user) {
+		if (!isAuthenticatedUser(user) && !Context.hasPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS)
+		        && !Context.hasPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES)) {
+			throw new APIAuthenticationException(Context.getMessageSourceService().getMessage(
+			    "training.completion.otherUser.privilegeRequired",
+			    new Object[] { TrainingPrivilegeConstants.VIEW_ANALYTICS, TrainingPrivilegeConstants.MANAGE_COURSES },
+			    Context.getLocale()));
+		}
+	}
+	
 	private static boolean isAuthenticatedUser(User user) {
 		User authenticatedUser = Context.getAuthenticatedUser();
 		return user != null && authenticatedUser != null && user.getUserId().equals(authenticatedUser.getUserId());

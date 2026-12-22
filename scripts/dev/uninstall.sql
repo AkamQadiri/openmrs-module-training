@@ -4,6 +4,7 @@
 -- Lets the tables be dropped and the rows deleted regardless of the foreign keys between them.
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS training_completion;
 DROP TABLE IF EXISTS training_course_feedback;
 DROP TABLE IF EXISTS training_exercise_attempt;
 DROP TABLE IF EXISTS training_course_enrollment;

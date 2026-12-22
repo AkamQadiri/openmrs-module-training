@@ -28,7 +28,13 @@ import org.openmrs.module.training.model.ExerciseAttempt;
  */
 final class EnrollmentScore {
 	
-	private EnrollmentScore() {
+	private final int correct;
+	
+	private final int total;
+	
+	EnrollmentScore(int correct, int total) {
+		this.correct = correct;
+		this.total = total;
 	}
 	
 	/**
@@ -41,25 +47,57 @@ final class EnrollmentScore {
 	}
 	
 	/**
+	 * @return the exercise modules among the modules the course needs, which the score counts
+	 */
+	static List<CourseModule> countedExerciseModules(List<CourseModule> modules) {
+		return countedModules(modules).stream().filter(module -> module.getModuleType() == CourseModuleType.EXERCISE)
+		        .collect(Collectors.toList());
+	}
+	
+	/**
+	 * Counts the exercises among the counted modules whose first graded attempt was correct; retries
+	 * are for learning and don't raise the score.
+	 * 
 	 * @param modules the course's modules
 	 * @param attempts the student's attempts in the course
-	 * @return the share in percent of the exercises among the counted modules whose first graded
-	 *         attempt was correct, or null if there are none; retries are for learning and don't raise
-	 *         the score
 	 */
-	static Integer of(List<CourseModule> modules, Collection<ExerciseAttempt> attempts) {
-		List<Exercise> exercises = countedModules(modules).stream()
-		        .filter(module -> module.getModuleType() == CourseModuleType.EXERCISE).map(CourseModule::getExercise)
+	static EnrollmentScore of(List<CourseModule> modules, Collection<ExerciseAttempt> attempts) {
+		List<Exercise> exercises = countedExerciseModules(modules).stream().map(CourseModule::getExercise)
 		        .collect(Collectors.toList());
-		if (exercises.isEmpty()) {
-			return null;
-		}
 		Map<Exercise, ExerciseAttempt> firstGradedAttempts = attempts.stream()
 		        .filter(attempt -> attempt.getCorrect() != null).collect(Collectors.toMap(ExerciseAttempt::getExercise,
 		            Function.identity(), BinaryOperator.minBy(Comparator.comparing(ExerciseAttempt::getAttemptNumber))));
 		Set<Exercise> answeredCorrectly = firstGradedAttempts.values().stream().filter(ExerciseAttempt::getCorrect)
 		        .map(ExerciseAttempt::getExercise).collect(Collectors.toSet());
-		long correct = exercises.stream().filter(answeredCorrectly::contains).count();
-		return (int) Math.round(correct * 100.0 / exercises.size());
+		return new EnrollmentScore((int) exercises.stream().filter(answeredCorrectly::contains).count(), exercises.size());
+	}
+	
+	int getCorrect() {
+		return correct;
+	}
+	
+	int getTotal() {
+		return total;
+	}
+	
+	/**
+	 * @return the share in percent of the counted exercises answered correctly, rounded, or null if
+	 *         there are none
+	 */
+	Integer getPercent() {
+		return total == 0 ? null : (int) Math.round(correct * 100.0 / total);
+	}
+	
+	/**
+	 * Compares the share before it is rounded, so that 2 of 3 (66.7%) does not reach a pass mark of 67.
+	 * A course without exercises is passed by completing it.
+	 * 
+	 * @return whether the share reached the pass mark, or null without a pass mark
+	 */
+	Boolean passes(Integer passMark) {
+		if (passMark == null) {
+			return null;
+		}
+		return correct * 100L >= (long) passMark * total;
 	}
 }

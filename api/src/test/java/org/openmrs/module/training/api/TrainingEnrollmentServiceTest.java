@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,9 @@ import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -46,12 +49,19 @@ import org.openmrs.module.training.model.ModuleProgress;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 import org.openmrs.util.PrivilegeConstants;
 import org.openmrs.util.RoleConstants;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTest {
+	
+	/** Completes the student's two required modules before exercise 3, which allows one try. */
+	private static final String COMPLETED_PREREQUISITES_DATASET = "org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml";
 	
 	private TrainingEnrollmentService service;
 	
 	private TrainingCourseService courseService;
+	
+	@Autowired
+	private TrainingEnrollmentDao enrollmentDao;
 	
 	@BeforeEach
 	public void setUp() {
@@ -91,6 +101,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		completed.setDateCompleted(new Date());
 		completed.setScore(80);
 		completed.setPassMark(80);
+		completed.setPassed(true);
 		Role provider = Context.getUserService().getRole(RoleConstants.PROVIDER);
 		completed.getUser().addRole(provider);
 		
@@ -109,6 +120,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		assertEquals(Collections.emptyList(),
 		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_PASSED, null, null, null));
 		completed.setScore(79);
+		completed.setPassed(false);
 		assertEquals(Collections.singletonList(completed),
 		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_PASSED, null, null, null));
 		assertEquals(Collections.emptyList(),
@@ -546,6 +558,131 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		    () -> exerciseService.submitExerciseAttempt(attempt, "{\"answer\":false}"));
 		assertEquals(Context.getMessageSourceService().getMessage("training.exercise.attempt.notInProgress"),
 		    refused.getMessage());
+	}
+	
+	@Test
+	public void completeModule_shouldNotAddACompletionRecordToATestEnrollment() {
+		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
+		CourseEnrollment enrollment = studentEnrollment();
+		enrollment.setTest(true);
+		
+		answerExerciseThree(enrollment);
+		
+		assertNotNull(enrollment.getDateCompleted());
+		assertNull(service.getCurrentCourseCompletion(enrollment));
+	}
+	
+	@Test
+	public void getCourseCompletions_shouldLeaveOutTheRecordsOfVoidedEnrollments() {
+		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
+		CourseEnrollment enrollment = studentEnrollment();
+		answerExerciseThree(enrollment);
+		CourseCompletion completion = service.getCurrentCourseCompletion(enrollment);
+		
+		enrollment.setVoided(true);
+		enrollment.setVoidReason("Enrolled by mistake");
+		Context.flushSession();
+		
+		assertTrue(service.getCourseCompletions(enrollment.getUser()).isEmpty());
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		assertNull(service.getCourseCompletionByVerificationCode(completion.getVerificationCode()));
+		Context.removeProxyPrivilege(VIEW_ANALYTICS);
+	}
+	
+	@Test
+	public void completeModule_shouldAddACompletionRecordThatAResetKeeps() {
+		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
+		CourseEnrollment enrollment = studentEnrollment();
+		enrollment.getCourse().setPassMark(40);
+		answerExerciseThree(enrollment);
+		CourseCompletion first = service.getCurrentCourseCompletion(enrollment);
+		
+		assertEquals(enrollment.getDateCompleted(), first.getDateCompleted());
+		assertEquals(enrollment.getUser(), first.getUser());
+		assertEquals(enrollment.getCourse(), first.getCourse());
+		assertEquals(50, first.getScore());
+		assertEquals(40, first.getPassMark());
+		assertTrue(first.getPassed());
+		assertTrue(first.getVerificationCode().matches("[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{10}"),
+		    first.getVerificationCode());
+		
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		service.resetEnrollment(enrollment);
+		Context.removeProxyPrivilege(MANAGE_COURSES);
+		assertNull(service.getCurrentCourseCompletion(enrollment));
+		assertEquals(50, first.getScore());
+		
+		answerExerciseOne(enrollment, true);
+		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"));
+		answerExerciseThree(enrollment);
+		CourseCompletion second = service.getCurrentCourseCompletion(enrollment);
+		
+		assertEquals(Arrays.asList(second, first), service.getCourseCompletions(enrollment.getUser()));
+		assertEquals(100, second.getScore());
+		assertFalse(second.getVerificationCode().equals(first.getVerificationCode()));
+	}
+	
+	@Test
+	public void getCourseCompletions_shouldLetOnlyAnalystsAndManagersReadOtherUsersRecords() {
+		CourseCompletion other = completeEnrollmentThree();
+		
+		assertThrows(APIAuthenticationException.class, () -> service.getCourseCompletionByUuid(other.getUuid()));
+		assertThrows(APIAuthenticationException.class, () -> service.getCourseCompletions(other.getUser()));
+		assertThrows(APIAuthenticationException.class,
+		    () -> service.getCourseCompletionByVerificationCode(other.getVerificationCode()));
+		assertTrue(service.getCourseCompletions(Context.getAuthenticatedUser()).isEmpty());
+		
+		for (String privilege : new String[] { VIEW_ANALYTICS, MANAGE_COURSES }) {
+			Context.addProxyPrivilege(privilege);
+			assertEquals(other, service.getCourseCompletionByUuid(other.getUuid()));
+			assertEquals(Collections.singletonList(other), service.getCourseCompletions(other.getUser()));
+			assertEquals(other, service.getCourseCompletionByVerificationCode(other.getVerificationCode()));
+			Context.removeProxyPrivilege(privilege);
+		}
+	}
+	
+	@Test
+	public void getCourseCompletionByVerificationCode_shouldFindTheStudentsOwnCodeInAnyCase() {
+		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
+		CourseEnrollment enrollment = studentEnrollment();
+		answerExerciseThree(enrollment);
+		CourseCompletion completion = service.getCurrentCourseCompletion(enrollment);
+		
+		assertEquals(completion, service.getCourseCompletionByVerificationCode(
+		    " " + completion.getVerificationCode().toLowerCase(Locale.ROOT) + " "));
+		// A student is refused rather than told that a code does not exist.
+		assertThrows(APIAuthenticationException.class, () -> service.getCourseCompletionByVerificationCode("2222222222"));
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		assertNull(service.getCourseCompletionByVerificationCode("2222222222"));
+		assertNull(service.getCourseCompletionByVerificationCode("not a code"));
+	}
+	
+	/** Completes the enrollment of user 501 in course 1 and adds its completion record. */
+	private CourseCompletion completeEnrollmentThree() {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		CourseEnrollment other = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
+		Context.removeProxyPrivilege(VIEW_ANALYTICS);
+		other.setDateCompleted(new Date());
+		CourseCompletion completion = new CourseCompletion();
+		completion.setEnrollment(other);
+		completion.setDateCompleted(other.getDateCompleted());
+		completion.setVerificationCode("3333333333");
+		return enrollmentDao.saveCourseCompletion(completion);
+	}
+	
+	private void answerExerciseOne(CourseEnrollment enrollment, boolean correctly) {
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		// Exercise 1's answer is false.
+		exerciseService.submitExerciseAttempt(
+		    exerciseService.startExerciseAttempt(enrollment,
+		        exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000001")),
+		    "{\"answer\":" + !correctly + "}");
+	}
+	
+	private void answerExerciseThree(CourseEnrollment enrollment) {
+		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
+		exerciseService.submitExerciseAttempt(exerciseService.startExerciseAttempt(enrollment,
+		    exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000003")), "{\"answer\":true}");
 	}
 	
 	private void markExerciseOneDone(CourseEnrollment enrollment) {

@@ -207,6 +207,7 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		enrollment.setDateCompleted(new Date());
 		enrollment.setScore(score);
 		enrollment.setPassMark(passMark);
+		enrollment.setPassed(score >= passMark);
 	}
 	
 	@Test

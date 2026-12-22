@@ -18,6 +18,7 @@ import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.webservices.rest.SimpleObject;
@@ -149,6 +150,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("score");
 		description.addProperty("passMark");
 		description.addProperty("passed");
+		description.addProperty("verificationCode");
 		description.addProperty("voided");
 	}
 	
@@ -181,6 +183,20 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	@PropertyGetter("assigned")
 	public boolean getAssigned(CourseEnrollment enrollment) {
 		return enrollment.getAssignedBy() != null;
+	}
+	
+	/**
+	 * The code of the certificate of the current completion, which the completion record at
+	 * {@code training/completion} holds; null while the course is not completed.
+	 */
+	@PropertyGetter("verificationCode")
+	public String getVerificationCode(CourseEnrollment enrollment) {
+		// Lists ask for every enrollment's code, so skip the lookup where there can be none.
+		if (enrollment.getDateCompleted() == null) {
+			return null;
+		}
+		CourseCompletion completion = getService().getCurrentCourseCompletion(enrollment);
+		return completion != null ? completion.getVerificationCode() : null;
 	}
 	
 	/**
@@ -255,7 +271,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("assigned", new BooleanProperty()).property("dateDue", new DateProperty())
 			        .property("test", new BooleanProperty()).property("score", new IntegerProperty())
 			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty())
-			        .property("voided", new BooleanProperty());
+			        .property("verificationCode", new StringProperty()).property("voided", new BooleanProperty());
 		}
 		return model;
 	}

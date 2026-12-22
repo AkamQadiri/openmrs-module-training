@@ -2,6 +2,7 @@
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Truncate all tables created by the module
+TRUNCATE training_completion;
 TRUNCATE training_course_feedback;
 TRUNCATE training_exercise_attempt;
 TRUNCATE training_course_enrollment;

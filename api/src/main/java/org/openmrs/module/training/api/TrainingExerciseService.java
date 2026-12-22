@@ -22,6 +22,7 @@ import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.ExerciseRegradeResult;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.StudentMetadata;
 
@@ -45,7 +46,7 @@ public interface TrainingExerciseService extends OpenmrsService {
 	
 	/**
 	 * Tells course managers whether students have answered the exercise, since changing its answer
-	 * doesn't regrade their attempts.
+	 * doesn't regrade their attempts until {@link #regradeExercise(Exercise)} is called.
 	 * 
 	 * @return whether a student has a graded attempt at the exercise, in an enrollment that is neither
 	 *         a test nor voided
@@ -64,6 +65,24 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	Exercise saveExercise(Exercise exercise);
+	
+	/**
+	 * Grades the students' answers to the exercise again, after a fix to its correct answer or
+	 * requirements. In every enrollment that is not voided, in any course, the first graded attempt,
+	 * which the score counts, is graded again by the current answer. A completed course's result
+	 * changes by this exercise alone, if it counts the exercise, keeping the number of exercises and
+	 * the pass mark it was completed with, in its current completion record too; the date it was
+	 * completed stays. The progress through the course does not change. A concept or form creation
+	 * attempt is graded again against the concept or form it was graded against, as it is now and in
+	 * the student's default language; one without that concept or form, or one whose student started
+	 * another attempt since, is left as it was and not counted; grading it needs the privilege to get
+	 * concepts or forms, which the Training: Instructor role has through the student role. The exercise
+	 * records who regraded it and when.
+	 * 
+	 * @return the numbers of attempts graded again and of those whose grade changed
+	 */
+	@Authorized(MANAGE_COURSES)
+	ExerciseRegradeResult regradeExercise(Exercise exercise);
 	
 	/**
 	 * Retires the exercise with the reason.

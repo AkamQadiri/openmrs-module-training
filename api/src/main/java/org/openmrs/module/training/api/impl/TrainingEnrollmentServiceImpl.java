@@ -9,18 +9,22 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseChangeableOpenmrsData;
 import org.openmrs.Role;
 import org.openmrs.User;
@@ -33,6 +37,7 @@ import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -56,6 +61,13 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	/** Users whose enrollments one query looks up, few enough to list in it. */
 	private static final int ASSIGNMENT_BATCH_SIZE = 500;
+	
+	/** Without 0, 1, I, L and O, which are easy to mistake for one another when a code is typed. */
+	private static final String VERIFICATION_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+	
+	private static final int VERIFICATION_CODE_LENGTH = 10;
+	
+	private static final SecureRandom RANDOM = new SecureRandom();
 	
 	private TrainingEnrollmentDao dao;
 	
@@ -435,18 +447,104 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	/**
 	 * Completes the course and keeps the student's result, which later changes to the course's
-	 * exercises or pass mark then leave as it was.
+	 * exercises or pass mark then leave as it was, and adds a record of the completion unless the
+	 * enrollment is a manager's test.
 	 */
 	private void complete(CourseEnrollment enrollment, List<CourseModule> modules) {
+		EnrollmentScore score = EnrollmentScore.of(modules, exerciseDao.getExerciseAttempts(enrollment, null));
+		Integer passMark = enrollment.getCourse().getPassMark();
 		enrollment.setDateCompleted(new Date());
-		enrollment.setScore(EnrollmentScore.of(modules, exerciseDao.getExerciseAttempts(enrollment, null)));
-		enrollment.setPassMark(enrollment.getCourse().getPassMark());
+		enrollment.setScore(score.getPercent());
+		enrollment.setExercisesCorrect(score.getCorrect());
+		enrollment.setExercisesCounted(score.getTotal());
+		enrollment.setPassMark(passMark);
+		enrollment.setPassed(score.passes(passMark));
+		markCountedExercises(enrollment, modules);
+		if (!Boolean.TRUE.equals(enrollment.getTest())) {
+			dao.saveCourseCompletion(newCompletion(enrollment));
+		}
 	}
 	
+	/**
+	 * Records which exercises the result counts, which a regrade needs once the course has changed.
+	 */
+	private void markCountedExercises(CourseEnrollment enrollment, List<CourseModule> modules) {
+		Set<CourseModule> countedExercises = new HashSet<>(EnrollmentScore.countedExerciseModules(modules));
+		for (ModuleProgress progress : dao.getModuleProgressByEnrollment(enrollment)) {
+			Boolean counted = countedExercises.contains(progress.getCourseModule());
+			if (!counted.equals(progress.getCountedInScore())) {
+				progress.setCountedInScore(counted);
+				dao.saveModuleProgress(progress);
+			}
+		}
+	}
+	
+	/**
+	 * Leaves the completion records as they were, as the history of what the student achieved.
+	 */
 	private static void reopen(CourseEnrollment enrollment) {
 		enrollment.setDateCompleted(null);
 		enrollment.setScore(null);
+		enrollment.setExercisesCorrect(null);
+		enrollment.setExercisesCounted(null);
 		enrollment.setPassMark(null);
+		enrollment.setPassed(null);
+	}
+	
+	private CourseCompletion newCompletion(CourseEnrollment enrollment) {
+		CourseCompletion completion = new CourseCompletion();
+		completion.setEnrollment(enrollment);
+		completion.setDateCompleted(enrollment.getDateCompleted());
+		completion.setScore(enrollment.getScore());
+		completion.setPassMark(enrollment.getPassMark());
+		completion.setPassed(enrollment.getPassed());
+		completion.setVerificationCode(newVerificationCode());
+		return completion;
+	}
+	
+	/**
+	 * Doesn't look for a code already taken: among 31^10 codes a repeat is too unlikely to retry for,
+	 * and the unique column refuses one.
+	 */
+	private static String newVerificationCode() {
+		StringBuilder code = new StringBuilder(VERIFICATION_CODE_LENGTH);
+		for (int i = 0; i < VERIFICATION_CODE_LENGTH; i++) {
+			code.append(VERIFICATION_CODE_ALPHABET.charAt(RANDOM.nextInt(VERIFICATION_CODE_ALPHABET.length())));
+		}
+		return code.toString();
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public CourseCompletion getCourseCompletionByUuid(String uuid) {
+		CourseCompletion completion = dao.getCourseCompletionByUuid(uuid);
+		if (completion != null) {
+			EnrollmentAccess.requireSelfOrCompletionReader(completion.getUser());
+		}
+		return completion;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<CourseCompletion> getCourseCompletions(User user) {
+		EnrollmentAccess.requireSelfOrCompletionReader(user);
+		return dao.getCourseCompletions(user);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public CourseCompletion getCourseCompletionByVerificationCode(String verificationCode) {
+		CourseCompletion completion = dao
+		        .getCourseCompletionByVerificationCode(StringUtils.trimToEmpty(verificationCode).toUpperCase(Locale.ROOT));
+		EnrollmentAccess.requireSelfOrCompletionReader(completion != null ? completion.getUser() : null);
+		return completion;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public CourseCompletion getCurrentCourseCompletion(CourseEnrollment enrollment) {
+		EnrollmentAccess.requireSelfOrCompletionReader(enrollment.getUser());
+		return enrollment.getDateCompleted() != null ? dao.getLatestCourseCompletion(enrollment) : null;
 	}
 	
 	private static ModuleProgress newProgress(CourseEnrollment enrollment, CourseModule courseModule) {

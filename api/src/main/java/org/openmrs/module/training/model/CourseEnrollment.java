@@ -106,6 +106,28 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	@Column(name = "pass_mark")
 	private Integer passMark;
 	
+	/**
+	 * Whether the share of exercises answered correctly reached the pass mark, compared before the
+	 * score is rounded; null until the course is completed and in a course without a pass mark. A
+	 * course without exercises is passed by completing it.
+	 */
+	@Column(name = "passed")
+	private Boolean passed;
+	
+	/**
+	 * The number of counted exercises answered correctly at the first graded attempt, which
+	 * {@link #getScore()} is the share of; null until the course is completed.
+	 */
+	@Column(name = "exercises_correct")
+	private Integer exercisesCorrect;
+	
+	/**
+	 * The number of counted exercises when the course was completed; null when
+	 * {@link #getExercisesCorrect()} is.
+	 */
+	@Column(name = "exercises_counted")
+	private Integer exercisesCounted;
+	
 	@Override
 	public Integer getId() {
 		return id;
@@ -212,6 +234,22 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 		this.score = score;
 	}
 	
+	public Integer getExercisesCorrect() {
+		return exercisesCorrect;
+	}
+	
+	public void setExercisesCorrect(Integer exercisesCorrect) {
+		this.exercisesCorrect = exercisesCorrect;
+	}
+	
+	public Integer getExercisesCounted() {
+		return exercisesCounted;
+	}
+	
+	public void setExercisesCounted(Integer exercisesCounted) {
+		this.exercisesCounted = exercisesCounted;
+	}
+	
 	public Integer getPassMark() {
 		return passMark;
 	}
@@ -220,16 +258,11 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 		this.passMark = passMark;
 	}
 	
-	/**
-	 * A course without exercises has no score, and is passed by completing it.
-	 * 
-	 * @return whether the completed course's score reached its pass mark, or null until the course is
-	 *         completed and when it has no pass mark
-	 */
 	public Boolean getPassed() {
-		if (passMark == null) {
-			return null;
-		}
-		return score == null || score >= passMark;
+		return passed;
+	}
+	
+	public void setPassed(Boolean passed) {
+		this.passed = passed;
 	}
 }

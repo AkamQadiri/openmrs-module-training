@@ -69,6 +69,13 @@ public interface TrainingExerciseDao {
 	List<ExerciseAttempt> getExerciseAttempts(CourseEnrollment enrollment, Exercise exercise);
 	
 	/**
+	 * @return the graded attempts at the exercise that are not voided, by the enrollments that are not
+	 *         voided, test enrollments included, in any course, ordered by enrollment and attempt
+	 *         number
+	 */
+	List<ExerciseAttempt> getGradedAttempts(Exercise exercise);
+	
+	/**
 	 * @return the graded attempts that are not voided, by the enrollments in the course that are not
 	 *         voided or tests
 	 */
@@ -107,6 +114,12 @@ public interface TrainingExerciseDao {
 	 * Reloads the attempt from the database, discarding changes to it that were not written yet.
 	 */
 	void refreshExerciseAttempt(ExerciseAttempt attempt);
+	
+	/**
+	 * Locks the exercise's row until the transaction ends and reloads the exercise, discarding changes
+	 * to it that were not written yet. Lock the users and enrollments the transaction needs first.
+	 */
+	void lockExercise(Exercise exercise);
 	
 	/**
 	 * @return the highest attempt number among the enrollment's attempts at the exercise, voided ones

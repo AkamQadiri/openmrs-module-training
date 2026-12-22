@@ -14,8 +14,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -24,6 +28,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.Concept;
 import org.openmrs.Form;
+import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
@@ -33,17 +38,22 @@ import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
+import org.openmrs.module.training.model.ExerciseRegradeResult;
 import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.StudentMetadata;
+import org.openmrs.util.LocaleUtility;
+import org.openmrs.util.OpenmrsConstants;
 import org.openmrs.util.PrivilegeConstants;
 import org.openmrs.validator.ValidateUtil;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -114,6 +124,7 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	
 	@Override
 	public Exercise saveExercise(Exercise exercise) {
+		lockUsersBeforeExercise();
 		ExerciseType savedType = dao.getSavedExerciseType(exercise);
 		if (savedType != null && savedType != exercise.getExerciseType() && dao.hasExerciseAttempts(exercise)) {
 			throw new TrainingRuleException("training.exercise.type.answered");
@@ -250,15 +261,163 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		content.putArray("rightItems").addAll(rightItems);
 	}
 	
+	/**
+	 * Reads what other requests committed after the locks, as the reset of an enrollment and a
+	 * student's answer take the same locks.
+	 */
+	@Override
+	@Transactional(isolation = Isolation.READ_COMMITTED)
+	public ExerciseRegradeResult regradeExercise(Exercise exercise) {
+		List<CourseEnrollment> enrollments = dao.getGradedAttempts(exercise).stream().map(ExerciseAttempt::getEnrollment)
+		        .distinct().collect(Collectors.toList());
+		// Either call locks the authenticated user before the exercise row; locking that user apart from
+		// and before the students would take the users out of their order.
+		if (enrollments.isEmpty()) {
+			enrollmentDao.lockUsers();
+		} else {
+			enrollmentDao.lockCourseEnrollments(enrollments);
+		}
+		// So that the key is the one saved last, and saving the exercise below keeps another manager's change.
+		dao.lockExercise(exercise);
+		Set<CourseEnrollment> locked = new HashSet<>(enrollments);
+		Map<CourseEnrollment, ExerciseAttempt> firstGradedAttempts = new LinkedHashMap<>();
+		for (ExerciseAttempt attempt : dao.getGradedAttempts(exercise)) {
+			if (locked.contains(attempt.getEnrollment())) {
+				firstGradedAttempts.putIfAbsent(attempt.getEnrollment(), attempt);
+			}
+		}
+		
+		int regraded = 0;
+		int changed = 0;
+		for (ExerciseAttempt attempt : firstGradedAttempts.values()) {
+			dao.refreshExerciseAttempt(attempt);
+			Boolean correct = gradeAgain(exercise, attempt);
+			if (correct == null) {
+				continue;
+			}
+			regraded++;
+			if (!correct.equals(attempt.getCorrect())) {
+				changed++;
+				attempt.setCorrect(correct);
+				dao.saveExerciseAttempt(attempt);
+				if (attempt.getEnrollment().getDateCompleted() != null) {
+					updateResult(attempt, correct);
+				}
+			}
+		}
+		exercise.setRegradedBy(Context.getAuthenticatedUser());
+		exercise.setDateRegraded(new Date());
+		dao.saveExercise(exercise);
+		return new ExerciseRegradeResult(regraded, changed);
+	}
+	
+	/**
+	 * A concept or form creation attempt is graded against the concept or form as it is now. A student
+	 * who started another attempt since has most likely changed it, which would grade the first try by
+	 * the fixed concept or form, so such an attempt is left as it was.
+	 * 
+	 * @return whether the attempt is correct by the exercise's current answer, or null if it cannot be
+	 *         graded again, such as when the concept or form it was graded against was deleted since
+	 */
+	private Boolean gradeAgain(Exercise exercise, ExerciseAttempt attempt) {
+		ExerciseType type = exercise.getExerciseType();
+		if (attempt.getResponse() == null) {
+			return null;
+		}
+		if (type == ExerciseType.CONCEPT_CREATION || type == ExerciseType.FORM_CREATION) {
+			if (dao.getExerciseAttempts(attempt.getEnrollment(), exercise).size() > 1) {
+				return null;
+			}
+			String uuid = attempt.getMetadataUuid();
+			boolean exists = uuid != null
+			        && (type == ExerciseType.CONCEPT_CREATION ? Context.getConceptService().getConceptByUuid(uuid) != null
+			                : Context.getFormService().getFormByUuid(uuid) != null);
+			if (!exists) {
+				return null;
+			}
+		}
+		User student = attempt.getEnrollment().getUser();
+		return ExerciseResponseEvaluator
+		        .evaluateResponse(exercise, attempt.getResponse(), student, getDefaultLocale(student), dao).isCorrect();
+	}
+	
+	/**
+	 * The language the student answered in is not kept, so a practical task is graded again in the
+	 * student's default language, which O3 signs the student in with.
+	 */
+	private static Locale getDefaultLocale(User student) {
+		// Core gives an empty string for a property the user does not have.
+		String specification = student.getUserProperty(OpenmrsConstants.USER_PROPERTY_DEFAULT_LOCALE);
+		Locale locale = StringUtils.isBlank(specification) ? null : LocaleUtility.fromSpecification(specification);
+		return locale != null ? locale : LocaleUtility.getDefaultLocale();
+	}
+	
+	/**
+	 * Changes the completed course's result by the exercise's new grade, if the result counts the
+	 * exercise, and works the score and pass out again with the pass mark the course was completed
+	 * with, in the enrollment and its current completion record. Changes to the course since it was
+	 * completed are left out.
+	 */
+	private void updateResult(ExerciseAttempt attempt, boolean correct) {
+		CourseEnrollment enrollment = attempt.getEnrollment();
+		if (!isCountedInScore(attempt)) {
+			return;
+		}
+		int exercisesCorrect = enrollment.getExercisesCorrect() + (correct ? 1 : -1);
+		if (exercisesCorrect < 0 || exercisesCorrect > enrollment.getExercisesCounted()) {
+			throw new IllegalStateException("Regrading enrollment " + enrollment.getUuid() + " would give "
+			        + exercisesCorrect + " of " + enrollment.getExercisesCounted() + " exercises correct");
+		}
+		EnrollmentScore score = new EnrollmentScore(exercisesCorrect, enrollment.getExercisesCounted());
+		enrollment.setExercisesCorrect(exercisesCorrect);
+		enrollment.setScore(score.getPercent());
+		enrollment.setPassed(score.passes(enrollment.getPassMark()));
+		enrollmentDao.saveCourseEnrollment(enrollment);
+		CourseCompletion completion = enrollmentDao.getLatestCourseCompletion(enrollment);
+		if (completion != null) {
+			completion.setScore(enrollment.getScore());
+			completion.setPassed(enrollment.getPassed());
+			enrollmentDao.saveCourseCompletion(completion);
+		}
+	}
+	
+	/**
+	 * Whether the completed result counts the attempt, the first graded one at its exercise. A student
+	 * can still answer after the course was completed, such as an exercise that counted as wrong
+	 * without an answer, and such an attempt is not part of the result.
+	 */
+	private boolean isCountedInScore(ExerciseAttempt attempt) {
+		CourseEnrollment enrollment = attempt.getEnrollment();
+		Exercise exercise = attempt.getExercise();
+		if (attempt.getDateCompleted() == null
+		        || attempt.getDateCompleted().getTime() > enrollment.getDateCompleted().getTime()) {
+			return false;
+		}
+		return enrollmentDao.getModuleProgressByEnrollment(enrollment).stream()
+		        .anyMatch(progress -> Boolean.TRUE.equals(progress.getCountedInScore())
+		                && exercise.equals(progress.getCourseModule().getExercise()));
+	}
+	
 	@Override
 	public Exercise retireExercise(Exercise exercise, String reason) {
+		lockUsersBeforeExercise();
 		ValidateUtil.validate(exercise);
 		return dao.saveExercise(exercise);
 	}
 	
 	@Override
 	public Exercise unretireExercise(Exercise exercise) {
+		lockUsersBeforeExercise();
 		return dao.saveExercise(exercise);
+	}
+	
+	/**
+	 * Writing the exercise row locks it and then reads the authenticated user's row for its foreign
+	 * key, while {@link #regradeExercise} locks users first and the exercise last; locking the user
+	 * first keeps the order users, then exercise.
+	 */
+	private void lockUsersBeforeExercise() {
+		enrollmentDao.lockUsers();
 	}
 	
 	@Override
@@ -346,7 +505,8 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		ValidateUtil.validate(attempt);
 		
 		Exercise exercise = attempt.getExercise();
-		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response, dao);
+		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response,
+		    Context.getAuthenticatedUser(), Context.getLocale(), dao);
 		attempt.setResponse(evaluation.getResponse());
 		attempt.setMetadataUuid(getMetadataUuid(exercise.getExerciseType(), evaluation.getResponse()));
 		attempt.setCorrect(evaluation.isCorrect());

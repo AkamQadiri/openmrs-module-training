@@ -895,4 +895,117 @@
 		<dropIndex tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx" />
 	</changeSet>
 
+	<!-- One changeset per table: MySQL commits each DDL statement at once, so a changeset that fails
+	     halfway is not rolled back, and its precondition must tell whether it ran. -->
+	<changeSet id="training-20261221-0001" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_course_enrollment" columnName="passed" />
+			</not>
+		</preConditions>
+		<comment>Keeping whether a completed course was passed, which the rounded score cannot always tell, the exercise counts behind its score, so that a regrade changes only its exercise's part, and when the course was last assigned; earlier completions and assignments stay without the counts and the date</comment>
+		<addColumn tableName="training_course_enrollment">
+			<column name="passed" type="boolean" />
+			<column name="exercises_correct" type="int" />
+			<column name="exercises_counted" type="int" />
+			<column name="date_assigned" type="datetime" />
+		</addColumn>
+		<!-- Completions before this one were judged by the rounded score, and keep that result. -->
+		<update tableName="training_course_enrollment">
+			<column name="passed" valueBoolean="true" />
+			<where>date_completed is not null and pass_mark is not null and (score is null or score &gt;= pass_mark)</where>
+		</update>
+		<update tableName="training_course_enrollment">
+			<column name="passed" valueBoolean="false" />
+			<where>date_completed is not null and pass_mark is not null and score &lt; pass_mark</where>
+		</update>
+	</changeSet>
+
+	<changeSet id="training-20261221-0002" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_exercise" columnName="regraded_by" />
+			</not>
+		</preConditions>
+		<comment>Recording who last regraded the answers to an exercise, and when</comment>
+		<addColumn tableName="training_exercise">
+			<column name="regraded_by" type="int" />
+			<column name="date_regraded" type="datetime" />
+		</addColumn>
+		<addForeignKeyConstraint constraintName="training_exercise_regraded_by_fk"
+			baseTableName="training_exercise" baseColumnNames="regraded_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
+	</changeSet>
+
+	<changeSet id="training-20261221-0003" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="training_completion" />
+			</not>
+		</preConditions>
+		<comment>Creating the training_completion table</comment>
+		<createTable tableName="training_completion">
+			<column name="completion_id" type="int" autoIncrement="true">
+				<constraints primaryKey="true" nullable="false" />
+			</column>
+			<column name="uuid" type="char(38)">
+				<constraints nullable="false" unique="true" />
+			</column>
+			<column name="course_enrollment_id" type="int">
+				<constraints nullable="false" />
+			</column>
+			<column name="date_completed" type="datetime">
+				<constraints nullable="false" />
+			</column>
+			<column name="score" type="int" />
+			<column name="pass_mark" type="int" />
+			<column name="passed" type="boolean" />
+			<column name="verification_code" type="varchar(10)">
+				<constraints nullable="false" unique="true" />
+			</column>
+			<column name="creator" type="int">
+				<constraints nullable="false" />
+			</column>
+			<column name="date_created" type="datetime">
+				<constraints nullable="false" />
+			</column>
+			<column name="changed_by" type="int" />
+			<column name="date_changed" type="datetime" />
+			<column name="voided" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
+			<column name="voided_by" type="int" />
+			<column name="date_voided" type="datetime" />
+			<column name="void_reason" type="varchar(255)" />
+		</createTable>
+		<!-- Queries filter by it, which PostgreSQL does not index for the foreign key by itself. -->
+		<createIndex tableName="training_completion" indexName="training_completion_course_enrollment_id_idx">
+			<column name="course_enrollment_id" />
+		</createIndex>
+		<addForeignKeyConstraint constraintName="training_completion_course_enrollment_fk"
+			baseTableName="training_completion" baseColumnNames="course_enrollment_id"
+			referencedTableName="training_course_enrollment" referencedColumnNames="course_enrollment_id" />
+		<addForeignKeyConstraint constraintName="training_completion_creator_fk"
+			baseTableName="training_completion" baseColumnNames="creator"
+			referencedTableName="users" referencedColumnNames="user_id" />
+		<addForeignKeyConstraint constraintName="training_completion_changed_by_fk"
+			baseTableName="training_completion" baseColumnNames="changed_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
+		<addForeignKeyConstraint constraintName="training_completion_voided_by_fk"
+			baseTableName="training_completion" baseColumnNames="voided_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
+	</changeSet>
+
+	<changeSet id="training-20261221-0004" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_module_progress" columnName="counted_in_score" />
+			</not>
+		</preConditions>
+		<comment>Keeping which exercises a completed course's result counts</comment>
+		<addColumn tableName="training_module_progress">
+			<column name="counted_in_score" type="boolean" />
+		</addColumn>
+	</changeSet>
+
 </databaseChangeLog>

@@ -142,6 +142,14 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
+	public List<ExerciseAttempt> getGradedAttempts(Exercise exercise) {
+		return getSession().createQuery("select a from ExerciseAttempt a join a.enrollment e where a.exercise = :exercise"
+		        + " and a.voided = false and a.correct is not null and e.voided = false order by e.id, a.attemptNumber")
+		        .setParameter("exercise", exercise).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
 	public List<AttemptRecord> getGradedAttemptRecordsInCourse(Course course) {
 		return getSession()
 		        .createQuery("select new " + AttemptRecord.class.getName()
@@ -233,6 +241,13 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	@Override
 	public void refreshExerciseAttempt(ExerciseAttempt attempt) {
 		getSession().refresh(attempt);
+	}
+	
+	@Override
+	public void lockExercise(Exercise exercise) {
+		DbSession session = getSession();
+		RowLocks.lockExercise(session, exercise.getId());
+		session.refresh(exercise);
 	}
 	
 	@Override

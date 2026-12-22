@@ -72,9 +72,12 @@ final class ExerciseResponseEvaluator {
 	 * that was found, so that the saved attempt records what was graded.
 	 * 
 	 * @param response the student's answer as JSON
+	 * @param student who answered, whose concept or form a practical task is graded against
+	 * @param locale the language in which to read the names a practical task requires
 	 * @param dao finds the concept or form the student created by its name
 	 */
-	static EvaluationResult evaluateResponse(Exercise exercise, String response, TrainingExerciseDao dao) {
+	static EvaluationResult evaluateResponse(Exercise exercise, String response, User student, Locale locale,
+	        TrainingExerciseDao dao) {
 		EvaluationResult result = new EvaluationResult();
 		JsonNode responseNode = TrainingJsonUtil.parseJsonNode(response);
 		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(exercise.getContent());
@@ -96,10 +99,10 @@ final class ExerciseResponseEvaluator {
 				evaluateOrdering(result, responseNode, validationNode);
 				break;
 			case CONCEPT_CREATION:
-				evaluateConceptCreation(result, responseNode, contentNode, dao);
+				evaluateConceptCreation(result, responseNode, contentNode, student, locale, dao);
 				break;
 			case FORM_CREATION:
-				evaluateFormCreation(result, responseNode, contentNode, dao);
+				evaluateFormCreation(result, responseNode, contentNode, student, locale, dao);
 				break;
 			default:
 				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
@@ -214,11 +217,11 @@ final class ExerciseResponseEvaluator {
 		addWrongCount(result, "training.ordering.error.wrongCount", wrong, correctOrder.size());
 	}
 	
-	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content,
-	        TrainingExerciseDao dao) {
+	private static void evaluateConceptCreation(EvaluationResult result, JsonNode response, JsonNode content, User student,
+	        Locale locale, TrainingExerciseDao dao) {
 		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
-		List<String> userLocales = TrainingJsonUtil.localeKeys();
-		Concept concept = findConcept(result, response, requirements, userLocales, dao);
+		List<String> userLocales = TrainingJsonUtil.localeKeys(locale);
+		Concept concept = findConcept(result, response, requirements, student, userLocales, dao);
 		if (concept == null) {
 			return;
 		}
@@ -235,9 +238,8 @@ final class ExerciseResponseEvaluator {
 	/**
 	 * @return the concept to grade, or null after adding the error that says why there is none
 	 */
-	private static Concept findConcept(EvaluationResult result, JsonNode response, JsonNode requirements,
+	private static Concept findConcept(EvaluationResult result, JsonNode response, JsonNode requirements, User student,
 	        List<String> userLocales, TrainingExerciseDao dao) {
-		User student = Context.getAuthenticatedUser();
 		if (response.hasNonNull("conceptUuid")) {
 			Concept concept = Context.getConceptService().getConceptByUuid(response.get("conceptUuid").asText());
 			if (concept == null) {
@@ -697,11 +699,11 @@ final class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void evaluateFormCreation(EvaluationResult result, JsonNode response, JsonNode content,
-	        TrainingExerciseDao dao) {
+	private static void evaluateFormCreation(EvaluationResult result, JsonNode response, JsonNode content, User student,
+	        Locale locale, TrainingExerciseDao dao) {
 		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
-		List<String> userLocales = TrainingJsonUtil.localeKeys();
-		Form form = findForm(result, response, requirements, userLocales, dao);
+		List<String> userLocales = TrainingJsonUtil.localeKeys(locale);
+		Form form = findForm(result, response, requirements, student, userLocales, dao);
 		if (form == null) {
 			return;
 		}
@@ -713,9 +715,8 @@ final class ExerciseResponseEvaluator {
 	/**
 	 * @return the form to grade, or null after adding the error that says why there is none
 	 */
-	private static Form findForm(EvaluationResult result, JsonNode response, JsonNode requirements, List<String> userLocales,
-	        TrainingExerciseDao dao) {
-		User student = Context.getAuthenticatedUser();
+	private static Form findForm(EvaluationResult result, JsonNode response, JsonNode requirements, User student,
+	        List<String> userLocales, TrainingExerciseDao dao) {
 		if (response.hasNonNull("formUuid")) {
 			Form form = Context.getFormService().getFormByUuid(response.get("formUuid").asText());
 			if (form == null) {

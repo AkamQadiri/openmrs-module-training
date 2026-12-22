@@ -16,6 +16,7 @@ import java.util.List;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.EnrollmentStatus;
@@ -92,8 +93,8 @@ public interface TrainingEnrollmentDao {
 	boolean hasCourseEnrollments(Course course);
 	
 	/**
-	 * Deletes the test enrollments in the course, with their progress, attempts and feedback. Lock the
-	 * course first, so that no test enrollment is added meanwhile.
+	 * Deletes the test enrollments in the course, with their progress, attempts, feedback and
+	 * completion records. Lock the course first, so that no test enrollment is added meanwhile.
 	 */
 	void deleteTestEnrollments(Course course);
 	
@@ -164,4 +165,24 @@ public interface TrainingEnrollmentDao {
 	 *         accessed it
 	 */
 	boolean isCourseModuleStarted(CourseModule courseModule);
+	
+	CourseCompletion saveCourseCompletion(CourseCompletion completion);
+	
+	CourseCompletion getCourseCompletionByUuid(String uuid);
+	
+	/**
+	 * @param verificationCode the code in uppercase
+	 * @return the completion record with the code that is not voided, or null if there is none
+	 */
+	CourseCompletion getCourseCompletionByVerificationCode(String verificationCode);
+	
+	/**
+	 * @return the user's completion records that are not voided, newest first
+	 */
+	List<CourseCompletion> getCourseCompletions(User user);
+	
+	/**
+	 * @return the enrollment's newest completion record that is not voided, or null if it has none
+	 */
+	CourseCompletion getLatestCourseCompletion(CourseEnrollment enrollment);
 }

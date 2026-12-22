@@ -61,6 +61,13 @@ public class ModuleProgress extends BaseChangeableOpenmrsData {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateCompleted;
 	
+	/**
+	 * Whether the module is an exercise that counted in the result the course was last completed with,
+	 * so that a regrade changes only results the exercise is part of.
+	 */
+	@Column(name = "counted_in_score")
+	private Boolean countedInScore;
+	
 	@Override
 	public Integer getId() {
 		return id;
@@ -109,5 +116,13 @@ public class ModuleProgress extends BaseChangeableOpenmrsData {
 	
 	public void setDateCompleted(Date dateCompleted) {
 		this.dateCompleted = dateCompleted;
+	}
+	
+	public Boolean getCountedInScore() {
+		return countedInScore;
+	}
+	
+	public void setCountedInScore(Boolean countedInScore) {
+		this.countedInScore = countedInScore;
 	}
 }
