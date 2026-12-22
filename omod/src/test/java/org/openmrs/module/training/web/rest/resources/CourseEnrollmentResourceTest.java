@@ -239,7 +239,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		String studentUuid = Context.getAuthenticatedUser().getUuid();
 		authenticate();
 		post("assignment", "{\"course\":\"c0000000-0000-0000-0000-000000000001\",\"users\":[\"" + studentUuid
-		        + "\"],\"dateDue\":\"2027-01-31T00:00:00.000+0000\"}");
+		        + "\"],\"dateDue\":\"2099-01-31T00:00:00.000+0000\"}");
 		assertEquals(true, get("enrollment/" + ENROLLMENT).get("assigned"));
 		
 		SimpleObject unassigned = post("enrollment/" + ENROLLMENT, "{\"assigned\":false}");
@@ -296,7 +296,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		assertThrows(IllegalRequestException.class,
 		    () -> post(enrollment, "{\"course\":\"c0000000-0000-0000-0000-000000000002\"}"));
 		assertThrows(IllegalRequestException.class,
-		    () -> post(enrollment, "{\"dateDue\":\"2027-01-31T00:00:00.000+0000\"}"));
+		    () -> post(enrollment, "{\"dateDue\":\"2099-01-31T00:00:00.000+0000\"}"));
 		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"dateDue\":null,\"assigned\":false}"));
 		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"reset\":true,\"assigned\":false}"));
 		assertThrows(ResourceDoesNotSupportOperationException.class, () -> delete("enrollment/" + ENROLLMENT));

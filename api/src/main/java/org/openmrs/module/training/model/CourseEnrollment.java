@@ -84,6 +84,13 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	private Date dateDue;
 	
 	/**
+	 * When the course was last assigned to the student, or null if it is not assigned.
+	 */
+	@Column(name = "date_assigned")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date dateAssigned;
+	
+	/**
 	 * Whether a course manager enrolled to try out an unpublished course. Analytics leave a test
 	 * enrollment out.
 	 */
@@ -216,6 +223,14 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	
 	public void setDateDue(Date dateDue) {
 		this.dateDue = dateDue;
+	}
+	
+	public Date getDateAssigned() {
+		return dateAssigned;
+	}
+	
+	public void setDateAssigned(Date dateAssigned) {
+		this.dateAssigned = dateAssigned;
 	}
 	
 	public Boolean getTest() {

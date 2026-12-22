@@ -146,6 +146,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("lastAccessedModule", nestedRep);
 		description.addProperty("assigned");
 		description.addProperty("dateDue");
+		description.addProperty("dateAssigned");
 		description.addProperty("test");
 		description.addProperty("score");
 		description.addProperty("passMark");
@@ -269,9 +270,10 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("dateLastAccessed", new DateProperty()).property("progressPercentage", new IntegerProperty())
 			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
 			        .property("assigned", new BooleanProperty()).property("dateDue", new DateProperty())
-			        .property("test", new BooleanProperty()).property("score", new IntegerProperty())
-			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty())
-			        .property("verificationCode", new StringProperty()).property("voided", new BooleanProperty());
+			        .property("dateAssigned", new DateProperty()).property("test", new BooleanProperty())
+			        .property("score", new IntegerProperty()).property("passMark", new IntegerProperty())
+			        .property("passed", new BooleanProperty()).property("verificationCode", new StringProperty())
+			        .property("voided", new BooleanProperty());
 		}
 		return model;
 	}

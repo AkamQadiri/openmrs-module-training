@@ -107,30 +107,33 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	CourseEnrollment enrollInCourse(Course course);
 	
 	/**
-	 * Assigns the course to the users, enrolling those who are not enrolled yet. Assigning it again
-	 * changes the due date.
+	 * Assigns the course to the users, enrolling those who are not enrolled yet, and sets the date it
+	 * was assigned to now. Assigning it again changes the due date and the date it was assigned. A
+	 * manager's test enrollment becomes a real one, and is reset first if the try-out was completed.
 	 * 
 	 * @param dateDue when the course is due, or null for no due date
 	 * @return the users' enrollments
-	 * @throws TrainingRuleException if the course is not published or is retired, or a user is retired
-	 *             or cannot take courses
+	 * @throws TrainingRuleException if the due date has passed, the course is not published or is
+	 *             retired, or a user is retired or cannot take courses
 	 */
 	@Authorized(MANAGE_COURSES)
 	List<CourseEnrollment> assignCourse(Course course, Collection<User> users, Date dateDue);
 	
 	/**
 	 * Assigns the course to the users who have the role now and can take courses, as
-	 * {@link #assignCourse(Course, Collection, Date)} does. Users who get the role later are not
-	 * assigned. Finding the users needs the Get Users privilege.
+	 * {@link #assignCourse(Course, Collection, Date)} does. Users who have the role only through a role
+	 * that inherits it, and users who get the role later, are not assigned. Finding the users needs the
+	 * Get Users privilege.
 	 * 
 	 * @return the users' enrollments
-	 * @throws TrainingRuleException if the course is not published or is retired
+	 * @throws TrainingRuleException if the due date has passed, or the course is not published or is
+	 *             retired
 	 */
 	@Authorized(MANAGE_COURSES)
 	List<CourseEnrollment> assignCourseToRole(Course course, Role role, Date dateDue);
 	
 	/**
-	 * Takes the assignment and its due date off the enrollment, which stays.
+	 * Takes the assignment, its due date and the date it was assigned off the enrollment, which stays.
 	 * 
 	 * @return the enrollment
 	 */

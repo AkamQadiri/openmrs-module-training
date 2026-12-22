@@ -159,7 +159,9 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	@Override
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public List<CourseEnrollment> assignCourse(Course course, Collection<User> users, Date dateDue) {
+		requireDueDateAhead(dateDue);
 		User assigner = Context.getAuthenticatedUser();
+		Date dateAssigned = new Date();
 		List<User> sortedUsers = users.stream().distinct().sorted(Comparator.comparing(User::getUserId))
 		        .collect(Collectors.toList());
 		dao.lockUsers(sortedUsers.toArray(new User[0]));
@@ -185,10 +187,15 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 				if (enrollment == null) {
 					enrollment = newEnrollment(user, course);
 				}
-				// An assignment is real work, even for a manager who tried the course out before it was published.
+				// An assignment is real work, even for a manager who tried the course out before it was published,
+				// who takes it again if the try-out was completed.
+				if (Boolean.TRUE.equals(enrollment.getTest()) && enrollment.getDateCompleted() != null) {
+					clearProgress(enrollment);
+				}
 				enrollment.setTest(false);
 				enrollment.setAssignedBy(assigner);
 				enrollment.setDateDue(dateDue);
+				enrollment.setDateAssigned(dateAssigned);
 				enrollments.add(dao.saveCourseEnrollment(enrollment));
 			}
 		}
@@ -199,8 +206,11 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public List<CourseEnrollment> assignCourseToRole(Course course, Role role, Date dateDue) {
 		requireOpen(course);
+		// Core also finds the users of the roles that inherit it, which the assigned training report leaves out.
 		List<User> users = Context.getUserService().getUsers(null, Collections.singletonList(role), false);
-		return assignCourse(course, users.stream().filter(this::canTakeCourses).collect(Collectors.toList()), dateDue);
+		List<User> members = users.stream().filter(user -> user.getRoles().contains(role)).filter(this::canTakeCourses)
+		        .collect(Collectors.toList());
+		return assignCourse(course, members, dateDue);
 	}
 	
 	/**
@@ -226,6 +236,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		dao.lockCourseEnrollment(enrollment);
 		enrollment.setAssignedBy(null);
 		enrollment.setDateDue(null);
+		enrollment.setDateAssigned(null);
 		return dao.saveCourseEnrollment(enrollment);
 	}
 	
@@ -254,6 +265,15 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	@Override
 	public CourseEnrollment resetEnrollment(CourseEnrollment enrollment) {
 		dao.lockCourseEnrollment(enrollment);
+		clearProgress(enrollment);
+		return dao.saveCourseEnrollment(enrollment);
+	}
+	
+	/**
+	 * Deletes the progress, voids the attempts and the feedback, and reopens the course. Lock the
+	 * enrollment first.
+	 */
+	private void clearProgress(CourseEnrollment enrollment) {
 		for (ModuleProgress progress : dao.getModuleProgressByEnrollment(enrollment)) {
 			dao.deleteModuleProgress(progress);
 		}
@@ -268,7 +288,6 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		enrollment.setProgressPercentage(0);
 		reopen(enrollment);
 		enrollment.setLastAccessedModule(null);
-		return dao.saveCourseEnrollment(enrollment);
 	}
 	
 	/**
@@ -277,6 +296,13 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	private static void requireOpen(Course course) {
 		if (!Boolean.TRUE.equals(course.getPublished()) || Boolean.TRUE.equals(course.getRetired())) {
 			throw new TrainingRuleException("training.enrollment.course.closed");
+		}
+	}
+	
+	/** A due date that has passed would make the assignment overdue from the start. */
+	private static void requireDueDateAhead(Date dateDue) {
+		if (dateDue != null && dateDue.before(new Date())) {
+			throw new TrainingRuleException("training.assignment.dateDue.past");
 		}
 	}
 	
