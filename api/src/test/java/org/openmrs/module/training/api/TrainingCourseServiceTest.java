@@ -348,10 +348,41 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void saveCourseModule_shouldRejectAnExerciseModuleWithoutASortWeight() {
+		CourseModule module = service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		module.setSortWeight(null);
+		assertThrows(ValidationException.class, () -> service.saveCourseModule(module));
+	}
+	
+	@Test
 	public void saveCourseModule_shouldLetAModuleKeepItsExercise() {
 		CourseModule module = service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
 		module.setSortWeight(5);
 		service.saveCourseModule(module);
 		service.voidCourseModule(module, "Removed");
+	}
+	
+	@Test
+	public void getCourseModulesByCourse_shouldShowTheModulesSavedAndVoidedAfterItWasRead() {
+		Course course = service.getCourseByUuid(COURSE);
+		assertEquals(Arrays.asList("m0000000-0000-0000-0000-000000000002", "m0000000-0000-0000-0000-000000000001",
+		    "m0000000-0000-0000-0000-000000000004"), moduleUuids(course));
+		
+		CourseModule added = new CourseModule();
+		added.setCourse(course);
+		added.setModuleType(CourseModuleType.LESSON);
+		added.setLesson(
+		    Context.getService(TrainingLessonService.class).getLessonByUuid("l0000000-0000-0000-0000-000000000001"));
+		added.setSortWeight(0);
+		service.saveCourseModule(added);
+		service.voidCourseModule(service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"), "Removed");
+		
+		assertEquals(
+		    Arrays.asList(added.getUuid(), "m0000000-0000-0000-0000-000000000002", "m0000000-0000-0000-0000-000000000004"),
+		    moduleUuids(course));
+	}
+	
+	private List<String> moduleUuids(Course course) {
+		return service.getCourseModulesByCourse(course).stream().map(CourseModule::getUuid).collect(Collectors.toList());
 	}
 }

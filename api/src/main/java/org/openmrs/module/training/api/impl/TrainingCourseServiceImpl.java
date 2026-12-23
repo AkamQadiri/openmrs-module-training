@@ -12,6 +12,7 @@ package org.openmrs.module.training.api.impl;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -173,19 +174,24 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	@Transactional(readOnly = true)
 	public List<CourseModule> getCourseModulesByCourse(Course course) {
-		return dao.getCourseModulesByCourse(course);
+		// Saving or voiding a module refreshes its course, which reloads this collection.
+		return course.getModules().stream().filter(module -> !Boolean.TRUE.equals(module.getVoided()))
+		        // A module being validated may have no weight yet; the validator refuses it.
+		        .sorted(Comparator.comparing(CourseModule::getSortWeight, Comparator.nullsLast(Comparator.naturalOrder()))
+		                .thenComparing(CourseModule::getId))
+		        .collect(Collectors.toList());
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
 	public List<String> getCourseLanguages(Course course) {
-		return CourseLanguages.of(course, dao.getCourseModulesByCourse(course));
+		return CourseLanguages.of(course, getCourseModulesByCourse(course));
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
 	public Integer getEstimatedMinutes(Course course) {
-		List<Integer> estimates = dao.getCourseModulesByCourse(course).stream()
+		List<Integer> estimates = getCourseModulesByCourse(course).stream()
 		        .map(module -> module.getLesson() != null ? module.getLesson().getEstimatedMinutes()
 		                : module.getExercise().getEstimatedMinutes())
 		        .filter(Objects::nonNull).collect(Collectors.toList());

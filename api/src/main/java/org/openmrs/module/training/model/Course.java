@@ -61,6 +61,13 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	@BatchSize(size = 50)
 	private Set<CourseDescription> descriptions = new HashSet<>();
 	
+	/**
+	 * Loaded for many courses at once, so that a list of courses reads their modules in a few queries.
+	 */
+	@OneToMany(mappedBy = "course")
+	@BatchSize(size = 50)
+	private Set<CourseModule> modules = new HashSet<>();
+	
 	@Column(name = "published", nullable = false)
 	private Boolean published = false;
 	
@@ -134,6 +141,14 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	public void setDescriptions(Set<CourseDescription> descriptions) {
 		this.descriptions = descriptions;
+	}
+	
+	/**
+	 * @return every module of the course, voided ones too, in no order; TrainingCourseService gives
+	 *         those that count, in course order
+	 */
+	public Set<CourseModule> getModules() {
+		return modules;
 	}
 	
 	public Boolean getPublished() {
