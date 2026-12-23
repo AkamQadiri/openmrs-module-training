@@ -67,6 +67,9 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		SimpleObject progress = post("enrollment/" + ENROLLMENT + "/progress",
 		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000002\"}");
 		assertEquals(false, progress.get("completed"));
+		// Set once the course is completed.
+		assertTrue(progress.containsKey("countedInScore"));
+		assertNull(progress.get("countedInScore"));
 		
 		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=full");
 		Map<String, Object> lastAccessed = enrollment.get("lastAccessedModule");
@@ -239,7 +242,7 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		String studentUuid = Context.getAuthenticatedUser().getUuid();
 		authenticate();
 		post("assignment", "{\"course\":\"c0000000-0000-0000-0000-000000000001\",\"users\":[\"" + studentUuid
-		        + "\"],\"dateDue\":\"2099-01-31T00:00:00.000+0000\"}");
+		        + "\"],\"dateDue\":\"2099-01-31\"}");
 		assertEquals(true, get("enrollment/" + ENROLLMENT).get("assigned"));
 		
 		SimpleObject unassigned = post("enrollment/" + ENROLLMENT, "{\"assigned\":false}");

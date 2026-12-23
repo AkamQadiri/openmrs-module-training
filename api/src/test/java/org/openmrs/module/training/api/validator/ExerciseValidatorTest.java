@@ -139,6 +139,14 @@ public class ExerciseValidatorTest extends BaseModuleContextSensitiveTest {
 		assertEquals("training.exercise.content.duplicateIds", errors.getFieldError("content").getCode());
 	}
 	
+	@Test
+	public void validate_shouldRejectAMissingRetrySetting() {
+		Exercise exercise = exercise(ExerciseType.ORDERING, ORDERING, "{\"correctOrder\":[\"1\",\"2\"]}");
+		exercise.setAllowRetry(null);
+		
+		assertEquals("training.exercise.allowRetry.required", validate(exercise).getFieldError("allowRetry").getCode());
+	}
+	
 	private static String validationError(ExerciseType type, String content, String validation) {
 		Errors errors = validate(exercise(type, content, validation));
 		assertFalse(errors.hasFieldErrors("content"));

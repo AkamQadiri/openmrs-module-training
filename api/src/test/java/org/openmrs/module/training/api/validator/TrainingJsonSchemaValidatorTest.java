@@ -68,9 +68,31 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	}
 	
 	@Test
-	public void validateLessonContent_shouldCheckThatImageUrlsAreUris() {
+	public void validateLessonContent_shouldAcceptOnlyWebAddressesAsImageUrls() {
 		assertDoesNotThrow(() -> validator.validateLessonContent("[" + imageBlock("https://example.org/a.png") + "]"));
+		assertDoesNotThrow(() -> validator.validateLessonContent("[" + imageBlock("HTTP://example.org/a.png") + "]"));
 		assertThrows(ValidationException.class, () -> validator.validateLessonContent("[" + imageBlock("not a uri") + "]"));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateLessonContent("[" + imageBlock("JaVaScRiPt:alert(1)") + "]"));
+	}
+	
+	@Test
+	public void validateExerciseContent_shouldAcceptAnImageOnlyWithAltTextAndAFile() {
+		String statement = "{\"statement\":{\"en\":\"OpenMRS is open source.\"},\"image\":{\"uuid\":"
+		        + "\"a1b2c3d4-0000-0000-0000-000000000001\"";
+		
+		assertDoesNotThrow(
+		    () -> validator.validateExerciseContent(statement + ",\"alt\":{\"en\":\"A chart\"}}}", ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseContent(statement + "}}", ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseContent("{\"statement\":{\"en\":\"OpenMRS is open source.\"},\"image\":"
+		            + "{\"url\":\"javascript:alert(1)\",\"alt\":{\"en\":\"A chart\"}}}",
+		        ExerciseType.TRUE_FALSE));
+		assertThrows(ValidationException.class,
+		    () -> validator.validateExerciseContent(
+		        "{\"statement\":{\"en\":\"OpenMRS is open source.\"},\"image\":{\"alt\":{\"en\":\"A chart\"}}}",
+		        ExerciseType.TRUE_FALSE));
 	}
 	
 	@Test

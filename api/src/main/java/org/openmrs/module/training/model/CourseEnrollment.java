@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.model;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -77,11 +78,11 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	private User assignedBy;
 	
 	/**
-	 * When an assigned course is due, or null if it has no due date.
+	 * The day an assigned course is due, through the end of that day in the server's time zone, or null
+	 * if it has no due date.
 	 */
 	@Column(name = "date_due")
-	@Temporal(TemporalType.TIMESTAMP)
-	private Date dateDue;
+	private LocalDate dateDue;
 	
 	/**
 	 * When the course was last assigned to the student, or null if it is not assigned.
@@ -217,11 +218,19 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 		this.assignedBy = assignedBy;
 	}
 	
-	public Date getDateDue() {
+	public LocalDate getDateDue() {
 		return dateDue;
 	}
 	
-	public void setDateDue(Date dateDue) {
+	/**
+	 * @return whether the course was not completed by its due date, which is due through the end of
+	 *         that day in the server's time zone, so that every client tells the same
+	 */
+	public boolean isOverdue() {
+		return dateCompleted == null && dateDue != null && dateDue.isBefore(LocalDate.now());
+	}
+	
+	public void setDateDue(LocalDate dateDue) {
 		this.dateDue = dateDue;
 	}
 	

@@ -9,8 +9,8 @@
  */
 package org.openmrs.module.training.web.rest.controller;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import org.openmrs.Role;
@@ -22,7 +22,6 @@ import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
-import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
@@ -43,7 +42,7 @@ public class TrainingAssignmentController extends BaseRestController {
 	
 	/**
 	 * @param body {@code course}, either {@code users} (uuids) or {@code role} (a uuid), and optionally
-	 *            {@code dateDue}
+	 *            {@code dateDue}, a date such as 2026-12-31
 	 * @return how many users got the assignment
 	 */
 	@RequestMapping(method = RequestMethod.POST)
@@ -53,7 +52,7 @@ public class TrainingAssignmentController extends BaseRestController {
 		if (course == null) {
 			throw invalid();
 		}
-		Date dateDue = (Date) ConversionUtil.convert(body.get("dateDue"), Date.class);
+		LocalDate dateDue = TrainingResources.parseDate(body.get("dateDue"));
 		Object users = body.get("users");
 		Object role = body.get("role");
 		List<CourseEnrollment> enrollments;

@@ -13,9 +13,10 @@ import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MA
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
+import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.openmrs.Location;
 import org.openmrs.Role;
@@ -75,26 +76,32 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 * Finds the enrollments that someone assigned, for reporting who completed what they were assigned.
 	 * Test enrollments and those in retired courses are left out.
 	 * 
-	 * @param course the course, or null for all courses
-	 * @param role a role the student has, or null for all students
-	 * @param status where the student stands, or null for all
-	 * @param query words that must each be in the student's username or in a given, middle or family
-	 *            name of the student, ignoring case; blank for all students
+	 * @param criteria what to narrow the enrollments by
+	 * @param status where the student stands, or null for every status
 	 * @param startIndex the index of the first enrollment to return, or null for the first
 	 * @param limit the most enrollments to return, or null for all
 	 * @return the matching enrollments, those due first and those without a due date last
 	 */
 	@Authorized(VIEW_ANALYTICS)
-	List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	List<CourseEnrollment> getAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status,
 	        Integer startIndex, Integer limit);
 	
 	/**
 	 * @return the number of enrollments that
-	 *         {@link #getAssignedEnrollments(Course, Role, EnrollmentStatus, String, Integer, Integer)}
+	 *         {@link #getAssignedEnrollments(AssignedEnrollmentCriteria, EnrollmentStatus, Integer, Integer)}
 	 *         finds without a start index and a limit
 	 */
 	@Authorized(VIEW_ANALYTICS)
-	long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query);
+	long getCountOfAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status);
+	
+	/**
+	 * Counts the assigned enrollments in each status, for a summary of the report.
+	 * 
+	 * @param criteria what to narrow the enrollments by
+	 * @return the number of matching enrollments in each status, every status included
+	 */
+	@Authorized(VIEW_ANALYTICS)
+	Map<EnrollmentStatus, Long> getCountsOfAssignedEnrollmentsByStatus(AssignedEnrollmentCriteria criteria);
 	
 	/**
 	 * Enrolls the authenticated user in the course. A user who can manage courses can enroll in an
@@ -118,20 +125,20 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 *             retired, or a user is retired or cannot take courses
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<CourseEnrollment> assignCourse(Course course, Collection<User> users, Date dateDue);
+	List<CourseEnrollment> assignCourse(Course course, Collection<User> users, LocalDate dateDue);
 	
 	/**
 	 * Assigns the course to the users who have the role now and can take courses, as
-	 * {@link #assignCourse(Course, Collection, Date)} does. Users who have the role only through a role
-	 * that inherits it, and users who get the role later, are not assigned. Finding the users needs the
-	 * Get Users privilege.
+	 * {@link #assignCourse(Course, Collection, LocalDate)} does. Users who have the role only through a
+	 * role that inherits it, and users who get the role later, are not assigned. Finding the users
+	 * needs the Get Users privilege.
 	 * 
 	 * @return the users' enrollments
 	 * @throws TrainingRuleException if the due date has passed, or the course is not published or is
 	 *             retired
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<CourseEnrollment> assignCourseToRole(Course course, Role role, Date dateDue);
+	List<CourseEnrollment> assignCourseToRole(Course course, Role role, LocalDate dateDue);
 	
 	/**
 	 * Takes the assignment, its due date and the date it was assigned off the enrollment, which stays.

@@ -11,6 +11,7 @@ package org.openmrs.module.training.web.rest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -20,9 +21,11 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 
 public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 	
@@ -30,6 +33,25 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 	
 	private static final Set<String> MODULE_KEYS = keys("moduleUuid", "moduleType", "required", "name", "studentsStarted",
 	    "studentsCompleted");
+	
+	@Test
+	public void getAssignedCounts_shouldCountEveryStatusAndRefuseADateThatIsNotOne() throws Exception {
+		Context.addProxyPrivilege("View Training Analytics");
+		
+		SimpleObject counts = get("analytics/assigned?course=" + COURSE + "&completedFrom=2025-01-01");
+		
+		assertEquals(keys("NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NOT_PASSED", "OVERDUE"), counts.keySet());
+		assertThrows(IllegalRequestException.class, () -> get("analytics/assigned?completedTo=31/12/2025"));
+		assertEquals(0L, ((Number) get("analytics/assigned?course=missing").get("OVERDUE")).longValue());
+		assertThrows(IllegalRequestException.class, () -> get("analytics/assigned?completedTo=%2B999999999-12-31"));
+	}
+	
+	@Test
+	public void getAssignedCounts_shouldRefuseAUserWhoMayNotViewAnalyticsEvenForACourseNotFound() {
+		Context.becomeUser(STUDENT);
+		
+		assertThrows(APIAuthenticationException.class, () -> get("analytics/assigned?course=missing"));
+	}
 	
 	@Test
 	public void getCourseAnalytics_shouldSendTheStatisticsThatHaveAValue() throws Exception {
@@ -68,7 +90,7 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 		assertEquals(2, courseDetails.size());
 		Map<String, Object> detail = courseDetails.get(0);
 		assertEquals(keys("enrollmentUuid", "courseUuid", "courseName", "dateEnrolled", "dateCompleted", "dateLastAccessed",
-		    "progressPercentage", "assigned", "dateDue", "test", "score", "passed"), detail.keySet());
+		    "progressPercentage", "assigned", "dateDue", "overdue", "test", "score", "passed"), detail.keySet());
 		assertTrue(detail.get("dateEnrolled") instanceof Number);
 		assertNull(detail.get("dateCompleted"));
 	}

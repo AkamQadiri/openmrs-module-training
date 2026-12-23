@@ -404,6 +404,25 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void importCourse_shouldStoreTheImageOfAnExerciseQuestionAgainAndShowIt() throws IOException {
+		String imageUuid = mediaService.uploadTrainingMedia(IMAGE, "screen.png", "image/png").getUuid();
+		Course course = createCourse(null);
+		Exercise exercise = courseService.getCourseModulesByCourse(course).get(1).getExercise();
+		exercise.setContent("{\"statement\":{\"en\":\"The screen shows a patient.\"},\"image\":{\"uuid\":\"" + imageUuid
+		        + "\",\"alt\":{\"en\":\"A patient chart\"}}}");
+		Context.getService(TrainingExerciseService.class).saveExercise(exercise);
+		Map<String, byte[]> entries = export(course);
+		assertEquals(Arrays.asList("course.json", "media/" + imageUuid), new ArrayList<>(entries.keySet()));
+		
+		Course copy = courseService.importCourse(new ByteArrayInputStream(zip(entries)), true);
+		
+		Exercise copied = courseService.getCourseModulesByCourse(copy).get(1).getExercise();
+		String newImageUuid = MAPPER.readTree(copied.getContent()).get("image").get("uuid").asText();
+		assertNotEquals(imageUuid, newImageUuid);
+		assertNotNull(mediaService.getTrainingMediaByUuid(newImageUuid));
+	}
+	
+	@Test
 	public void exportCourse_shouldWriteTheCaptionFilesOfAVideo() throws IOException {
 		String videoUuid = mediaService.uploadTrainingMedia(IMAGE, "talk.mp4", "video/mp4").getUuid();
 		String captionsUuid = mediaService

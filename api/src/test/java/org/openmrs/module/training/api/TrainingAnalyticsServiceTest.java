@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.openmrs.module.training.api.TrainingCourseServiceTest.DAO_DATASET;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -163,10 +164,11 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
 		CourseEnrollment overdue = enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
 		overdue.setAssignedBy(Context.getAuthenticatedUser());
-		overdue.setDateDue(new Date(0));
+		overdue.setDateDue(LocalDate.now().minusDays(1));
 		CourseEnrollment assigned = enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
 		assigned.setAssignedBy(Context.getAuthenticatedUser());
-		assigned.setDateDue(new Date(System.currentTimeMillis() + 86400000L));
+		// Due today, which is not overdue until the day is over.
+		assigned.setDateDue(LocalDate.now());
 		
 		CourseAnalytics analytics = courseAnalytics(COURSE_1);
 		

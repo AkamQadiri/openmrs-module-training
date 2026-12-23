@@ -71,8 +71,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 /**
  * Writes a course to a course archive and creates a course from one. An archive is a ZIP file whose
  * first entry, course.json, holds the course with its modules, lessons and exercises, followed by
- * each media file the lessons show as media/&lt;uuid&gt;. A course.json on its own is accepted too,
- * for a course without media files.
+ * each media file the lessons and exercises show as media/&lt;uuid&gt;. A course.json on its own is
+ * accepted too, for a course without media files.
  */
 final class CourseArchive {
 	
@@ -100,8 +100,8 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * Writes the course and the media files its lessons show. A lesson that shows media which is voided
-	 * or no longer exists keeps its reference, without a file.
+	 * Writes the course and the media files its lessons and exercises show. A lesson or exercise that
+	 * shows media which is voided or no longer exists keeps its reference, without a file.
 	 *
 	 * @throws IOException if a media file cannot be read from the disk
 	 */
@@ -201,7 +201,7 @@ final class CourseArchive {
 			if (module.getModuleType() == CourseModuleType.LESSON) {
 				moduleNode.set("lesson", toLessonNode(module.getLesson(), media));
 			} else {
-				moduleNode.set("exercise", toExerciseNode(module.getExercise()));
+				moduleNode.set("exercise", toExerciseNode(module.getExercise(), media));
 			}
 		}
 		return root;
@@ -217,23 +217,29 @@ final class CourseArchive {
 			node.put("estimatedMinutes", lesson.getEstimatedMinutes());
 		}
 		JsonNode content = TrainingJsonUtil.parseJsonNode(lesson.getContent());
+		addMedia(mediaProperties(content), media);
+		node.set("content", content);
+		return node;
+	}
+	
+	private static void addMedia(List<ObjectNode> mediaProperties, Map<String, TrainingMedia> media) {
 		TrainingMediaService mediaService = Context.getService(TrainingMediaService.class);
-		for (ObjectNode properties : mediaProperties(content)) {
+		for (ObjectNode properties : mediaProperties) {
 			TrainingMedia file = mediaService.getTrainingMediaByUuid(properties.get("uuid").asText());
 			if (file != null && !file.getVoided()) {
 				media.put(file.getUuid(), file);
 			}
 		}
-		node.set("content", content);
-		return node;
 	}
 	
-	private static ObjectNode toExerciseNode(Exercise exercise) {
+	private static ObjectNode toExerciseNode(Exercise exercise, Map<String, TrainingMedia> media) {
 		ObjectNode node = MAPPER.createObjectNode();
 		node.put("uuid", exercise.getUuid());
 		node.set("name", toTexts(exercise.getNames(), ExerciseName::getLocale, ExerciseName::getName));
 		node.put("exerciseType", exercise.getExerciseType().name());
-		node.set("content", TrainingJsonUtil.parseJsonNode(exercise.getContent()));
+		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
+		addMedia(exerciseImage(content), media);
+		node.set("content", content);
 		if (StringUtils.isNotBlank(exercise.getValidation())) {
 			node.set("validation", TrainingJsonUtil.parseJsonNode(exercise.getValidation()));
 		}
@@ -250,8 +256,8 @@ final class CourseArchive {
 	/**
 	 * Creates the course as an unpublished draft. Its modules, lessons and exercises keep their uuids,
 	 * unless it is read as a copy; its media files are stored again, under new uuids that the lessons
-	 * then show. Its names add the word for a copy, as a duplicate's do, when a course that is not
-	 * retired has one of them in the same language.
+	 * and exercises then show. Its names add the word for a copy, as a duplicate's do, when a course
+	 * that is not retired has one of them in the same language.
 	 *
 	 * @param asCopy whether to give the course, its modules, lessons and exercises new uuids
 	 * @throws CourseAlreadyImportedException if a uuid in the file is taken and it is not read as a
@@ -456,7 +462,7 @@ final class CourseArchive {
 			} else {
 				JsonNode exerciseNode = moduleNode.get("exercise");
 				module.setModuleType(CourseModuleType.EXERCISE);
-				module.setExercise(saveExercise(exerciseNode));
+				module.setExercise(saveExercise(exerciseNode, newMediaUuids));
 			}
 			courseService.saveCourseModule(module);
 		}
@@ -480,17 +486,21 @@ final class CourseArchive {
 			lesson.setEstimatedMinutes(node.get("estimatedMinutes").asInt());
 		}
 		JsonNode content = node.get("content").deepCopy();
-		for (ObjectNode properties : mediaProperties(content)) {
+		useNewMediaUuids(mediaProperties(content), newMediaUuids);
+		lesson.setContent(content.toString());
+		return Context.getService(TrainingLessonService.class).saveLesson(lesson);
+	}
+	
+	private static void useNewMediaUuids(List<ObjectNode> mediaProperties, Map<String, String> newMediaUuids) {
+		for (ObjectNode properties : mediaProperties) {
 			String newUuid = newMediaUuids.get(properties.get("uuid").asText());
 			if (newUuid != null) {
 				properties.put("uuid", newUuid);
 			}
 		}
-		lesson.setContent(content.toString());
-		return Context.getService(TrainingLessonService.class).saveLesson(lesson);
 	}
 	
-	private static Exercise saveExercise(JsonNode node) {
+	private static Exercise saveExercise(JsonNode node, Map<String, String> newMediaUuids) {
 		Exercise exercise = new Exercise();
 		exercise.setUuid(node.get("uuid").asText());
 		exercise.setNames(toItems(node.get("name"), () -> {
@@ -499,7 +509,9 @@ final class CourseArchive {
 			return name;
 		}, ExerciseName::setLocale, ExerciseName::setName));
 		exercise.setExerciseType(ExerciseType.valueOf(node.get("exerciseType").asText()));
-		exercise.setContent(node.get("content").toString());
+		JsonNode content = node.get("content").deepCopy();
+		useNewMediaUuids(exerciseImage(content), newMediaUuids);
+		exercise.setContent(content.toString());
 		if (node.has("validation")) {
 			exercise.setValidation(node.get("validation").toString());
 		}
@@ -532,6 +544,14 @@ final class CourseArchive {
 			}
 		}
 		return properties;
+	}
+	
+	/**
+	 * @return the image shown with an exercise's question, if it has one
+	 */
+	private static List<ObjectNode> exerciseImage(JsonNode content) {
+		JsonNode image = content.path("image");
+		return image.hasNonNull("uuid") ? Collections.singletonList((ObjectNode) image) : Collections.emptyList();
 	}
 	
 	private static <T extends BaseOpenmrsData> ObjectNode toTexts(Set<T> items, Function<T, Locale> locale,

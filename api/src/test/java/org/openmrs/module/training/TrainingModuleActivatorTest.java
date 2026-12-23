@@ -29,6 +29,8 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 		
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get People"));
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get People"));
+		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get Providers"));
+		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get Providers"));
 	}
 	
 	@Test
@@ -98,6 +100,34 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 		new TrainingModuleActivator().started();
 		
 		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+	}
+	
+	@Test
+	public void started_shouldGiveTheExistingRolesOnlyThePrivilegesOfTheNewerRoleVersions() {
+		UserService userService = Context.getUserService();
+		new TrainingModuleActivator().started();
+		Role student = userService.getRole(TrainingRoleConstants.STUDENT);
+		student.removePrivilege(userService.getPrivilege("Delete Observations"));
+		student.removePrivilege(userService.getPrivilege("Get Providers"));
+		userService.saveRole(student);
+		Context.getAdministrationService().setGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY, "1");
+		
+		new TrainingModuleActivator().started();
+		
+		assertTrue(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get Providers"));
+		assertFalse(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Delete Observations"));
+	}
+	
+	@Test
+	public void started_shouldStartWhateverRoleVersionTheAdministratorRecorded() {
+		new TrainingModuleActivator().started();
+		for (String version : new String[] { " ", "-1", String.valueOf(Integer.MAX_VALUE) }) {
+			Context.getAdministrationService().setGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY, version);
+			
+			new TrainingModuleActivator().started();
+		}
+		
+		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get Providers"));
 	}
 	
 	private static Privilege privilege(String name) {

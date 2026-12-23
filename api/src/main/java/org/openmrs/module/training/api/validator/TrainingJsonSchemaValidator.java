@@ -56,6 +56,9 @@ public class TrainingJsonSchemaValidator {
 	/** Texts in several languages, which the other schemas refer to. */
 	private static final String LOCALIZED_TEXT_SCHEMA = SCHEMA_FOLDER + "localized-text.schema.json";
 	
+	/** An image shown with an exercise's question, which every content schema refers to. */
+	private static final String EXERCISE_IMAGE_SCHEMA = SCHEMA_FOLDER + "exercise-image.schema.json";
+	
 	private static final String LESSON_CONTENT_SCHEMA = SCHEMA_FOLDER + "lesson-content.schema.json";
 	
 	private static final String EXERCISE_FEEDBACK_SCHEMA = SCHEMA_FOLDER + "exercise-feedback.schema.json";
@@ -73,8 +76,8 @@ public class TrainingJsonSchemaValidator {
 	private final Map<String, URI> schemaUris;
 	
 	public TrainingJsonSchemaValidator() {
-		List<String> paths = new ArrayList<>(Arrays.asList(LOCALIZED_TEXT_SCHEMA, LESSON_CONTENT_SCHEMA,
-		    EXERCISE_FEEDBACK_SCHEMA, COURSE_ARCHIVE_SCHEMA));
+		List<String> paths = new ArrayList<>(Arrays.asList(LOCALIZED_TEXT_SCHEMA, EXERCISE_IMAGE_SCHEMA,
+		    LESSON_CONTENT_SCHEMA, EXERCISE_FEEDBACK_SCHEMA, COURSE_ARCHIVE_SCHEMA));
 		for (ExerciseType exerciseType : ExerciseType.values()) {
 			paths.add(exerciseSchemaPath("content", exerciseType));
 			paths.add(exerciseSchemaPath("attempt-response", exerciseType));

@@ -9,15 +9,23 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.PasswordException;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.messagesource.MessageSourceService;
+import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
+import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingRuleException;
+import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
@@ -27,6 +35,8 @@ import org.springframework.validation.Errors;
  * Checks and error translations that all training resources share.
  */
 public final class TrainingResources {
+	
+	private static final Pattern DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 	
 	private TrainingResources() {
 	}
@@ -55,6 +65,69 @@ public final class TrainingResources {
 			throw new ObjectNotFoundException();
 		}
 		return parent;
+	}
+	
+	/**
+	 * Reads a day such as 2026-12-31. Due dates and the days a report covers are days, not moments, so
+	 * that they do not move with the time zone of whoever sends them.
+	 * 
+	 * @return the day, or null if the value is null
+	 * @throws IllegalRequestException if the value is not such a day
+	 */
+	public static LocalDate parseDate(Object value) {
+		if (value == null) {
+			return null;
+		}
+		// A four-digit year, as LocalDate.parse also takes years such as +999999999 that overflow later.
+		if (!(value instanceof String) || !DATE.matcher((String) value).matches()) {
+			throw invalidDate(value);
+		}
+		try {
+			return LocalDate.parse((String) value);
+		}
+		catch (DateTimeParseException e) {
+			throw invalidDate(value);
+		}
+	}
+	
+	private static IllegalRequestException invalidDate(Object value) {
+		return new IllegalRequestException(Context.getMessageSourceService().getMessage("training.enrollment.date.invalid",
+		    new Object[] { value }, Context.getLocale()));
+	}
+	
+	/**
+	 * Reads the filters that the report of assigned training and its counts by status share:
+	 * {@code course}, {@code role} and {@code q}, and {@code completedFrom} and {@code completedTo} as
+	 * days such as 2026-12-31.
+	 * 
+	 * @return the criteria, or null if the course or role named is not found, which nothing matches
+	 * @throws APIAuthenticationException if the user may not view training analytics, checked first so
+	 *             that a user without the privilege cannot tell which courses exist
+	 */
+	public static AssignedEnrollmentCriteria assignedCriteria(UnaryOperator<String> parameter) {
+		if (!Context.hasPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS)) {
+			throw new APIAuthenticationException(Context.getMessageSourceService().getMessage("error.privilegesRequired",
+			    new Object[] { TrainingPrivilegeConstants.VIEW_ANALYTICS }, Context.getLocale()));
+		}
+		AssignedEnrollmentCriteria criteria = new AssignedEnrollmentCriteria();
+		String courseUuid = parameter.apply("course");
+		if (courseUuid != null) {
+			criteria.setCourse(Context.getService(TrainingCourseService.class).getCourseByUuid(courseUuid));
+			if (criteria.getCourse() == null) {
+				return null;
+			}
+		}
+		String roleUuid = parameter.apply("role");
+		if (roleUuid != null) {
+			criteria.setRole(Context.getUserService().getRoleByUuid(roleUuid));
+			if (criteria.getRole() == null) {
+				return null;
+			}
+		}
+		criteria.setQuery(parameter.apply("q"));
+		criteria.setCompletedFrom(parseDate(parameter.apply("completedFrom")));
+		criteria.setCompletedTo(parseDate(parameter.apply("completedTo")));
+		return criteria;
 	}
 	
 	/**

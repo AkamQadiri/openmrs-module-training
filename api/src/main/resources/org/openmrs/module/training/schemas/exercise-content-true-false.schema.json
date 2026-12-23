@@ -7,6 +7,9 @@
   "properties": {
     "statement": {
       "$ref": "localized-text.schema.json"
+    },
+    "image": {
+      "$ref": "exercise-image.schema.json"
     }
   }
 }

@@ -20,6 +20,9 @@
     },
     "hint": {
       "$ref": "localized-text.schema.json"
+    },
+    "image": {
+      "$ref": "exercise-image.schema.json"
     }
   }
 }

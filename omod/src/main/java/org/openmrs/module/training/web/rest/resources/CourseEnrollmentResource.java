@@ -12,9 +12,9 @@ package org.openmrs.module.training.web.rest.resources;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
@@ -146,6 +146,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("lastAccessedModule", nestedRep);
 		description.addProperty("assigned");
 		description.addProperty("dateDue");
+		description.addProperty("overdue");
 		description.addProperty("dateAssigned");
 		description.addProperty("test");
 		description.addProperty("score");
@@ -179,6 +180,11 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	@PropertyGetter("display")
 	public String getDisplay(CourseEnrollment enrollment) {
 		return enrollment.getCourse().getName();
+	}
+	
+	@PropertyGetter("dateDue")
+	public String getDateDue(CourseEnrollment enrollment) {
+		return enrollment.getDateDue() == null ? null : enrollment.getDateDue().toString();
 	}
 	
 	@PropertyGetter("assigned")
@@ -215,22 +221,18 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			return new EmptySearchResult();
 		}
 		if (Boolean.parseBoolean(context.getParameter("assigned"))) {
-			return searchAssigned(context, course, query);
+			AssignedEnrollmentCriteria criteria = TrainingResources.assignedCriteria(context::getParameter);
+			if (criteria == null) {
+				return new EmptySearchResult();
+			}
+			EnrollmentStatus status = parseStatus(context.getParameter("status"));
+			return page(context,
+			    getService().getAssignedEnrollments(criteria, status, context.getStartIndex(), context.getLimit() + 1),
+			    () -> getService().getCountOfAssignedEnrollments(criteria, status));
 		}
 		return page(context,
 		    getService().getCourseEnrollments(user, course, query, context.getStartIndex(), context.getLimit() + 1),
 		    () -> getService().getCountOfCourseEnrollments(user, course, query));
-	}
-	
-	private PageableResult searchAssigned(RequestContext context, Course course, String query) {
-		String roleUuid = context.getParameter("role");
-		Role role = roleUuid != null ? Context.getUserService().getRoleByUuid(roleUuid) : null;
-		if (roleUuid != null && role == null) {
-			return new EmptySearchResult();
-		}
-		EnrollmentStatus status = parseStatus(context.getParameter("status"));
-		return page(context, getService().getAssignedEnrollments(course, role, status, query, context.getStartIndex(),
-		    context.getLimit() + 1), () -> getService().getCountOfAssignedEnrollments(course, role, status, query));
 	}
 	
 	private static EnrollmentStatus parseStatus(String status) {
@@ -270,10 +272,10 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("dateLastAccessed", new DateProperty()).property("progressPercentage", new IntegerProperty())
 			        .property("lastAccessedModule", new RefProperty("#/definitions/TrainingCourseModule" + nestedSuffix))
 			        .property("assigned", new BooleanProperty()).property("dateDue", new DateProperty())
-			        .property("dateAssigned", new DateProperty()).property("test", new BooleanProperty())
-			        .property("score", new IntegerProperty()).property("passMark", new IntegerProperty())
-			        .property("passed", new BooleanProperty()).property("verificationCode", new StringProperty())
-			        .property("voided", new BooleanProperty());
+			        .property("overdue", new BooleanProperty()).property("dateAssigned", new DateProperty())
+			        .property("test", new BooleanProperty()).property("score", new IntegerProperty())
+			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty())
+			        .property("verificationCode", new StringProperty()).property("voided", new BooleanProperty());
 		}
 		return model;
 	}

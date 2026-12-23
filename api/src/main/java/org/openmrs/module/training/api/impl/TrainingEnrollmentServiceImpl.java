@@ -10,6 +10,7 @@
 package org.openmrs.module.training.api.impl;
 
 import java.security.SecureRandom;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,6 +37,7 @@ import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
+import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -142,15 +144,21 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	public List<CourseEnrollment> getAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status,
 	        Integer startIndex, Integer limit) {
-		return dao.getAssignedEnrollments(course, role, status, query, startIndex, limit);
+		return dao.getAssignedEnrollments(criteria, status, startIndex, limit);
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
-	public long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query) {
-		return dao.getCountOfAssignedEnrollments(course, role, status, query);
+	public long getCountOfAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status) {
+		return dao.getCountOfAssignedEnrollments(criteria, status);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public Map<EnrollmentStatus, Long> getCountsOfAssignedEnrollmentsByStatus(AssignedEnrollmentCriteria criteria) {
+		return dao.getCountsOfAssignedEnrollmentsByStatus(criteria);
 	}
 	
 	@Override
@@ -164,10 +172,17 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		// Not locked, so that a class can enroll at once, but read again for whether it is open.
 		courseDao.refreshCourse(course);
 		List<CourseEnrollment> existing = dao.getCourseEnrollments(user, course);
-		if (!existing.isEmpty()) {
-			return existing.get(0);
-		}
 		boolean published = Boolean.TRUE.equals(course.getPublished());
+		if (!existing.isEmpty()) {
+			CourseEnrollment enrollment = existing.get(0);
+			if (Boolean.TRUE.equals(enrollment.getTest()) && published && !Boolean.TRUE.equals(course.getRetired())) {
+				dao.lockCourseEnrollment(enrollment);
+				startTryOutForReal(enrollment);
+				enrollment.setDateLastAccessed(enrollment.getDateEnrolled());
+				enrollment = dao.saveCourseEnrollment(enrollment);
+			}
+			return enrollment;
+		}
 		if (Boolean.TRUE.equals(course.getRetired())
 		        || (!published && !Context.hasPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES))) {
 			throw new TrainingRuleException("training.enrollment.course.closed");
@@ -186,7 +201,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	 */
 	@Override
 	@Transactional(isolation = Isolation.READ_COMMITTED)
-	public List<CourseEnrollment> assignCourse(Course course, Collection<User> users, Date dateDue) {
+	public List<CourseEnrollment> assignCourse(Course course, Collection<User> users, LocalDate dateDue) {
 		requireDueDateAhead(dateDue);
 		User assigner = Context.getAuthenticatedUser();
 		Date dateAssigned = new Date();
@@ -215,12 +230,11 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 				if (enrollment == null) {
 					enrollment = newEnrollment(user, course);
 				}
-				// An assignment is real work, even for a manager who tried the course out before it was published,
-				// who takes it again if the try-out was completed.
-				if (Boolean.TRUE.equals(enrollment.getTest()) && enrollment.getDateCompleted() != null) {
-					clearProgress(enrollment);
+				// An assignment is real work, even for a manager who tried the course out before it was published.
+				if (Boolean.TRUE.equals(enrollment.getTest())) {
+					startTryOutForReal(enrollment);
+					enrollment.setDateLastAccessed(null);
 				}
-				enrollment.setTest(false);
 				enrollment.setAssignedBy(assigner);
 				enrollment.setDateDue(dateDue);
 				enrollment.setDateAssigned(dateAssigned);
@@ -232,7 +246,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	
 	@Override
 	@Transactional(isolation = Isolation.READ_COMMITTED)
-	public List<CourseEnrollment> assignCourseToRole(Course course, Role role, Date dateDue) {
+	public List<CourseEnrollment> assignCourseToRole(Course course, Role role, LocalDate dateDue) {
 		requireOpen(course);
 		// Core also finds the users of the roles that inherit it, which the assigned training report leaves out.
 		List<User> users = Context.getUserService().getUsers(null, Collections.singletonList(role), false);
@@ -289,6 +303,16 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	/**
+	 * Turns a manager's try-out of the draft into a real enrollment, enrolled now and started from the
+	 * beginning, as the course may have changed before it was published. Lock the enrollment first.
+	 */
+	private void startTryOutForReal(CourseEnrollment enrollment) {
+		clearProgress(enrollment);
+		enrollment.setTest(false);
+		enrollment.setDateEnrolled(new Date());
+	}
+	
+	/**
 	 * Deletes the progress, voids the attempts and the feedback, and reopens the course. Lock the
 	 * enrollment first.
 	 */
@@ -319,8 +343,8 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	/** A due date that has passed would make the assignment overdue from the start. */
-	private static void requireDueDateAhead(Date dateDue) {
-		if (dateDue != null && dateDue.before(new Date())) {
+	private static void requireDueDateAhead(LocalDate dateDue) {
+		if (dateDue != null && dateDue.isBefore(LocalDate.now())) {
 			throw new TrainingRuleException("training.assignment.dateDue.past");
 		}
 	}
@@ -518,9 +542,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		List<CourseModule> modules = courseDao.getCourseModulesByCourse(enrollment.getCourse());
 		int index = indexOf(modules, courseModule);
 		
-		if (index > 0) {
-			completePreviousModuleWhenLeft(enrollment, modules.get(index - 1));
-		}
+		completeLessonsLeftBefore(enrollment, modules.subList(0, index));
 		requireRequiredModulesBeforeCompleted(enrollment, modules, index);
 		
 		ModuleProgress progress = dao.getModuleProgress(enrollment, courseModule);
@@ -564,12 +586,16 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	/**
-	 * Leaving a lesson completes it; an exercise stays open until it is done.
+	 * Leaving a lesson completes it, also when the student skips optional modules after it; an exercise
+	 * stays open until it is done.
 	 */
-	private void completePreviousModuleWhenLeft(CourseEnrollment enrollment, CourseModule previous) {
-		ModuleProgress progress = dao.getModuleProgress(enrollment, previous);
-		if (progress != null && !progress.getCompleted() && previous.getModuleType() == CourseModuleType.LESSON) {
-			markCompleted(enrollment, previous);
+	private void completeLessonsLeftBefore(CourseEnrollment enrollment, List<CourseModule> modulesBefore) {
+		for (ModuleProgress progress : dao.getModuleProgressByEnrollment(enrollment)) {
+			CourseModule module = progress.getCourseModule();
+			if (!progress.getCompleted() && module.getModuleType() == CourseModuleType.LESSON
+			        && modulesBefore.contains(module)) {
+				complete(progress);
+			}
 		}
 	}
 	
@@ -611,11 +637,15 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 			progress = newProgress(enrollment, courseModule);
 		}
 		if (!progress.getCompleted()) {
-			progress.setCompleted(true);
-			progress.setDateCompleted(new Date());
-			dao.saveModuleProgress(progress);
+			complete(progress);
 		}
 		return progress;
+	}
+	
+	private void complete(ModuleProgress progress) {
+		progress.setCompleted(true);
+		progress.setDateCompleted(new Date());
+		dao.saveModuleProgress(progress);
 	}
 	
 	/**
@@ -725,8 +755,9 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	@Override
 	@Transactional(readOnly = true)
 	public CourseCompletion getCourseCompletionByVerificationCode(String verificationCode) {
-		CourseCompletion completion = dao
-		        .getCourseCompletionByVerificationCode(StringUtils.trimToEmpty(verificationCode).toUpperCase(Locale.ROOT));
+		// People copy a code with spaces or dashes, as in groups, which are not part of it.
+		String code = StringUtils.defaultString(verificationCode).replaceAll("[\\s\\p{Z}\\p{Pd}\\p{Cf}]", "");
+		CourseCompletion completion = dao.getCourseCompletionByVerificationCode(code.toUpperCase(Locale.ROOT));
 		EnrollmentAccess.requireSelfOrCompletionReader(completion != null ? completion.getUser() : null);
 		return completion;
 	}

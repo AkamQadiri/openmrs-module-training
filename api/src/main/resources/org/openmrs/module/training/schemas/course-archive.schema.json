@@ -23,7 +23,7 @@
     },
     "media": {
       "type": "array",
-      "description": "Files the lessons refer to by uuid. Each is stored in the archive as media/<uuid>.",
+      "description": "Files the lessons and exercises refer to by uuid. Each is stored in the archive as media/<uuid>.",
       "items": {
         "type": "object",
         "required": ["uuid", "filename", "contentType"],

@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -26,6 +28,7 @@ import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
+import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
 import org.openmrs.module.training.api.dao.EnrollmentTotals;
 import org.openmrs.module.training.api.dao.ProgressRecord;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
@@ -45,7 +48,7 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	private static final Map<EnrollmentStatus, String> STATUS_CONDITIONS = new EnumMap<>(EnrollmentStatus.class);
 	
 	static {
-		String notOverdue = " and (e.dateDue is null or e.dateDue >= :now)";
+		String notOverdue = " and (e.dateDue is null or e.dateDue >= :today)";
 		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_STARTED,
 		    " and e.dateCompleted is null and e.lastAccessedModule is null" + notOverdue);
 		STATUS_CONDITIONS.put(EnrollmentStatus.IN_PROGRESS,
@@ -53,7 +56,7 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		STATUS_CONDITIONS.put(EnrollmentStatus.COMPLETED,
 		    " and e.dateCompleted is not null and (e.passed is null or e.passed = true)");
 		STATUS_CONDITIONS.put(EnrollmentStatus.NOT_PASSED, " and e.dateCompleted is not null and e.passed = false");
-		STATUS_CONDITIONS.put(EnrollmentStatus.OVERDUE, " and e.dateCompleted is null and e.dateDue < :now");
+		STATUS_CONDITIONS.put(EnrollmentStatus.OVERDUE, " and e.dateCompleted is null and e.dateDue < :today");
 	}
 	
 	private final DbSessionFactory sessionFactory;
@@ -81,7 +84,7 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	@SuppressWarnings("unchecked")
 	public List<CourseEnrollment> getCourseEnrollments(User user, Course course, String query, Integer startIndex,
 	        Integer limit) {
-		Query enrollments = createEnrollmentQuery("select e", user, course, query, null,
+		Query enrollments = createEnrollmentQuery("select e", user, course, query, null, null,
 		    " order by e.dateEnrolled desc, e.id desc");
 		if (startIndex != null) {
 			enrollments.setFirstResult(startIndex);
@@ -94,15 +97,16 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	public long getCountOfCourseEnrollments(User user, Course course, String query) {
-		return ((Number) createEnrollmentQuery("select count(e)", user, course, query, null, "").uniqueResult()).longValue();
+		return ((Number) createEnrollmentQuery("select count(e)", user, course, query, null, null, "").uniqueResult())
+		        .longValue();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	public List<CourseEnrollment> getAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status,
 	        Integer startIndex, Integer limit) {
-		Query enrollments = createEnrollmentQuery("select e", null, course, query, new AssignedFilter(role, status),
-		    " order by case when e.dateDue is null then 1 else 0 end, e.dateDue, e.id");
+		Query enrollments = createEnrollmentQuery("select e", null, criteria.getCourse(), criteria.getQuery(), criteria,
+		    status, " order by case when e.dateDue is null then 1 else 0 end, e.dateDue, e.id");
 		if (startIndex != null) {
 			enrollments.setFirstResult(startIndex);
 		}
@@ -113,29 +117,36 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	}
 	
 	@Override
-	public long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query) {
-		return ((Number) createEnrollmentQuery("select count(e)", null, course, query, new AssignedFilter(role, status), "")
-		        .uniqueResult()).longValue();
+	public long getCountOfAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status) {
+		return ((Number) createEnrollmentQuery("select count(e)", null, criteria.getCourse(), criteria.getQuery(), criteria,
+		    status, "").uniqueResult()).longValue();
 	}
 	
-	/** Narrows a search to assigned enrollments, optionally of students with a role and in a status. */
-	private static final class AssignedFilter {
-		
-		private final Role role;
-		
-		private final EnrollmentStatus status;
-		
-		private AssignedFilter(Role role, EnrollmentStatus status) {
-			this.role = role;
-			this.status = status;
+	@Override
+	public Map<EnrollmentStatus, Long> getCountsOfAssignedEnrollmentsByStatus(AssignedEnrollmentCriteria criteria) {
+		StringBuilder select = new StringBuilder("select ");
+		for (EnrollmentStatus status : EnrollmentStatus.values()) {
+			select.append(status.ordinal() > 0 ? ", " : "").append("sum(case when e.id is not null")
+			        .append(STATUS_CONDITIONS.get(status)).append(" then 1 else 0 end)");
 		}
+		Object[] sums = (Object[]) createEnrollmentQuery(select.toString(), null, criteria.getCourse(), criteria.getQuery(),
+		    criteria, null, "").uniqueResult();
+		Map<EnrollmentStatus, Long> counts = new EnumMap<>(EnrollmentStatus.class);
+		for (EnrollmentStatus status : EnrollmentStatus.values()) {
+			// A sum over no rows is null.
+			Number sum = (Number) sums[status.ordinal()];
+			counts.put(status, sum == null ? 0 : sum.longValue());
+		}
+		return counts;
 	}
 	
 	/**
-	 * @param assigned narrows the search to assigned enrollments, or null for all enrollments
+	 * @param assigned narrows the search to assigned enrollments that match it, or null for all
+	 *            enrollments
+	 * @param status where the student of an assigned enrollment stands, or null for all
 	 */
-	private Query createEnrollmentQuery(String select, User user, Course course, String query, AssignedFilter assigned,
-	        String orderBy) {
+	private Query createEnrollmentQuery(String select, User user, Course course, String query,
+	        AssignedEnrollmentCriteria assigned, EnrollmentStatus status, String orderBy) {
 		StringBuilder hql = new StringBuilder(select).append(" from CourseEnrollment e where e.voided = false");
 		if (user != null) {
 			hql.append(" and e.user = :user");
@@ -147,11 +158,19 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		}
 		if (assigned != null) {
 			hql.append(" and e.assignedBy is not null and e.course.retired = false");
-			if (assigned.role != null) {
+			if (assigned.getRole() != null) {
 				hql.append(" and :role member of e.user.roles");
 			}
-			if (assigned.status != null) {
-				hql.append(STATUS_CONDITIONS.get(assigned.status));
+			if (status != null) {
+				hql.append(STATUS_CONDITIONS.get(status));
+			}
+			if (assigned.getCompletedFrom() != null) {
+				hql.append(" and e.dateCompleted >= :completedFrom");
+			}
+			if (hasUpperBound(assigned.getCompletedTo())) {
+				hql.append(" and e.dateCompleted < :completedBefore");
+			} else if (assigned.getCompletedTo() != null) {
+				hql.append(" and e.dateCompleted is not null");
 			}
 		}
 		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
@@ -172,13 +191,31 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		for (int i = 0; i < words.length; i++) {
 			enrollments.setParameter("word" + i, LikePattern.containing(words[i]));
 		}
-		if (assigned != null && assigned.role != null) {
-			enrollments.setParameter("role", assigned.role);
+		if (assigned != null && assigned.getRole() != null) {
+			enrollments.setParameter("role", assigned.getRole());
 		}
-		if (assigned != null && STATUS_CONDITIONS.getOrDefault(assigned.status, "").contains(":now")) {
-			enrollments.setParameter("now", new Date());
+		if (hql.indexOf(":today") >= 0) {
+			enrollments.setParameter("today", LocalDate.now());
+		}
+		if (assigned != null && assigned.getCompletedFrom() != null) {
+			enrollments.setParameter("completedFrom", startOf(assigned.getCompletedFrom()));
+		}
+		if (assigned != null && hasUpperBound(assigned.getCompletedTo())) {
+			enrollments.setParameter("completedBefore", startOf(assigned.getCompletedTo().plusDays(1)));
 		}
 		return enrollments;
+	}
+	
+	/**
+	 * The day after the last day, which the query compares with, is past what databases store when the
+	 * last day is the last of year 9999, before which everything was completed.
+	 */
+	private static boolean hasUpperBound(LocalDate completedTo) {
+		return completedTo != null && completedTo.isBefore(LocalDate.of(9999, 12, 31));
+	}
+	
+	private static Date startOf(LocalDate day) {
+		return Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant());
 	}
 	
 	@Override
@@ -336,16 +373,16 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	}
 	
 	@Override
-	public EnrollmentTotals getEnrollmentTotals(Course course, Date now) {
+	public EnrollmentTotals getEnrollmentTotals(Course course, LocalDate today) {
 		return (EnrollmentTotals) getSession()
 		        .createQuery("select new " + EnrollmentTotals.class.getName() + "(count(e),"
 		                + " sum(case when e.dateCompleted is not null then 1 else 0 end),"
 		                + " sum(case when e.dateCompleted is null and e.lastAccessedModule is null then 1 else 0 end),"
 		                + " sum(case when e.assignedBy is not null then 1 else 0 end),"
-		                + " sum(case when e.dateCompleted is null and e.dateDue < :now then 1 else 0 end),"
+		                + " sum(case when e.dateCompleted is null and e.dateDue < :today then 1 else 0 end),"
 		                + " sum(case when e.passed = true then 1 else 0 end), avg(e.score))"
 		                + " from CourseEnrollment e where e.voided = false and e.test = false and e.course = :course")
-		        .setParameter("course", course).setParameter("now", now).uniqueResult();
+		        .setParameter("course", course).setParameter("today", today).uniqueResult();
 	}
 	
 	@Override

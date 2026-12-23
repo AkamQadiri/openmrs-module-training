@@ -30,13 +30,13 @@ public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
 	
 	@Test
 	public void assignCourse_shouldAssignTheUsersWhoHaveTheRoleWithTheDueDate() throws Exception {
-		SimpleObject result = post("assignment", "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE
-		        + "\",\"dateDue\":\"2099-01-31T00:00:00.000+0000\"}");
+		SimpleObject result = post("assignment",
+		    "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE + "\",\"dateDue\":\"2099-01-31\"}");
 		
 		assertEquals(1, (int) result.get("assigned"));
 		SimpleObject enrollment = get(ENROLLMENT);
 		assertEquals(true, enrollment.get("assigned"));
-		assertNotNull(enrollment.get("dateDue"));
+		assertEquals("2099-01-31", enrollment.get("dateDue"));
 		assertNotNull(enrollment.get("dateAssigned"));
 	}
 	
@@ -73,6 +73,9 @@ public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
 		    () -> post("assignment", "{\"course\":\"" + COURSE + "\",\"users\":[\"missing\"]}"));
 		assertThrows(IllegalRequestException.class, () -> post("assignment", "{\"course\":\"missing\",\"users\":[]}"));
 		assertThrows(IllegalRequestException.class, () -> post("assignment",
-		    "{\"course\":\"" + COURSE + "\",\"users\":[\"" + student + "\"],\"dateDue\":\"2020-01-31T00:00:00.000+0000\"}"));
+		    "{\"course\":\"" + COURSE + "\",\"users\":[\"" + student + "\"],\"dateDue\":\"2020-01-31\"}"));
+		// A moment would depend on the time zone of whoever assigns the course.
+		assertThrows(IllegalRequestException.class, () -> post("assignment",
+		    "{\"course\":\"" + COURSE + "\",\"users\":[\"" + student + "\"],\"dateDue\":\"2099-01-31T00:00:00.000+0000\"}"));
 	}
 }

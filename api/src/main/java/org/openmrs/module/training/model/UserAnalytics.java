@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.model;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -63,7 +64,9 @@ public class UserAnalytics {
 		
 		private final boolean assigned;
 		
-		private final Date dateDue;
+		private final LocalDate dateDue;
+		
+		private final boolean overdue;
 		
 		private final boolean test;
 		
@@ -81,6 +84,7 @@ public class UserAnalytics {
 			this.progressPercentage = enrollment.getProgressPercentage();
 			this.assigned = enrollment.getAssignedBy() != null;
 			this.dateDue = enrollment.getDateDue();
+			this.overdue = enrollment.isOverdue();
 			this.test = Boolean.TRUE.equals(enrollment.getTest());
 			this.score = enrollment.getScore();
 			this.passed = enrollment.getPassed();
@@ -127,8 +131,15 @@ public class UserAnalytics {
 		/**
 		 * @return when the assigned course is due, or null if it has no due date
 		 */
-		public Date getDateDue() {
+		public LocalDate getDateDue() {
 			return dateDue;
+		}
+		
+		/**
+		 * @see CourseEnrollment#isOverdue()
+		 */
+		public boolean isOverdue() {
+			return overdue;
 		}
 		
 		/**

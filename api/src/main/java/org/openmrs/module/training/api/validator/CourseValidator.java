@@ -15,6 +15,7 @@ import org.openmrs.module.training.model.CourseDescription;
 import org.openmrs.module.training.model.CourseName;
 import org.openmrs.validator.ValidateUtil;
 import org.springframework.validation.Errors;
+import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
 
 /**
@@ -42,6 +43,7 @@ public class CourseValidator implements Validator {
 			errors.rejectValue("names", "training.course.name.required");
 		}
 		
+		ValidationUtils.rejectIfEmpty(errors, "published", "training.course.published.required");
 		if (course.getPassMark() != null && (course.getPassMark() < 1 || course.getPassMark() > 100)) {
 			errors.rejectValue("passMark", "training.course.passMark.invalid");
 		}

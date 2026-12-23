@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-image.schema.json",
+  "title": "Exercise Image",
+  "description": "An image shown with the question, such as a screenshot that the question asks about.",
+  "type": "object",
+  "required": ["alt"],
+  "additionalProperties": false,
+  "properties": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,38}$",
+      "description": "UUID of an image uploaded as training media."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://",
+      "description": "External URL to image."
+    },
+    "alt": {
+      "$ref": "localized-text.schema.json",
+      "description": "What the image shows, for those who cannot see it."
+    }
+  },
+  "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
+}

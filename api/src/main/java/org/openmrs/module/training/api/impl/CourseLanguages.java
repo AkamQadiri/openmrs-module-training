@@ -37,7 +37,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 /**
  * Finds the languages that a course is translated into: those that every text of the course has,
  * from its names to the texts inside its lessons and exercises. A text without English, such as an
- * empty table cell, needs no translation.
+ * empty table cell, needs no translation. Nor do the texts that students find or type rather than
+ * read: the names of a dictionary's concepts, which the dictionary may have in a few languages only
+ * and which grading accepts in any language, and the IDs of form questions.
  */
 final class CourseLanguages {
 	
@@ -95,18 +97,28 @@ final class CourseLanguages {
 	
 	private void addJson(String json) {
 		if (StringUtils.isNotBlank(json)) {
-			addNode(TrainingJsonUtil.parseJsonNode(json));
+			addNode(TrainingJsonUtil.parseJsonNode(json), null, null);
 		}
 	}
 	
-	/** Finds the localized texts in the JSON: the objects keyed by language only. */
-	private void addNode(JsonNode node) {
+	/**
+	 * Finds the localized texts in the JSON: the objects keyed by language only.
+	 *
+	 * @param field the name of the field that holds the node, or of the array that holds it
+	 * @param parentField the name of the field that holds that field's object
+	 */
+	private void addNode(JsonNode node, String field, String parentField) {
+		if ("conceptName".equals(field) || "id".equals(field) || "name".equals(field) && "concept".equals(parentField)) {
+			return;
+		}
 		if (node.isObject() && isLocalizedText(node)) {
 			Map<String, String> text = new HashMap<>();
-			node.fields().forEachRemaining(field -> text.put(field.getKey(), field.getValue().asText()));
+			node.fields().forEachRemaining(entry -> text.put(entry.getKey(), entry.getValue().asText()));
 			add(text);
+		} else if (node.isObject()) {
+			node.fields().forEachRemaining(entry -> addNode(entry.getValue(), entry.getKey(), field));
 		} else {
-			node.elements().forEachRemaining(this::addNode);
+			node.elements().forEachRemaining(element -> addNode(element, field, parentField));
 		}
 	}
 	

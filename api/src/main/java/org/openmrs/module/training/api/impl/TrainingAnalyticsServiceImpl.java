@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -67,7 +68,7 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	
 	@Override
 	public CourseAnalytics getCourseAnalytics(Course course) {
-		EnrollmentTotals totals = enrollmentDao.getEnrollmentTotals(course, new Date());
+		EnrollmentTotals totals = enrollmentDao.getEnrollmentTotals(course, LocalDate.now());
 		Map<Integer, List<ProgressRecord>> progressByModule = enrollmentDao.getProgressRecordsInCourse(course).stream()
 		        .collect(Collectors.groupingBy(ProgressRecord::getCourseModuleId));
 		// An exercise can be in several courses, and its attempts in other courses don't count here.

@@ -1008,4 +1008,12 @@
 		</addColumn>
 	</changeSet>
 
+	<changeSet id="training-20261222-0001" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="training_course_enrollment" columnName="date_due" />
+		</preConditions>
+		<comment>Making the due date of an assignment a day rather than a moment</comment>
+		<modifyDataType tableName="training_course_enrollment" columnName="date_due" newDataType="date" />
+	</changeSet>
+
 </databaseChangeLog>

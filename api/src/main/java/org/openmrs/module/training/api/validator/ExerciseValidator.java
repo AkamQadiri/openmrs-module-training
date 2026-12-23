@@ -60,6 +60,7 @@ public class ExerciseValidator implements Validator {
 		}
 		
 		ValidationUtils.rejectIfEmpty(errors, "exerciseType", "training.exercise.type.required");
+		ValidationUtils.rejectIfEmpty(errors, "allowRetry", "training.exercise.allowRetry.required");
 		ValidationUtils.rejectIfEmptyOrWhitespace(errors, "content", "training.exercise.content.required");
 		if (exercise.getExerciseType() != null && exercise.getExerciseType().isGradedByValidation()) {
 			ValidationUtils.rejectIfEmptyOrWhitespace(errors, "validation", "training.exercise.validation.required");

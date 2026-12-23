@@ -22,12 +22,13 @@ import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.MA
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.TAKE_COURSES;
 import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VIEW_ANALYTICS;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -108,7 +109,18 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	@Test
 	public void getAssignedEnrollments_shouldRejectAUserWithoutTheAnalyticsPrivilege() {
 		assertThrows(APIAuthenticationException.class,
-		    () -> service.getAssignedEnrollments(null, null, null, null, null, null));
+		    () -> service.getAssignedEnrollments(assigned(null, null), null, null, null));
+	}
+	
+	@Test
+	public void assignCourse_shouldAcceptACourseDueTodayThatIsNotOverdueYet() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
+		
+		service.assignCourse(course, Collections.singletonList(Context.getAuthenticatedUser()), LocalDate.now());
+		
+		assertTrue(service.getAssignedEnrollments(assigned(course, null), EnrollmentStatus.OVERDUE, null, null).isEmpty());
 	}
 	
 	@Test
@@ -117,7 +129,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		User assigner = Context.getUserService().getUser(1);
 		CourseEnrollment overdue = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
 		overdue.setAssignedBy(assigner);
-		overdue.setDateDue(new Date(0));
+		overdue.setDateDue(LocalDate.now().minusDays(1));
 		CourseEnrollment completed = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
 		completed.setAssignedBy(assigner);
 		completed.setDateCompleted(new Date());
@@ -128,28 +140,74 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		completed.getUser().addRole(provider);
 		
 		// The one that is due comes first, and the enrollment nobody assigned is left out.
-		assertEquals(Arrays.asList(overdue, completed), service.getAssignedEnrollments(null, null, null, null, null, null));
-		assertEquals(2, service.getCountOfAssignedEnrollments(null, null, null, null));
+		assertEquals(Arrays.asList(overdue, completed),
+		    service.getAssignedEnrollments(assigned(null, null), null, null, null));
+		assertEquals(2, service.getCountOfAssignedEnrollments(assigned(null, null), null));
 		assertEquals(Collections.singletonList(overdue),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.OVERDUE, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.OVERDUE, null, null));
 		// Each enrollment has one status, as the report's status column shows it.
 		assertEquals(Collections.emptyList(),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_STARTED, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.NOT_STARTED, null, null));
 		assertEquals(Collections.emptyList(),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.IN_PROGRESS, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.IN_PROGRESS, null, null));
 		assertEquals(Collections.singletonList(completed),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.COMPLETED, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.COMPLETED, null, null));
 		assertEquals(Collections.emptyList(),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_PASSED, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.NOT_PASSED, null, null));
 		completed.setScore(79);
 		completed.setPassed(false);
 		assertEquals(Collections.singletonList(completed),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.NOT_PASSED, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.NOT_PASSED, null, null));
 		assertEquals(Collections.emptyList(),
-		    service.getAssignedEnrollments(null, null, EnrollmentStatus.COMPLETED, null, null, null));
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.COMPLETED, null, null));
 		assertEquals(Collections.singletonList(completed),
-		    service.getAssignedEnrollments(null, provider, null, null, null, null));
-		assertEquals(1, service.getCountOfAssignedEnrollments(null, provider, null, null));
+		    service.getAssignedEnrollments(assigned(null, provider), null, null, null));
+		assertEquals(1, service.getCountOfAssignedEnrollments(assigned(null, provider), null));
+	}
+	
+	@Test
+	public void getCountsOfAssignedEnrollmentsByStatus_shouldCountEachStatusWithinTheFilters() {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		User assigner = Context.getUserService().getUser(1);
+		CourseEnrollment overdue = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		overdue.setAssignedBy(assigner);
+		overdue.setDateDue(LocalDate.now().minusDays(1));
+		CourseEnrollment completed = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
+		completed.setAssignedBy(assigner);
+		completed.setDateCompleted(new Date());
+		Role provider = Context.getUserService().getRole(RoleConstants.PROVIDER);
+		completed.getUser().addRole(provider);
+		
+		Map<EnrollmentStatus, Long> counts = service.getCountsOfAssignedEnrollmentsByStatus(assigned(null, null));
+		
+		assertEquals(1, counts.get(EnrollmentStatus.OVERDUE));
+		assertEquals(1, counts.get(EnrollmentStatus.COMPLETED));
+		assertEquals(0, counts.get(EnrollmentStatus.NOT_STARTED));
+		assertEquals(0, counts.get(EnrollmentStatus.IN_PROGRESS));
+		assertEquals(0, counts.get(EnrollmentStatus.NOT_PASSED));
+		assertEquals(0,
+		    service.getCountsOfAssignedEnrollmentsByStatus(assigned(null, provider)).get(EnrollmentStatus.OVERDUE));
+	}
+	
+	@Test
+	public void getAssignedEnrollments_shouldFindTheCoursesCompletedBetweenTwoDays() {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		CourseEnrollment completed = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003");
+		completed.setAssignedBy(Context.getUserService().getUser(1));
+		completed.setDateCompleted(new Date());
+		CourseEnrollment open = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		open.setAssignedBy(completed.getAssignedBy());
+		AssignedEnrollmentCriteria criteria = assigned(null, null);
+		
+		criteria.setCompletedFrom(LocalDate.now());
+		criteria.setCompletedTo(LocalDate.now());
+		assertEquals(Collections.singletonList(completed), service.getAssignedEnrollments(criteria, null, null, null));
+		criteria.setCompletedFrom(null);
+		criteria.setCompletedTo(LocalDate.of(9999, 12, 31));
+		assertEquals(Collections.singletonList(completed), service.getAssignedEnrollments(criteria, null, null, null));
+		criteria.setCompletedTo(LocalDate.now().minusDays(1));
+		criteria.setCompletedFrom(null);
+		assertEquals(Collections.emptyList(), service.getAssignedEnrollments(criteria, null, null, null));
 	}
 	
 	@Test
@@ -354,6 +412,24 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void startModule_shouldCompleteTheLessonTheStudentLeftWhenSkippingAnOptionalModuleAfterIt() {
+		CourseEnrollment enrollment = service
+		        .enrollInCourse(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"));
+		CourseModule lesson = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001");
+		CourseModule optionalExercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
+		CourseModule requiredExercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004");
+		lesson.setSortWeight(0);
+		optionalExercise.setSortWeight(1);
+		optionalExercise.setRequired(false);
+		
+		service.startModule(enrollment, lesson);
+		service.startModule(enrollment, requiredExercise);
+		
+		assertTrue(service.getModuleProgress(enrollment).stream()
+		        .anyMatch(p -> p.getCourseModule().equals(lesson) && p.getCompleted()));
+	}
+	
+	@Test
 	public void completeModule_shouldRejectAModuleWhoseRequiredPredecessorIsNotCompleted() {
 		CourseModule lesson = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001");
 		assertThrows(TrainingRuleException.class, () -> service.completeModule(studentEnrollment(), lesson));
@@ -437,10 +513,45 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void enrollInCourse_shouldStartAManagersTestRunAfreshOnceTheCourseIsPublished() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002");
+		CourseEnrollment testRun = service.enrollInCourse(course);
+		testRun.setProgressPercentage(40);
+		Date tryOutStarted = new Date(0);
+		testRun.setDateEnrolled(tryOutStarted);
+		course.setPublished(true);
+		Context.flushSession();
+		
+		CourseEnrollment enrollment = service.enrollInCourse(course);
+		
+		assertEquals(testRun, enrollment);
+		assertFalse(enrollment.getTest());
+		assertEquals(0, enrollment.getProgressPercentage());
+		assertTrue(enrollment.getDateEnrolled().after(tryOutStarted));
+	}
+	
+	@Test
+	public void enrollInCourse_shouldKeepAManagersTestRunInACourseThatWasPublishedAndThenRetired() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002");
+		CourseEnrollment testRun = service.enrollInCourse(course);
+		testRun.setProgressPercentage(40);
+		course.setPublished(true);
+		course.setRetired(true);
+		Context.flushSession();
+		
+		CourseEnrollment enrollment = service.enrollInCourse(course);
+		
+		assertTrue(enrollment.getTest());
+		assertEquals(40, enrollment.getProgressPercentage());
+	}
+	
+	@Test
 	public void assignCourse_shouldAssignTheExistingEnrollmentWithTheDueDate() {
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		User student = Context.getAuthenticatedUser();
-		Date dateDue = new Date(4102444800000L);
+		LocalDate dateDue = LocalDate.of(2099, 12, 31);
 		
 		List<CourseEnrollment> enrollments = service.assignCourse(
 		    courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"), Collections.singletonList(student),
@@ -448,7 +559,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		
 		assertEquals(Collections.singletonList(studentEnrollment()), enrollments);
 		assertEquals(student, enrollments.get(0).getAssignedBy());
-		assertEquals(dateDue.getTime(), enrollments.get(0).getDateDue().getTime());
+		assertEquals(dateDue, enrollments.get(0).getDateDue());
 	}
 	
 	@Test
@@ -518,14 +629,19 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void assignCourse_shouldMakeATestEnrollmentReal() {
+	public void assignCourse_shouldMakeATestEnrollmentRealFromTheStart() {
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		CourseEnrollment enrollment = studentEnrollment();
 		enrollment.setTest(true);
+		enrollment.setProgressPercentage(40);
+		Date tryOutStarted = new Date(0);
+		enrollment.setDateEnrolled(tryOutStarted);
 		
 		service.assignCourse(enrollment.getCourse(), Collections.singletonList(enrollment.getUser()), null);
 		
 		assertFalse(enrollment.getTest());
+		assertEquals(0, enrollment.getProgressPercentage());
+		assertTrue(enrollment.getDateEnrolled().after(tryOutStarted));
 	}
 	
 	@Test
@@ -579,7 +695,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		Context.addProxyPrivilege(PrivilegeConstants.GET_ROLES);
 		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
-		Date yesterday = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1));
+		LocalDate yesterday = LocalDate.now().minusDays(1);
 		
 		assertThrows(TrainingRuleException.class,
 		    () -> service.assignCourse(course, Collections.singletonList(Context.getAuthenticatedUser()), yesterday));
@@ -593,7 +709,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		CourseEnrollment enrollment = service
 		        .assignCourse(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
-		            Collections.singletonList(Context.getAuthenticatedUser()), new Date(4102444800000L))
+		            Collections.singletonList(Context.getAuthenticatedUser()), LocalDate.of(2099, 12, 31))
 		        .get(0);
 		
 		service.unassignCourse(enrollment);
@@ -983,7 +1099,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void getCourseCompletionByVerificationCode_shouldFindTheStudentsOwnCodeInAnyCase() {
+	public void getCourseCompletionByVerificationCode_shouldFindTheStudentsOwnCodeInAnyCaseWithSpacesOrDashes() {
 		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
 		CourseEnrollment enrollment = studentEnrollment();
 		answerExerciseThree(enrollment);
@@ -991,6 +1107,11 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		
 		assertEquals(completion, service.getCourseCompletionByVerificationCode(
 		    " " + completion.getVerificationCode().toLowerCase(Locale.ROOT) + " "));
+		String code = completion.getVerificationCode();
+		assertEquals(completion, service.getCourseCompletionByVerificationCode(
+		    code.substring(0, 4) + "-" + code.substring(4, 8) + " \u2013 " + code.substring(8)));
+		assertEquals(completion,
+		    service.getCourseCompletionByVerificationCode(code.substring(0, 5) + "\u00a0" + code.substring(5) + "\u2007"));
 		// A student is refused rather than told that a code does not exist.
 		assertThrows(APIAuthenticationException.class, () -> service.getCourseCompletionByVerificationCode("2222222222"));
 		Context.addProxyPrivilege(VIEW_ANALYTICS);
@@ -1047,5 +1168,12 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		        .getExerciseByUuid("e0000000-0000-0000-0000-000000000003");
 		assertThrows(TrainingRuleException.class,
 		    () -> Context.getService(TrainingExerciseService.class).startExerciseAttempt(studentEnrollment(), exercise));
+	}
+	
+	private static AssignedEnrollmentCriteria assigned(Course course, Role role) {
+		AssignedEnrollmentCriteria criteria = new AssignedEnrollmentCriteria();
+		criteria.setCourse(course);
+		criteria.setRole(role);
+		return criteria;
 	}
 }

@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseName;
+import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.module.training.model.Lesson;
 import org.openmrs.module.training.model.LessonName;
 
@@ -54,6 +56,20 @@ public class CourseLanguagesTest {
 	}
 	
 	@Test
+	public void of_shouldLeaveOutTheDictionaryNamesAndQuestionIdsThatStudentsFindOrType() {
+		Course course = course("en", "ar");
+		Exercise concept = exercise(
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Blood Type\",\"ar\":\"فصيلة الدم\"}},"
+		            + "\"codedProperties\":[{\"conceptName\":{\"en\":\"Ab negative\",\"fr\":\"AB negatif\"}}],"
+		            + "\"setMembers\":[{\"conceptName\":{\"en\":\"Weight (kg)\"}}]}}");
+		Exercise form = exercise("{\"requirements\":{\"pages\":[{\"sections\":[{\"questions\":[{\"id\":{\"en\":\"weight\"},"
+		        + "\"label\":{\"en\":\"Weight (kg)\",\"ar\":\"الوزن (كغ)\"},"
+		        + "\"questionOptions\":{\"concept\":{\"id\":\"5089AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"name\":{\"en\":\"Weight (kg)\"}}}}]}]}]}}");
+		
+		assertEquals(Arrays.asList("en", "ar"), CourseLanguages.of(course, Arrays.asList(module(concept), module(form))));
+	}
+	
+	@Test
 	public void of_shouldPutEnglishFirst() {
 		assertEquals(Arrays.asList("en", "ar", "fr"), CourseLanguages.of(course("fr", "en", "ar"), Collections.emptyList()));
 	}
@@ -67,6 +83,24 @@ public class CourseLanguagesTest {
 			course.getNames().add(name);
 		}
 		return course;
+	}
+	
+	private static Exercise exercise(String content) {
+		Exercise exercise = new Exercise();
+		for (String language : new String[] { "en", "ar" }) {
+			ExerciseName name = new ExerciseName();
+			name.setLocale(new Locale(language));
+			name.setName("Practice");
+			exercise.getNames().add(name);
+		}
+		exercise.setContent(content);
+		return exercise;
+	}
+	
+	private static CourseModule module(Exercise exercise) {
+		CourseModule module = new CourseModule();
+		module.setExercise(exercise);
+		return module;
 	}
 	
 	private static LessonName lessonName(Locale locale) {

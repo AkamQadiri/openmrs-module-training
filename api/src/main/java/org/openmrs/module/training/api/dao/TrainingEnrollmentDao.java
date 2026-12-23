@@ -9,12 +9,14 @@
  */
 package org.openmrs.module.training.api.dao;
 
+import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.openmrs.Role;
 import org.openmrs.User;
+import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -55,13 +57,18 @@ public interface TrainingEnrollmentDao {
 	long getCountOfCourseEnrollments(User user, Course course, String query);
 	
 	/**
-	 * @see org.openmrs.module.training.api.TrainingEnrollmentService#getAssignedEnrollments(Course,
-	 *      Role, EnrollmentStatus, String, Integer, Integer)
+	 * @see org.openmrs.module.training.api.TrainingEnrollmentService#getAssignedEnrollments(AssignedEnrollmentCriteria,
+	 *      EnrollmentStatus, Integer, Integer)
 	 */
-	List<CourseEnrollment> getAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query,
+	List<CourseEnrollment> getAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status,
 	        Integer startIndex, Integer limit);
 	
-	long getCountOfAssignedEnrollments(Course course, Role role, EnrollmentStatus status, String query);
+	long getCountOfAssignedEnrollments(AssignedEnrollmentCriteria criteria, EnrollmentStatus status);
+	
+	/**
+	 * @see org.openmrs.module.training.api.TrainingEnrollmentService#getCountsOfAssignedEnrollmentsByStatus(AssignedEnrollmentCriteria)
+	 */
+	Map<EnrollmentStatus, Long> getCountsOfAssignedEnrollmentsByStatus(AssignedEnrollmentCriteria criteria);
 	
 	CourseEnrollment saveCourseEnrollment(CourseEnrollment enrollment);
 	
@@ -158,10 +165,10 @@ public interface TrainingEnrollmentDao {
 	List<ProgressRecord> getProgressRecordsInCourse(Course course);
 	
 	/**
-	 * @param now the time after which a due date has passed
+	 * @param today the day after which a course due that day is overdue
 	 * @return the counts of the course's enrollments that are not voided or tests
 	 */
-	EnrollmentTotals getEnrollmentTotals(Course course, Date now);
+	EnrollmentTotals getEnrollmentTotals(Course course, LocalDate today);
 	
 	ModuleProgress saveModuleProgress(ModuleProgress moduleProgress);
 	

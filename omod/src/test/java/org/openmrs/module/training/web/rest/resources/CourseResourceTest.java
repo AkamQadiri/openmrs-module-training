@@ -184,6 +184,14 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void create_shouldRejectANullPublishedFlagAsABadRequest() {
+		IllegalRequestException invalid = assertThrows(IllegalRequestException.class,
+		    () -> post("course", "{\"names\":{\"en\":\"Forms\"},\"published\":null}"));
+		
+		assertEquals("Whether the course is published must be set.", invalid.getMessage());
+	}
+	
+	@Test
 	public void create_shouldGiveEveryReasonARequestIsInvalidForInTheUsersLanguage() {
 		Context.setLocale(Locale.FRENCH);
 		String longName = StringUtils.repeat("x", 256);

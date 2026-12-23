@@ -9,18 +9,26 @@
  */
 package org.openmrs.module.training.web.rest.controller;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.stream.Collectors;
+
+import javax.servlet.http.HttpServletRequest;
 
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
 import org.openmrs.module.training.api.TrainingAnalyticsService;
 import org.openmrs.module.training.api.TrainingCourseService;
+import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseAnalytics;
 import org.openmrs.module.training.model.CourseAnalytics.FeedbackSummary;
 import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
+import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.UserAnalytics;
 import org.openmrs.module.training.model.UserAnalytics.CourseDetail;
+import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
@@ -57,6 +65,29 @@ public class TrainingAnalyticsController extends BaseRestController {
 			throw new ObjectNotFoundException();
 		}
 		return toSimpleObject(getAnalyticsService().getUserAnalytics(user));
+	}
+	
+	/**
+	 * Counts the assigned enrollments in each status, for a summary of the report of assigned training.
+	 * Takes the report's filters but its status.
+	 * 
+	 * @see TrainingResources#assignedCriteria
+	 */
+	@RequestMapping(value = "/assigned", method = RequestMethod.GET)
+	@ResponseBody
+	public SimpleObject getAssignedCounts(HttpServletRequest request) {
+		AssignedEnrollmentCriteria criteria = TrainingResources.assignedCriteria(request::getParameter);
+		Map<EnrollmentStatus, Long> counts = new EnumMap<>(EnrollmentStatus.class);
+		for (EnrollmentStatus status : EnrollmentStatus.values()) {
+			counts.put(status, 0L);
+		}
+		if (criteria != null) {
+			counts.putAll(
+			    Context.getService(TrainingEnrollmentService.class).getCountsOfAssignedEnrollmentsByStatus(criteria));
+		}
+		SimpleObject object = new SimpleObject();
+		counts.forEach((status, count) -> object.add(status.name(), count));
+		return object;
 	}
 	
 	private static SimpleObject toSimpleObject(CourseAnalytics analytics) {
@@ -126,7 +157,8 @@ public class TrainingAnalyticsController extends BaseRestController {
 		        .add("courseName", detail.getCourseName()).add("dateEnrolled", detail.getDateEnrolled())
 		        .add("dateCompleted", detail.getDateCompleted()).add("dateLastAccessed", detail.getDateLastAccessed())
 		        .add("progressPercentage", detail.getProgressPercentage()).add("assigned", detail.isAssigned())
-		        .add("dateDue", detail.getDateDue()).add("test", detail.isTest()).add("score", detail.getScore())
+		        .add("dateDue", detail.getDateDue() == null ? null : detail.getDateDue().toString())
+		        .add("overdue", detail.isOverdue()).add("test", detail.isTest()).add("score", detail.getScore())
 		        .add("passed", detail.getPassed());
 	}
 	

@@ -140,6 +140,7 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 		description.addProperty("completed");
 		description.addProperty("dateStarted");
 		description.addProperty("dateCompleted");
+		description.addProperty("countedInScore");
 	}
 	
 	@Override
@@ -175,7 +176,8 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 			model.property("courseModule",
 			    new RefProperty(rep instanceof FullRepresentation ? "#/definitions/TrainingCourseModuleGet"
 			            : "#/definitions/TrainingCourseModuleGetRef"))
-			        .property("dateStarted", new DateProperty()).property("dateCompleted", new DateProperty());
+			        .property("dateStarted", new DateProperty()).property("dateCompleted", new DateProperty())
+			        .property("countedInScore", new BooleanProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("enrollment", new RefProperty("#/definitions/TrainingEnrollmentGet"));
