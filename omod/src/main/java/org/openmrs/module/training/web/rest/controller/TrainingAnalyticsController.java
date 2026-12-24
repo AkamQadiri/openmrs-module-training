@@ -95,6 +95,7 @@ public class TrainingAnalyticsController extends BaseRestController {
 		        .add("inProgressEnrollments", analytics.getInProgressEnrollments())
 		        .add("notStartedEnrollments", analytics.getNotStartedEnrollments())
 		        .add("completedEnrollments", analytics.getCompletedEnrollments())
+		        .add("notPassedEnrollments", analytics.getNotPassedEnrollments())
 		        .add("completionRate", analytics.getCompletionRate())
 		        .add("assignedEnrollments", analytics.getAssignedEnrollments())
 		        .add("overdueEnrollments", analytics.getOverdueEnrollments())
@@ -145,6 +146,7 @@ public class TrainingAnalyticsController extends BaseRestController {
 	private static SimpleObject toSimpleObject(UserAnalytics analytics) {
 		return new SimpleObject().add("totalCoursesEnrolled", analytics.getTotalCoursesEnrolled())
 		        .add("coursesCompleted", analytics.getCoursesCompleted())
+		        .add("coursesNotPassed", analytics.getCoursesNotPassed())
 		        .add("coursesInProgress", analytics.getCoursesInProgress()).add("courseDetails", analytics.getCourseDetails()
 		                .stream().map(TrainingAnalyticsController::toSimpleObject).collect(Collectors.toList()));
 	}

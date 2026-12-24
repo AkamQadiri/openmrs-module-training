@@ -10,6 +10,7 @@
 package org.openmrs.module.training.api;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.openmrs.module.training.model.CourseEnrollment;
 
@@ -34,5 +35,13 @@ public class CourseAssignment {
 	
 	public List<CourseEnrollment> getAlreadyAssigned() {
 		return alreadyAssigned;
+	}
+	
+	/**
+	 * @return the assigned enrollments whose students had already completed the course, and have
+	 *         nothing left to do in it unless it is reset
+	 */
+	public List<CourseEnrollment> getAlreadyCompleted() {
+		return assigned.stream().filter(enrollment -> enrollment.getDateCompleted() != null).collect(Collectors.toList());
 	}
 }

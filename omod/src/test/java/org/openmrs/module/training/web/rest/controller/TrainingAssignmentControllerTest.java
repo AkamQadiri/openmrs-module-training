@@ -13,8 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Date;
+
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
@@ -71,6 +74,17 @@ public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
 		assertEquals(0, (int) result.get("assigned"));
 		assertEquals(1, (int) result.get("alreadyAssigned"));
 		assertEquals("2099-01-31", get(ENROLLMENT).get("dateDue"));
+	}
+	
+	@Test
+	public void assignCourse_shouldCountTheAssignedUsersWhoHadAlreadyCompletedTheCourse() throws Exception {
+		Context.getService(TrainingEnrollmentService.class).getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000005")
+		        .setDateCompleted(new Date());
+		
+		SimpleObject result = post("assignment", "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE + "\"}");
+		
+		assertEquals(1, (int) result.get("assigned"));
+		assertEquals(1, (int) result.get("alreadyCompleted"));
 	}
 	
 	@Test

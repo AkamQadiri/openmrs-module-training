@@ -205,6 +205,20 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		assertEquals(1L, analytics.getPassedEnrollments());
 	}
 	
+	@Test
+	public void getCourseAnalytics_shouldCountAStudentBelowThePassMarkAsNotPassedRatherThanCompleted() {
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
+		complete(enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001"), 70, 60);
+		complete(enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000003"), 30, 60);
+		
+		CourseAnalytics analytics = courseAnalytics(COURSE_1);
+		
+		assertEquals(1L, analytics.getCompletedEnrollments());
+		assertEquals(1L, analytics.getNotPassedEnrollments());
+		assertEquals(0L, analytics.getInProgressEnrollments());
+		assertEquals(50.0, analytics.getCompletionRate());
+	}
+	
 	private static void complete(CourseEnrollment enrollment, int score, int passMark) {
 		enrollment.setDateCompleted(new Date());
 		enrollment.setScore(score);
@@ -220,6 +234,31 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 		assertEquals(
 		    new HashSet<>(Arrays.asList("c0000000-0000-0000-0000-000000000001", "c0000000-0000-0000-0000-000000000002")),
 		    analytics.getCourseDetails().stream().map(CourseDetail::getCourseUuid).collect(Collectors.toSet()));
+	}
+	
+	@Test
+	public void getUserAnalytics_shouldCountACourseAsInProgressOnceAModuleIsOpened() {
+		CourseEnrollment opened = Context.getService(TrainingEnrollmentService.class)
+		        .getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		opened.setLastAccessedModule(courseService.getCourseModulesByCourse(opened.getCourse()).get(0));
+		
+		UserAnalytics analytics = Context.getService(TrainingAnalyticsService.class).getUserAnalytics(opened.getUser());
+		
+		assertEquals(2, analytics.getTotalCoursesEnrolled());
+		assertEquals(1L, analytics.getCoursesInProgress());
+	}
+	
+	@Test
+	public void getUserAnalytics_shouldCountACourseBelowThePassMarkAsNotPassedRatherThanCompleted() {
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
+		CourseEnrollment notPassed = enrollmentService.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		complete(notPassed, 30, 60);
+		
+		UserAnalytics analytics = Context.getService(TrainingAnalyticsService.class).getUserAnalytics(notPassed.getUser());
+		
+		assertEquals(0L, analytics.getCoursesCompleted());
+		assertEquals(1L, analytics.getCoursesNotPassed());
 	}
 	
 	/** Grades an attempt as answered in the given seconds, or as not answered when they are null. */

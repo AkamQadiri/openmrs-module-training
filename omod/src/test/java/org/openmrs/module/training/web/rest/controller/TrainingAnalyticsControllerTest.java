@@ -57,10 +57,9 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 	public void getCourseAnalytics_shouldSendTheStatisticsThatHaveAValue() throws Exception {
 		SimpleObject analytics = get("analytics/course/" + COURSE);
 		
-		assertEquals(
-		    keys("totalEnrollments", "inProgressEnrollments", "notStartedEnrollments", "completedEnrollments",
-		        "completionRate", "assignedEnrollments", "overdueEnrollments", "moduleStatistics", "feedbackSummary"),
-		    analytics.keySet());
+		assertEquals(keys("totalEnrollments", "inProgressEnrollments", "notStartedEnrollments", "completedEnrollments",
+		    "notPassedEnrollments", "completionRate", "assignedEnrollments", "overdueEnrollments", "moduleStatistics",
+		    "feedbackSummary"), analytics.keySet());
 		assertEquals(3, (int) analytics.get("totalEnrollments"));
 		assertEquals(0.0, (double) analytics.get("completionRate"));
 		
@@ -84,7 +83,8 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 	public void getUserAnalytics_shouldSendTheDatesAsEpochMillisecondsAndTheMissingOnesAsNull() throws Exception {
 		SimpleObject analytics = get("analytics/user/" + Context.getUserService().getUser(1).getUuid());
 		
-		assertEquals(keys("totalCoursesEnrolled", "coursesCompleted", "coursesInProgress", "courseDetails"),
+		assertEquals(
+		    keys("totalCoursesEnrolled", "coursesCompleted", "coursesNotPassed", "coursesInProgress", "courseDetails"),
 		    analytics.keySet());
 		List<Map<String, Object>> courseDetails = analytics.get("courseDetails");
 		assertEquals(2, courseDetails.size());

@@ -18,6 +18,8 @@ public class EnrollmentTotals {
 	
 	private final long completed;
 	
+	private final long notPassed;
+	
 	private final long notStarted;
 	
 	private final long assigned;
@@ -31,10 +33,11 @@ public class EnrollmentTotals {
 	/**
 	 * Takes the aggregates of a query, whose sums are null when the course has no enrollments.
 	 */
-	public EnrollmentTotals(Long total, Long completed, Long notStarted, Long assigned, Long overdue, Long passed,
-	    Double averageScore) {
+	public EnrollmentTotals(Long total, Long completed, Long notPassed, Long notStarted, Long assigned, Long overdue,
+	    Long passed, Double averageScore) {
 		this.total = total;
 		this.completed = valueOf(completed);
+		this.notPassed = valueOf(notPassed);
 		this.notStarted = valueOf(notStarted);
 		this.assigned = valueOf(assigned);
 		this.overdue = valueOf(overdue);
@@ -50,8 +53,16 @@ public class EnrollmentTotals {
 		return total;
 	}
 	
+	/**
+	 * @return the completed enrollments but those below the pass mark they were completed with, which
+	 *         are {@link #getNotPassed() not passed}
+	 */
 	public long getCompleted() {
 		return completed;
+	}
+	
+	public long getNotPassed() {
+		return notPassed;
 	}
 	
 	public long getNotStarted() {
@@ -74,7 +85,8 @@ public class EnrollmentTotals {
 	}
 	
 	/**
-	 * @return the average score of the completed enrollments that have one, or null if none has
+	 * @return the average score of the enrollments completed, passed or not, that have one, or null if
+	 *         none has
 	 */
 	public Double getAverageScore() {
 		return averageScore;

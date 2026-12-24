@@ -84,6 +84,7 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 		}
 		CourseAnalytics analytics = new CourseAnalytics((int) totals.getTotal(), totals.getCompleted(), moduleStatistics,
 		        getFeedbackSummary(course));
+		analytics.setNotPassedEnrollments(totals.getNotPassed());
 		analytics.setNotStartedEnrollments(totals.getNotStarted());
 		analytics.setAssignedEnrollments(totals.getAssigned());
 		analytics.setOverdueEnrollments(totals.getOverdue());

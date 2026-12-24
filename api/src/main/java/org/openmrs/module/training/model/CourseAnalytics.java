@@ -30,6 +30,8 @@ public class CourseAnalytics {
 	
 	private long notStartedEnrollments;
 	
+	private long notPassedEnrollments;
+	
 	private Double averageScore;
 	
 	private Integer passMark;
@@ -48,15 +50,30 @@ public class CourseAnalytics {
 		return totalEnrollments;
 	}
 	
+	/**
+	 * @return the enrollments completed with a pass or without a pass mark, as the report of assigned
+	 *         training counts them
+	 */
 	public long getCompletedEnrollments() {
 		return completedEnrollments;
+	}
+	
+	/**
+	 * @return the enrollments completed below the pass mark
+	 */
+	public long getNotPassedEnrollments() {
+		return notPassedEnrollments;
+	}
+	
+	public void setNotPassedEnrollments(long notPassedEnrollments) {
+		this.notPassedEnrollments = notPassedEnrollments;
 	}
 	
 	/**
 	 * @return the enrollments whose students have opened a module, without completing the course
 	 */
 	public long getInProgressEnrollments() {
-		return totalEnrollments - completedEnrollments - notStartedEnrollments;
+		return totalEnrollments - completedEnrollments - notPassedEnrollments - notStartedEnrollments;
 	}
 	
 	/**
@@ -111,8 +128,8 @@ public class CourseAnalytics {
 	}
 	
 	/**
-	 * @return the average score in percent of the completed enrollments, or null if none is completed
-	 *         or the course needs no exercises
+	 * @return the average score in percent of the enrollments completed, passed or not, or null if
+	 *         there are none or the course needs no exercises
 	 */
 	public Double getAverageScore() {
 		return averageScore;

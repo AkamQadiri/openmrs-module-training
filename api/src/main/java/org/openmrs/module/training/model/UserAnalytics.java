@@ -28,12 +28,26 @@ public class UserAnalytics {
 		return courseDetails.size();
 	}
 	
+	/**
+	 * @return the courses the user has completed, without those they did {@link #getCoursesNotPassed()
+	 *         not pass}
+	 */
 	public long getCoursesCompleted() {
-		return courseDetails.stream().filter(detail -> detail.getDateCompleted() != null).count();
+		return courseDetails.stream().filter(detail -> detail.getDateCompleted() != null).count() - getCoursesNotPassed();
 	}
 	
+	/**
+	 * @return the courses the user has completed below the pass mark
+	 */
+	public long getCoursesNotPassed() {
+		return courseDetails.stream().filter(detail -> Boolean.FALSE.equals(detail.getPassed())).count();
+	}
+	
+	/**
+	 * @return the courses the user has opened a module of, without completing them
+	 */
 	public long getCoursesInProgress() {
-		return getTotalCoursesEnrolled() - getCoursesCompleted();
+		return courseDetails.stream().filter(detail -> detail.getDateCompleted() == null && !detail.notStarted).count();
 	}
 	
 	/**
@@ -62,6 +76,8 @@ public class UserAnalytics {
 		
 		private final Integer progressPercentage;
 		
+		private final boolean notStarted;
+		
 		private final boolean assigned;
 		
 		private final LocalDate dateDue;
@@ -82,6 +98,7 @@ public class UserAnalytics {
 			this.dateCompleted = enrollment.getDateCompleted();
 			this.dateLastAccessed = enrollment.getDateLastAccessed();
 			this.progressPercentage = enrollment.getProgressPercentage();
+			this.notStarted = enrollment.isNotStarted();
 			this.assigned = enrollment.getAssignedBy() != null;
 			this.dateDue = enrollment.getDateDue();
 			this.overdue = enrollment.isOverdue();

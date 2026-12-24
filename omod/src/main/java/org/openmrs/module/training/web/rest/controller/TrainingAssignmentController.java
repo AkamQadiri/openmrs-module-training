@@ -43,8 +43,8 @@ public class TrainingAssignmentController extends BaseRestController {
 	/**
 	 * @param body {@code course}, either {@code users} (uuids) or {@code role} (a uuid), and optionally
 	 *            {@code dateDue}, a date such as 2026-12-31
-	 * @return how many users got the assignment, and how many already had the course assigned and kept
-	 *         their due date
+	 * @return how many users got the assignment, how many of them had already completed the course, and
+	 *         how many already had the course assigned and kept their due date
 	 */
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseBody
@@ -76,8 +76,9 @@ public class TrainingAssignmentController extends BaseRestController {
 		} else {
 			throw invalid();
 		}
-		return new SimpleObject().add("assigned", assignment.getAssigned().size()).add("alreadyAssigned",
-		    assignment.getAlreadyAssigned().size());
+		return new SimpleObject().add("assigned", assignment.getAssigned().size())
+		        .add("alreadyAssigned", assignment.getAlreadyAssigned().size())
+		        .add("alreadyCompleted", assignment.getAlreadyCompleted().size());
 	}
 	
 	private static String asString(Object value) {

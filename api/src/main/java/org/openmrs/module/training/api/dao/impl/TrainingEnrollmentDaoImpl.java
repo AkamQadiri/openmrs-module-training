@@ -374,14 +374,14 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	public EnrollmentTotals getEnrollmentTotals(Course course, LocalDate today) {
-		return (EnrollmentTotals) getSession()
-		        .createQuery("select new " + EnrollmentTotals.class.getName() + "(count(e),"
-		                + " sum(case when e.dateCompleted is not null then 1 else 0 end),"
-		                + " sum(case when e.dateCompleted is null and e.lastAccessedModule is null then 1 else 0 end),"
-		                + " sum(case when e.assignedBy is not null then 1 else 0 end),"
-		                + " sum(case when e.dateCompleted is null and e.dateDue < :today then 1 else 0 end),"
-		                + " sum(case when e.passed = true then 1 else 0 end), avg(e.score))"
-		                + " from CourseEnrollment e where e.voided = false and e.test = false and e.course = :course")
+		return (EnrollmentTotals) getSession().createQuery("select new " + EnrollmentTotals.class.getName() + "(count(e),"
+		        + " sum(case when e.dateCompleted is not null and (e.passed is null or e.passed = true) then 1 else 0 end),"
+		        + " sum(case when e.dateCompleted is not null and e.passed = false then 1 else 0 end),"
+		        + " sum(case when e.dateCompleted is null and e.lastAccessedModule is null then 1 else 0 end),"
+		        + " sum(case when e.assignedBy is not null then 1 else 0 end),"
+		        + " sum(case when e.dateCompleted is null and e.dateDue < :today then 1 else 0 end),"
+		        + " sum(case when e.passed = true then 1 else 0 end), avg(e.score))"
+		        + " from CourseEnrollment e where e.voided = false and e.test = false and e.course = :course")
 		        .setParameter("course", course).setParameter("today", today).uniqueResult();
 	}
 	
