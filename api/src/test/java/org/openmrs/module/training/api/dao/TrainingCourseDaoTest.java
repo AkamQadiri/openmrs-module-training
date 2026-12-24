@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmrs.OpenmrsObject;
+import org.openmrs.User;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
@@ -60,50 +62,62 @@ public class TrainingCourseDaoTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void searchCourses_shouldReturnAllActiveCoursesForABlankQuery() {
-		assertEquals(ids(2, 1), ids(dao.searchCourses(" ", false, false)));
+		assertEquals(ids(2, 1), ids(dao.searchCourses(" ", false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldMatchNamesIgnoringCase() {
-		assertEquals(ids(2), ids(dao.searchCourses("DICTIONARY", false, false)));
+		assertEquals(ids(2), ids(dao.searchCourses("DICTIONARY", false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldIgnoreSpacesAroundTheQuery() {
-		assertEquals(ids(2), ids(dao.searchCourses(" dictionary ", false, false)));
+		assertEquals(ids(2), ids(dao.searchCourses(" dictionary ", false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldMatchDescriptions() {
-		assertEquals(ids(1), ids(dao.searchCourses("basics", false, false)));
+		assertEquals(ids(1), ids(dao.searchCourses("basics", false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldReturnEachCourseOnceWhenNameAndDescriptionBothMatch() {
 		// "introduction" is in the name of course 1 and the description of course 2
-		assertEquals(ids(2, 1), ids(dao.searchCourses("introduction", false, false)));
+		assertEquals(ids(2, 1), ids(dao.searchCourses("introduction", false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldMatchWildcardCharactersLiterally() {
-		assertEquals(ids(), ids(dao.searchCourses("_", true, false)));
-		assertEquals(ids(), ids(dao.searchCourses("%", true, false)));
+		assertEquals(ids(), ids(dao.searchCourses("_", true, false, null)));
+		assertEquals(ids(), ids(dao.searchCourses("%", true, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldIgnoreVoidedNames() {
-		assertEquals(ids(), ids(dao.searchCourses("pharmacy", false, false)));
+		assertEquals(ids(), ids(dao.searchCourses("pharmacy", false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldIncludeRetiredCoursesWhenAsked() {
-		assertEquals(ids(2, 1, 3), ids(dao.searchCourses("introduction", true, false)));
+		assertEquals(ids(2, 1, 3), ids(dao.searchCourses("introduction", true, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldReturnOnlyPublishedCoursesWhenAsked() {
-		assertEquals(ids(1), ids(dao.searchCourses(null, false, true)));
-		assertEquals(ids(1, 3), ids(dao.searchCourses("introduction", true, true)));
+		assertEquals(ids(1), ids(dao.searchCourses(null, false, true, null)));
+		assertEquals(ids(1, 3), ids(dao.searchCourses("introduction", true, true, null)));
+	}
+	
+	@Test
+	public void searchCourses_shouldAddTheCoursesTheUserIsEnrolledInToThePublishedOnes() {
+		dao.getCourseByUuid("c0000000-0000-0000-0000-000000000001").setRetired(true);
+		User enrolledInTheUnpublishedAndTheRetiredCourse = Context.getUserService().getUser(1);
+		User withAVoidedEnrollmentInTheUnpublishedCourse = Context.getUserService().getUser(501);
+		
+		assertEquals(ids(), ids(dao.searchCourses(null, false, true, null)));
+		assertEquals(ids(2, 1), ids(dao.searchCourses(null, false, true, enrolledInTheUnpublishedAndTheRetiredCourse)));
+		assertEquals(ids(1), ids(dao.searchCourses(null, false, true, withAVoidedEnrollmentInTheUnpublishedCourse)));
+		assertEquals(ids(2), ids(dao.searchCourses("dictionary", false, true, enrolledInTheUnpublishedAndTheRetiredCourse)));
 	}
 	
 	@Test

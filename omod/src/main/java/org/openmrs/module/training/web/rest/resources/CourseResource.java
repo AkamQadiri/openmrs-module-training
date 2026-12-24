@@ -52,8 +52,8 @@ import io.swagger.models.properties.StringProperty;
 
 /**
  * {@link Course} at {@code training/course}. The full representation includes the course's modules.
- * Search with {@code q} for text in a name or description and {@code published=true} for published
- * courses only.
+ * Search with {@code q} for text in a name or description and {@code published=true} for the
+ * published courses and the courses the user is enrolled in.
  */
 @Resource(name = RestConstants.VERSION_1 + "/training/course", supportedClass = Course.class, supportedOpenmrsVersions = {
         "2.6.* - 2.*" })

@@ -108,7 +108,29 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		
 		assertEquals(COURSE, service.getCourseByUuid(COURSE).getUuid());
 		assertNotNull(service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002"));
-		assertEquals(Collections.emptyList(), service.getAllCourses(false));
+		assertEquals(Arrays.asList(COURSE), uuids(service.getAllCourses(false)));
+	}
+	
+	@Test
+	public void searchCourses_shouldGiveAStudentTheRetiredCourseTheyAreEnrolledIn() {
+		service.getCourseByUuid(COURSE).setRetired(true);
+		Context.becomeUser(STUDENT);
+		
+		assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, false, false)));
+	}
+	
+	@Test
+	public void searchCourses_shouldGiveAnAnalystWhoAsksForPublishedCoursesTheRetiredCourseTheyAreEnrolledIn() {
+		service.getCourseByUuid(COURSE).setRetired(true);
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		try {
+			assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, false, true)));
+			assertEquals(Arrays.asList(UNPUBLISHED_COURSE), uuids(service.searchCourses(null, false, false)));
+		}
+		finally {
+			Context.removeProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		}
 	}
 	
 	@Test

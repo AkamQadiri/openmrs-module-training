@@ -11,6 +11,8 @@ package org.openmrs.module.training.api.dao;
 
 import java.util.List;
 
+import org.openmrs.User;
+
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
@@ -27,8 +29,10 @@ public interface TrainingCourseDao {
 	
 	/**
 	 * @param query text to find in a name or description, ignoring case; blank matches every course
+	 * @param enrolledUser a user whose courses are found whether or not they are published or retired,
+	 *            or null
 	 */
-	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly);
+	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly, User enrolledUser);
 	
 	Course saveCourse(Course course);
 	

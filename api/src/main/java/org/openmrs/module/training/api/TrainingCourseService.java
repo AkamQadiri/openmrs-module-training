@@ -47,7 +47,7 @@ public interface TrainingCourseService extends OpenmrsService {
 	 * Users with neither the
 	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#MANAGE_COURSES} nor the
 	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS} privilege
-	 * get only the published courses that are not retired.
+	 * get only the published courses that are not retired, and the courses they are enrolled in.
 	 * 
 	 * @return all courses, oldest first
 	 */
@@ -58,9 +58,12 @@ public interface TrainingCourseService extends OpenmrsService {
 	 * Finds courses whose name or description contains the query, ignoring case. Users with neither the
 	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#MANAGE_COURSES} nor the
 	 * {@value org.openmrs.module.training.api.util.TrainingPrivilegeConstants#VIEW_ANALYTICS} privilege
-	 * find only the published courses that are not retired.
+	 * always search with {@code publishedOnly} and without {@code includeRetired}.
 	 * 
 	 * @param query the text to look for; blank matches every course
+	 * @param includeRetired also finds the retired courses
+	 * @param publishedOnly finds only the published courses, and the courses the user is enrolled in,
+	 *            whether or not those are published or retired
 	 * @return the matching courses, oldest first
 	 */
 	@Authorized(GET_COURSES)

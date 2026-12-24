@@ -76,7 +76,10 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Transactional(readOnly = true)
 	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly) {
 		boolean seesEveryCourse = seesEveryCourse();
-		return dao.searchCourses(query, includeRetired && seesEveryCourse, publishedOnly || !seesEveryCourse);
+		boolean onlyCoursesToTake = publishedOnly || !seesEveryCourse;
+		// A course the user is enrolled in stays theirs to finish after it is unpublished or retired.
+		User enrolledUser = onlyCoursesToTake ? Context.getAuthenticatedUser() : null;
+		return dao.searchCourses(query, includeRetired && seesEveryCourse, onlyCoursesToTake, enrolledUser);
 	}
 	
 	/**

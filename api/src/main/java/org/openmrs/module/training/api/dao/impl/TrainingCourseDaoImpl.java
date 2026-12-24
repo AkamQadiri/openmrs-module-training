@@ -17,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.hibernate.FlushMode;
 import org.hibernate.Query;
 import org.hibernate.type.StandardBasicTypes;
+import org.openmrs.User;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -49,7 +50,7 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly) {
+	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly, User enrolledUser) {
 		String trimmedQuery = StringUtils.trimToEmpty(query);
 		boolean hasQuery = !trimmedQuery.isEmpty();
 		StringBuilder hql = new StringBuilder("select distinct c from Course c");
@@ -60,11 +61,18 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 			conditions.add("((lower(cn.name) like :pattern" + LikePattern.ESCAPE + " and cn.voided = false)"
 			        + " or (lower(cd.description) like :pattern" + LikePattern.ESCAPE + " and cd.voided = false))");
 		}
+		List<String> statusConditions = new ArrayList<>();
 		if (!includeRetired) {
-			conditions.add("c.retired = false");
+			statusConditions.add("c.retired = false");
 		}
 		if (publishedOnly) {
-			conditions.add("c.published = true");
+			statusConditions.add("c.published = true");
+		}
+		if (!statusConditions.isEmpty()) {
+			String status = String.join(" and ", statusConditions);
+			conditions.add(enrolledUser == null ? status
+			        : "((" + status + ") or exists (select e.id from CourseEnrollment e"
+			                + " where e.course = c and e.user = :user and e.voided = false))");
 		}
 		if (!conditions.isEmpty()) {
 			hql.append(" where ").append(String.join(" and ", conditions));
@@ -74,6 +82,9 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		Query courses = getSession().createQuery(hql.toString());
 		if (hasQuery) {
 			courses.setParameter("pattern", LikePattern.containing(trimmedQuery.toLowerCase(Locale.ROOT)));
+		}
+		if (enrolledUser != null && !statusConditions.isEmpty()) {
+			courses.setParameter("user", enrolledUser);
 		}
 		return courses.list();
 	}
