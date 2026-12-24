@@ -368,6 +368,28 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
+	public void saveExercise_shouldPutNoItemOfAnOrderingExerciseInItsCorrectPlace() {
+		List<String> correctOrder = Arrays.asList("1", "2", "3", "4");
+		// Repeated, as the items are shuffled.
+		for (int i = 0; i < 20; i++) {
+			Exercise exercise = newExercise(ExerciseType.ORDERING,
+			    "{\"instructions\":{\"en\":\"Order the steps.\"},\"items\":["
+			            + correctOrder.stream().map(id -> "{\"id\":\"" + id + "\",\"text\":{\"en\":\"Step " + id + "\"}}")
+			                    .collect(Collectors.joining(","))
+			            + "]}",
+			    "Order the steps " + i);
+			exercise.setValidation("{\"correctOrder\":[\"1\",\"2\",\"3\",\"4\"]}");
+			service.saveExercise(exercise);
+			
+			JsonNode items = TrainingJsonUtil.parseJsonNode(exercise.getContent()).get("items");
+			assertEquals(4, items.size());
+			for (int position = 0; position < items.size(); position++) {
+				assertNotEquals(correctOrder.get(position), items.path(position).path("id").asText());
+			}
+		}
+	}
+	
+	@Test
 	public void saveExercise_shouldKeepTheSavedOrderWhenNeitherTheItemsNorTheAnswerChanged() {
 		StringBuilder content = new StringBuilder("{\"instructions\":{\"en\":\"Order the steps.\"},\"items\":[");
 		for (int i = 1; i <= 6; i++) {

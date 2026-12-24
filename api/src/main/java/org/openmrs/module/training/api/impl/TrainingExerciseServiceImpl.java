@@ -154,7 +154,7 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 			// The editor posts the items as it shows them, an ordering exercise's in the correct order.
 			putInSavedOrder((ObjectNode) content, savedContent, ordering ? "items" : "rightItems");
 		}
-		if (ordering && (changed || isInCorrectOrder(content, validation))) {
+		if (ordering && (changed || hasItemInItsCorrectPlace(content, validation))) {
 			putItemsOutOfOrder((ObjectNode) content, validation);
 		} else if (!ordering && (changed || hasMatchBesideItsRow(content, validation))) {
 			putMatchesOffTheirRows((ObjectNode) content, validation);
@@ -191,10 +191,15 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		return ids;
 	}
 	
-	private static boolean isInCorrectOrder(JsonNode content, JsonNode validation) {
-		List<String> correctOrder = new ArrayList<>();
-		validation.path("correctOrder").forEach(id -> correctOrder.add(id.asText()));
-		return itemIds(content, "items").equals(correctOrder);
+	private static boolean hasItemInItsCorrectPlace(JsonNode content, JsonNode validation) {
+		List<String> ids = itemIds(content, "items");
+		JsonNode correctOrder = validation.path("correctOrder");
+		for (int place = 0; place < ids.size(); place++) {
+			if (ids.get(place).equals(correctOrder.path(place).asText(null))) {
+				return true;
+			}
+		}
+		return false;
 	}
 	
 	private static boolean hasMatchBesideItsRow(JsonNode content, JsonNode validation) {
@@ -210,7 +215,8 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	}
 	
 	/**
-	 * Shuffles the items, and swaps the first two if the shuffle left them in the correct order.
+	 * Shuffles the items, then swaps each one that is in its correct place with the next one, or the
+	 * last one with the first. Neither item then is in its correct place. A single item stays.
 	 */
 	private static void putItemsOutOfOrder(ObjectNode content, JsonNode validation) {
 		if (!content.path("items").isArray()) {
@@ -219,11 +225,11 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		List<JsonNode> items = new ArrayList<>();
 		content.path("items").forEach(items::add);
 		Collections.shuffle(items);
-		List<String> correctOrder = new ArrayList<>();
-		validation.path("correctOrder").forEach(id -> correctOrder.add(id.asText()));
-		if (items.size() > 1
-		        && items.stream().map(item -> item.path("id").asText()).collect(Collectors.toList()).equals(correctOrder)) {
-			Collections.swap(items, 0, 1);
+		JsonNode correctOrder = validation.path("correctOrder");
+		for (int place = 0; place < items.size(); place++) {
+			if (items.get(place).path("id").asText().equals(correctOrder.path(place).asText(null))) {
+				Collections.swap(items, place, (place + 1) % items.size());
+			}
 		}
 		content.putArray("items").addAll(items);
 	}

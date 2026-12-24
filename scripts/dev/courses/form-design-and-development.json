@@ -17,19 +17,19 @@
     "km": "ការរចនា និងអភិវឌ្ឍទម្រង់"
   },
   "description": {
-    "en": "Learn to design and build forms in OpenMRS 3 with the Form Builder. This practical course covers form structure, linking questions to concepts, field types, validation, and the publishing workflow.",
-    "fr": "Apprenez à concevoir et à construire des formulaires dans OpenMRS 3 avec l'outil de création de formulaires. Ce cours pratique couvre la structure des formulaires, la liaison des questions aux concepts, les types de champs, la validation et la publication.",
-    "es": "Aprenda a diseñar y construir formularios en OpenMRS 3 con el Creador de formularios. Este curso práctico abarca la estructura de los formularios, la vinculación de las preguntas con conceptos, los tipos de campo, la validación y el proceso de publicación.",
-    "pt": "Aprenda a conceber e a construir formulários no OpenMRS 3 com o Form Builder. Este curso prático aborda a estrutura dos formulários, a ligação das perguntas aos conceitos, os tipos de campo, a validação e o processo de publicação.",
-    "it": "Impara a progettare e costruire moduli in OpenMRS 3 con il Costruttore di moduli. Questo corso pratico tratta la struttura dei moduli, il collegamento delle domande ai concetti, i tipi di campo, la validazione e il flusso di pubblicazione.",
-    "ro": "Învață să proiectezi și să construiești formulare în OpenMRS 3 cu Constructorul de formulare. Acest curs practic acoperă structura formularelor, legarea întrebărilor de concepte, tipurile de câmpuri, validarea și fluxul de publicare.",
-    "zh": "学习在 OpenMRS 3 中使用表单构建器设计和构建表单。本实践课程涵盖表单结构、将问题关联到概念、字段类型、验证以及发布流程。",
-    "vi": "Học cách thiết kế và xây dựng biểu mẫu trong OpenMRS 3 bằng Form Builder. Khóa học thực hành này đề cập đến cấu trúc biểu mẫu, cách liên kết câu hỏi với khái niệm, các loại trường, kiểm tra tính hợp lệ và quy trình xuất bản.",
-    "ka": "ისწავლეთ ფორმების დაპროექტება და აგება OpenMRS 3-ში ფორმის ამგებით. ეს პრაქტიკული კურსი მოიცავს ფორმის სტრუქტურას, კითხვების ცნებებთან დაკავშირებას, ველების ტიპებს, ვალიდაციას და გამოქვეყნების სამუშაო პროცესს.",
-    "ar": "تعلّم تصميم النماذج وبناءها في OpenMRS 3 باستخدام Form Builder. تتناول هذه الدورة العملية بنية النموذج، وربط الأسئلة بالمفاهيم، وأنواع الحقول، والتحقق من صحة البيانات، وسير عمل النشر.",
-    "he": "תכנון ובניית טפסים ב־OpenMRS 3 בעזרת ה־Form Builder. הקורס המעשי הזה עוסק במבנה הטופס, בקישור שאלות למושגים, בסוגי שדות, באימות ובתהליך הפרסום.",
-    "id": "Pelajari cara merancang dan membangun formulir di OpenMRS 3 dengan Pembangun Formulir. Kursus praktis ini mencakup struktur formulir, menghubungkan pertanyaan dengan konsep, tipe bidang, validasi, dan alur kerja publikasi.",
-    "km": "រៀនរចនា និងបង្កើតទម្រង់នៅក្នុង OpenMRS 3 ដោយប្រើ Form Builder។ វគ្គសិក្សាអនុវត្តនេះគ្របដណ្ដប់លើរចនាសម្ព័ន្ធទម្រង់ ការភ្ជាប់សំណួរទៅបញ្ញត្តិ ប្រភេទវាល ការផ្ទៀងផ្ទាត់ និងលំហូរការងារផ្សព្វផ្សាយ។"
+    "en": "Learn to design and build forms in OpenMRS 3 with the Form Builder. This practical course covers form structure, linking questions to concepts, field types, validation, and the publishing workflow. For people who build forms. Take “Concept Dictionary Management” first.",
+    "fr": "Apprenez à concevoir et à construire des formulaires dans OpenMRS 3 avec l'outil de création de formulaires. Ce cours pratique couvre la structure des formulaires, la liaison des questions aux concepts, les types de champs, la validation et la publication. Pour les personnes qui créent des formulaires. Suivez d'abord le cours « Gestion du dictionnaire de concepts ».",
+    "es": "Aprenda a diseñar y construir formularios en OpenMRS 3 con el Creador de formularios. Este curso práctico abarca la estructura de los formularios, la vinculación de las preguntas con conceptos, los tipos de campo, la validación y el proceso de publicación. Para quienes crean formularios. Haga antes el curso «Gestión del diccionario de conceptos».",
+    "pt": "Aprenda a conceber e a construir formulários no OpenMRS 3 com o Form Builder. Este curso prático aborda a estrutura dos formulários, a ligação das perguntas aos conceitos, os tipos de campo, a validação e o processo de publicação. Para quem constrói formulários. Faça primeiro o curso «Gestão do dicionário de conceitos».",
+    "it": "Impara a progettare e costruire moduli in OpenMRS 3 con il Costruttore di moduli. Questo corso pratico tratta la struttura dei moduli, il collegamento delle domande ai concetti, i tipi di campo, la validazione e il flusso di pubblicazione. Per chi costruisce moduli. Segui prima il corso «Gestione del dizionario dei concetti».",
+    "ro": "Învață să proiectezi și să construiești formulare în OpenMRS 3 cu Constructorul de formulare. Acest curs practic acoperă structura formularelor, legarea întrebărilor de concepte, tipurile de câmpuri, validarea și fluxul de publicare. Pentru cei care construiesc formulare. Urmează mai întâi cursul „Gestionarea dicționarului de concepte”.",
+    "zh": "学习在 OpenMRS 3 中使用表单构建器设计和构建表单。本实践课程涵盖表单结构、将问题关联到概念、字段类型、验证以及发布流程。面向构建表单的人员。请先学习“概念字典管理”课程。",
+    "vi": "Học cách thiết kế và xây dựng biểu mẫu trong OpenMRS 3 bằng Form Builder. Khóa học thực hành này đề cập đến cấu trúc biểu mẫu, cách liên kết câu hỏi với khái niệm, các loại trường, kiểm tra tính hợp lệ và quy trình xuất bản. Dành cho người xây dựng biểu mẫu. Hãy học khóa “Quản lý từ điển khái niệm” trước.",
+    "ka": "ისწავლეთ ფორმების დაპროექტება და აგება OpenMRS 3-ში ფორმის ამგებით. ეს პრაქტიკული კურსი მოიცავს ფორმის სტრუქტურას, კითხვების ცნებებთან დაკავშირებას, ველების ტიპებს, ვალიდაციას და გამოქვეყნების სამუშაო პროცესს. კურსი განკუთვნილია მათთვის, ვინც ფორმებს აგებს. ჯერ გაიარეთ კურსი „ცნებების ლექსიკონის მართვა“.",
+    "ar": "تعلّم تصميم النماذج وبناءها في OpenMRS 3 باستخدام Form Builder. تتناول هذه الدورة العملية بنية النموذج، وربط الأسئلة بالمفاهيم، وأنواع الحقول، والتحقق من صحة البيانات، وسير عمل النشر. هذه الدورة لمن يبنون النماذج. ابدأ أولًا بدورة «إدارة قاموس المفاهيم».",
+    "he": "תכנון ובניית טפסים ב־OpenMRS 3 בעזרת ה־Form Builder. הקורס המעשי הזה עוסק במבנה הטופס, בקישור שאלות למושגים, בסוגי שדות, באימות ובתהליך הפרסום. הקורס מיועד למי שבונים טפסים. כדאי לעבור קודם את הקורס „ניהול מילון המושגים”.",
+    "id": "Pelajari cara merancang dan membangun formulir di OpenMRS 3 dengan Pembangun Formulir. Kursus praktis ini mencakup struktur formulir, menghubungkan pertanyaan dengan konsep, tipe bidang, validasi, dan alur kerja publikasi. Untuk orang yang membangun formulir. Ikuti kursus “Pengelolaan Kamus Konsep” terlebih dahulu.",
+    "km": "រៀនរចនា និងបង្កើតទម្រង់នៅក្នុង OpenMRS 3 ដោយប្រើ Form Builder។ វគ្គសិក្សាអនុវត្តនេះគ្របដណ្ដប់លើរចនាសម្ព័ន្ធទម្រង់ ការភ្ជាប់សំណួរទៅបញ្ញត្តិ ប្រភេទវាល ការផ្ទៀងផ្ទាត់ និងលំហូរការងារផ្សព្វផ្សាយ។ សម្រាប់អ្នកដែលបង្កើតទម្រង់។ សូមរៀនវគ្គសិក្សា «ការគ្រប់គ្រងវចនានុក្រមបញ្ញត្តិ» ជាមុនសិន។"
   },
   "modules": [
     {
@@ -67,7 +67,7 @@
           "id": "Pelajari apa itu formulir, kasus penggunaan umum, struktur tiga tingkat (halaman/bagian/pertanyaan), dan cara formulir terhubung dengan Kamus Konsep.",
           "km": "ស្វែងយល់ថាទម្រង់ជាអ្វី ករណីប្រើប្រាស់ទូទៅ រចនាសម្ព័ន្ធបីកម្រិត (ទំព័រ/ផ្នែក/សំណួរ) និងរបៀបដែលទម្រង់ភ្ជាប់ទៅវចនានុក្រមបញ្ញត្តិ។"
         },
-        "estimatedMinutes": 3,
+        "estimatedMinutes": 4,
         "content": [
           {
             "type": "paragraph",
@@ -409,13 +409,13 @@
               "en": "In OpenMRS 3, you build forms in the Form Builder: open the App menu and go to System Administration, where Form Builder is in the Manage Forms card. The Form Builder saves each form with a JSON schema, which the O3 form engine displays. The Manage Forms page under Legacy Admin can't produce this schema, so don't use it for O3 forms. Clinicians fill in published forms from the patient chart, under Clinical forms, during a visit. Fast Data Entry, in the App menu, is for entering paper forms after the fact.",
               "fr": "Dans OpenMRS 3, les formulaires se construisent dans l'outil de création de formulaires : ouvrez le menu des applications et allez dans Administration du système, où l'outil de création de formulaires se trouve dans la carte « Gérer les formulaires ». Cet outil enregistre chaque formulaire avec un schéma JSON, que le moteur de formulaires d'O3 affiche. La page « Manage Forms » de l'Administration du module Legacy ne peut pas produire ce schéma : ne l'utilisez pas pour les formulaires O3. Les cliniciens remplissent les formulaires publiés depuis le dossier du patient, sous Formulaires cliniques, pendant une visite. La Saisie rapide de données, dans le menu des applications, sert à saisir après coup des formulaires papier.",
               "es": "En OpenMRS 3, los formularios se crean en el Creador de formularios: abra el Menú de la Aplicación y vaya a Administración del Sistema, donde el Creador de formularios está en la tarjeta Gestionar formularios. El Creador de formularios guarda cada formulario con un esquema JSON, que el motor de formularios de O3 muestra. La página Administrar formularios del Panel de administración legado no puede producir este esquema, así que no la use para formularios de O3. Los profesionales clínicos completan los formularios publicados desde la historia clínica del paciente, en Formularios clínicos, durante una consulta. Entrada Rápida de Datos, en el Menú de la Aplicación, sirve para introducir formularios en papel a posteriori.",
-              "pt": "No OpenMRS 3, os formulários são construídos no Form Builder: abra o Menu da Aplicação e vá a Administração do Sistema, onde o Form Builder está no cartão Manage Forms. O Form Builder salva cada formulário com um esquema JSON, que o motor de formulários do O3 apresenta. A página «Administração de Formulários» da Administração Legada não consegue produzir este esquema, por isso não a use para formulários do O3. Os clínicos preenchem os formulários publicados a partir do processo do utente, em «Formulários clínicos», durante uma visita. O Fast Data Entry, no Menu da Aplicação, serve para introduzir posteriormente formulários em papel.",
+              "pt": "No OpenMRS 3, os formulários são construídos no Form Builder: abra o Menu da Aplicação e vá a Administração do Sistema, onde o Form Builder está no cartão Manage Forms. O Form Builder guarda cada formulário com um esquema JSON, que o motor de formulários do O3 apresenta. A página «Administração de Formulários» da Administração Legada não consegue produzir este esquema, por isso não a use para formulários do O3. Os clínicos preenchem os formulários publicados a partir do processo do utente, em «Formulários clínicos», durante uma visita. O Fast Data Entry, no Menu da Aplicação, serve para introduzir posteriormente formulários em papel.",
               "it": "In OpenMRS 3 i moduli si costruiscono nel Costruttore di moduli: apri il menu delle app e vai in Amministrazione del Sistema, dove il Costruttore di moduli si trova nel riquadro «Gestisci moduli». Il Costruttore di moduli salva ogni modulo con uno schema JSON, che il motore dei moduli di O3 visualizza. La pagina «Gestisci le Schermate» (Manage Forms) di Amministrazioni pregresse non può produrre questo schema, quindi non usarla per i moduli O3. I clinici compilano i moduli pubblicati dalla cartella clinica del paziente, in Moduli clinici, durante una visita. Inserimento rapido dei dati, nel menu delle app, serve a inserire a posteriori i moduli cartacei.",
               "ro": "În OpenMRS 3 construiești formularele în Constructorul de formulare: deschide meniul de aplicații și mergi la „System Administration”, unde „Form Builder” (Constructorul de formulare) se află în cardul „Manage Forms”. Constructorul de formulare salvează fiecare formular cu o schemă JSON, pe care motorul de formulare O3 o afișează. Pagina „Manage Forms” din „Legacy Admin” nu poate produce această schemă, așa că nu o folosi pentru formulare O3. Clinicienii completează formularele publicate din dosarul pacientului, la „Clinical forms” (formulare clinice), în timpul unei vizite. „Fast Data Entry”, din meniul de aplicații, servește la introducerea ulterioară a formularelor pe hârtie.",
               "zh": "在 OpenMRS 3 中，您可以在表单构建器中构建表单：打开“应用菜单”，进入“系统管理”，“表单构建器”位于“管理表单”卡片中。表单构建器会为每份表单保存一个 JSON 模式（schema），由 O3 表单引擎显示。“旧版管理”中的“Manage Forms”（管理表单）页面无法生成这种模式，因此不要用它来创建 O3 表单。临床医生在就诊期间从患者病历的“临床表单”中填写已发布的表单。应用菜单中的“快速输入数据”用于事后补录纸质表单。",
               "vi": "Trong OpenMRS 3, bạn xây dựng biểu mẫu trong Form Builder: mở App Menu và vào System Administration (Quản trị hệ thống), nơi Form Builder nằm trong khung Manage Forms. Form Builder lưu mỗi biểu mẫu cùng một lược đồ JSON (schema), được bộ máy biểu mẫu (form engine) của O3 hiển thị. Trang Manage Forms trong Legacy Admin không tạo được lược đồ này, vì vậy đừng dùng trang đó cho biểu mẫu O3. Nhân viên lâm sàng điền các biểu mẫu đã xuất bản từ hồ sơ bệnh nhân, trong mục Clinical forms (Biểu mẫu lâm sàng), trong một lượt khám. Fast Data Entry (Nhập dữ liệu nhanh), trong App Menu, dùng để nhập lại các biểu mẫu giấy sau khi khám.",
               "ka": "OpenMRS 3-ში ფორმები „ფორმის ამგებში“ იქმნება: გახსენით „აპის მენიუ“ და გადადით „სისტემის ადმინისტრაციაში“, სადაც „ფორმის ამგები“ ბარათშია „ფორმების მართვა“. ფორმის ამგები თითოეულ ფორმას JSON სქემით ინახავს, რომელსაც O3-ის ფორმების ძრავი აჩვენებს. „მოძველებული ადმინისტრირების“ გვერდს „Manage Forms“ ამ სქემის შექმნა არ შეუძლია, ამიტომ ნუ გამოიყენებთ მას O3-ის ფორმებისთვის. კლინიცისტები გამოქვეყნებულ ფორმებს ვიზიტის დროს პაციენტის ბარათიდან ავსებენ, განყოფილებაში „კლინიკური ფორმები“. „სწრაფი მონაცემების შეყვანა“, რომელიც „აპის მენიუშია“, ქაღალდის ფორმების შემდგომი შეყვანისთვისაა.",
-              "ar": "في OpenMRS 3، تبني النماذج في Form Builder: افتح «قائمة التطبيقات» (App Menu) وانتقل إلى «إدارة النظام»، حيث يوجد Form Builder في بطاقة «إدارة النماذج» (Manage Forms). يحفظ Form Builder كل نموذج مع مخطط JSON يعرضه محرك نماذج O3. أما صفحة «إدارة النماذج» (Manage Forms) في «الإدارة القديمة» (Legacy Admin) فلا يمكنها إنتاج هذا المخطط، لذا لا تستخدمها لنماذج O3. ويملأ الأطباء النماذج المنشورة من السجل الطبي للمريض، تحت «النماذج السريرية»، أثناء الزيارة. أما «إدخال البيانات السريع» في «قائمة التطبيقات» فهو لإدخال النماذج الورقية لاحقًا.",
+              "ar": "في OpenMRS 3، تبني النماذج في Form Builder: افتح «قائمة التطبيقات» (App Menu) وانتقل إلى «إدارة النظام»، حيث يوجد Form Builder في بطاقة «إدارة النماذج» (Manage Forms). يحفظ Form Builder كل نموذج مع مخطط JSON يعرضه محرك نماذج O3. أما صفحة «إدارة النماذج» (Manage Forms) في «الإدارة القديمة» (Legacy Admin) فلا يمكنها إنتاج هذا المخطط، لذا لا تستخدمها لنماذج O3. ويملأ الكادر السريري النماذج المنشورة من السجل الطبي للمريض، تحت «النماذج السريرية»، أثناء الزيارة. أما «إدخال البيانات السريع» في «قائمة التطبيقات» فهو لإدخال النماذج الورقية لاحقًا.",
               "he": "ב־OpenMRS 3 בונים טפסים ב־Form Builder: פותחים את „תפריט יישום” ועוברים אל „ניהול מערכת”, שם ה־Form Builder נמצא בכרטיס Manage Forms. ה־Form Builder שומר כל טופס עם סכמת JSON, שמנוע הטפסים של O3 מציג. הדף Manage Forms שב„ניהול מיושן” אינו יכול להפיק את הסכמה הזאת, ולכן אין להשתמש בו לטפסי O3. אנשי הצוות הקליני ממלאים טפסים שפורסמו מתוך כרטיס המטופל, תחת „טפסים קליניים”, במהלך ביקור. היישום Fast Data Entry, שב„תפריט יישום”, משמש להזנה בדיעבד של טפסי נייר.",
               "id": "Di OpenMRS 3, Anda membangun formulir di Pembangun Formulir: buka Menu Aplikasi lalu pilih Administrasi Sistem, tempat Pembangun Formulir berada di kartu Kelola Formulir. Pembangun Formulir menyimpan setiap formulir dengan skema JSON, yang ditampilkan oleh mesin formulir O3. Halaman “Manage Forms” di Admin Lama tidak dapat menghasilkan skema ini, jadi jangan gunakan halaman itu untuk formulir O3. Klinisi mengisi formulir yang sudah dipublikasikan dari rekam medis pasien, di bawah Formulir klinis, selama kunjungan. Entri Data Cepat, di Menu Aplikasi, digunakan untuk memasukkan formulir kertas setelah kunjungan berlangsung.",
               "km": "នៅក្នុង OpenMRS 3 អ្នកបង្កើតទម្រង់នៅក្នុង Form Builder៖ បើក App Menu ហើយចូលទៅ System Administration ដែល Form Builder ស្ថិតនៅក្នុងកាត Manage Forms។ Form Builder រក្សាទុកទម្រង់នីមួយៗជាមួយគ្រោងការណ៍ JSON (JSON schema) ដែលម៉ាស៊ីនទម្រង់ (form engine) របស់ O3 បង្ហាញ។ ទំព័រ «គ្រប់គ្រងទំរង់សំរាប់បញ្ជូលទិន្នន័យ» (Manage Forms) នៅក្រោម Legacy Admin មិនអាចបង្កើតគ្រោងការណ៍នេះបានទេ ដូច្នេះកុំប្រើវាសម្រាប់ទម្រង់ O3។ គ្រូពេទ្យបំពេញទម្រង់ដែលបានផ្សព្វផ្សាយពីតារាងអ្នកជំងឺ នៅក្រោម «ទម្រង់វេជ្ជសាស្ត្រ» ក្នុងអំឡុងការមកទទួលសេវា។ Fast Data Entry នៅក្នុង App Menu គឺសម្រាប់បញ្ចូលទម្រង់ក្រដាសនៅពេលក្រោយ។"
@@ -465,19 +465,19 @@
             {
               "id": "a",
               "text": {
-                "en": "It makes forms visually more attractive",
-                "fr": "Cela rend les formulaires visuellement plus attrayants",
-                "es": "Hace que los formularios sean visualmente más atractivos",
-                "pt": "Torna os formulários visualmente mais atraentes",
-                "it": "Rende i moduli visivamente più attraenti",
-                "ro": "Face formularele mai atractive vizual",
-                "zh": "使表单在视觉上更美观",
-                "vi": "Giúp biểu mẫu trông hấp dẫn hơn",
-                "ka": "ის ფორმებს ვიზუალურად უფრო მიმზიდველს ხდის",
-                "ar": "يجعل النماذج أجمل مظهرًا",
-                "he": "הוא הופך את הטפסים למושכים יותר מבחינה חזותית",
-                "id": "Membuat formulir tampak lebih menarik",
-                "km": "វាធ្វើឱ្យទម្រង់មើលទៅទាក់ទាញជាងមុន"
+                "en": "It creates the concepts a form needs when you save the form",
+                "fr": "Cela crée les concepts dont un formulaire a besoin lorsque vous l'enregistrez",
+                "es": "Crea los conceptos que necesita un formulario cuando usted lo guarda",
+                "pt": "Cria os conceitos de que um formulário precisa quando o guarda",
+                "it": "Crea i concetti di cui un modulo ha bisogno quando lo salvi",
+                "ro": "Creează conceptele de care are nevoie un formular atunci când îl salvezi",
+                "zh": "在您保存表单时创建表单所需的概念",
+                "vi": "Tạo các khái niệm mà biểu mẫu cần khi bạn lưu biểu mẫu",
+                "ka": "ის ქმნის ფორმისთვის საჭირო ცნებებს, როცა ფორმას ინახავთ",
+                "ar": "يُنشئ المفاهيم التي يحتاجها النموذج عند حفظه",
+                "he": "הוא יוצר את המושגים שהטופס צריך כששומרים את הטופס",
+                "id": "Membuat konsep yang dibutuhkan formulir saat Anda menyimpannya",
+                "km": "វាបង្កើតបញ្ញត្តិដែលទម្រង់ត្រូវការ នៅពេលអ្នករក្សាទុកទម្រង់"
               }
             },
             {
@@ -519,19 +519,19 @@
             {
               "id": "d",
               "text": {
-                "en": "It reduces the file size of form definitions",
-                "fr": "Cela réduit la taille de fichier des définitions de formulaire",
-                "es": "Reduce el tamaño de archivo de las definiciones de formularios",
-                "pt": "Reduz o tamanho dos ficheiros das definições de formulário",
-                "it": "Riduce la dimensione dei file delle definizioni dei moduli",
-                "ro": "Reduce dimensiunea fișierelor cu definițiile formularelor",
-                "zh": "减小表单定义的文件大小",
-                "vi": "Giảm dung lượng tệp của định nghĩa biểu mẫu",
-                "ka": "ის ამცირებს ფორმის განსაზღვრების ფაილის ზომას",
-                "ar": "يقلّل حجم ملفات تعريف النماذج",
-                "he": "הוא מקטין את גודל הקובץ של הגדרות הטפסים",
-                "id": "Mengurangi ukuran file definisi formulir",
-                "km": "វាកាត់បន្ថយទំហំឯកសារនៃនិយមន័យទម្រង់"
+                "en": "It decides which page and section of the form a question appears in",
+                "fr": "Cela détermine la page et la section du formulaire où une question apparaît",
+                "es": "Determina en qué página y sección del formulario aparece una pregunta",
+                "pt": "Determina em que página e secção do formulário aparece uma pergunta",
+                "it": "Stabilisce in quale pagina e sezione del modulo compare una domanda",
+                "ro": "Stabilește în ce pagină și secțiune a formularului apare o întrebare",
+                "zh": "决定问题出现在表单的哪个页面和分部",
+                "vi": "Quyết định câu hỏi xuất hiện ở trang và phần nào của biểu mẫu",
+                "ka": "ის განსაზღვრავს, ფორმის რომელ გვერდზე და რომელ სექციაში გამოჩნდება კითხვა",
+                "ar": "يحدّد الصفحة والقسم اللذين يظهر فيهما السؤال في النموذج",
+                "he": "הוא קובע באיזה עמוד ובאיזה מקטע של הטופס תופיע השאלה",
+                "id": "Menentukan di halaman dan bagian formulir mana sebuah pertanyaan muncul",
+                "km": "វាកំណត់ថាសំណួរបង្ហាញនៅក្នុងទំព័រ និងផ្នែកណានៃទម្រង់"
               }
             }
           ],
@@ -758,7 +758,7 @@
             "zh": "非常好！您已理解表单的三级结构。页面是用于主要划分的最高一级，分部在页面内按主题组织问题，问题则是实际的数据字段。这种层级结构有助于使表单条理清晰、易于使用。设计表单时，请考虑如何将复杂的数据采集拆分为合乎逻辑的页面和分部，使临床医生更容易浏览，并确保相关信息归在一起。",
             "vi": "Xuất sắc! Bạn đã hiểu cấu trúc biểu mẫu ba cấp. Trang là cấp cao nhất cho các phân chia lớn, Phần sắp xếp câu hỏi trong trang theo chủ đề, và Câu hỏi là các trường dữ liệu thực tế. Hệ thống phân cấp này giúp biểu mẫu gọn gàng và dễ sử dụng. Khi thiết kế biểu mẫu, hãy nghĩ cách chia việc thu thập dữ liệu phức tạp thành các trang và phần hợp lý, giúp nhân viên lâm sàng điều hướng dễ hơn và bảo đảm các thông tin liên quan được nhóm lại với nhau.",
             "ka": "შესანიშნავია! თქვენ გესმით ფორმის სამდონიანი სტრუქტურა. გვერდები უმაღლესი დონეა დიდი დანაყოფებისთვის, სექციები გვერდებში კითხვებს თემის მიხედვით აწესრიგებენ, კითხვები კი მონაცემთა ნამდვილი ველებია. ეს იერარქია ფორმებს მოწესრიგებულსა და მოსახერხებელს ხდის. ფორმების დაპროექტებისას იფიქრეთ, როგორ დაყოთ მონაცემთა რთული შეგროვება ლოგიკურ გვერდებად და სექციებად, რათა კლინიცისტებს ნავიგაცია გაუადვილდეთ და დაკავშირებული ინფორმაცია ერთად იყოს დაჯგუფებული.",
-            "ar": "ممتاز! أنت تفهم بنية النموذج ذات المستويات الثلاثة. الصفحات هي المستوى الأعلى للتقسيمات الرئيسية، والأقسام تنظّم الأسئلة داخل الصفحات حسب الموضوع، والأسئلة هي حقول البيانات الفعلية. يساعد هذا التسلسل الهرمي على إبقاء النماذج منظّمة وسهلة الاستخدام. وعند تصميم النماذج، فكّر في كيفية تقسيم جمع البيانات المعقد إلى صفحات وأقسام منطقية، بما يسهّل التنقل على الأطباء ويضمن تجميع المعلومات المترابطة معًا.",
+            "ar": "ممتاز! أنت تفهم بنية النموذج ذات المستويات الثلاثة. الصفحات هي المستوى الأعلى للتقسيمات الرئيسية، والأقسام تنظّم الأسئلة داخل الصفحات حسب الموضوع، والأسئلة هي حقول البيانات الفعلية. يساعد هذا التسلسل الهرمي على إبقاء النماذج منظّمة وسهلة الاستخدام. وعند تصميم النماذج، فكّر في كيفية تقسيم جمع البيانات المعقد إلى صفحات وأقسام منطقية، بما يسهّل التنقل على الكادر السريري ويضمن تجميع المعلومات المترابطة معًا.",
             "he": "מצוין! הבנת את מבנה הטופס בשלוש רמות. עמודים הם הרמה הגבוהה ביותר לחלוקות העיקריות, מקטעים מארגנים את השאלות בתוך העמודים לפי נושא, ושאלות הן שדות הנתונים עצמם. ההיררכיה הזאת עוזרת לשמור על טפסים מאורגנים ונוחים לשימוש. בתכנון טפסים, כדאי לחשוב איך לחלק איסוף נתונים מורכב לעמודים ולמקטעים הגיוניים, כדי להקל על אנשי הצוות הקליני בניווט ולהבטיח שמידע קשור מקובץ יחד.",
             "id": "Bagus sekali! Anda memahami struktur formulir tiga tingkat. Halaman adalah tingkat tertinggi untuk pembagian utama, Bagian mengatur pertanyaan di dalam halaman berdasarkan topik, dan Pertanyaan adalah bidang data yang sebenarnya. Hierarki ini membantu formulir tetap teratur dan mudah digunakan. Saat merancang formulir, pikirkan cara memecah pengumpulan data yang kompleks menjadi halaman dan bagian yang logis, sehingga klinisi lebih mudah bernavigasi dan informasi yang saling terkait dikelompokkan bersama.",
             "km": "ល្អណាស់! អ្នកយល់អំពីរចនាសម្ព័ន្ធទម្រង់បីកម្រិត។ ទំព័រគឺជាកម្រិតខ្ពស់បំផុតសម្រាប់ការបែងចែកធំៗ ផ្នែករៀបចំសំណួរនៅក្នុងទំព័រតាមប្រធានបទ ហើយសំណួរគឺជាវាលទិន្នន័យពិតប្រាកដ។ ឋានានុក្រមនេះជួយឱ្យទម្រង់មានរបៀបរៀបរយ និងងាយស្រួលប្រើ។ នៅពេលរចនាទម្រង់ សូមគិតពីរបៀបបំបែកការប្រមូលទិន្នន័យស្មុគស្មាញទៅជាទំព័រ និងផ្នែកតាមលំដាប់ឡូជីខល ដើម្បីឱ្យគ្រូពេទ្យងាយស្រួលរុករក និងធានាថាព័ត៌មានពាក់ព័ន្ធត្រូវបានដាក់ជាក្រុមជាមួយគ្នា។"
@@ -818,7 +818,7 @@
           "id": "Pelajari cara menghubungkan pertanyaan formulir dengan konsep, cara konsep menentukan tipe data dan validasi, serta praktik terbaik dalam memilih konsep yang tepat.",
           "km": "ស្វែងយល់ពីរបៀបភ្ជាប់សំណួរក្នុងទម្រង់ទៅបញ្ញត្តិ របៀបដែលបញ្ញត្តិកំណត់ប្រភេទទិន្នន័យ និងការផ្ទៀងផ្ទាត់ និងការអនុវត្តល្អសម្រាប់ជ្រើសរើសបញ្ញត្តិត្រឹមត្រូវ។"
         },
-        "estimatedMinutes": 2,
+        "estimatedMinutes": 3,
         "content": [
           {
             "type": "paragraph",
@@ -899,7 +899,7 @@
                 "en": "Validation Rules: OpenMRS rejects numeric values outside the concept's absolute range (or outside the matching reference range, where the concept has them). A coded question offers the answers listed in the form; OpenMRS itself doesn't check that a saved answer is on the concept's answer list.",
                 "fr": "Règles de validation : OpenMRS rejette les valeurs numériques en dehors de la plage absolue du concept (ou de la plage de référence correspondante, si le concept en a). Une question codée propose les réponses listées dans le formulaire ; OpenMRS lui-même ne vérifie pas qu'une réponse enregistrée figure dans la liste des réponses du concept.",
                 "es": "Reglas de validación: OpenMRS rechaza los valores numéricos fuera del rango absoluto del concepto (o del rango de referencia que corresponda, si el concepto los tiene). Una pregunta codificada ofrece las respuestas indicadas en el formulario; OpenMRS en sí no comprueba que una respuesta guardada figure en la lista de respuestas del concepto.",
-                "pt": "Regras de validação: o OpenMRS rejeita valores numéricos fora do intervalo absoluto do conceito (ou do intervalo de referência aplicável, se o conceito os tiver). Uma pergunta codificada oferece as respostas listadas no formulário; o próprio OpenMRS não verifica se uma resposta salva consta da lista de respostas do conceito.",
+                "pt": "Regras de validação: o OpenMRS rejeita valores numéricos fora do intervalo absoluto do conceito (ou do intervalo de referência aplicável, se o conceito os tiver). Uma pergunta codificada oferece as respostas listadas no formulário; o próprio OpenMRS não verifica se uma resposta guardada consta da lista de respostas do conceito.",
                 "it": "Regole di validazione: OpenMRS rifiuta i valori numerici fuori dall'intervallo assoluto del concetto (o dall'intervallo di riferimento corrispondente, se il concetto ne ha). Una domanda codificata offre le risposte elencate nel modulo; OpenMRS stesso non verifica che una risposta salvata sia nell'elenco delle risposte del concetto.",
                 "ro": "Reguli de validare: OpenMRS respinge valorile numerice din afara intervalului absolut al conceptului (sau a intervalului de referință care se potrivește, dacă conceptul are astfel de intervale). O întrebare codificată oferă răspunsurile listate în formular; OpenMRS însuși nu verifică dacă un răspuns salvat se află în lista de răspunsuri a conceptului.",
                 "zh": "验证规则：OpenMRS 会拒绝超出概念绝对范围（或超出相符的参考范围，如果概念设有参考范围）的数值。编码问题提供表单中列出的答案；OpenMRS 本身不会检查已保存的答案是否在概念的答案列表中。",
@@ -1029,7 +1029,7 @@
               "en": "To keep related questions together, such as systolic and diastolic blood pressure, put them in the same section. When the answers must be stored as one unit, use an obs group. In the Form Builder, set the question type to obsGroup and the rendering type to group, select the grouping concept, and add each member question with Add a grouped question. The answers are then saved as members of one observation of the grouping concept.",
               "fr": "Pour rapprocher des questions connexes, comme la tension systolique et la tension diastolique, placez-les dans la même section. Lorsque les réponses doivent être enregistrées comme un tout, utilisez un groupe d'observations. Dans l'outil de création de formulaires, choisissez le type de question obsGroup et le type de rendu group, sélectionnez le concept de regroupement et ajoutez chaque question membre avec « Ajouter une question groupée ». Les réponses sont alors enregistrées comme membres d'une seule observation du concept de regroupement.",
               "es": "Para mantener juntas las preguntas relacionadas, como la presión arterial sistólica y la diastólica, colóquelas en la misma sección. Cuando las respuestas deben almacenarse como una unidad, use un grupo de observaciones (obs group). En el Creador de formularios, establezca el tipo de pregunta en obsGroup y el tipo de renderizado en group, seleccione el concepto agrupador y agregue cada pregunta miembro con Agregar una pregunta agrupada. Las respuestas se guardan entonces como miembros de una sola observación del concepto agrupador.",
-              "pt": "Para manter juntas perguntas relacionadas, como a tensão arterial sistólica e a diastólica, coloque-as na mesma secção. Quando as respostas têm de ser guardadas como uma unidade, use um grupo de observações (obs group). No Form Builder, defina o tipo de pergunta como obsGroup e o tipo de renderização como group, selecione o conceito de agrupamento e adicione cada pergunta membro com Add a grouped question. As respostas são então salvas como membros de uma única observação do conceito de agrupamento.",
+              "pt": "Para manter juntas perguntas relacionadas, como a tensão arterial sistólica e a diastólica, coloque-as na mesma secção. Quando as respostas têm de ser guardadas como uma unidade, use um grupo de observações (obs group). No Form Builder, defina o tipo de pergunta como obsGroup e o tipo de renderização como group, selecione o conceito de agrupamento e adicione cada pergunta membro com Add a grouped question. As respostas são então guardadas como membros de uma única observação do conceito de agrupamento.",
               "it": "Per tenere insieme domande correlate, come la pressione arteriosa sistolica e diastolica, mettile nella stessa sezione. Quando le risposte devono essere memorizzate come un'unica unità, usa un gruppo di osservazioni (obs group). Nel Costruttore di moduli, imposta il tipo di domanda su obsGroup e il tipo di rendering su group, seleziona il concetto di raggruppamento e aggiungi ogni domanda membro con «Aggiungi una domanda raggruppata». Le risposte vengono quindi salvate come membri di un'unica osservazione del concetto di raggruppamento.",
               "ro": "Ca să păstrezi împreună întrebările înrudite, de exemplu tensiunea arterială sistolică și cea diastolică, pune-le în aceeași secțiune. Când răspunsurile trebuie stocate ca un tot, folosește un grup de observații (obs group). În Constructorul de formulare, setează tipul întrebării la obsGroup și tipul de randare la group, selectează conceptul de grupare și adaugă fiecare întrebare membră cu „Add a grouped question”. Răspunsurile sunt apoi salvate ca membri ai unei singure observații a conceptului de grupare.",
               "zh": "要将相关问题（例如收缩压和舒张压）放在一起，请将它们放在同一个分部中。如果答案必须作为一个整体存储，请使用观察组（obs group）。在表单构建器中，将“问题类型”设为 obsGroup，将“渲染类型”设为 group，选择分组概念，然后通过“添加问题组”添加每个成员问题。这样，答案会作为分组概念的一个观察的成员保存。",
@@ -1118,7 +1118,7 @@
           "id": "Pelajari tipe bidang yang penting, aturan validasi, cara membangun formulir di Pembangun Formulir, prosedur pengujian, dan alur kerja untuk mempublikasikan formulir ke produksi.",
           "km": "ស្វែងយល់អំពីប្រភេទវាលសំខាន់ៗ ច្បាប់ផ្ទៀងផ្ទាត់ របៀបបង្កើតទម្រង់នៅក្នុង Form Builder នីតិវិធីសាកល្បង និងលំហូរការងារសម្រាប់ផ្សព្វផ្សាយទម្រង់ទៅប្រព័ន្ធប្រើប្រាស់ជាក់ស្ដែង។"
         },
-        "estimatedMinutes": 5,
+        "estimatedMinutes": 7,
         "content": [
           {
             "type": "paragraph",
@@ -1184,7 +1184,7 @@
                 "en": "Numeric: For measurements with units (weight, temperature, lab values). The form checks the question's min and max values, and OpenMRS rejects values outside the concept's absolute range (or outside the matching reference range, where the concept has them) when the form is saved.",
                 "fr": "Numérique : pour les mesures avec unités (poids, température, valeurs de laboratoire). Le formulaire vérifie les valeurs minimale et maximale de la question, et OpenMRS rejette à l'enregistrement les valeurs en dehors de la plage absolue du concept (ou de la plage de référence correspondante, si le concept en a).",
                 "es": "Numérico: para mediciones con unidades (peso, temperatura, valores de laboratorio). El formulario comprueba los valores mínimo y máximo de la pregunta, y OpenMRS rechaza al guardar el formulario los valores fuera del rango absoluto del concepto (o del rango de referencia que corresponda, si el concepto los tiene).",
-                "pt": "Numérico: para medições com unidades (peso, temperatura, valores laboratoriais). O formulário verifica os valores mínimo e máximo da pergunta, e o OpenMRS rejeita, quando o formulário é salvo, os valores fora do intervalo absoluto do conceito (ou do intervalo de referência aplicável, se o conceito os tiver).",
+                "pt": "Numérico: para medições com unidades (peso, temperatura, valores laboratoriais). O formulário verifica os valores mínimo e máximo da pergunta, e o OpenMRS rejeita, quando o formulário é guardado, os valores fora do intervalo absoluto do conceito (ou do intervalo de referência aplicável, se o conceito os tiver).",
                 "it": "Numerico: per misurazioni con unità di misura (peso, temperatura, valori di laboratorio). Il modulo controlla i valori minimo e massimo della domanda, e al salvataggio del modulo OpenMRS rifiuta i valori fuori dall'intervallo assoluto del concetto (o dall'intervallo di riferimento corrispondente, se il concetto ne ha).",
                 "ro": "Numeric: pentru măsurători cu unități de măsură (greutate, temperatură, valori de laborator). Formularul verifică valorile minimă și maximă ale întrebării, iar OpenMRS respinge la salvarea formularului valorile din afara intervalului absolut al conceptului (sau a intervalului de referință care se potrivește, dacă conceptul are astfel de intervale).",
                 "zh": "数值：用于带单位的测量值（体重、体温、化验值）。表单会检查问题的最小值和最大值，保存表单时，OpenMRS 会拒绝超出概念绝对范围（或超出相符的参考范围，如果概念设有参考范围）的值。",
@@ -1455,25 +1455,25 @@
                 "km": "ចុច Add Section បញ្ចូលចំណងជើងផ្នែក ហើយទុក Keep section expanded ឱ្យនៅធីកដដែល។ បច្ចុប្បន្ន ម៉ាស៊ីនទម្រង់របស់ O3 មិនអើពើការកំណត់នេះទេ ហើយបើកគ្រប់ផ្នែកជាលក្ខណៈពង្រីក។"
               },
               {
-                "en": "Expand the section and click Add Question. Enter the label and a question ID that is unique within the form, such as weight. Set the question type to obs and the rendering type to number, and choose whether the question is required or optional. Search for the concept by name and select it without checking any of its mappings, so that the question stores the concept's UUID, then enter the min and max values. Save the question.",
-                "fr": "Développez la section et cliquez sur « Ajouter une question ». Saisissez le libellé et un ID de question unique dans le formulaire, par exemple poids. Choisissez le type de question obs et le type de rendu number, puis indiquez si la question est obligatoire ou facultative. Recherchez le concept par son nom et sélectionnez-le sans cocher aucune de ses correspondances, pour que la question enregistre l'UUID du concept, puis saisissez les valeurs minimale et maximale. Enregistrez la question.",
-                "es": "Expanda la sección y haga clic en Agregar pregunta. Introduzca la etiqueta y un ID de pregunta que sea único dentro del formulario, por ejemplo peso. Establezca el tipo de pregunta en obs y el tipo de renderizado en number, y elija si la pregunta es obligatoria u opcional (Requerido u Opcional). Busque el concepto por nombre y selecciónelo sin marcar ninguna de sus equivalencias, para que la pregunta almacene el UUID del concepto; luego introduzca los valores mínimo y máximo. Guarde la pregunta.",
-                "pt": "Expanda a secção e clique em Add Question. Introduza a etiqueta e um ID de pergunta que seja único no formulário, por exemplo peso. Defina o tipo de pergunta como obs e o tipo de renderização como number, e escolha se a pergunta é obrigatória ou opcional. Pesquise o conceito pelo nome e selecione-o sem marcar nenhum dos seus mapeamentos, para que a pergunta guarde o UUID do conceito, e depois introduza os valores mínimo e máximo. Salve a pergunta.",
-                "it": "Espandi la sezione e fai clic su «Aggiungi domanda». Inserisci l'etichetta e un ID della domanda (Question ID) univoco all'interno del modulo, ad esempio peso. Imposta il tipo di domanda su obs e il tipo di rendering su number, e scegli se la domanda è obbligatoria o facoltativa. Cerca il concetto per nome e selezionalo senza spuntare nessuna delle sue mappature, in modo che la domanda memorizzi l'UUID del concetto, poi inserisci i valori minimo e massimo. Salva la domanda.",
-                "ro": "Extinde secțiunea și apasă pe „Add Question”. Introdu eticheta și un ID de întrebare unic în formular, de exemplu greutate. Setează tipul întrebării la obs și tipul de randare la number și alege dacă întrebarea este obligatorie sau opțională. Caută conceptul după nume și selectează-l fără să bifezi vreuna dintre mapările lui, astfel încât întrebarea să stocheze UUID-ul conceptului, apoi introdu valorile minimă și maximă. Salvează întrebarea.",
-                "zh": "展开该分部，然后单击“添加问题”。输入标签和一个在表单内唯一的问题 ID（Question ID），例如 weight。将“问题类型”设为 obs，“渲染类型”设为 number，并选择该问题是必需还是可选。按名称搜索概念并选中它，不要勾选其任何映射，这样问题存储的就是该概念的 UUID；然后输入最小值和最大值。保存该问题。",
-                "vi": "Mở rộng phần đó và nhấp Add Question (Thêm câu hỏi). Nhập nhãn và một ID câu hỏi là duy nhất trong biểu mẫu, chẳng hạn can_nang. Đặt loại câu hỏi là obs và kiểu hiển thị là number, rồi chọn câu hỏi là bắt buộc hay tùy chọn. Tìm khái niệm theo tên và chọn khái niệm đó mà không chọn bất kỳ ánh xạ nào của nó, để câu hỏi lưu UUID của khái niệm, rồi nhập giá trị tối thiểu và tối đa. Lưu câu hỏi.",
-                "ka": "გაშალეთ სექცია და დააწკაპუნეთ ღილაკზე „კითხვის დამატება“. შეიყვანეთ წარწერა (Label) და კითხვის ID (Question ID), რომელიც ფორმაში უნიკალურია, მაგალითად weight. კითხვის ტიპად აირჩიეთ obs, რენდერის ტიპად number და მიუთითეთ, კითხვა სავალდებულოა თუ არასავალდებულო. მოძებნეთ ცნება სახელით და აირჩიეთ ის ისე, რომ მისი არცერთი ასახვა არ მონიშნოთ, რათა კითხვამ ცნების UUID შეინახოს, შემდეგ კი შეიყვანეთ მინიმალური და მაქსიმალური მნიშვნელობები. შეინახეთ კითხვა.",
-                "ar": "وسّع القسم وانقر على «إضافة سؤال» (Add Question). أدخل التسمية ومعرّف سؤال (question ID) فريدًا داخل النموذج، مثل weight. اضبط نوع السؤال على obs ونوع العرض على number، واختر ما إذا كان السؤال إلزاميًا أم اختياريًا. ابحث عن المفهوم باسمه واختره دون تحديد أي من روابطه، كي يخزّن السؤال معرّف UUID للمفهوم، ثم أدخل الحدين الأدنى والأقصى. احفظ السؤال.",
-                "he": "מרחיבים את המקטע ולוחצים על Add Question. מזינים את התווית ומזהה שאלה ייחודי בתוך הטופס, למשל weight. מגדירים את סוג השאלה כ־obs ואת סוג התצוגה כ־number, ובוחרים אם השאלה היא חובה או רשות. מחפשים את המושג לפי שם ובוחרים בו בלי לסמן אף אחד מהמיפויים שלו, כדי שהשאלה תשמור את ה־UUID של המושג, ואז מזינים את ערכי המינימום והמקסימום. שומרים את השאלה.",
-                "id": "Perluas bagian tersebut lalu klik Tambahkan Pertanyaan. Masukkan label dan ID pertanyaan (bidang Question ID) yang unik di dalam formulir, misalnya berat. Atur tipe pertanyaan ke obs dan tipe rendering ke number, lalu pilih apakah pertanyaan bersifat Wajib atau Opsional. Cari konsep berdasarkan nama lalu pilih tanpa mencentang pemetaannya, agar pertanyaan menyimpan UUID konsep, kemudian masukkan nilai min dan maks. Simpan pertanyaan.",
-                "km": "ពង្រីកផ្នែក ហើយចុច Add Question។ បញ្ចូលស្លាក និង ID សំណួរដែលមិនស្ទួនគ្នានៅក្នុងទម្រង់ ដូចជា weight។ កំណត់ប្រភេទសំណួរជា obs និងប្រភេទបង្ហាញជា number ហើយជ្រើសរើសថាសំណួរនេះចាំបាច់ ឬស្រេចចិត្ត។ ស្វែងរកបញ្ញត្តិតាមឈ្មោះ ហើយជ្រើសរើសវាដោយមិនធីកផែនទីណាមួយរបស់វា ដើម្បីឱ្យសំណួររក្សាទុក UUID របស់បញ្ញត្តិ បន្ទាប់មកបញ្ចូលតម្លៃអប្បបរមា និងអតិបរមា។ រក្សាទុកសំណួរ។"
+                "en": "Expand the section and click Add Question. Enter the label and a question ID that is unique within the form, such as weight. Set the question type to obs and the rendering type to number, and choose whether the question is required or optional. Search for the concept by name and select it. The question stores the concept's UUID, or one of its mappings if you check one. Then enter the min and max values. Save the question.",
+                "fr": "Développez la section et cliquez sur « Ajouter une question ». Saisissez le libellé et un ID de question unique dans le formulaire, par exemple poids. Choisissez le type de question obs et le type de rendu number, puis indiquez si la question est obligatoire ou facultative. Recherchez le concept par son nom et sélectionnez-le. La question enregistre l'UUID du concept, ou l'une de ses correspondances si vous en cochez une. Saisissez ensuite les valeurs minimale et maximale. Enregistrez la question.",
+                "es": "Expanda la sección y haga clic en Agregar pregunta. Introduzca la etiqueta y un ID de pregunta que sea único dentro del formulario, por ejemplo peso. Establezca el tipo de pregunta en obs y el tipo de renderizado en number, y elija si la pregunta es obligatoria u opcional (Requerido u Opcional). Busque el concepto por nombre y selecciónelo. La pregunta almacena el UUID del concepto, o una de sus equivalencias si marca alguna. Luego introduzca los valores mínimo y máximo. Guarde la pregunta.",
+                "pt": "Expanda a secção e clique em Add Question. Introduza a etiqueta e um ID de pergunta que seja único no formulário, por exemplo peso. Defina o tipo de pergunta como obs e o tipo de renderização como number, e escolha se a pergunta é obrigatória ou opcional. Pesquise o conceito pelo nome e selecione-o. A pergunta guarda o UUID do conceito, ou um dos seus mapeamentos se marcar algum. Depois, introduza os valores mínimo e máximo. Guarde a pergunta.",
+                "it": "Espandi la sezione e fai clic su «Aggiungi domanda». Inserisci l'etichetta e un ID della domanda (Question ID) univoco all'interno del modulo, ad esempio peso. Imposta il tipo di domanda su obs e il tipo di rendering su number, e scegli se la domanda è obbligatoria o facoltativa. Cerca il concetto per nome e selezionalo. La domanda memorizza l'UUID del concetto, o una delle sue mappature se ne spunti una. Poi inserisci i valori minimo e massimo. Salva la domanda.",
+                "ro": "Extinde secțiunea și apasă pe „Add Question”. Introdu eticheta și un ID de întrebare unic în formular, de exemplu greutate. Setează tipul întrebării la obs și tipul de randare la number și alege dacă întrebarea este obligatorie sau opțională. Caută conceptul după nume și selectează-l. Întrebarea stochează UUID-ul conceptului sau una dintre mapările lui, dacă bifezi una. Apoi introdu valorile minimă și maximă. Salvează întrebarea.",
+                "zh": "展开该分部，然后单击“添加问题”。输入标签和一个在表单内唯一的问题 ID（Question ID），例如 weight。将“问题类型”设为 obs，“渲染类型”设为 number，并选择该问题是必需还是可选。按名称搜索概念并选中它。问题会存储该概念的 UUID；如果您勾选了某个映射，则存储该映射。然后输入最小值和最大值。保存该问题。",
+                "vi": "Mở rộng phần đó và nhấp Add Question (Thêm câu hỏi). Nhập nhãn và một ID câu hỏi là duy nhất trong biểu mẫu, chẳng hạn can_nang. Đặt loại câu hỏi là obs và kiểu hiển thị là number, rồi chọn câu hỏi là bắt buộc hay tùy chọn. Tìm khái niệm theo tên và chọn khái niệm đó. Câu hỏi lưu UUID của khái niệm, hoặc một ánh xạ của nó nếu bạn chọn ánh xạ đó. Sau đó nhập giá trị tối thiểu và tối đa. Lưu câu hỏi.",
+                "ka": "გაშალეთ სექცია და დააწკაპუნეთ ღილაკზე „კითხვის დამატება“. შეიყვანეთ წარწერა (Label) და კითხვის ID (Question ID), რომელიც ფორმაში უნიკალურია, მაგალითად weight. კითხვის ტიპად აირჩიეთ obs, რენდერის ტიპად number და მიუთითეთ, კითხვა სავალდებულოა თუ არასავალდებულო. მოძებნეთ ცნება სახელით და აირჩიეთ ის. კითხვა ინახავს ცნების UUID-ს, ხოლო თუ მის რომელიმე ასახვას მონიშნავთ, ამ ასახვას. შემდეგ შეიყვანეთ მინიმალური და მაქსიმალური მნიშვნელობები. შეინახეთ კითხვა.",
+                "ar": "وسّع القسم وانقر على «إضافة سؤال» (Add Question). أدخل التسمية ومعرّف سؤال (question ID) فريدًا داخل النموذج، مثل weight. اضبط نوع السؤال على obs ونوع العرض على number، واختر ما إذا كان السؤال إلزاميًا أم اختياريًا. ابحث عن المفهوم باسمه واختره. يخزّن السؤال معرّف UUID للمفهوم، أو أحد روابطه إذا حددته. ثم أدخل الحدين الأدنى والأقصى. احفظ السؤال.",
+                "he": "מרחיבים את המקטע ולוחצים על Add Question. מזינים את התווית ומזהה שאלה ייחודי בתוך הטופס, למשל weight. מגדירים את סוג השאלה כ־obs ואת סוג התצוגה כ־number, ובוחרים אם השאלה היא חובה או רשות. מחפשים את המושג לפי שם ובוחרים בו. השאלה שומרת את ה־UUID של המושג, או את אחד המיפויים שלו אם מסמנים אותו. אחר כך מזינים את ערכי המינימום והמקסימום. שומרים את השאלה.",
+                "id": "Perluas bagian tersebut lalu klik Tambahkan Pertanyaan. Masukkan label dan ID pertanyaan (bidang Question ID) yang unik di dalam formulir, misalnya berat. Atur tipe pertanyaan ke obs dan tipe rendering ke number, lalu pilih apakah pertanyaan bersifat Wajib atau Opsional. Cari konsep berdasarkan nama lalu pilih konsep itu. Pertanyaan menyimpan UUID konsep, atau salah satu pemetaannya jika Anda mencentangnya. Kemudian masukkan nilai min dan maks. Simpan pertanyaan.",
+                "km": "ពង្រីកផ្នែក ហើយចុច Add Question។ បញ្ចូលស្លាក និង ID សំណួរដែលមិនស្ទួនគ្នានៅក្នុងទម្រង់ ដូចជា weight។ កំណត់ប្រភេទសំណួរជា obs និងប្រភេទបង្ហាញជា number ហើយជ្រើសរើសថាសំណួរនេះចាំបាច់ ឬស្រេចចិត្ត។ ស្វែងរកបញ្ញត្តិតាមឈ្មោះ ហើយជ្រើសរើសវា។ សំណួររក្សាទុក UUID របស់បញ្ញត្តិ ឬផែនទីមួយរបស់វា ប្រសិនបើអ្នកធីកផែនទីនោះ។ បន្ទាប់មកបញ្ចូលតម្លៃអប្បបរមា និងអតិបរមា។ រក្សាទុកសំណួរ។"
               },
               {
                 "en": "Click Save form. The dialog requires the form name, version, encounter type, and description; the name and description are filled in from step 2, so enter the version and choose the encounter type, then save.",
                 "fr": "Cliquez sur « Enregistrer le formulaire ». La boîte de dialogue exige le nom, la version, le type de consultation et la description du formulaire ; le nom et la description sont repris de l'étape 2 : saisissez donc la version et choisissez le type de consultation, puis enregistrez.",
                 "es": "Haga clic en Guardar formulario. El cuadro de diálogo exige el nombre, la versión, el tipo de encuentro y la descripción del formulario; el nombre y la descripción ya están completados desde el paso 2, así que introduzca la versión, elija el tipo de encuentro y guarde.",
-                "pt": "Clique em Save form. A caixa de diálogo exige o nome, a versão, o tipo de consulta e a descrição do formulário; o nome e a descrição já vêm preenchidos do passo 2, por isso introduza a versão, escolha o tipo de consulta e salve.",
+                "pt": "Clique em Save form. A caixa de diálogo exige o nome, a versão, o tipo de consulta e a descrição do formulário; o nome e a descrição já vêm preenchidos do passo 2, por isso introduza a versão, escolha o tipo de consulta e guarde.",
                 "it": "Fai clic su «Salva modulo». La finestra di dialogo richiede nome, versione, tipo di incontro e descrizione del modulo; il nome e la descrizione sono già compilati dal passaggio 2, quindi inserisci la versione e scegli il tipo di incontro, poi salva.",
                 "ro": "Apasă pe „Save form”. Dialogul cere numele, versiunea, tipul de întâlnire și descrierea formularului; numele și descrierea sunt preluate de la pasul 2, așa că introdu versiunea și alege tipul de întâlnire, apoi salvează.",
                 "zh": "单击“保存表单”。该对话框要求填写表单名称、版本、问诊类型和描述；名称和描述已从第 2 步自动填入，因此只需输入版本并选择问诊类型，然后保存。",
@@ -1494,7 +1494,7 @@
                 "zh": "单击“发布表单”，使该表单在患者病历中可用：在开发服务器上发布以便测试；测试完成、可供临床医生使用后，再在生产环境中发布。",
                 "vi": "Nhấp Publish form (Xuất bản biểu mẫu) để biểu mẫu có sẵn trong hồ sơ bệnh nhân: trên máy chủ phát triển để kiểm thử, và trên máy chủ chính thức khi biểu mẫu đã được kiểm thử và sẵn sàng cho nhân viên lâm sàng.",
                 "ka": "დააწკაპუნეთ ღილაკზე „ფორმის გამოქვეყნება“, რათა ფორმა პაციენტის ბარათში ხელმისაწვდომი გახდეს: შემუშავების სერვერზე მის შესამოწმებლად, წარმოების სერვერზე კი მაშინ, როცა ის შემოწმებული და კლინიცისტებისთვის მზად იქნება.",
-                "ar": "انقر على «نشر النموذج» (Publish form) لإتاحة النموذج في السجل الطبي للمريض: على خادم التطوير لاختباره، ثم على خادم الإنتاج بعد اختباره وجاهزيته للأطباء.",
+                "ar": "انقر على «نشر النموذج» (Publish form) لإتاحة النموذج في السجل الطبي للمريض: على خادم التطوير لاختباره، ثم على خادم الإنتاج بعد اختباره وجاهزيته للكادر السريري.",
                 "he": "לוחצים על Publish form כדי שהטופס יהיה זמין בכרטיס המטופל: בשרת פיתוח כדי לבדוק אותו, ובסביבת הייצור אחרי שנבדק והוא מוכן לשימוש הצוות הקליני.",
                 "id": "Klik Publikasikan formulir agar formulir tersedia di rekam medis pasien: di server pengembangan untuk mengujinya, dan di server produksi setelah formulir diuji dan siap digunakan klinisi.",
                 "km": "ចុច Publish form ដើម្បីធ្វើឱ្យទម្រង់មាននៅក្នុងតារាងអ្នកជំងឺ៖ នៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍ដើម្បីសាកល្បងវា និងនៅលើម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែង នៅពេលវាត្រូវបានសាកល្បង និងរួចរាល់សម្រាប់គ្រូពេទ្យ។"
@@ -1531,14 +1531,14 @@
               "en": "Always test forms thoroughly in a development environment before publishing to production. While you build, the Form Builder's Preview tab shows the form as the form engine renders it. To fill it in from a test patient's chart, save and publish it on the development server, because the patient chart lists only published forms. Testing should include:",
               "fr": "Testez toujours soigneusement les formulaires dans un environnement de développement avant de les publier en production. Pendant la construction, l'onglet « Aperçu » de l'outil de création de formulaires montre le formulaire tel que le moteur de formulaires l'affiche. Pour le remplir depuis le dossier d'un patient de test, enregistrez-le et publiez-le sur le serveur de développement, car le dossier du patient ne liste que les formulaires publiés. Les tests devraient inclure :",
               "es": "Pruebe siempre los formularios a fondo en un entorno de desarrollo antes de publicarlos en producción. Mientras lo crea, la pestaña Vista previa del Creador de formularios muestra el formulario tal como lo presenta el motor de formularios. Para completarlo desde la historia clínica de un paciente de prueba, guárdelo y publíquelo en el servidor de desarrollo, porque la historia clínica del paciente solo enumera los formularios publicados. Las pruebas deben incluir:",
-              "pt": "Teste sempre os formulários a fundo num ambiente de desenvolvimento antes de os publicar em produção. Enquanto constrói, o separador Preview do Form Builder mostra o formulário tal como o motor de formulários o apresenta. Para o preencher a partir do processo de um utente de teste, salve-o e publique-o no servidor de desenvolvimento, porque o processo do utente só lista formulários publicados. Os testes devem incluir:",
+              "pt": "Teste sempre os formulários a fundo num ambiente de desenvolvimento antes de os publicar em produção. Enquanto constrói, o separador Preview do Form Builder mostra o formulário tal como o motor de formulários o apresenta. Para o preencher a partir do processo de um utente de teste, guarde-o e publique-o no servidor de desenvolvimento, porque o processo do utente só lista formulários publicados. Os testes devem incluir:",
               "it": "Testa sempre a fondo i moduli in un ambiente di sviluppo prima di pubblicarli in produzione. Mentre costruisci, la scheda «Anteprima» del Costruttore di moduli mostra il modulo così come lo visualizza il motore dei moduli. Per compilarlo dalla cartella clinica di un paziente di prova, salvalo e pubblicalo sul server di sviluppo, perché la cartella clinica elenca solo i moduli pubblicati. I test dovrebbero includere:",
               "ro": "Testează întotdeauna temeinic formularele într-un mediu de dezvoltare înainte să le publici în producție. În timp ce construiești, fila „Preview” din Constructorul de formulare arată formularul așa cum îl afișează motorul de formulare. Ca să-l completezi din dosarul unui pacient de test, salvează-l și publică-l pe serverul de dezvoltare, pentru că dosarul pacientului listează doar formularele publicate. Testarea ar trebui să includă:",
               "zh": "在发布到生产环境之前，务必在开发环境中对表单进行全面测试。构建过程中，表单构建器的“预览”选项卡会按照表单引擎的渲染方式显示表单。若要从测试患者的病历中填写表单，请先在开发服务器上保存并发布表单，因为患者病历只列出已发布的表单。测试应包括：",
               "vi": "Luôn kiểm thử kỹ biểu mẫu trong môi trường phát triển trước khi xuất bản lên môi trường chính thức. Trong khi xây dựng, thẻ Preview (Xem trước) của Form Builder hiển thị biểu mẫu đúng như bộ máy biểu mẫu sẽ hiển thị. Để điền biểu mẫu từ hồ sơ của một bệnh nhân thử nghiệm, hãy lưu và xuất bản biểu mẫu trên máy chủ phát triển, vì hồ sơ bệnh nhân chỉ liệt kê các biểu mẫu đã xuất bản. Việc kiểm thử nên bao gồm:",
               "ka": "წარმოების გარემოში გამოქვეყნებამდე ფორმები ყოველთვის საფუძვლიანად შეამოწმეთ შემუშავების გარემოში. აგების დროს ფორმის ამგების ჩანართი „მინიატურა“ (Preview) აჩვენებს ფორმას ისე, როგორც მას ფორმების ძრავი გამოსახავს. სატესტო პაციენტის ბარათიდან მის შესავსებად შეინახეთ და გამოაქვეყნეთ ის შემუშავების სერვერზე, რადგან პაციენტის ბარათი მხოლოდ გამოქვეყნებულ ფორმებს ჩამოთვლის. ტესტირება უნდა მოიცავდეს:",
               "ar": "اختبر النماذج دائمًا اختبارًا شاملًا في بيئة التطوير قبل نشرها في بيئة الإنتاج. أثناء البناء، تعرض علامة التبويب «معاينة» (Preview) في Form Builder النموذج كما يعرضه محرك النماذج. ولملئه من سجل مريض تجريبي، احفظه وانشره على خادم التطوير، لأن السجل الطبي للمريض لا يسرد إلا النماذج المنشورة. ينبغي أن يشمل الاختبار ما يلي:",
-              "he": "תמיד יש לבדוק טפסים ביסודיות בסביבת פיתוח לפני פרסום בסביבת הייצור. במהלך הבנייה, הכרטיסייה Preview של ה־Form Builder מציגה את הטופס כפי שמנוע הטפסים מציג אותו. כדי למלא אותו מתוך כרטיס של מטופל לבדיקה, יש לשמור ולפרסם אותו בשרת הפיתוח, כי כרטיס המטופל מציג רק טפסים שפורסמו. הבדיקה צריכה לכלול:",
+              "he": "תמיד יש לבדוק טפסים ביסודיות בסביבת פיתוח לפני פרסום בסביבת הייצור. במהלך הבנייה, הכרטיסייה Preview של ה־Form Builder מציגה את הטופס כפי שמנוע הטפסים מציג אותו. כדי למלא אותו מתוך כרטיס של מטופל שנוצר לבדיקות, יש לשמור ולפרסם אותו בשרת הפיתוח, כי כרטיס המטופל מציג רק טפסים שפורסמו. הבדיקה צריכה לכלול:",
               "id": "Selalu uji formulir secara menyeluruh di lingkungan pengembangan sebelum mempublikasikannya ke produksi. Selama Anda membangun, tab Pratinjau di Pembangun Formulir menampilkan formulir sebagaimana dirender oleh mesin formulir. Untuk mengisinya dari rekam medis pasien uji, simpan dan publikasikan formulir di server pengembangan, karena rekam medis pasien hanya mencantumkan formulir yang sudah dipublikasikan. Pengujian harus mencakup:",
               "km": "តែងតែសាកល្បងទម្រង់ឱ្យបានហ្មត់ចត់នៅក្នុងបរិស្ថានអភិវឌ្ឍន៍ មុនពេលផ្សព្វផ្សាយទៅប្រព័ន្ធប្រើប្រាស់ជាក់ស្ដែង។ ខណៈពេលអ្នកកំពុងបង្កើត ផ្ទាំង Preview របស់ Form Builder បង្ហាញទម្រង់ដូចដែលម៉ាស៊ីនទម្រង់បង្ហាញវា។ ដើម្បីបំពេញវាពីតារាងរបស់អ្នកជំងឺសាកល្បង សូមរក្សាទុក និងផ្សព្វផ្សាយវានៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍ ព្រោះតារាងអ្នកជំងឺរាយបញ្ជីតែទម្រង់ដែលបានផ្សព្វផ្សាយប៉ុណ្ណោះ។ ការសាកល្បងគួររួមបញ្ចូល៖"
             }
@@ -1601,7 +1601,7 @@
                 "zh": "使用与临床医生所用账户类似的用户账户进行测试：对表单的访问权限取决于其问诊类型的权限，而不是表单上的设置",
                 "vi": "Kiểm thử bằng một tài khoản người dùng giống tài khoản mà nhân viên lâm sàng dùng: quyền truy cập một biểu mẫu phụ thuộc vào đặc quyền của loại gặp gỡ của biểu mẫu đó, chứ không phụ thuộc vào thiết lập trên biểu mẫu",
                 "ka": "შეამოწმეთ ისეთი მომხმარებლის ანგარიშით, როგორსაც კლინიცისტები იყენებენ: ფორმაზე წვდომა მისი კონსულტაციის ტიპის პრივილეგიებს მიჰყვება და არა ფორმის პარამეტრებს",
-                "ar": "اختبر باستخدام حساب مستخدم مماثل للحسابات التي يستخدمها الأطباء: فالوصول إلى النموذج يتبع صلاحيات نوع المقابلة الخاص به، لا إعدادات النموذج",
+                "ar": "اختبر باستخدام حساب مستخدم مماثل للحسابات التي يستخدمها الكادر السريري: فالوصول إلى النموذج يتبع صلاحيات نوع المقابلة الخاص به، لا إعدادات النموذج",
                 "he": "בדיקה עם חשבון משתמש כמו אלה שאנשי הצוות הקליני משתמשים בהם: הגישה לטופס נקבעת לפי ההרשאות של סוג המפגש שלו, ולא לפי הגדרות בטופס",
                 "id": "Uji dengan akun pengguna seperti yang digunakan klinisi: akses ke formulir mengikuti hak akses tipe pertemuannya, bukan pengaturan pada formulir",
                 "km": "សាកល្បងជាមួយគណនីអ្នកប្រើប្រាស់ដូចគណនីដែលគ្រូពេទ្យប្រើ៖ សិទ្ធិចូលប្រើទម្រង់មួយ អាស្រ័យលើសិទ្ធិនៃប្រភេទការមកពិនិត្យរបស់វា មិនមែនលើការកំណត់នៅលើទម្រង់ទេ"
@@ -1705,10 +1705,25 @@
                 "km": "ពិនិត្យប្រភេទការមកពិនិត្យដែលអ្នកបានជ្រើសរើសនៅក្នុងប្រអប់រក្សាទុក៖ វាកំណត់ការមកពិនិត្យដែលទម្រង់បង្កើត ហើយតាមរយៈសិទ្ធិនៃប្រភេទការមកពិនិត្យនោះ ក៏កំណត់ថាអ្នកណាអាចប្រើទម្រង់បានដែរ"
               },
               {
+                "en": "Train staff on the new form before you publish it on the production server",
+                "fr": "Formez le personnel au nouveau formulaire avant de le publier sur le serveur de production",
+                "es": "Capacite al personal en el nuevo formulario antes de publicarlo en el servidor de producción",
+                "pt": "Dê formação ao pessoal sobre o novo formulário antes de o publicar no servidor de produção",
+                "it": "Forma il personale sul nuovo modulo prima di pubblicarlo sul server di produzione",
+                "ro": "Instruiește personalul cu privire la noul formular înainte de a-l publica pe serverul de producție",
+                "zh": "在生产服务器上发布新表单之前，先对工作人员进行培训",
+                "vi": "Đào tạo nhân viên về biểu mẫu mới trước khi xuất bản trên máy chủ chính thức",
+                "ka": "ასწავლეთ თანამშრომლებს ახალი ფორმით მუშაობა, სანამ მას წარმოების სერვერზე გამოაქვეყნებთ",
+                "ar": "درّب الموظفين على النموذج الجديد قبل نشره على خادم الإنتاج",
+                "he": "מדריכים את הצוות על הטופס החדש לפני שמפרסמים אותו בשרת הייצור",
+                "id": "Latih staf menggunakan formulir baru sebelum Anda memublikasikannya di server produksi",
+                "km": "បណ្ដុះបណ្ដាលបុគ្គលិកលើទម្រង់ថ្មី មុនពេលផ្សព្វផ្សាយវានៅលើម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែង"
+              },
+              {
                 "en": "Create the form on the production server from the tested schema: download it with Download schema on the development server, then in the production Form Builder click Create a new form, load the file with Import schema in the Schema editor, and save it. The questions refer to concepts in the dictionary, so the production server must have the same concepts. Click Publish form to make the form available in the patient chart",
                 "fr": "Créez le formulaire sur le serveur de production à partir du schéma testé : téléchargez-le avec « Télécharger le schéma » sur le serveur de développement, puis, dans l'outil de création de formulaires de production, cliquez sur « Créer un nouveau formulaire », chargez le fichier avec « Importer le schéma » dans l'éditeur de schéma et enregistrez-le. Les questions désignent des concepts du dictionnaire : le serveur de production doit donc avoir les mêmes concepts. Cliquez sur le bouton de publication (« Formulaire publié » dans l'interface française) pour rendre le formulaire disponible dans le dossier du patient",
                 "es": "Cree el formulario en el servidor de producción a partir del esquema probado: descárguelo con Descargar esquema en el servidor de desarrollo; luego, en el Creador de formularios de producción, haga clic en Crear un nuevo formulario, cargue el archivo con Importar esquema en el Editor de esquemas y guárdelo. Las preguntas hacen referencia a conceptos del diccionario, así que el servidor de producción debe tener los mismos conceptos. Haga clic en Publicar formulario para que el formulario esté disponible en la historia clínica del paciente",
-                "pt": "Crie o formulário no servidor de produção a partir do esquema testado: descarregue-o com Download schema no servidor de desenvolvimento e depois, no Form Builder de produção, clique em Create a new form, carregue o ficheiro com Import schema no Schema editor e salve-o. As perguntas referem-se a conceitos do dicionário, por isso o servidor de produção tem de ter os mesmos conceitos. Clique em Publish form para disponibilizar o formulário no processo do utente",
+                "pt": "Crie o formulário no servidor de produção a partir do esquema testado: descarregue-o com Download schema no servidor de desenvolvimento e depois, no Form Builder de produção, clique em Create a new form, carregue o ficheiro com Import schema no Schema editor e guarde-o. As perguntas referem-se a conceitos do dicionário, por isso o servidor de produção tem de ter os mesmos conceitos. Clique em Publish form para disponibilizar o formulário no processo do utente",
                 "it": "Crea il modulo sul server di produzione a partire dallo schema testato: scaricalo con «Scarica schema» sul server di sviluppo, poi nel Costruttore di moduli di produzione fai clic su «Crea un nuovo modulo», carica il file con «Importa schema» nell'Editor schema e salvalo. Le domande fanno riferimento a concetti del dizionario, quindi il server di produzione deve avere gli stessi concetti. Fai clic su «Pubblica modulo» per rendere il modulo disponibile nella cartella clinica del paziente",
                 "ro": "Creează formularul pe serverul de producție din schema testată: descarc-o cu „Download schema” pe serverul de dezvoltare, apoi, în Constructorul de formulare din producție, apasă pe „Create a new form”, încarcă fișierul cu „Import schema” în „Schema editor” și salvează-l. Întrebările se referă la concepte din dicționar, așa că serverul de producție trebuie să aibă aceleași concepte. Apasă pe „Publish form” ca formularul să fie disponibil în dosarul pacientului",
                 "zh": "根据经过测试的模式在生产服务器上创建表单：在开发服务器上通过“下载模式”下载模式，然后在生产环境的表单构建器中单击“创建新表单”，在“模式编辑器”中通过“导入模式”加载该文件，然后保存。问题引用的是字典中的概念，因此生产服务器必须有相同的概念。单击“发布表单”，使该表单在患者病历中可用",
@@ -1718,21 +1733,6 @@
                 "he": "יוצרים את הטופס בשרת הייצור מהסכמה שנבדקה: מורידים אותה בעזרת Download schema בשרת הפיתוח, ואז ב־Form Builder של סביבת הייצור לוחצים על Create a new form, טוענים את הקובץ בעזרת Import schema ב־Schema editor ושומרים. השאלות מפנות למושגים במילון, ולכן בשרת הייצור צריכים להיות אותם מושגים. לוחצים על Publish form כדי שהטופס יהיה זמין בכרטיס המטופל",
                 "id": "Buat formulir di server produksi dari skema yang sudah diuji: unduh skema dengan Unduh skema di server pengembangan, lalu di Pembangun Formulir produksi klik Buat formulir baru, muat file dengan Impor skema di Editor skema, lalu simpan. Pertanyaan-pertanyaannya merujuk ke konsep di kamus, jadi server produksi harus memiliki konsep yang sama. Klik Publikasikan formulir agar formulir tersedia di rekam medis pasien",
                 "km": "បង្កើតទម្រង់នៅលើម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែង ពីគ្រោងការណ៍ដែលបានសាកល្បង៖ ទាញយកវាដោយប្រើ Download schema នៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍ បន្ទាប់មកនៅក្នុង Form Builder នៃម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែង ចុច Create a new form ផ្ទុកឯកសារដោយប្រើ Import schema នៅក្នុង Schema editor ហើយរក្សាទុកវា។ សំណួរយោងទៅបញ្ញត្តិនៅក្នុងវចនានុក្រម ដូច្នេះម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែងត្រូវមានបញ្ញត្តិដូចគ្នា។ ចុច Publish form ដើម្បីធ្វើឱ្យទម្រង់មាននៅក្នុងតារាងអ្នកជំងឺ"
-              },
-              {
-                "en": "Train staff on the new form before widespread deployment",
-                "fr": "Formez le personnel au nouveau formulaire avant de le déployer à grande échelle",
-                "es": "Capacite al personal en el nuevo formulario antes de implementarlo de forma generalizada",
-                "pt": "Dê formação ao pessoal sobre o novo formulário antes de o implementar em larga escala",
-                "it": "Forma il personale sul nuovo modulo prima di diffonderlo su larga scala",
-                "ro": "Instruiește personalul cu privire la noul formular înainte de implementarea pe scară largă",
-                "zh": "在大范围部署之前，对工作人员进行新表单的培训",
-                "vi": "Đào tạo nhân viên về biểu mẫu mới trước khi triển khai rộng rãi",
-                "ka": "ფართო დანერგვამდე ასწავლეთ თანამშრომლებს ახალი ფორმით მუშაობა",
-                "ar": "درّب الموظفين على النموذج الجديد قبل تعميم استخدامه",
-                "he": "מדריכים את הצוות על הטופס החדש לפני הפריסה הרחבה",
-                "id": "Latih staf menggunakan formulir baru sebelum diterapkan secara luas",
-                "km": "បណ្ដុះបណ្ដាលបុគ្គលិកលើទម្រង់ថ្មី មុនពេលដាក់ឱ្យប្រើប្រាស់ទូលំទូលាយ"
               },
               {
                 "en": "Monitor initial usage closely and be ready to make adjustments based on user feedback",
@@ -1760,13 +1760,13 @@
               "en": "After publishing, you can change a form as needs change. Edit it in the Form Builder and save it; the dialog then offers two choices. Update existing version overwrites the form, while Save as a new creates a separate form with its own version number, which you publish before you unpublish the old one with Unpublish form; until then, clinicians see both. OpenMRS keeps no version history of a form's schema, so download the schema before large changes. Observations recorded with earlier versions stay valid, because they are stored against concepts, not form questions.",
               "fr": "Après la publication, vous pouvez modifier un formulaire selon l'évolution des besoins. Modifiez-le dans l'outil de création de formulaires et enregistrez-le ; la boîte de dialogue propose alors deux choix. « Modifier une version existante » remplace le formulaire, tandis que « Enregistrer comme nouveau » crée un formulaire distinct avec son propre numéro de version, que vous publiez avant de retirer l'ancien de la publication avec « Unpublish form » ; d'ici là, les cliniciens voient les deux. OpenMRS ne conserve pas d'historique des versions du schéma d'un formulaire : téléchargez donc le schéma avant toute modification importante. Les observations enregistrées avec les versions précédentes restent valides, car elles sont stockées par concept, et non par question de formulaire.",
               "es": "Después de publicarlo, puede modificar un formulario a medida que cambian las necesidades. Edítelo en el Creador de formularios y guárdelo; el cuadro de diálogo ofrece entonces dos opciones. «Actualizar versión existente» sobrescribe el formulario, mientras que «Guardar como uno nuevo» crea un formulario aparte con su propio número de versión, que usted publica antes de despublicar el anterior con «Unpublish form»; hasta entonces, los profesionales clínicos ven ambos. OpenMRS no guarda un historial de versiones del esquema de un formulario, así que descargue el esquema antes de hacer cambios importantes. Las observaciones registradas con versiones anteriores siguen siendo válidas, porque se almacenan asociadas a conceptos, no a preguntas del formulario.",
-              "pt": "Depois de publicar, pode alterar um formulário à medida que as necessidades mudam. Edite-o no Form Builder e salve-o; a caixa de diálogo oferece então duas opções. Update existing version substitui o formulário, enquanto Save as a new cria um formulário separado com o seu próprio número de versão, que publica antes de despublicar o antigo com Unpublish form; até lá, os clínicos veem os dois. O OpenMRS não guarda um histórico de versões do esquema de um formulário, por isso descarregue o esquema antes de alterações grandes. As observações registadas com versões anteriores continuam válidas, porque estão guardadas por conceito, e não por pergunta do formulário.",
+              "pt": "Depois de publicar, pode alterar um formulário à medida que as necessidades mudam. Edite-o no Form Builder e guarde-o; a caixa de diálogo oferece então duas opções. Update existing version substitui o formulário, enquanto Save as a new cria um formulário separado com o seu próprio número de versão, que publica antes de despublicar o antigo com Unpublish form; até lá, os clínicos veem os dois. O OpenMRS não guarda um histórico de versões do esquema de um formulário, por isso descarregue o esquema antes de alterações grandes. As observações registadas com versões anteriores continuam válidas, porque estão guardadas por conceito, e não por pergunta do formulário.",
               "it": "Dopo la pubblicazione puoi modificare un modulo quando le esigenze cambiano. Modificalo nel Costruttore di moduli e salvalo; la finestra di dialogo offre allora due scelte. «Aggiorna versione esistente» sovrascrive il modulo, mentre «Salva come nuovo» crea un modulo separato con un proprio numero di versione, che pubblichi prima di rimuovere dalla pubblicazione quello vecchio con «Unpublish form»; fino ad allora i clinici li vedono entrambi. OpenMRS non conserva una cronologia delle versioni dello schema di un modulo, quindi scarica lo schema prima di modifiche importanti. Le osservazioni registrate con versioni precedenti restano valide, perché sono memorizzate in riferimento ai concetti, non alle domande del modulo.",
               "ro": "După publicare, poți modifica un formular pe măsură ce nevoile se schimbă. Editează-l în Constructorul de formulare și salvează-l; dialogul oferă atunci două opțiuni. „Update existing version” suprascrie formularul, în timp ce „Save as a new” creează un formular separat, cu propriul număr de versiune, pe care îl publici înainte să anulezi publicarea celui vechi cu „Unpublish form”; până atunci, clinicienii le văd pe amândouă. OpenMRS nu păstrează un istoric al versiunilor schemei unui formular, așa că descarcă schema înainte de modificări mari. Observațiile înregistrate cu versiuni anterioare rămân valide, pentru că sunt stocate în funcție de concepte, nu de întrebările din formular.",
               "zh": "发布之后，您可以根据需求的变化修改表单。在表单构建器中编辑并保存表单，此时对话框会提供两个选项。“更新现存版本”会覆盖该表单；“保存为新的”则会创建一份具有自己版本号的独立表单，您需要先发布新表单，再用“Unpublish form”取消发布旧表单；在此之前，临床医生会同时看到这两份表单。OpenMRS 不保留表单模式的版本历史，因此在进行较大修改之前，请先下载模式。使用早期版本记录的观察仍然有效，因为它们是按概念而不是按表单问题存储的。",
               "vi": "Sau khi xuất bản, bạn có thể thay đổi biểu mẫu khi nhu cầu thay đổi. Chỉnh sửa biểu mẫu trong Form Builder và lưu lại; khi đó hộp thoại đưa ra hai lựa chọn. Update existing version (Cập nhật phiên bản hiện có) ghi đè lên biểu mẫu, còn Save as a new (Lưu thành biểu mẫu mới) tạo một biểu mẫu riêng với số phiên bản riêng; bạn xuất bản biểu mẫu mới trước khi hủy xuất bản biểu mẫu cũ bằng Unpublish form (Hủy xuất bản biểu mẫu), và cho đến lúc đó, nhân viên lâm sàng thấy cả hai. OpenMRS không lưu lịch sử phiên bản của lược đồ biểu mẫu, vì vậy hãy tải lược đồ xuống trước khi thay đổi lớn. Các quan sát được ghi bằng phiên bản cũ vẫn hợp lệ, vì chúng được lưu theo khái niệm, không theo câu hỏi trong biểu mẫu.",
               "ka": "გამოქვეყნების შემდეგ ფორმის შეცვლა საჭიროებების ცვლილებასთან ერთად შეგიძლიათ. ჩაასწორეთ ის ფორმის ამგებში და შეინახეთ; ამის შემდეგ დიალოგი ორ არჩევანს გთავაზობთ. „არსებული ვერსის განახლება“ ფორმას გადააწერს, ხოლო „დაწყება, როგორც ახლის“ (Save as a new) ქმნის ცალკე ფორმას საკუთარი ვერსიის ნომრით, რომელსაც აქვეყნებთ მანამ, სანამ ძველს გამოქვეყნებიდან მოხსნით ღილაკით „Unpublish form“; მანამდე კლინიცისტები ორივეს ხედავენ. OpenMRS ფორმის სქემის ვერსიების ისტორიას არ ინახავს, ამიტომ დიდი ცვლილებების წინ გადმოწერეთ სქემა. წინა ვერსიებით ჩაწერილი დაკვირვებები ძალაში რჩება, რადგან ისინი ცნებებთან და არა ფორმის კითხვებთან მიმართებით ინახება.",
-              "ar": "بعد النشر، يمكنك تغيير النموذج مع تغيّر الاحتياجات. عدّله في Form Builder واحفظه؛ عندئذٍ يعرض مربع الحوار خيارين. يستبدل «تحديث الإصدار الحالي» (Update existing version) النموذج، بينما يُنشئ «الحفظ كنموذج جديد» (Save as a new) نموذجًا منفصلًا برقم إصدار خاص به، تنشره قبل أن تلغي نشر النموذج القديم باستخدام «إلغاء نشر النموذج» (Unpublish form)؛ وحتى ذلك الحين يرى الأطباء النموذجين كليهما. لا يحتفظ OpenMRS بسجل لإصدارات مخطط النموذج، لذا نزّل المخطط قبل إجراء تغييرات كبيرة. وتبقى الملاحظات المسجّلة بالإصدارات السابقة صالحة، لأنها مخزّنة بحسب المفاهيم لا بحسب أسئلة النموذج.",
+              "ar": "بعد النشر، يمكنك تغيير النموذج مع تغيّر الاحتياجات. عدّله في Form Builder واحفظه؛ عندئذٍ يعرض مربع الحوار خيارين. يستبدل «تحديث الإصدار الحالي» (Update existing version) النموذج، بينما يُنشئ «الحفظ كنموذج جديد» (Save as a new) نموذجًا منفصلًا برقم إصدار خاص به، تنشره قبل أن تلغي نشر النموذج القديم باستخدام «إلغاء نشر النموذج» (Unpublish form)؛ وحتى ذلك الحين يرى الكادر السريري النموذجين كليهما. لا يحتفظ OpenMRS بسجل لإصدارات مخطط النموذج، لذا نزّل المخطط قبل إجراء تغييرات كبيرة. وتبقى الملاحظات المسجّلة بالإصدارات السابقة صالحة، لأنها مخزّنة بحسب المفاهيم لا بحسب أسئلة النموذج.",
               "he": "אחרי הפרסום אפשר לשנות טופס כשהצרכים משתנים. עורכים אותו ב־Form Builder ושומרים; תיבת הדו־שיח מציעה אז שתי אפשרויות. Update existing version דורס את הטופס, ואילו Save as a new יוצר טופס נפרד עם מספר גרסה משלו, שאותו מפרסמים לפני שמבטלים את פרסום הטופס הישן בעזרת Unpublish form; עד אז, אנשי הצוות הקליני רואים את שניהם. OpenMRS אינה שומרת היסטוריית גרסאות של סכמת הטופס, ולכן כדאי להוריד את הסכמה לפני שינויים גדולים. תצפיות שנרשמו בגרסאות קודמות נשארות תקפות, כי הן נשמרות לפי מושגים ולא לפי שאלות בטופס.",
               "id": "Setelah dipublikasikan, Anda dapat mengubah formulir seiring berubahnya kebutuhan. Edit formulir di Pembangun Formulir lalu simpan; dialognya kemudian menawarkan dua pilihan. “Perbarui versi yang ada” menimpa formulir, sedangkan “Simpan sebagai baru” membuat formulir terpisah dengan nomor versinya sendiri, yang Anda publikasikan sebelum membatalkan publikasi formulir lama dengan “Unpublish form”; sampai saat itu, klinisi melihat keduanya. OpenMRS tidak menyimpan riwayat versi skema formulir, jadi unduh skema sebelum melakukan perubahan besar. Observasi yang dicatat dengan versi sebelumnya tetap valid, karena observasi disimpan berdasarkan konsep, bukan pertanyaan formulir.",
               "km": "បន្ទាប់ពីផ្សព្វផ្សាយ អ្នកអាចផ្លាស់ប្ដូរទម្រង់តាមតម្រូវការដែលប្រែប្រួល។ កែសម្រួលវានៅក្នុង Form Builder ហើយរក្សាទុក។ បន្ទាប់មក ប្រអប់នោះផ្ដល់ជម្រើសពីរ។ Update existing version សរសេរជាន់លើទម្រង់ ចំណែក Save as a new បង្កើតទម្រង់ដាច់ដោយឡែកមួយដែលមានលេខកំណែផ្ទាល់ខ្លួន ដែលអ្នកត្រូវផ្សព្វផ្សាយ មុនពេលឈប់ផ្សព្វផ្សាយទម្រង់ចាស់ដោយប្រើ Unpublish form។ រហូតដល់ពេលនោះ គ្រូពេទ្យឃើញទម្រង់ទាំងពីរ។ OpenMRS មិនរក្សាទុកប្រវត្តិកំណែនៃគ្រោងការណ៍របស់ទម្រង់ទេ ដូច្នេះសូមទាញយកគ្រោងការណ៍មុនពេលធ្វើការផ្លាស់ប្ដូរធំៗ។ ការសង្កេតដែលបានកត់ត្រាជាមួយកំណែមុនៗនៅតែមានសុពលភាព ព្រោះវាត្រូវបានរក្សាទុកតាមបញ្ញត្តិ មិនមែនតាមសំណួរក្នុងទម្រង់ទេ។"
@@ -1794,6 +1794,181 @@
             }
           }
         ]
+      }
+    },
+    {
+      "uuid": "6b2c952c-e3c6-4b82-b475-def63552b731",
+      "required": true,
+      "exercise": {
+        "uuid": "3dff4e25-4495-4462-9b66-d9bf9619d74a",
+        "name": {
+          "en": "From Development to Production",
+          "fr": "Du développement à la production",
+          "es": "Del desarrollo a la producción",
+          "pt": "Do desenvolvimento à produção",
+          "it": "Dallo sviluppo alla produzione",
+          "ro": "De la dezvoltare la producție",
+          "zh": "从开发到生产",
+          "vi": "Từ môi trường phát triển đến môi trường chính thức",
+          "ka": "შემუშავებიდან წარმოებამდე",
+          "ar": "من التطوير إلى الإنتاج",
+          "he": "מהפיתוח לייצור",
+          "id": "Dari Pengembangan ke Produksi",
+          "km": "ពីការអភិវឌ្ឍទៅការប្រើប្រាស់ជាក់ស្ដែង"
+        },
+        "exerciseType": "ORDERING",
+        "content": {
+          "instructions": {
+            "en": "You are preparing a new form for clinicians. Put the steps in the right order.",
+            "fr": "Vous préparez un nouveau formulaire pour les cliniciens. Mettez les étapes dans le bon ordre.",
+            "es": "Está preparando un formulario nuevo para los profesionales clínicos. Ponga los pasos en el orden correcto.",
+            "pt": "Está a preparar um formulário novo para os clínicos. Coloque os passos pela ordem correta.",
+            "it": "Stai preparando un nuovo modulo per i clinici. Metti i passaggi nell'ordine corretto.",
+            "ro": "Pregătești un formular nou pentru clinicieni. Pune pașii în ordinea corectă.",
+            "zh": "您正在为临床医生准备一份新表单。请按正确的顺序排列这些步骤。",
+            "vi": "Bạn đang chuẩn bị một biểu mẫu mới cho nhân viên lâm sàng. Hãy sắp xếp các bước theo đúng thứ tự.",
+            "ka": "კლინიცისტებისთვის ახალ ფორმას ამზადებთ. დაალაგეთ ნაბიჯები სწორი თანმიმდევრობით.",
+            "ar": "أنت تُعدّ نموذجًا جديدًا للكادر السريري. رتّب الخطوات بالترتيب الصحيح.",
+            "he": "מכינים טופס חדש לצוות הקליני. יש לסדר את השלבים בסדר הנכון.",
+            "id": "Anda sedang menyiapkan formulir baru untuk klinisi. Susun langkah-langkahnya dalam urutan yang benar.",
+            "km": "អ្នកកំពុងរៀបចំទម្រង់ថ្មីសម្រាប់គ្រូពេទ្យ។ រៀបជំហានតាមលំដាប់ត្រឹមត្រូវ។"
+          },
+          "items": [
+            {
+              "id": "1",
+              "text": {
+                "en": "Create the form on the production server from the tested schema",
+                "fr": "Créer le formulaire sur le serveur de production à partir du schéma testé",
+                "es": "Crear el formulario en el servidor de producción a partir del esquema probado",
+                "pt": "Criar o formulário no servidor de produção a partir do esquema testado",
+                "it": "Creare il modulo sul server di produzione dallo schema testato",
+                "ro": "Crearea formularului pe serverul de producție din schema testată",
+                "zh": "根据经过测试的模式在生产服务器上创建表单",
+                "vi": "Tạo biểu mẫu trên máy chủ chính thức từ lược đồ đã kiểm thử",
+                "ka": "ფორმის შექმნა წარმოების სერვერზე შემოწმებული სქემიდან",
+                "ar": "إنشاء النموذج على خادم الإنتاج من المخطط المختبَر",
+                "he": "יצירת הטופס בשרת הייצור מהסכמה שנבדקה",
+                "id": "Membuat formulir di server produksi dari skema yang sudah diuji",
+                "km": "បង្កើតទម្រង់នៅលើម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែង ពីគ្រោងការណ៍ដែលបានសាកល្បង"
+              }
+            },
+            {
+              "id": "2",
+              "text": {
+                "en": "Publish the form on the development server",
+                "fr": "Publier le formulaire sur le serveur de développement",
+                "es": "Publicar el formulario en el servidor de desarrollo",
+                "pt": "Publicar o formulário no servidor de desenvolvimento",
+                "it": "Pubblicare il modulo sul server di sviluppo",
+                "ro": "Publicarea formularului pe serverul de dezvoltare",
+                "zh": "在开发服务器上发布表单",
+                "vi": "Xuất bản biểu mẫu trên máy chủ phát triển",
+                "ka": "ფორმის გამოქვეყნება შემუშავების სერვერზე",
+                "ar": "نشر النموذج على خادم التطوير",
+                "he": "פרסום הטופס בשרת הפיתוח",
+                "id": "Mempublikasikan formulir di server pengembangan",
+                "km": "ផ្សព្វផ្សាយទម្រង់នៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍"
+              }
+            },
+            {
+              "id": "3",
+              "text": {
+                "en": "Publish the form on the production server",
+                "fr": "Publier le formulaire sur le serveur de production",
+                "es": "Publicar el formulario en el servidor de producción",
+                "pt": "Publicar o formulário no servidor de produção",
+                "it": "Pubblicare il modulo sul server di produzione",
+                "ro": "Publicarea formularului pe serverul de producție",
+                "zh": "在生产服务器上发布表单",
+                "vi": "Xuất bản biểu mẫu trên máy chủ chính thức",
+                "ka": "ფორმის გამოქვეყნება წარმოების სერვერზე",
+                "ar": "نشر النموذج على خادم الإنتاج",
+                "he": "פרסום הטופס בשרת הייצור",
+                "id": "Mempublikasikan formulir di server produksi",
+                "km": "ផ្សព្វផ្សាយទម្រង់នៅលើម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែង"
+              }
+            },
+            {
+              "id": "4",
+              "text": {
+                "en": "Build the form on the development server and save it",
+                "fr": "Construire le formulaire sur le serveur de développement et l'enregistrer",
+                "es": "Crear el formulario en el servidor de desarrollo y guardarlo",
+                "pt": "Construir o formulário no servidor de desenvolvimento e salvá-lo",
+                "it": "Costruire il modulo sul server di sviluppo e salvarlo",
+                "ro": "Construirea formularului pe serverul de dezvoltare și salvarea lui",
+                "zh": "在开发服务器上构建表单并保存",
+                "vi": "Xây dựng biểu mẫu trên máy chủ phát triển và lưu lại",
+                "ka": "ფორმის აგება შემუშავების სერვერზე და მისი შენახვა",
+                "ar": "بناء النموذج على خادم التطوير وحفظه",
+                "he": "בניית הטופס בשרת הפיתוח ושמירתו",
+                "id": "Membangun formulir di server pengembangan dan menyimpannya",
+                "km": "បង្កើតទម្រង់នៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍ ហើយរក្សាទុកវា"
+              }
+            },
+            {
+              "id": "5",
+              "text": {
+                "en": "Test the form from a test patient's chart",
+                "fr": "Tester le formulaire depuis le dossier d'un patient de test",
+                "es": "Probar el formulario desde la historia clínica de un paciente de prueba",
+                "pt": "Testar o formulário a partir do processo de um utente de teste",
+                "it": "Testare il modulo dalla cartella clinica di un paziente di prova",
+                "ro": "Testarea formularului din dosarul unui pacient de test",
+                "zh": "从测试患者的病历中测试表单",
+                "vi": "Kiểm thử biểu mẫu từ hồ sơ của một bệnh nhân thử nghiệm",
+                "ka": "ფორმის შემოწმება სატესტო პაციენტის ბარათიდან",
+                "ar": "اختبار النموذج من سجل مريض تجريبي",
+                "he": "בדיקת הטופס מתוך כרטיס של מטופל שנוצר לבדיקות",
+                "id": "Menguji formulir dari rekam medis pasien uji",
+                "km": "សាកល្បងទម្រង់ពីតារាងរបស់អ្នកជំងឺសាកល្បង"
+              }
+            }
+          ]
+        },
+        "validation": {
+          "correctOrder": [
+            "4",
+            "2",
+            "5",
+            "1",
+            "3"
+          ]
+        },
+        "feedback": {
+          "correct": {
+            "en": "Correct! The patient chart lists only published forms, so you publish on the development server to test there. The production server then gets the schema you tested, and clinicians can use the form once you publish it there.",
+            "fr": "Correct ! Le dossier du patient ne liste que les formulaires publiés : vous publiez donc sur le serveur de développement pour y faire vos tests. Le serveur de production reçoit ensuite le schéma que vous avez testé, et les cliniciens peuvent utiliser le formulaire dès que vous l'y publiez.",
+            "es": "¡Correcto! La historia clínica del paciente solo enumera los formularios publicados, así que lo publica en el servidor de desarrollo para probarlo allí. Después, el servidor de producción recibe el esquema que probó, y los profesionales clínicos pueden usar el formulario en cuanto lo publica allí.",
+            "pt": "Correto! O processo do utente só lista formulários publicados, por isso publica no servidor de desenvolvimento para testar aí. O servidor de produção recebe depois o esquema que testou, e os clínicos podem usar o formulário assim que o publicar aí.",
+            "it": "Corretto! La cartella clinica elenca solo i moduli pubblicati, quindi pubblichi sul server di sviluppo per fare i test lì. Il server di produzione riceve poi lo schema che hai testato, e i clinici possono usare il modulo quando lo pubblichi lì.",
+            "ro": "Corect! Dosarul pacientului listează doar formularele publicate, așa că publici pe serverul de dezvoltare ca să testezi acolo. Serverul de producție primește apoi schema pe care ai testat-o, iar clinicienii pot folosi formularul după ce îl publici acolo.",
+            "zh": "正确！患者病历只列出已发布的表单，因此您要先在开发服务器上发布，以便在那里测试。随后，生产服务器使用您测试过的模式；在那里发布后，临床医生即可使用该表单。",
+            "vi": "Chính xác! Hồ sơ bệnh nhân chỉ liệt kê các biểu mẫu đã xuất bản, nên bạn xuất bản trên máy chủ phát triển để kiểm thử tại đó. Sau đó máy chủ chính thức nhận lược đồ bạn đã kiểm thử, và nhân viên lâm sàng có thể dùng biểu mẫu khi bạn xuất bản biểu mẫu ở đó.",
+            "ka": "სწორია! პაციენტის ბარათი მხოლოდ გამოქვეყნებულ ფორმებს ჩამოთვლის, ამიტომ ფორმას შემუშავების სერვერზე აქვეყნებთ, რომ იქ შეამოწმოთ. შემდეგ წარმოების სერვერი თქვენ მიერ შემოწმებულ სქემას იღებს, კლინიცისტებს კი ფორმის გამოყენება იქ გამოქვეყნების შემდეგ შეუძლიათ.",
+            "ar": "صحيح! لا يسرد السجل الطبي للمريض إلا النماذج المنشورة، ولذلك تنشر النموذج على خادم التطوير لتختبره هناك. ثم يحصل خادم الإنتاج على المخطط الذي اختبرته، ويمكن للكادر السريري استخدام النموذج بعد نشره هناك.",
+            "he": "נכון! כרטיס המטופל מציג רק טפסים שפורסמו, ולכן מפרסמים בשרת הפיתוח כדי לבדוק שם. אחר כך שרת הייצור מקבל את הסכמה שנבדקה, והצוות הקליני יכול להשתמש בטופס אחרי שמפרסמים אותו שם.",
+            "id": "Benar! Rekam medis pasien hanya mencantumkan formulir yang sudah dipublikasikan, jadi Anda mempublikasikannya di server pengembangan untuk mengujinya di sana. Server produksi kemudian mendapatkan skema yang sudah Anda uji, dan klinisi dapat menggunakan formulir setelah Anda mempublikasikannya di sana.",
+            "km": "ត្រឹមត្រូវ! តារាងអ្នកជំងឺរាយបញ្ជីតែទម្រង់ដែលបានផ្សព្វផ្សាយប៉ុណ្ណោះ ដូច្នេះអ្នកផ្សព្វផ្សាយវានៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍ដើម្បីសាកល្បងនៅទីនោះ។ បន្ទាប់មក ម៉ាស៊ីនមេប្រើប្រាស់ជាក់ស្ដែងទទួលបានគ្រោងការណ៍ដែលអ្នកបានសាកល្បង ហើយគ្រូពេទ្យអាចប្រើទម្រង់បាន នៅពេលអ្នកផ្សព្វផ្សាយវានៅទីនោះ។"
+          },
+          "incorrect": {
+            "en": "Not quite. Review the Publishing Workflow section. The patient chart lists only published forms, on the development server too, and a form goes to production only after it is tested.",
+            "fr": "Pas tout à fait. Relisez la section Flux de publication. Le dossier du patient ne liste que les formulaires publiés, y compris sur le serveur de développement, et un formulaire ne passe en production qu'une fois testé.",
+            "es": "No exactamente. Repase la sección Proceso de publicación. La historia clínica del paciente solo enumera los formularios publicados, también en el servidor de desarrollo, y un formulario pasa a producción solo después de probarlo.",
+            "pt": "Não é bem assim. Reveja a secção Processo de publicação. O processo do utente só lista formulários publicados, também no servidor de desenvolvimento, e um formulário só passa para produção depois de testado.",
+            "it": "Non proprio. Rivedi la sezione Flusso di pubblicazione. La cartella clinica elenca solo i moduli pubblicati, anche sul server di sviluppo, e un modulo passa in produzione solo dopo essere stato testato.",
+            "ro": "Nu chiar. Recitește secțiunea Fluxul de publicare. Dosarul pacientului listează doar formularele publicate, și pe serverul de dezvoltare, iar un formular ajunge în producție abia după ce a fost testat.",
+            "zh": "不完全正确。请复习“发布流程”部分。患者病历只列出已发布的表单，在开发服务器上也是如此；表单只有经过测试后才能进入生产环境。",
+            "vi": "Chưa đúng. Hãy xem lại phần Quy trình xuất bản. Hồ sơ bệnh nhân chỉ liệt kê các biểu mẫu đã xuất bản, kể cả trên máy chủ phát triển, và biểu mẫu chỉ được đưa lên môi trường chính thức sau khi đã kiểm thử.",
+            "ka": "არც ისე. გადახედეთ განყოფილებას „გამოქვეყნების სამუშაო პროცესი“. პაციენტის ბარათი მხოლოდ გამოქვეყნებულ ფორმებს ჩამოთვლის, შემუშავების სერვერზეც, და ფორმა წარმოების გარემოში მხოლოდ შემოწმების შემდეგ გადადის.",
+            "ar": "ليس تمامًا. راجع قسم «سير عمل النشر». لا يسرد السجل الطبي للمريض إلا النماذج المنشورة، على خادم التطوير أيضًا، ولا ينتقل النموذج إلى الإنتاج إلا بعد اختباره.",
+            "he": "לא בדיוק. כדאי לחזור לסעיף תהליך הפרסום. כרטיס המטופל מציג רק טפסים שפורסמו, גם בשרת הפיתוח, וטופס עובר לייצור רק אחרי שנבדק.",
+            "id": "Belum tepat. Baca lagi bagian Alur Kerja Publikasi. Rekam medis pasien hanya mencantumkan formulir yang sudah dipublikasikan, di server pengembangan juga, dan formulir baru dipindahkan ke produksi setelah diuji.",
+            "km": "មិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យផ្នែក «លំហូរការងារផ្សព្វផ្សាយ» ឡើងវិញ។ តារាងអ្នកជំងឺរាយបញ្ជីតែទម្រង់ដែលបានផ្សព្វផ្សាយប៉ុណ្ណោះ សូម្បីតែនៅលើម៉ាស៊ីនមេអភិវឌ្ឍន៍ ហើយទម្រង់ត្រូវបានយកទៅប្រព័ន្ធប្រើប្រាស់ជាក់ស្ដែងតែក្រោយពេលសាកល្បងប៉ុណ្ណោះ។"
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 1
       }
     },
     {
@@ -2086,19 +2261,19 @@
         "exerciseType": "FORM_CREATION",
         "content": {
           "instructions": {
-            "en": "Build a Vital Signs form in the Form Builder to the specifications below, following the steps in the Building & Publishing Forms lesson. Link the questions to the existing CIEL concepts Weight (kg), Height (cm), and Temperature (c), and select each concept without checking a mapping, because your form is checked against the concepts' UUIDs; each question's min and max lie within its concept's absolute range. Save the form with version 1.0 and the Vitals encounter type, but don't publish it: published forms appear in the Clinical forms list of every patient chart, and this one is only for practice.",
-            "fr": "Construisez un formulaire de signes vitaux dans l'outil de création de formulaires selon les spécifications ci-dessous, en suivant les étapes de la leçon Construire et publier des formulaires. Liez les questions aux concepts CIEL existants Poids (kg), Taille (cm) et Température (c), et sélectionnez chaque concept sans cocher de correspondance, car votre formulaire est vérifié par rapport aux UUID des concepts ; les valeurs minimale et maximale de chaque question restent dans la plage absolue de son concept. Enregistrez le formulaire avec la version 1.0 et le type de consultation Vitals, mais ne le publiez pas : les formulaires publiés apparaissent dans la liste des formulaires cliniques de chaque dossier patient, et celui-ci ne sert qu'à l'exercice.",
-            "es": "Construya un formulario de signos vitales en el Creador de formularios según las especificaciones siguientes, siguiendo los pasos de la lección Creación y publicación de formularios. Vincule las preguntas a los conceptos CIEL existentes Weight (kg), Height (cm) y Temperature (c) (peso, talla y temperatura), y seleccione cada concepto sin marcar ninguna equivalencia, porque su formulario se comprueba con los UUID de los conceptos; el mínimo y el máximo de cada pregunta están dentro del rango absoluto de su concepto. Guarde el formulario con la versión 1.0 y el tipo de encuentro Vitals, pero no lo publique: los formularios publicados aparecen en la lista Formularios clínicos de la historia clínica de todos los pacientes, y este es solo para practicar.",
-            "pt": "Construa no Form Builder um formulário de sinais vitais com as especificações abaixo, seguindo os passos da lição Construir e publicar formulários. Ligue as perguntas aos conceitos CIEL existentes Weight (kg), Height (cm) e Temperature (c), que o dicionário só tem em inglês, e selecione cada conceito sem marcar nenhum mapeamento, porque o formulário é verificado com base nos UUID dos conceitos; os valores mínimo e máximo de cada pergunta ficam dentro do intervalo absoluto do respetivo conceito. Salve o formulário com a versão 1.0 e o tipo de consulta Vitals, mas não o publique: os formulários publicados aparecem na lista «Formulários clínicos» do processo de todos os utentes, e este serve apenas para praticar.",
-            "it": "Costruisci un modulo dei parametri vitali nel Costruttore di moduli secondo le specifiche riportate sotto, seguendo i passaggi della lezione Costruire e pubblicare moduli. Collega le domande ai concetti CIEL esistenti Weight (kg), Height (cm) e Temperature (c), e seleziona ogni concetto senza spuntare una mappatura, perché il modulo viene verificato in base agli UUID dei concetti; il minimo e il massimo di ogni domanda restano all'interno dell'intervallo assoluto del suo concetto. Salva il modulo con la versione 1.0 e il tipo di incontro Vitals, ma non pubblicarlo: i moduli pubblicati compaiono nell'elenco Moduli clinici della cartella clinica di ogni paziente, e questo serve solo per esercitarsi.",
-            "ro": "Construiește un formular de semne vitale în Constructorul de formulare, după specificațiile de mai jos, urmând pașii din lecția Construirea și publicarea formularelor. Leagă întrebările de conceptele CIEL existente Weight (kg), Height (cm) și Temperature (c) și selectează fiecare concept fără să bifezi vreo mapare, pentru că formularul tău este verificat după UUID-urile conceptelor; valorile minimă și maximă ale fiecărei întrebări se încadrează în intervalul absolut al conceptului ei. Salvează formularul cu versiunea 1.0 și tipul de întâlnire Vitals, dar nu-l publica: formularele publicate apar în lista „Clinical forms” din dosarul fiecărui pacient, iar acesta este doar pentru exercițiu.",
-            "zh": "按照“构建和发布表单”课时中的步骤，在表单构建器中按以下规格构建一份生命体征表单。将问题关联到现有的 CIEL 概念 Weight (kg)（体重）、Height (cm)（身高）和 Temperature (c)（体温）；这些概念在字典中只有英文名称，请按英文名称搜索。选择每个概念时不要勾选映射，因为系统会根据概念的 UUID 检查您的表单；每个问题的最小值和最大值都应在其概念的绝对范围之内。使用版本 1.0 和 Vitals 问诊类型保存表单，但不要发布：已发布的表单会出现在每份患者病历的“临床表单”列表中，而这份表单仅用于练习。",
-            "vi": "Xây dựng biểu mẫu Dấu hiệu sinh tồn trong Form Builder theo các yêu cầu dưới đây, làm theo các bước trong bài học Xây dựng và xuất bản biểu mẫu. Liên kết các câu hỏi với các khái niệm CIEL có sẵn Weight (kg), Height (cm) và Temperature (c) (cân nặng, chiều cao và nhiệt độ), và chọn mỗi khái niệm mà không chọn ánh xạ nào, vì biểu mẫu của bạn được kiểm tra theo UUID của các khái niệm; giá trị tối thiểu và tối đa của mỗi câu hỏi nằm trong khoảng tuyệt đối của khái niệm tương ứng. Lưu biểu mẫu với phiên bản 1.0 và loại gặp gỡ Vitals, nhưng đừng xuất bản: các biểu mẫu đã xuất bản xuất hiện trong danh sách Clinical forms của mọi hồ sơ bệnh nhân, còn biểu mẫu này chỉ để thực hành.",
-            "ka": "ააგეთ სასიცოცხლო მაჩვენებლების ფორმა ფორმის ამგებში ქვემოთ მოცემული მოთხოვნებით, გაკვეთილში „ფორმების აგება და გამოქვეყნება“ აღწერილი ნაბიჯების მიყოლებით. დაუკავშირეთ კითხვები CIEL-ის არსებულ ცნებებს Weight (kg), Height (cm) და Temperature (c) (ლექსიკონი მათ მხოლოდ ინგლისური სახელებით აჩვენებს) და თითოეული ცნება აირჩიეთ ასახვის მონიშვნის გარეშე, რადგან თქვენი ფორმა ცნებების UUID-ებთან მიმართებით მოწმდება; თითოეული კითხვის მინიმალური და მაქსიმალური მნიშვნელობები მისი ცნების აბსოლუტური დიაპაზონის ფარგლებშია. შეინახეთ ფორმა ვერსიით 1.0 და კონსულტაციის ტიპით Vitals, მაგრამ არ გამოაქვეყნოთ: გამოქვეყნებული ფორმები ყველა პაციენტის ბარათში ჩანს სიაში „კლინიკური ფორმები“, ეს ფორმა კი მხოლოდ სავარჯიშოდაა.",
-            "ar": "ابنِ نموذجًا للعلامات الحيوية في Form Builder وفق المواصفات أدناه، متبعًا الخطوات الواردة في درس «بناء النماذج ونشرها». اربط الأسئلة بمفاهيم CIEL الموجودة Weight (kg) وHeight (cm) وTemperature (c)، واختر كل مفهوم دون تحديد أي ربط، لأن نموذجك يُتحقَّق منه بمقارنته بمعرّفات UUID للمفاهيم؛ ويقع الحدان الأدنى والأقصى لكل سؤال ضمن النطاق المطلق لمفهومه. احفظ النموذج بالإصدار 1.0 ونوع المقابلة Vitals، لكن لا تنشره: فالنماذج المنشورة تظهر في قائمة «النماذج السريرية» في سجل كل مريض، وهذا النموذج للتدريب فقط.",
-            "he": "יש לבנות ב־Form Builder טופס מדדים חיוניים לפי הדרישות שלמטה, בהתאם לשלבים בשיעור בניית טפסים ופרסומם. יש לקשר את השאלות למושגי CIEL הקיימים Weight (kg), Height (cm) ו־Temperature (c), ולבחור כל מושג בלי לסמן מיפוי, כי הטופס שלך נבדק מול ה־UUID של המושגים; ערכי המינימום והמקסימום של כל שאלה נמצאים בתוך הטווח המוחלט של המושג שלה. יש לשמור את הטופס עם הגרסה 1.0 וסוג המפגש Vitals, אבל לא לפרסם אותו: טפסים שפורסמו מופיעים ברשימת „טפסים קליניים” בכרטיס של כל מטופל, והטופס הזה נועד לתרגול בלבד.",
-            "id": "Bangun formulir Tanda Vital di Pembangun Formulir sesuai spesifikasi di bawah ini, dengan mengikuti langkah-langkah dalam pelajaran Membangun & Mempublikasikan Formulir. Hubungkan pertanyaan-pertanyaannya dengan konsep CIEL yang sudah ada, yaitu Weight (kg), Height (cm), dan Temperature (c), lalu pilih setiap konsep tanpa mencentang pemetaan, karena formulir Anda diperiksa berdasarkan UUID konsep; nilai min dan maks setiap pertanyaan berada dalam rentang mutlak konsepnya. Simpan formulir dengan versi 1.0 dan tipe pertemuan Vitals, tetapi jangan publikasikan: formulir yang dipublikasikan muncul di daftar Formulir klinis di setiap rekam medis pasien, sedangkan formulir ini hanya untuk latihan.",
-            "km": "បង្កើតទម្រង់សញ្ញាជីវិតមួយនៅក្នុង Form Builder តាមលក្ខណៈបច្ចេកទេសខាងក្រោម ដោយធ្វើតាមជំហាននៅក្នុងមេរៀន «ការបង្កើត និងការផ្សព្វផ្សាយទម្រង់»។ ភ្ជាប់សំណួរទៅបញ្ញត្តិ CIEL ដែលមានស្រាប់ Weight (kg), Height (cm) និង Temperature (c) ហើយជ្រើសរើសបញ្ញត្តិនីមួយៗដោយមិនធីកផែនទី ព្រោះទម្រង់របស់អ្នកត្រូវបានពិនិត្យធៀបនឹង UUID របស់បញ្ញត្តិ។ តម្លៃអប្បបរមា និងអតិបរមារបស់សំណួរនីមួយៗស្ថិតនៅក្នុងជួរដាច់ខាតនៃបញ្ញត្តិរបស់វា។ រក្សាទុកទម្រង់ជាមួយកំណែ 1.0 និងប្រភេទការមកពិនិត្យ Vitals ប៉ុន្តែកុំផ្សព្វផ្សាយវា៖ ទម្រង់ដែលបានផ្សព្វផ្សាយបង្ហាញនៅក្នុងបញ្ជី «ទម្រង់វេជ្ជសាស្ត្រ» នៃតារាងអ្នកជំងឺគ្រប់រូប ហើយទម្រង់នេះសម្រាប់តែការហាត់រៀនប៉ុណ្ណោះ។"
+            "en": "Build a Vital Signs form in the Form Builder to the specifications below, following the steps in the Building & Publishing Forms lesson. Link the questions to the existing CIEL concepts Weight (kg), Height (cm), and Temperature (c); each question's min and max lie within its concept's absolute range. Save the form with version 1.0 and the Vitals encounter type, but don't publish it: published forms appear in the Clinical forms list of every patient chart, and this one is only for practice.",
+            "fr": "Construisez un formulaire de signes vitaux dans l'outil de création de formulaires selon les spécifications ci-dessous, en suivant les étapes de la leçon Construire et publier des formulaires. Liez les questions aux concepts CIEL existants Poids (kg), Taille (cm) et Température (c) ; les valeurs minimale et maximale de chaque question restent dans la plage absolue de son concept. Enregistrez le formulaire avec la version 1.0 et le type de consultation Vitals, mais ne le publiez pas : les formulaires publiés apparaissent dans la liste des formulaires cliniques de chaque dossier patient, et celui-ci ne sert qu'à l'exercice.",
+            "es": "Construya un formulario de signos vitales en el Creador de formularios según las especificaciones siguientes, siguiendo los pasos de la lección Creación y publicación de formularios. Vincule las preguntas a los conceptos CIEL existentes Weight (kg), Height (cm) y Temperature (c) (peso, talla y temperatura); el mínimo y el máximo de cada pregunta están dentro del rango absoluto de su concepto. Guarde el formulario con la versión 1.0 y el tipo de encuentro Vitals, pero no lo publique: los formularios publicados aparecen en la lista Formularios clínicos de la historia clínica de todos los pacientes, y este es solo para practicar.",
+            "pt": "Construa no Form Builder um formulário de sinais vitais com as especificações abaixo, seguindo os passos da lição Construir e publicar formulários. Ligue as perguntas aos conceitos CIEL existentes Weight (kg), Height (cm) e Temperature (c), que o dicionário só tem em inglês; os valores mínimo e máximo de cada pergunta ficam dentro do intervalo absoluto do respetivo conceito. Guarde o formulário com a versão 1.0 e o tipo de consulta Vitals, mas não o publique: os formulários publicados aparecem na lista «Formulários clínicos» do processo de todos os utentes, e este serve apenas para praticar.",
+            "it": "Costruisci un modulo dei parametri vitali nel Costruttore di moduli secondo le specifiche riportate sotto, seguendo i passaggi della lezione Costruire e pubblicare moduli. Collega le domande ai concetti CIEL esistenti Weight (kg), Height (cm) e Temperature (c); il minimo e il massimo di ogni domanda restano all'interno dell'intervallo assoluto del suo concetto. Salva il modulo con la versione 1.0 e il tipo di incontro Vitals, ma non pubblicarlo: i moduli pubblicati compaiono nell'elenco Moduli clinici della cartella clinica di ogni paziente, e questo serve solo per esercitarsi.",
+            "ro": "Construiește un formular de semne vitale în Constructorul de formulare, după specificațiile de mai jos, urmând pașii din lecția Construirea și publicarea formularelor. Leagă întrebările de conceptele CIEL existente Weight (kg), Height (cm) și Temperature (c); valorile minimă și maximă ale fiecărei întrebări se încadrează în intervalul absolut al conceptului ei. Salvează formularul cu versiunea 1.0 și tipul de întâlnire Vitals, dar nu-l publica: formularele publicate apar în lista „Clinical forms” din dosarul fiecărui pacient, iar acesta este doar pentru exercițiu.",
+            "zh": "按照“构建和发布表单”课时中的步骤，在表单构建器中按以下规格构建一份生命体征表单。将问题关联到现有的 CIEL 概念 Weight (kg)（体重）、Height (cm)（身高）和 Temperature (c)（体温）；这些概念在字典中只有英文名称，请按英文名称搜索。每个问题的最小值和最大值都应在其概念的绝对范围之内。使用版本 1.0 和 Vitals 问诊类型保存表单，但不要发布：已发布的表单会出现在每份患者病历的“临床表单”列表中，而这份表单仅用于练习。",
+            "vi": "Xây dựng biểu mẫu Dấu hiệu sinh tồn trong Form Builder theo các yêu cầu dưới đây, làm theo các bước trong bài học Xây dựng và xuất bản biểu mẫu. Liên kết các câu hỏi với các khái niệm CIEL có sẵn Weight (kg), Height (cm) và Temperature (c) (cân nặng, chiều cao và nhiệt độ); giá trị tối thiểu và tối đa của mỗi câu hỏi nằm trong khoảng tuyệt đối của khái niệm tương ứng. Lưu biểu mẫu với phiên bản 1.0 và loại gặp gỡ Vitals, nhưng đừng xuất bản: các biểu mẫu đã xuất bản xuất hiện trong danh sách Clinical forms của mọi hồ sơ bệnh nhân, còn biểu mẫu này chỉ để thực hành.",
+            "ka": "ააგეთ სასიცოცხლო მაჩვენებლების ფორმა ფორმის ამგებში ქვემოთ მოცემული მოთხოვნებით, გაკვეთილში „ფორმების აგება და გამოქვეყნება“ აღწერილი ნაბიჯების მიყოლებით. დაუკავშირეთ კითხვები CIEL-ის არსებულ ცნებებს Weight (kg), Height (cm) და Temperature (c) (ლექსიკონი მათ მხოლოდ ინგლისური სახელებით აჩვენებს); თითოეული კითხვის მინიმალური და მაქსიმალური მნიშვნელობები მისი ცნების აბსოლუტური დიაპაზონის ფარგლებშია. შეინახეთ ფორმა ვერსიით 1.0 და კონსულტაციის ტიპით Vitals, მაგრამ არ გამოაქვეყნოთ: გამოქვეყნებული ფორმები ყველა პაციენტის ბარათში ჩანს სიაში „კლინიკური ფორმები“, ეს ფორმა კი მხოლოდ სავარჯიშოდაა.",
+            "ar": "ابنِ نموذجًا للعلامات الحيوية في Form Builder وفق المواصفات أدناه، متبعًا الخطوات الواردة في درس «بناء النماذج ونشرها». اربط الأسئلة بمفاهيم CIEL الموجودة Weight (kg) وHeight (cm) وTemperature (c)؛ ويقع الحدان الأدنى والأقصى لكل سؤال ضمن النطاق المطلق لمفهومه. احفظ النموذج بالإصدار 1.0 ونوع المقابلة Vitals، لكن لا تنشره: فالنماذج المنشورة تظهر في قائمة «النماذج السريرية» في سجل كل مريض، وهذا النموذج للتدريب فقط.",
+            "he": "יש לבנות ב־Form Builder טופס מדדים חיוניים לפי הדרישות שלמטה, בהתאם לשלבים בשיעור בניית טפסים ופרסומם. יש לקשר את השאלות למושגי CIEL הקיימים Weight (kg), Height (cm) ו־Temperature (c); ערכי המינימום והמקסימום של כל שאלה נמצאים בתוך הטווח המוחלט של המושג שלה. יש לשמור את הטופס עם הגרסה 1.0 וסוג המפגש Vitals, אבל לא לפרסם אותו: טפסים שפורסמו מופיעים ברשימת „טפסים קליניים” בכרטיס של כל מטופל, והטופס הזה נועד לתרגול בלבד.",
+            "id": "Bangun formulir Tanda Vital di Pembangun Formulir sesuai spesifikasi di bawah ini, dengan mengikuti langkah-langkah dalam pelajaran Membangun & Mempublikasikan Formulir. Hubungkan pertanyaan-pertanyaannya dengan konsep CIEL yang sudah ada, yaitu Weight (kg), Height (cm), dan Temperature (c); nilai min dan maks setiap pertanyaan berada dalam rentang mutlak konsepnya. Simpan formulir dengan versi 1.0 dan tipe pertemuan Vitals, tetapi jangan publikasikan: formulir yang dipublikasikan muncul di daftar Formulir klinis di setiap rekam medis pasien, sedangkan formulir ini hanya untuk latihan.",
+            "km": "បង្កើតទម្រង់សញ្ញាជីវិតមួយនៅក្នុង Form Builder តាមលក្ខណៈបច្ចេកទេសខាងក្រោម ដោយធ្វើតាមជំហាននៅក្នុងមេរៀន «ការបង្កើត និងការផ្សព្វផ្សាយទម្រង់»។ ភ្ជាប់សំណួរទៅបញ្ញត្តិ CIEL ដែលមានស្រាប់ Weight (kg), Height (cm) និង Temperature (c)។ តម្លៃអប្បបរមា និងអតិបរមារបស់សំណួរនីមួយៗស្ថិតនៅក្នុងជួរដាច់ខាតនៃបញ្ញត្តិរបស់វា។ រក្សាទុកទម្រង់ជាមួយកំណែ 1.0 និងប្រភេទការមកពិនិត្យ Vitals ប៉ុន្តែកុំផ្សព្វផ្សាយវា៖ ទម្រង់ដែលបានផ្សព្វផ្សាយបង្ហាញនៅក្នុងបញ្ជី «ទម្រង់វេជ្ជសាស្ត្រ» នៃតារាងអ្នកជំងឺគ្រប់រូប ហើយទម្រង់នេះសម្រាប់តែការហាត់រៀនប៉ុណ្ណោះ។"
           },
           "requirements": {
             "name": {
