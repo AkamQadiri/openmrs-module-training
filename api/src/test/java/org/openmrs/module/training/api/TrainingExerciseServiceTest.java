@@ -261,6 +261,30 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
+	public void submitExerciseAttempt_shouldRefuseWithoutGradingWhenTheStudentHasNoConceptWithTheRequiredName() {
+		Context.logout();
+		authenticate();
+		Exercise exercise = newExercise(ExerciseType.CONCEPT_CREATION,
+		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}}}}", "Create a weight concept");
+		exercise.setAllowRetry(false);
+		service.saveExercise(exercise);
+		CourseModule module = new CourseModule();
+		module.setCourse(enrollment.getCourse());
+		module.setModuleType(CourseModuleType.EXERCISE);
+		module.setExercise(exercise);
+		module.setSortWeight(0);
+		Context.getService(TrainingCourseService.class).saveCourseModule(module);
+		Context.becomeUser(STUDENT);
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		
+		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, exercise);
+		
+		assertThrows(TrainingRuleException.class, () -> service.submitExerciseAttempt(attempt, "{}"));
+		assertEquals(ExerciseAttemptStatus.IN_PROGRESS, attempt.getStatus());
+		assertNull(attempt.getCorrect());
+	}
+	
+	@Test
 	public void searchExercises_shouldRequireTheManagePrivilege() {
 		assertThrows(APIAuthenticationException.class, () -> service.searchExercises(null, false));
 	}
@@ -668,6 +692,20 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		
 		assertEquals(0, result.getRegraded());
 		assertEquals(0, result.getChanged());
+		assertNotNull(exercise.getDateRegraded());
+	}
+	
+	@Test
+	public void regradeExercise_shouldLeaveAnAttemptGradedAgainstSomeoneElsesConcept() {
+		// A concept of the standard test data, which the admin created, and which a submission can no
+		// longer name, though one saved before that was refused can.
+		Exercise exercise = submitCreatedConcept("0cbe2ed3-cd5f-4f46-9459-26127c9265ab");
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
+		
+		ExerciseRegradeResult result = service.regradeExercise(exercise);
+		
+		assertEquals(0, result.getRegraded());
 		assertNotNull(exercise.getDateRegraded());
 	}
 	

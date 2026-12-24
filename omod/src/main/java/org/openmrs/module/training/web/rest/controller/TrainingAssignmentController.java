@@ -16,10 +16,10 @@ import java.util.List;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.CourseAssignment;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
-import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.RestConstants;
@@ -43,7 +43,8 @@ public class TrainingAssignmentController extends BaseRestController {
 	/**
 	 * @param body {@code course}, either {@code users} (uuids) or {@code role} (a uuid), and optionally
 	 *            {@code dateDue}, a date such as 2026-12-31
-	 * @return how many users got the assignment
+	 * @return how many users got the assignment, and how many already had the course assigned and kept
+	 *         their due date
 	 */
 	@RequestMapping(method = RequestMethod.POST)
 	@ResponseBody
@@ -55,7 +56,7 @@ public class TrainingAssignmentController extends BaseRestController {
 		LocalDate dateDue = TrainingResources.parseDate(body.get("dateDue"));
 		Object users = body.get("users");
 		Object role = body.get("role");
-		List<CourseEnrollment> enrollments;
+		CourseAssignment assignment;
 		if (users instanceof List && role == null) {
 			List<User> found = new ArrayList<>();
 			for (Object uuid : (List<?>) users) {
@@ -65,17 +66,18 @@ public class TrainingAssignmentController extends BaseRestController {
 				}
 				found.add(user);
 			}
-			enrollments = TrainingResources.asBadRequest(() -> getService().assignCourse(course, found, dateDue));
+			assignment = TrainingResources.asBadRequest(() -> getService().assignCourse(course, found, dateDue));
 		} else if (role != null && users == null) {
 			Role found = Context.getUserService().getRoleByUuid(asString(role));
 			if (found == null) {
 				throw invalid();
 			}
-			enrollments = TrainingResources.asBadRequest(() -> getService().assignCourseToRole(course, found, dateDue));
+			assignment = TrainingResources.asBadRequest(() -> getService().assignCourseToRole(course, found, dateDue));
 		} else {
 			throw invalid();
 		}
-		return new SimpleObject().add("assigned", enrollments.size());
+		return new SimpleObject().add("assigned", assignment.getAssigned().size()).add("alreadyAssigned",
+		    assignment.getAlreadyAssigned().size());
 	}
 	
 	private static String asString(Object value) {

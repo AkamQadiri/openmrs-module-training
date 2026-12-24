@@ -81,11 +81,13 @@ final class EnrollmentScore {
 	}
 	
 	/**
-	 * @return the share in percent of the counted exercises answered correctly, rounded, or null if
-	 *         there are none
+	 * Rounds down, so that a score shown never reaches a pass mark the student missed: 2 of 3 is 66.
+	 * 
+	 * @return the share in percent of the counted exercises answered correctly, or null if there are
+	 *         none
 	 */
 	Integer getPercent() {
-		return total == 0 ? null : (int) Math.round(correct * 100.0 / total);
+		return total == 0 ? null : (int) (correct * 100L / total);
 	}
 	
 	/**

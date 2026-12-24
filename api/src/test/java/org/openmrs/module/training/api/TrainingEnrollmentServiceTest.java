@@ -124,6 +124,20 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void getAssignedEnrollments_shouldKeepTheAssignmentsOfARetiredCourse() {
+		Context.addProxyPrivilege(VIEW_ANALYTICS);
+		CourseEnrollment overdue = service.getCourseEnrollmentByUuid("n0000000-0000-0000-0000-000000000001");
+		overdue.setAssignedBy(Context.getUserService().getUser(1));
+		overdue.setDateDue(LocalDate.now().minusDays(1));
+		// An old version of the course, retired after a new version replaced it, which students can still finish.
+		overdue.getCourse().setRetired(true);
+		
+		assertEquals(Collections.singletonList(overdue),
+		    service.getAssignedEnrollments(assigned(null, null), EnrollmentStatus.OVERDUE, null, null));
+		assertEquals(1, service.getCountOfAssignedEnrollments(assigned(null, null), EnrollmentStatus.OVERDUE));
+	}
+	
+	@Test
 	public void getAssignedEnrollments_shouldFindTheAssignedEnrollmentsByRoleAndStatus() {
 		Context.addProxyPrivilege(VIEW_ANALYTICS);
 		User assigner = Context.getUserService().getUser(1);
@@ -553,9 +567,10 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		User student = Context.getAuthenticatedUser();
 		LocalDate dateDue = LocalDate.of(2099, 12, 31);
 		
-		List<CourseEnrollment> enrollments = service.assignCourse(
-		    courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"), Collections.singletonList(student),
-		    dateDue);
+		List<CourseEnrollment> enrollments = service
+		        .assignCourse(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
+		            Collections.singletonList(student), dateDue)
+		        .getAssigned();
 		
 		assertEquals(Collections.singletonList(studentEnrollment()), enrollments);
 		assertEquals(student, enrollments.get(0).getAssignedBy());
@@ -563,21 +578,47 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void assignCourse_shouldSetTheDateAssignedEachTimeTheCourseIsAssigned() throws InterruptedException {
+	public void assignCourse_shouldLeaveAnAssignmentTheUserAlreadyHasAsItWas() {
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001");
 		assertNull(studentEnrollment().getDateAssigned());
 		Date before = new Date();
+		LocalDate dateDue = LocalDate.of(2099, 1, 31);
 		
 		CourseEnrollment enrollment = service
-		        .assignCourseToRole(course, Context.getUserService().getRole("Training Test Student"), null).get(0);
+		        .assignCourseToRole(course, Context.getUserService().getRole("Training Test Student"), dateDue).getAssigned()
+		        .get(0);
 		Date firstAssigned = enrollment.getDateAssigned();
-		Thread.sleep(5);
-		service.assignCourse(course, Collections.singletonList(Context.getAuthenticatedUser()), null);
+		CourseAssignment again = service.assignCourse(course, Collections.singletonList(Context.getAuthenticatedUser()),
+		    null);
 		
 		assertFalse(firstAssigned.before(before));
-		assertTrue(enrollment.getDateAssigned().after(firstAssigned));
+		assertTrue(again.getAssigned().isEmpty());
+		assertEquals(Collections.singletonList(enrollment), again.getAlreadyAssigned());
+		// The database keeps whole seconds.
+		assertEquals(firstAssigned.getTime() / 1000, enrollment.getDateAssigned().getTime() / 1000);
+		assertEquals(dateDue, enrollment.getDateDue());
+		
 		service.unassignCourse(enrollment);
+		service.assignCourse(course, Collections.singletonList(Context.getAuthenticatedUser()), null);
+		assertNotNull(enrollment.getDateAssigned());
+		assertNull(enrollment.getDateDue());
+	}
+	
+	@Test
+	public void assignCourse_shouldLeaveAnAssignmentMadeBeforeTheDateAssignedWasKeptAsItWas() {
+		Context.addProxyPrivilege(MANAGE_COURSES);
+		CourseEnrollment enrollment = studentEnrollment();
+		LocalDate dateDue = LocalDate.of(2099, 1, 31);
+		enrollment.setAssignedBy(Context.getAuthenticatedUser());
+		enrollment.setDateDue(dateDue);
+		
+		CourseAssignment again = service.assignCourse(enrollment.getCourse(),
+		    Collections.singletonList(enrollment.getUser()), LocalDate.of(2099, 3, 1));
+		
+		assertTrue(again.getAssigned().isEmpty());
+		assertEquals(Collections.singletonList(enrollment), again.getAlreadyAssigned());
+		assertEquals(dateDue, enrollment.getDateDue());
 		assertNull(enrollment.getDateAssigned());
 	}
 	
@@ -625,7 +666,8 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Context.removeProxyPrivilege(PrivilegeConstants.MANAGE_ROLES);
 		Context.removeProxyPrivilege(PrivilegeConstants.GET_PRIVILEGES);
 		
-		assertEquals(1, service.assignCourse(course, Collections.singletonList(withoutTrainingRole), null).size());
+		assertEquals(1,
+		    service.assignCourse(course, Collections.singletonList(withoutTrainingRole), null).getAssigned().size());
 	}
 	
 	@Test
@@ -658,9 +700,10 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		Context.addProxyPrivilege(PrivilegeConstants.GET_ROLES);
 		
-		List<CourseEnrollment> enrollments = service.assignCourseToRole(
-		    courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
-		    Context.getUserService().getRole("Training Test Student"), null);
+		List<CourseEnrollment> enrollments = service
+		        .assignCourseToRole(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
+		            Context.getUserService().getRole("Training Test Student"), null)
+		        .getAssigned();
 		
 		assertEquals(Collections.singletonList(studentEnrollment()), enrollments);
 		assertNotNull(enrollments.get(0).getAssignedBy());
@@ -683,9 +726,10 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		// So that the student role reads the role that now inherits it.
 		Context.clearSession();
 		
-		List<CourseEnrollment> enrollments = service.assignCourseToRole(
-		    courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
-		    Context.getUserService().getRole("Training Test Student"), null);
+		List<CourseEnrollment> enrollments = service
+		        .assignCourseToRole(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
+		            Context.getUserService().getRole("Training Test Student"), null)
+		        .getAssigned();
 		
 		assertEquals(Collections.singletonList(studentEnrollment()), enrollments);
 	}
@@ -710,7 +754,7 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		CourseEnrollment enrollment = service
 		        .assignCourse(courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000001"),
 		            Collections.singletonList(Context.getAuthenticatedUser()), LocalDate.of(2099, 12, 31))
-		        .get(0);
+		        .getAssigned().get(0);
 		
 		service.unassignCourse(enrollment);
 		

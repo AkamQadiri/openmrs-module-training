@@ -157,7 +157,7 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 			hql.append(" and e.course = :course");
 		}
 		if (assigned != null) {
-			hql.append(" and e.assignedBy is not null and e.course.retired = false");
+			hql.append(" and e.assignedBy is not null");
 			if (assigned.getRole() != null) {
 				hql.append(" and :role member of e.user.roles");
 			}

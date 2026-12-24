@@ -47,7 +47,7 @@ public class EnrollmentScoreTest {
 	}
 	
 	@Test
-	public void passes_shouldCompareTheShareBeforeItIsRounded() {
+	public void getPercent_shouldRoundDownSoThatTheScoreShownNeverReachesAPassMarkItMissed() {
 		Exercise first = new Exercise();
 		Exercise second = new Exercise();
 		Exercise third = new Exercise();
@@ -55,7 +55,7 @@ public class EnrollmentScoreTest {
 		    Arrays.asList(exerciseModule(first), exerciseModule(second), exerciseModule(third)),
 		    Arrays.asList(attempt(first, 1, true), attempt(second, 1, true), attempt(third, 1, false)));
 		
-		assertEquals(67, twoOfThree.getPercent());
+		assertEquals(66, twoOfThree.getPercent());
 		assertFalse(twoOfThree.passes(67));
 		assertTrue(twoOfThree.passes(66));
 	}

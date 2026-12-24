@@ -74,7 +74,8 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	
 	/**
 	 * Finds the enrollments that someone assigned, for reporting who completed what they were assigned.
-	 * Test enrollments and those in retired courses are left out.
+	 * Test enrollments are left out; those in retired courses stay, since students can still finish
+	 * them.
 	 * 
 	 * @param criteria what to narrow the enrollments by
 	 * @param status where the student stands, or null for every status
@@ -116,16 +117,18 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	
 	/**
 	 * Assigns the course to the users, enrolling those who are not enrolled yet, and sets the date it
-	 * was assigned to now. Assigning it again changes the due date and the date it was assigned. A
-	 * manager's test enrollment becomes a real one, and is reset first if the try-out was completed.
+	 * was assigned to now. A user who already has the course assigned, completed or not, keeps that
+	 * assignment and its due date, so that assigning the course again, such as to a role to reach its
+	 * new members, does not move anyone's deadline. A manager's test enrollment becomes a real one, and
+	 * is reset first if the try-out was completed.
 	 * 
 	 * @param dateDue when the course is due, or null for no due date
-	 * @return the users' enrollments
+	 * @return the enrollments it assigned, and those that already had the course assigned
 	 * @throws TrainingRuleException if the due date has passed, the course is not published or is
 	 *             retired, or a user is retired or cannot take courses
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<CourseEnrollment> assignCourse(Course course, Collection<User> users, LocalDate dateDue);
+	CourseAssignment assignCourse(Course course, Collection<User> users, LocalDate dateDue);
 	
 	/**
 	 * Assigns the course to the users who have the role now and can take courses, as
@@ -133,12 +136,12 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 * role that inherits it, and users who get the role later, are not assigned. Finding the users
 	 * needs the Get Users privilege.
 	 * 
-	 * @return the users' enrollments
+	 * @return the enrollments it assigned, and those that already had the course assigned
 	 * @throws TrainingRuleException if the due date has passed, or the course is not published or is
 	 *             retired
 	 */
 	@Authorized(MANAGE_COURSES)
-	List<CourseEnrollment> assignCourseToRole(Course course, Role role, LocalDate dateDue);
+	CourseAssignment assignCourseToRole(Course course, Role role, LocalDate dateDue);
 	
 	/**
 	 * Takes the assignment, its due date and the date it was assigned off the enrollment, which stays.

@@ -38,6 +38,7 @@ import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
+import org.openmrs.module.training.api.CourseAssignment;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -201,7 +202,7 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	 */
 	@Override
 	@Transactional(isolation = Isolation.READ_COMMITTED)
-	public List<CourseEnrollment> assignCourse(Course course, Collection<User> users, LocalDate dateDue) {
+	public CourseAssignment assignCourse(Course course, Collection<User> users, LocalDate dateDue) {
 		requireDueDateAhead(dateDue);
 		User assigner = Context.getAuthenticatedUser();
 		Date dateAssigned = new Date();
@@ -217,7 +218,8 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 			}
 		}
 		
-		List<CourseEnrollment> enrollments = new ArrayList<>();
+		List<CourseEnrollment> assigned = new ArrayList<>();
+		List<CourseEnrollment> alreadyAssigned = new ArrayList<>();
 		for (int from = 0; from < sortedUsers.size(); from += ASSIGNMENT_BATCH_SIZE) {
 			List<User> batch = sortedUsers.subList(from, Math.min(from + ASSIGNMENT_BATCH_SIZE, sortedUsers.size()));
 			List<CourseEnrollment> existing = dao.getCourseEnrollments(course, batch);
@@ -229,6 +231,9 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 				CourseEnrollment enrollment = existingByUser.get(user.getUserId());
 				if (enrollment == null) {
 					enrollment = newEnrollment(user, course);
+				} else if (enrollment.getAssignedBy() != null) {
+					alreadyAssigned.add(enrollment);
+					continue;
 				}
 				// An assignment is real work, even for a manager who tried the course out before it was published.
 				if (Boolean.TRUE.equals(enrollment.getTest())) {
@@ -238,15 +243,15 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 				enrollment.setAssignedBy(assigner);
 				enrollment.setDateDue(dateDue);
 				enrollment.setDateAssigned(dateAssigned);
-				enrollments.add(dao.saveCourseEnrollment(enrollment));
+				assigned.add(dao.saveCourseEnrollment(enrollment));
 			}
 		}
-		return enrollments;
+		return new CourseAssignment(assigned, alreadyAssigned);
 	}
 	
 	@Override
 	@Transactional(isolation = Isolation.READ_COMMITTED)
-	public List<CourseEnrollment> assignCourseToRole(Course course, Role role, LocalDate dateDue) {
+	public CourseAssignment assignCourseToRole(Course course, Role role, LocalDate dateDue) {
 		requireOpen(course);
 		// Core also finds the users of the roles that inherit it, which the assigned training report leaves out.
 		List<User> users = Context.getUserService().getUsers(null, Collections.singletonList(role), false);

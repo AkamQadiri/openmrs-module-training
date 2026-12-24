@@ -26,6 +26,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.openmrs.Auditable;
 import org.openmrs.Concept;
 import org.openmrs.Form;
 import org.openmrs.User;
@@ -320,26 +321,28 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	 * the fixed concept or form, so such an attempt is left as it was.
 	 * 
 	 * @return whether the attempt is correct by the exercise's current answer, or null if it cannot be
-	 *         graded again, such as when the concept or form it was graded against was deleted since
+	 *         graded again, such as when the concept or form it was graded against was deleted since or
+	 *         is someone else's
 	 */
 	private Boolean gradeAgain(Exercise exercise, ExerciseAttempt attempt) {
 		ExerciseType type = exercise.getExerciseType();
 		if (attempt.getResponse() == null) {
 			return null;
 		}
+		User student = attempt.getEnrollment().getUser();
 		if (type == ExerciseType.CONCEPT_CREATION || type == ExerciseType.FORM_CREATION) {
 			if (dao.getExerciseAttempts(attempt.getEnrollment(), exercise).size() > 1) {
 				return null;
 			}
 			String uuid = attempt.getMetadataUuid();
-			boolean exists = uuid != null
-			        && (type == ExerciseType.CONCEPT_CREATION ? Context.getConceptService().getConceptByUuid(uuid) != null
-			                : Context.getFormService().getFormByUuid(uuid) != null);
-			if (!exists) {
+			Auditable metadata = uuid == null ? null
+			        : type == ExerciseType.CONCEPT_CREATION ? Context.getConceptService().getConceptByUuid(uuid)
+			                : Context.getFormService().getFormByUuid(uuid);
+			// An attempt saved before grading refused someone else's concept or form may name one.
+			if (metadata == null || !student.getUserId().equals(metadata.getCreator().getUserId())) {
 				return null;
 			}
 		}
-		User student = attempt.getEnrollment().getUser();
 		return ExerciseResponseEvaluator
 		        .evaluateResponse(exercise, attempt.getResponse(), student, getDefaultLocale(student), dao).isCorrect();
 	}

@@ -37,6 +37,7 @@ import org.openmrs.api.APIException;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.db.ClobDatatypeStorage;
+import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
@@ -75,6 +76,7 @@ final class ExerciseResponseEvaluator {
 	 * @param student who answered, whose concept or form a practical task is graded against
 	 * @param locale the language in which to read the names a practical task requires
 	 * @param dao finds the concept or form the student created by its name
+	 * @throws TrainingRuleException if a practical task finds no concept or form to grade
 	 */
 	static EvaluationResult evaluateResponse(Exercise exercise, String response, User student, Locale locale,
 	        TrainingExerciseDao dao) {
@@ -221,10 +223,7 @@ final class ExerciseResponseEvaluator {
 	        Locale locale, TrainingExerciseDao dao) {
 		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
 		List<String> userLocales = TrainingJsonUtil.localeKeys(locale);
-		Concept concept = findConcept(result, response, requirements, student, userLocales, dao);
-		if (concept == null) {
-			return;
-		}
+		Concept concept = findConcept(response, requirements, student, userLocales, dao);
 		
 		validateConceptBasicProperties(result, concept, requirements);
 		validateConceptNames(result, concept, requirements, userLocales);
@@ -236,35 +235,35 @@ final class ExerciseResponseEvaluator {
 	}
 	
 	/**
-	 * @return the concept to grade, or null after adding the error that says why there is none
+	 * Finding nothing to grade is not a wrong answer, so the student can check again once they have
+	 * created it.
+	 * 
+	 * @return the concept to grade
+	 * @throws TrainingRuleException if the response names no concept of the student's, or the
+	 *             requirements name none and the response gives no UUID
 	 */
-	private static Concept findConcept(EvaluationResult result, JsonNode response, JsonNode requirements, User student,
-	        List<String> userLocales, TrainingExerciseDao dao) {
+	private static Concept findConcept(JsonNode response, JsonNode requirements, User student, List<String> userLocales,
+	        TrainingExerciseDao dao) {
 		if (response.hasNonNull("conceptUuid")) {
 			Concept concept = Context.getConceptService().getConceptByUuid(response.get("conceptUuid").asText());
 			if (concept == null) {
-				result.addError("training.concept.error.notFound");
-				return null;
+				throw new TrainingRuleException("training.concept.error.notFound");
 			}
 			if (!student.getUserId().equals(concept.getCreator().getUserId())) {
-				result.addError("training.concept.error.notCreatedByUser");
-				return null;
+				throw new TrainingRuleException("training.concept.error.notCreatedByUser");
 			}
 			return concept;
 		}
 		
 		String primaryName = getLocalizedText(requirements.path("name").path("primary"), userLocales);
 		if (primaryName.isEmpty()) {
-			result.addError("training.concept.error.uuidRequired");
-			return null;
+			throw new TrainingRuleException("training.concept.error.uuidRequired");
 		}
 		String name = withUsername(primaryName, student);
 		List<Concept> concepts = dao.getConceptsByCreatorAndFullySpecifiedName(student, name);
 		if (concepts.size() != 1) {
-			result.addError(
-			    concepts.isEmpty() ? "training.concept.error.notFoundByName" : "training.concept.error.severalFoundByName",
-			    name);
-			return null;
+			throw new TrainingRuleException(concepts.isEmpty() ? "training.concept.error.notFoundByName"
+			        : "training.concept.error.severalFoundByName", name);
 		}
 		((ObjectNode) response).put("conceptUuid", concepts.get(0).getUuid());
 		return concepts.get(0);
@@ -703,44 +702,42 @@ final class ExerciseResponseEvaluator {
 	        Locale locale, TrainingExerciseDao dao) {
 		JsonNode requirements = withoutEmptyValues(content.path("requirements"));
 		List<String> userLocales = TrainingJsonUtil.localeKeys(locale);
-		Form form = findForm(result, response, requirements, student, userLocales, dao);
-		if (form == null) {
-			return;
-		}
+		Form form = findForm(response, requirements, student, userLocales, dao);
 		
 		validateFormBasicProperties(result, form, requirements, userLocales);
 		validateFormSchema(result, form, requirements, userLocales);
 	}
 	
 	/**
-	 * @return the form to grade, or null after adding the error that says why there is none
+	 * Finding nothing to grade is not a wrong answer, so the student can check again once they have
+	 * created it.
+	 * 
+	 * @return the form to grade
+	 * @throws TrainingRuleException if the response names no form of the student's, or the requirements
+	 *             name none and the response gives no UUID
 	 */
-	private static Form findForm(EvaluationResult result, JsonNode response, JsonNode requirements, User student,
-	        List<String> userLocales, TrainingExerciseDao dao) {
+	private static Form findForm(JsonNode response, JsonNode requirements, User student, List<String> userLocales,
+	        TrainingExerciseDao dao) {
 		if (response.hasNonNull("formUuid")) {
 			Form form = Context.getFormService().getFormByUuid(response.get("formUuid").asText());
 			if (form == null) {
-				result.addError("training.form.error.notFound");
-				return null;
+				throw new TrainingRuleException("training.form.error.notFound");
 			}
 			if (!student.getUserId().equals(form.getCreator().getUserId())) {
-				result.addError("training.form.error.notCreatedByUser");
-				return null;
+				throw new TrainingRuleException("training.form.error.notCreatedByUser");
 			}
 			return form;
 		}
 		
 		String requiredName = getLocalizedText(requirements.path("name"), userLocales);
 		if (requiredName.isEmpty()) {
-			result.addError("training.form.error.uuidRequired");
-			return null;
+			throw new TrainingRuleException("training.form.error.uuidRequired");
 		}
 		String name = withUsername(requiredName, student);
 		List<Form> forms = dao.getFormsByCreatorAndName(student, name);
 		if (forms.size() != 1) {
-			result.addError(
-			    forms.isEmpty() ? "training.form.error.notFoundByName" : "training.form.error.severalFoundByName", name);
-			return null;
+			throw new TrainingRuleException(
+			        forms.isEmpty() ? "training.form.error.notFoundByName" : "training.form.error.severalFoundByName", name);
 		}
 		((ObjectNode) response).put("formUuid", forms.get(0).getUuid());
 		return forms.get(0);
@@ -893,7 +890,7 @@ final class ExerciseResponseEvaluator {
 				continue;
 			}
 			
-			validateSectionProperties(result, actualSection, requiredSection);
+			validateSectionProperties(result, actualSection, requiredSection, sectionLabel);
 			
 			if (requiredSection.has("questions")) {
 				validateQuestions(result, actualSection, requiredSection.get("questions"), sectionLabel, userLocales);
@@ -906,16 +903,18 @@ final class ExerciseResponseEvaluator {
 		}
 	}
 	
-	static void validateSectionProperties(EvaluationResult result, JsonNode actualSection, JsonNode requiredSection) {
+	static void validateSectionProperties(EvaluationResult result, JsonNode actualSection, JsonNode requiredSection,
+	        String sectionLabel) {
 		// The form builder writes the flag as the text "true" or "false".
 		boolean actual = "true".equals(actualSection.path("isExpanded").asText());
 		if (requiredSection.has("isExpanded")) {
 			boolean required = "true".equals(requiredSection.path("isExpanded").asText());
 			if (required != actual) {
-				result.addError("training.form.error.isExpandedMismatch", toChoice(actual), toChoice(required));
+				result.addError("training.form.error.isExpandedMismatch", toChoice(actual), toChoice(required),
+				    sectionLabel);
 			}
 		} else if (actual) {
-			result.addError("training.form.error.isExpandedShouldBeEmpty");
+			result.addError("training.form.error.isExpandedShouldBeEmpty", sectionLabel);
 		}
 	}
 	
@@ -939,17 +938,17 @@ final class ExerciseResponseEvaluator {
 				continue;
 			}
 			
-			validateQuestionProperties(result, actualQuestion, requiredQuestion, userLocales);
+			validateQuestionProperties(result, actualQuestion, requiredQuestion, questionId, userLocales);
 		}
 	}
 	
 	private static void validateQuestionProperties(EvaluationResult result, JsonNode actualQuestion,
-	        JsonNode requiredQuestion, List<String> userLocales) {
+	        JsonNode requiredQuestion, String questionId, List<String> userLocales) {
 		if (requiredQuestion.has("label")) {
 			String required = getLocalizedText(requiredQuestion.get("label"), userLocales);
 			String actual = actualQuestion.path("label").asText();
 			if (!required.isEmpty() && !sameText(required, actual)) {
-				result.addError("training.form.error.questionLabelMismatch", actual, required);
+				result.addError("training.form.error.questionLabelMismatch", actual, required, questionId);
 			}
 		}
 		
@@ -957,12 +956,13 @@ final class ExerciseResponseEvaluator {
 			boolean required = requiredQuestion.path("required").asBoolean();
 			boolean actual = actualQuestion.path("required").asBoolean();
 			if (required != actual) {
-				result.addError("training.form.error.questionRequiredMismatch", toChoice(actual), toChoice(required));
+				result.addError("training.form.error.questionRequiredMismatch", toChoice(actual), toChoice(required),
+				    questionId);
 			}
 		} else {
 			boolean actual = actualQuestion.path("required").asBoolean();
 			if (actual) {
-				result.addError("training.form.error.questionRequiredShouldBeEmpty");
+				result.addError("training.form.error.questionRequiredShouldBeEmpty", questionId);
 			}
 		}
 		
@@ -970,23 +970,24 @@ final class ExerciseResponseEvaluator {
 			String required = requiredQuestion.path("type").asText();
 			String actual = actualQuestion.path("type").asText();
 			if (!required.equals(actual)) {
-				result.addError("training.form.error.questionTypeMismatch", actual, required);
+				result.addError("training.form.error.questionTypeMismatch", actual, required, questionId);
 			}
 		}
 		
 		if (requiredQuestion.has("questionOptions")) {
-			validateQuestionOptions(result, actualQuestion, requiredQuestion.get("questionOptions"));
+			validateQuestionOptions(result, actualQuestion, requiredQuestion.get("questionOptions"), questionId);
 		} else {
 			JsonNode actualOptions = actualQuestion.path("questionOptions");
 			if (!actualOptions.isMissingNode()) {
-				validateQuestionOptionsEmpty(result, actualOptions);
+				validateQuestionOptionsEmpty(result, actualOptions, questionId);
 			}
 		}
 	}
 	
-	private static void validateQuestionOptions(EvaluationResult result, JsonNode actualQuestion, JsonNode requiredOptions) {
+	private static void validateQuestionOptions(EvaluationResult result, JsonNode actualQuestion, JsonNode requiredOptions,
+	        String questionId) {
 		JsonNode actualOptions = actualQuestion.path("questionOptions");
-		validateQuestionOption(result, actualOptions, requiredOptions, "rendering", "");
+		validateQuestionOption(result, actualOptions, requiredOptions, "rendering", "", questionId);
 		
 		if (requiredOptions.has("concept")) {
 			JsonNode requiredConcept = requiredOptions.get("concept");
@@ -1009,18 +1010,18 @@ final class ExerciseResponseEvaluator {
 					}
 					
 					result.addError("training.form.error.questionConceptMismatch", actualName, actualId, requiredName,
-					    requiredId);
+					    requiredId, questionId);
 				}
 			}
 		} else {
 			String actual = actualOptions.path("concept").asText();
 			if (!actual.isEmpty()) {
-				result.addError("training.form.error.questionConceptShouldBeEmpty", actual);
+				result.addError("training.form.error.questionConceptShouldBeEmpty", actual, questionId);
 			}
 		}
 		
-		validateQuestionOption(result, actualOptions, requiredOptions, "min", MIN_DEFAULT);
-		validateQuestionOption(result, actualOptions, requiredOptions, "max", MAX_DEFAULT);
+		validateQuestionOption(result, actualOptions, requiredOptions, "min", MIN_DEFAULT, questionId);
+		validateQuestionOption(result, actualOptions, requiredOptions, "max", MAX_DEFAULT, questionId);
 	}
 	
 	/**
@@ -1028,20 +1029,20 @@ final class ExerciseResponseEvaluator {
 	 * default value when they don't.
 	 */
 	private static void validateQuestionOption(EvaluationResult result, JsonNode actualOptions, JsonNode requiredOptions,
-	        String option, String defaultValue) {
+	        String option, String defaultValue, String questionId) {
 		String messageKey = "training.form.error.question" + StringUtils.capitalize(option);
 		String actual = actualOptions.path(option).asText();
 		if (requiredOptions.has(option)) {
 			String required = requiredOptions.path(option).asText();
 			if (!required.equals(actual)) {
-				result.addError(messageKey + "Mismatch", actual, required);
+				result.addError(messageKey + "Mismatch", actual, required, questionId);
 			}
 		} else if (!actual.isEmpty() && !actual.equals(defaultValue)) {
-			result.addError(messageKey + "ShouldBeEmpty", actual);
+			result.addError(messageKey + "ShouldBeEmpty", actual, questionId);
 		}
 	}
 	
-	private static void validateQuestionOptionsEmpty(EvaluationResult result, JsonNode actualOptions) {
+	private static void validateQuestionOptionsEmpty(EvaluationResult result, JsonNode actualOptions, String questionId) {
 		String rendering = actualOptions.path("rendering").asText();
 		String concept = actualOptions.path("concept").asText();
 		String min = actualOptions.path("min").asText();
@@ -1049,7 +1050,7 @@ final class ExerciseResponseEvaluator {
 		
 		if (!rendering.isEmpty() || !concept.isEmpty() || (!min.isEmpty() && !min.equals(MIN_DEFAULT))
 		        || (!max.isEmpty() && !max.equals(MAX_DEFAULT))) {
-			result.addError("training.form.error.unexpectedQuestionOptionsFound");
+			result.addError("training.form.error.unexpectedQuestionOptionsFound", questionId);
 		}
 	}
 	

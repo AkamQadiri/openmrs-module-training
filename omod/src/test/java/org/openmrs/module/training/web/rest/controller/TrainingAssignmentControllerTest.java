@@ -62,6 +62,18 @@ public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void assignCourse_shouldCountTheUsersWhoAlreadyHadTheCourseAssignedAndKeepTheirDueDate() throws Exception {
+		post("assignment", "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE + "\",\"dateDue\":\"2099-01-31\"}");
+		
+		SimpleObject result = post("assignment",
+		    "{\"course\":\"" + COURSE + "\",\"role\":\"" + STUDENT_ROLE + "\",\"dateDue\":\"2099-02-28\"}");
+		
+		assertEquals(0, (int) result.get("assigned"));
+		assertEquals(1, (int) result.get("alreadyAssigned"));
+		assertEquals("2099-01-31", get(ENROLLMENT).get("dateDue"));
+	}
+	
+	@Test
 	public void assignCourse_shouldRejectAnInvalidRequestOrOneThatBreaksARuleAsABadRequest() {
 		String student = Context.getUserService().getUser(502).getUuid();
 		String noTrainingRole = Context.getUserService().getUser(501).getUuid();

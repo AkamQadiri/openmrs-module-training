@@ -12,6 +12,7 @@ package org.openmrs.module.training.api.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -32,6 +33,7 @@ import org.openmrs.User;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.ConceptService;
 import org.openmrs.api.context.Context;
+import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
 import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.EvaluationResult;
@@ -178,16 +180,17 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void evaluateResponse_shouldRejectAConceptThatDoesNotExist() {
+	public void evaluateResponse_shouldRefuseAConceptThatDoesNotExist() {
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{}}", null);
-		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"" + NO_SUCH_UUID + "\"}"));
+		assertThrows(TrainingRuleException.class, () -> evaluate(exercise, "{\"conceptUuid\":\"" + NO_SUCH_UUID + "\"}"));
 	}
 	
 	@Test
-	public void evaluateResponse_shouldRejectAConceptCreatedBySomeoneElse() {
+	public void evaluateResponse_shouldRefuseAConceptCreatedBySomeoneElse() {
 		Concept concept = saveConcept("Weight", Context.getUserService().getUser(501));
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION, "{\"requirements\":{}}", null);
-		assertFalse(isCorrect(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}"));
+		assertThrows(TrainingRuleException.class,
+		    () -> evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}"));
 	}
 	
 	@Test
@@ -288,7 +291,8 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(Collections.singletonList("A set member in the requirements has no concept name"), result.getErrors());
+		assertEquals(Collections.singletonList("This task lists a set member without a name. Tell your instructor."),
+		    result.getErrors());
 	}
 	
 	@Test
@@ -300,7 +304,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(Collections.singletonList("A coded answer in the requirements has no concept name"),
+		assertEquals(Collections.singletonList("This task lists an answer without a name. Tell your instructor."),
 		    result.getErrors());
 	}
 	
@@ -434,11 +438,11 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void evaluateResponse_shouldRejectAFormThatDoesNotExist() {
+	public void evaluateResponse_shouldRefuseAFormThatDoesNotExist() {
 		Exercise exercise = exercise(ExerciseType.FORM_CREATION, "{\"requirements\":{\"name\":{\"en\":\"Vitals\"},"
 		        + "\"description\":{\"en\":\"\"},\"version\":\"1.0\",\"encounterType\":\"\",\"pages\":[]}}",
 		    null);
-		assertFalse(isCorrect(exercise, "{\"formUuid\":\"" + NO_SUCH_UUID + "\"}"));
+		assertThrows(TrainingRuleException.class, () -> evaluate(exercise, "{\"formUuid\":\"" + NO_SUCH_UUID + "\"}"));
 	}
 	
 	@Test
@@ -478,12 +482,11 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
 		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}}}}", null);
 		
-		EvaluationResult result = evaluate(exercise, "{}");
+		TrainingRuleException refusal = assertThrows(TrainingRuleException.class, () -> evaluate(exercise, "{}"));
 		
 		String name = "Weight - " + Context.getAuthenticatedUser().getUsername();
-		assertEquals(Collections.singletonList("None of your concepts has the fully specified name \"" + name
-		        + "\". Give your concept this name, or enter its UUID."),
-		    result.getErrors());
+		assertEquals("None of your concepts has the fully specified name \"" + name + "\". Give your concept this name.",
+		    refusal.getMessage());
 	}
 	
 	@Test
@@ -497,10 +500,9 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
 		    "{\"requirements\":{\"name\":{\"primary\":{\"en\":\"Weight\"}}}}", null);
 		
-		EvaluationResult result = evaluate(exercise, "{}");
+		TrainingRuleException refusal = assertThrows(TrainingRuleException.class, () -> evaluate(exercise, "{}"));
 		
-		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
-		assertTrue(result.getErrors().get(0).startsWith("Several of your concepts"), result.getErrors().toString());
+		assertTrue(refusal.getMessage().startsWith("Several of your concepts"), refusal.getMessage());
 	}
 	
 	@Test
@@ -518,12 +520,11 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		saveForm("Vital signs - " + Context.getAuthenticatedUser().getUsername());
 		Exercise exercise = exercise(ExerciseType.FORM_CREATION, VITALS_FORM, null);
 		
-		EvaluationResult result = evaluate(exercise, "{}");
+		TrainingRuleException refusal = assertThrows(TrainingRuleException.class, () -> evaluate(exercise, "{}"));
 		
-		assertEquals(
-		    Collections.singletonList("None of your forms is named \"Vitals - "
-		            + Context.getAuthenticatedUser().getUsername() + "\". Give your form this name, or enter its UUID."),
-		    result.getErrors());
+		assertEquals("None of your forms is named \"Vitals - " + Context.getAuthenticatedUser().getUsername()
+		        + "\". Give your form this name.",
+		    refusal.getMessage());
 	}
 	
 	@Test
@@ -533,7 +534,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		Exercise exercise = exercise(ExerciseType.FORM_CREATION, VITALS_FORM, null);
 		
 		assertTrue(isCorrect(exercise, "{\"formUuid\":\"" + form.getUuid() + "\"}"));
-		assertFalse(isCorrect(exercise, "{}"));
+		assertThrows(TrainingRuleException.class, () -> evaluate(exercise, "{}"));
 	}
 	
 	@Test
@@ -542,14 +543,16 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = new EvaluationResult();
 		
 		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{}"),
-		    mapper.readTree("{\"isExpanded\":false}"));
+		    mapper.readTree("{\"isExpanded\":false}"), "Vitals");
 		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{\"isExpanded\":\"false\"}"),
-		    mapper.readTree("{}"));
+		    mapper.readTree("{}"), "Vitals");
 		assertEquals(Collections.emptyList(), result.getErrors());
 		
 		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{\"isExpanded\":\"true\"}"),
-		    mapper.readTree("{\"isExpanded\":false}"));
-		assertEquals(Collections.singletonList("Section is kept expanded but should be collapsed"), result.getErrors());
+		    mapper.readTree("{\"isExpanded\":false}"), "Vitals");
+		assertEquals(
+		    Collections.singletonList("The task asks for the section \"Vitals\" not to be kept expanded, but yours is."),
+		    result.getErrors());
 	}
 	
 	@Test
@@ -601,7 +604,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void evaluateResponse_shouldSayYesOrNoInTheUsersLanguageRatherThanTrueOrFalse() {
+	public void evaluateResponse_shouldWordAYesOrNoRequirementInTheUsersLanguage() {
 		Concept concept = saveConcept("Vitals - " + Context.getAuthenticatedUser().getUsername(),
 		    Context.getAuthenticatedUser());
 		Exercise exercise = exercise(ExerciseType.CONCEPT_CREATION,
@@ -610,8 +613,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(
-		    Collections.singletonList("Le drapeau d'ensemble de concept (non) ne correspond pas à la valeur requise : oui"),
+		assertEquals(Collections.singletonList("L'exercice demande un ensemble, mais votre concept n'en est pas un."),
 		    result.getErrors());
 	}
 	
@@ -624,7 +626,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(Collections.singletonList("Concept version is empty, but the required value is: 1.0"),
+		assertEquals(Collections.singletonList("The task asks for the version 1.0, but your concept has none."),
 		    result.getErrors());
 	}
 	
@@ -638,13 +640,15 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    null);
 		String response = "{\"conceptUuid\":\"" + concept.getUuid() + "\"}";
 		
-		assertEquals(Arrays.asList("High absolute value (0.0004) does not match the required value: 0.00045",
-		    "Low absolute value is empty, but the required value is: 0.0001"), evaluate(exercise, response).getErrors());
+		assertEquals(
+		    Arrays.asList("The task asks for the absolute high 0.00045, but your concept has 0.0004.",
+		        "The task asks for the absolute low 0.0001, but your concept has none."),
+		    evaluate(exercise, response).getErrors());
 		
 		Context.setLocale(Locale.FRENCH);
 		assertEquals(
-		    Arrays.asList("La valeur haute absolue (0,0004) ne correspond pas à la valeur requise : 0,00045",
-		        "La valeur basse absolue est vide, mais la valeur requise est : 0,0001"),
+		    Arrays.asList("L'exercice demande un haut absolu de 0,00045, mais votre concept a 0,0004.",
+		        "L'exercice demande un bas absolu de 0,0001, mais votre concept n'en a aucun."),
 		    evaluate(exercise, response).getErrors());
 	}
 	
