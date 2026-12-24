@@ -10,6 +10,7 @@
 package org.openmrs.module.training.web.rest.resources;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import org.openmrs.User;
@@ -169,6 +170,13 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("assigned");
 		description.addProperty("reset");
 		return description;
+	}
+	
+	@Override
+	public void setConvertedProperties(CourseEnrollment delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireNoNestedObjects(propertyMap);
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override

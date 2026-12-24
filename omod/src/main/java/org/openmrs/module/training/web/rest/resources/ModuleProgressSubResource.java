@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.util.Map;
+
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -154,6 +156,13 @@ public class ModuleProgressSubResource extends DelegatingSubResource<ModuleProgr
 	@Override
 	public DelegatingResourceDescription getUpdatableProperties() {
 		throw new ResourceDoesNotSupportOperationException();
+	}
+	
+	@Override
+	public void setConvertedProperties(ModuleProgress delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireNoNestedObjects(propertyMap);
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override

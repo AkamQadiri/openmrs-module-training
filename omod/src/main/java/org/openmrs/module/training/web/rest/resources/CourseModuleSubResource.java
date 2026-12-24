@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.util.Map;
+
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.model.Course;
@@ -134,6 +136,13 @@ public class CourseModuleSubResource extends DelegatingSubResource<CourseModule,
 		description.addProperty("sortWeight");
 		description.addProperty("required");
 		return description;
+	}
+	
+	@Override
+	public void setConvertedProperties(CourseModule delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireNoNestedObjects(propertyMap);
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override

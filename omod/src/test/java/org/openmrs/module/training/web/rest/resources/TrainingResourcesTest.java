@@ -28,6 +28,24 @@ public class TrainingResourcesTest extends BaseTrainingResourceTest {
 	
 	private static final String ENROLLMENT = "enrollment/n0000000-0000-0000-0000-000000000005";
 	
+	/** A path to post to, and a property that names another object. */
+	private static final String[][] REFERENCES = { { "course", "creator" }, { COURSE, "creator" },
+	        { COURSE + "/module", "exercise" }, { "lesson", "creator" }, { "exercise", "creator" },
+	        { "enrollment", "course" }, { ENROLLMENT + "/attempt", "exercise" }, { ENROLLMENT + "/attempt", "enrollment" },
+	        { ENROLLMENT + "/progress", "courseModule" }, { ENROLLMENT + "/feedback", "enrollment" } };
+	
+	@Test
+	public void setConvertedProperties_shouldRefuseAnObjectInPlaceOfAUuid() {
+		for (String[] reference : REFERENCES) {
+			for (String value : new String[] { "{\"uuid\": \"x\"}", "[{\"uuid\": \"x\"}]" }) {
+				String body = "{\"" + reference[1] + "\": " + value + "}";
+				IllegalRequestException refused = assertThrows(IllegalRequestException.class, () -> post(reference[0], body),
+				    reference[0] + " " + body);
+				assertEquals(reference[1] + " must be a uuid or a plain value", refused.getMessage());
+			}
+		}
+	}
+	
 	@Test
 	public void update_shouldRefuseAVersionThatSomeoneChangedSince() throws Exception {
 		String[] items = { "course", "{\"names\": {\"en\": \"Course\"}}", "lesson",
@@ -109,6 +127,15 @@ public class TrainingResourcesTest extends BaseTrainingResourceTest {
 		Context.getAdministrationService().executeSQL("update training_course set version = version + 1", false);
 		
 		assertThrows(ConflictException.class, () -> post(course, "{\"deleted\": \"false\"}"));
+	}
+	
+	@Test
+	public void update_shouldTakeBackWhatARequestRead() throws Exception {
+		SimpleObject course = get(COURSE);
+		course.removeProperty("resourceVersion");
+		assertTrue(course.containsKey("links"));
+		
+		post(COURSE, new ObjectMapper().writeValueAsString(course));
 	}
 	
 	@Test

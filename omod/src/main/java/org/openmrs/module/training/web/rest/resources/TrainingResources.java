@@ -11,6 +11,9 @@ package org.openmrs.module.training.web.rest.resources;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -43,6 +46,9 @@ public final class TrainingResources {
 	
 	private static final Pattern DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 	
+	/** What the server adds to every representation, which REST ignores in an update. */
+	private static final List<String> IGNORED_PROPERTIES = Arrays.asList("links", "auditInfo");
+	
 	private TrainingResources() {
 	}
 	
@@ -58,6 +64,23 @@ public final class TrainingResources {
 		if (StringUtils.containsAny(propertyName, '.', '[', '(')) {
 			throw new ConversionException(propertyName + " is not a property of this resource");
 		}
+	}
+	
+	/**
+	 * Requires a request to name other objects by uuid, so that they change only through their own
+	 * resources.
+	 * 
+	 * @param properties the properties of the request, including any that are not allowed
+	 * @param jsonProperties the names of the properties that hold JSON and not another object
+	 * @throws IllegalRequestException if another property holds an object or a list
+	 */
+	static void requireNoNestedObjects(Map<String, Object> properties, String... jsonProperties) {
+		properties.forEach((name, value) -> {
+			if ((value instanceof Map || value instanceof Collection) && !Arrays.asList(jsonProperties).contains(name)
+			        && !IGNORED_PROPERTIES.contains(name)) {
+				throw new IllegalRequestException(name + " must be a uuid or a plain value");
+			}
+		});
 	}
 	
 	/**

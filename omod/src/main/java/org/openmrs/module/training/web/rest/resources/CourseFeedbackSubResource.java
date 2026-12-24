@@ -10,6 +10,7 @@
 package org.openmrs.module.training.web.rest.resources;
 
 import java.util.Collections;
+import java.util.Map;
 
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
@@ -131,6 +132,13 @@ public class CourseFeedbackSubResource extends DelegatingSubResource<CourseFeedb
 	@Override
 	public DelegatingResourceDescription getUpdatableProperties() {
 		throw new ResourceDoesNotSupportOperationException();
+	}
+	
+	@Override
+	public void setConvertedProperties(CourseFeedback delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireNoNestedObjects(propertyMap);
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override

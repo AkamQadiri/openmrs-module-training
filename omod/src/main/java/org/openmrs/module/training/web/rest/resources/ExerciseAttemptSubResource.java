@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.util.Map;
+
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingExerciseService;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
@@ -171,6 +173,13 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		DelegatingResourceDescription description = new DelegatingResourceDescription();
 		description.addRequiredProperty("response");
 		return description;
+	}
+	
+	@Override
+	public void setConvertedProperties(ExerciseAttempt delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireNoNestedObjects(propertyMap);
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override

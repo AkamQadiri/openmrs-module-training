@@ -173,6 +173,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	@Override
 	public void setConvertedProperties(Exercise delegate, Map<String, Object> propertyMap,
 	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireNoNestedObjects(propertyMap, "names", "content", "validation", "feedback");
 		TrainingResources.requireCurrentVersion(propertyMap, delegate.getVersion());
 		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}

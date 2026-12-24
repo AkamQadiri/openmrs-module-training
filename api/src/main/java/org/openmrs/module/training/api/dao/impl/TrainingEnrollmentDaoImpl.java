@@ -16,11 +16,9 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.FlushMode;
 import org.hibernate.Query;
 import org.hibernate.SQLQuery;
@@ -173,7 +171,7 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 				hql.append(" and e.dateCompleted is not null");
 			}
 		}
-		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
+		String[] words = LikePattern.words(query);
 		for (int i = 0; i < words.length; i++) {
 			String word = ":word" + i + LikePattern.ESCAPE;
 			hql.append(" and (lower(e.user.username) like ").append(word)

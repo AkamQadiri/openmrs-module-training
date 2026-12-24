@@ -22,6 +22,7 @@ import org.openmrs.Location;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
+import org.openmrs.annotation.Logging;
 import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseCompletion;
@@ -215,6 +216,7 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 * @throws org.openmrs.api.PasswordException if the password does not meet the password policy
 	 */
 	@Authorized(MANAGE_COURSES)
+	@Logging(ignoredArgumentIndexes = { 1 })
 	User createStudent(String username, String password, String givenName, String familyName, String gender,
 	        Location defaultLocation);
 	

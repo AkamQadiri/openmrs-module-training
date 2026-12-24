@@ -488,6 +488,8 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		assertTrue(service.getStudentMetadata(null, 1, 10).isEmpty());
 		assertEquals(1, service.getStudentMetadata("CREATE a", null, null).size());
 		assertTrue(service.getStudentMetadata("another word", null, null).isEmpty());
+		// Only the first ten words count, so that no search makes a query of thousands of conditions.
+		assertEquals(1, service.getStudentMetadata("a a a a a a a a a a another", null, null).size());
 		
 		service.retireStudentMetadata(concept.getUuid(), "Practice");
 		

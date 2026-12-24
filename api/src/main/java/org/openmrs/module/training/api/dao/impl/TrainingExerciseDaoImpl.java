@@ -213,7 +213,7 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 		if (uuid != null) {
 			hql.append(" and a.metadataUuid = :uuid");
 		}
-		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
+		String[] words = LikePattern.words(query);
 		for (int i = 0; i < words.length; i++) {
 			String word = ":word" + i + LikePattern.ESCAPE;
 			hql.append(" and (exists (select n.id from ConceptName n where n.concept.uuid = a.metadataUuid")

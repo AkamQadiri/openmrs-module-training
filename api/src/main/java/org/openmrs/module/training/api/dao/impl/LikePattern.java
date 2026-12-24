@@ -9,6 +9,11 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.Locale;
+
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+
 /**
  * Builds LIKE patterns that match their text literally. The escape character is {@code !} because a
  * backslash would have to be written differently for MySQL and for H2.
@@ -18,7 +23,22 @@ final class LikePattern {
 	/** Goes after each {@code like}, so that the pattern's escapes take effect. */
 	static final String ESCAPE = " escape '!'";
 	
+	/**
+	 * More than a name has. Each word adds subqueries, and Hibernate keeps the plan of each query it
+	 * has not seen.
+	 */
+	private static final int MAX_WORDS = 10;
+	
 	private LikePattern() {
+	}
+	
+	/**
+	 * @param query the text a user searches with, or null for none
+	 * @return its words in lower case, without those after the tenth
+	 */
+	static String[] words(String query) {
+		String[] words = StringUtils.split(StringUtils.defaultString(query).toLowerCase(Locale.ROOT));
+		return ArrayUtils.subarray(words, 0, MAX_WORDS);
 	}
 	
 	/**
