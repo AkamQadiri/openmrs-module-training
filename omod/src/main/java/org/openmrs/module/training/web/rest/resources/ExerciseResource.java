@@ -94,7 +94,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 	
 	@Override
 	protected Exercise undelete(Exercise exercise, RequestContext context) {
-		return getService().unretireExercise(exercise);
+		return TrainingResources.asBadRequest(() -> getService().unretireExercise(exercise));
 	}
 	
 	@Override
@@ -139,6 +139,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		description.addProperty("retired");
 		description.addProperty("regradedBy", Representation.REF);
 		description.addProperty("dateRegraded");
+		description.addProperty("version");
 	}
 	
 	@Override
@@ -165,6 +166,13 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		description.addProperty("allowRetry");
 		description.addProperty("estimatedMinutes");
 		return description;
+	}
+	
+	@Override
+	public void setConvertedProperties(Exercise delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireCurrentVersion(propertyMap, delegate.getVersion());
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override
@@ -253,6 +261,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
 			model.property("name", new StringProperty()).property("allowRetry", new BooleanProperty())
 			        .property("estimatedMinutes", new IntegerProperty()).property("retired", new BooleanProperty())
+			        .property("version", new IntegerProperty())
 			        .property("regradedBy", new RefProperty("#/definitions/UserGetRef"))
 			        .property("dateRegraded", new DateProperty());
 		}
@@ -272,7 +281,8 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		return new ModelImpl().property("names", new MapProperty(new StringProperty()))
 		        .property("exerciseType", new EnumProperty(ExerciseType.class)).property("content", new ObjectProperty())
 		        .property("validation", new ObjectProperty()).property("feedback", new ObjectProperty())
-		        .property("allowRetry", new BooleanProperty()).property("estimatedMinutes", new IntegerProperty());
+		        .property("allowRetry", new BooleanProperty()).property("estimatedMinutes", new IntegerProperty())
+		        .property("version", new IntegerProperty());
 	}
 	
 	private TrainingExerciseService getService() {

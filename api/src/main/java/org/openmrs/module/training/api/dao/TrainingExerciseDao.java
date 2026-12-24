@@ -10,6 +10,7 @@
 package org.openmrs.module.training.api.dao;
 
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
 import org.openmrs.Concept;
@@ -37,6 +38,12 @@ public interface TrainingExerciseDao {
 	boolean isExerciseAnswered(Exercise exercise);
 	
 	Exercise saveExercise(Exercise exercise);
+	
+	/**
+	 * Records who regraded the exercise and when. It does not count as a change to the exercise, which
+	 * would refuse the save of an author who is editing it.
+	 */
+	void saveRegrade(Exercise exercise, User regradedBy, Date dateRegraded);
 	
 	/**
 	 * @return the exercise's type as the database holds it, without writing the changes made to the

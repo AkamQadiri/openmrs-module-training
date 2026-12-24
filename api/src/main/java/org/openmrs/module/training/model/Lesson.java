@@ -26,6 +26,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Version;
 
 import org.hibernate.annotations.BatchSize;
 
@@ -49,6 +50,14 @@ public class Lesson extends BaseOpenmrsObject implements Auditable, Retireable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "lesson_id")
 	private Integer id;
+	
+	/**
+	 * Counts the saves, so that a save made from an older version is refused rather than undoing newer
+	 * ones.
+	 */
+	@Version
+	@Column(name = "version", nullable = false)
+	private Integer version;
 	
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "lesson")
 	@BatchSize(size = 50)
@@ -104,6 +113,10 @@ public class Lesson extends BaseOpenmrsObject implements Auditable, Retireable {
 	@Override
 	public void setId(Integer id) {
 		this.id = id;
+	}
+	
+	public Integer getVersion() {
+		return version;
 	}
 	
 	public String getName() {

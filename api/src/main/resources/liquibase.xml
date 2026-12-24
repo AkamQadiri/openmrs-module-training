@@ -1016,4 +1016,46 @@
 		<modifyDataType tableName="training_course_enrollment" columnName="date_due" newDataType="date" />
 	</changeSet>
 
+	<changeSet id="training-20261224-0001" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_course" columnName="version" />
+			</not>
+		</preConditions>
+		<comment>Counting the saves of a course, so that a save made from an older version is refused</comment>
+		<addColumn tableName="training_course">
+			<column name="version" type="int" defaultValueNumeric="0">
+				<constraints nullable="false" />
+			</column>
+		</addColumn>
+	</changeSet>
+
+	<changeSet id="training-20261224-0002" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_lesson" columnName="version" />
+			</not>
+		</preConditions>
+		<comment>Counting the saves of a lesson, so that a save made from an older version is refused</comment>
+		<addColumn tableName="training_lesson">
+			<column name="version" type="int" defaultValueNumeric="0">
+				<constraints nullable="false" />
+			</column>
+		</addColumn>
+	</changeSet>
+
+	<changeSet id="training-20261224-0003" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_exercise" columnName="version" />
+			</not>
+		</preConditions>
+		<comment>Counting the saves of an exercise, so that a save made from an older version is refused</comment>
+		<addColumn tableName="training_exercise">
+			<column name="version" type="int" defaultValueNumeric="0">
+				<constraints nullable="false" />
+			</column>
+		</addColumn>
+	</changeSet>
+
 </databaseChangeLog>

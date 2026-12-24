@@ -13,7 +13,7 @@
 <!-- Loaded after TrainingDaoTestDataset.xml. Course 3 has voided modules that nobody started, with the retired lesson 2 and exercise 2.
      Exercise 4 is held only by a voided module of course 2 that nobody started, but was attempted in a voided enrollment. -->
 <dataset>
-	<training_exercise exercise_id="4" uuid="e0000000-0000-0000-0000-000000000004" exercise_type="TRUE_FALSE" content="{}" allow_retry="true" creator="1" date_created="2025-01-04 00:00:00.0" retired="false"/>
+	<training_exercise exercise_id="4" version="0" uuid="e0000000-0000-0000-0000-000000000004" exercise_type="TRUE_FALSE" content="{}" allow_retry="true" creator="1" date_created="2025-01-04 00:00:00.0" retired="false"/>
 	<training_course_module course_module_id="6" uuid="m0000000-0000-0000-0000-000000000006" course_id="3" lesson_id="2" exercise_id="[NULL]" module_type="LESSON" sort_weight="0" required="true" creator="1" date_created="2025-01-03 00:00:00.0" voided="true"/>
 	<training_course_module course_module_id="7" uuid="m0000000-0000-0000-0000-000000000007" course_id="3" lesson_id="[NULL]" exercise_id="2" module_type="EXERCISE" sort_weight="1" required="true" creator="1" date_created="2025-01-03 00:00:00.0" voided="true"/>
 	<training_course_module course_module_id="8" uuid="m0000000-0000-0000-0000-000000000008" course_id="2" lesson_id="[NULL]" exercise_id="4" module_type="EXERCISE" sort_weight="0" required="true" creator="1" date_created="2025-01-04 00:00:00.0" voided="true"/>

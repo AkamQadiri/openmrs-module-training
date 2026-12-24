@@ -107,7 +107,7 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	public Course saveCourse(Course course) {
 		if (course.getId() != null) {
-			dao.lockCourse(course);
+			dao.lockCourseForSave(course);
 		}
 		if (Boolean.TRUE.equals(course.getPublished()) && (course.getId() == null || !dao.hasCourseModules(course))) {
 			throw new TrainingRuleException("training.course.publish.noModules");

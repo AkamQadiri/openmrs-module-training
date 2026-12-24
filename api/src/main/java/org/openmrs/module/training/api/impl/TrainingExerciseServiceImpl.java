@@ -74,10 +74,6 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	/** Far more than any answer needs; the response schemas limit each part of a response as well. */
 	private static final int MAX_RESPONSE_BYTES = 64 * 1024;
 	
-	/**
-	 * What reading the concepts and forms that students created needs. A concept's name depends on the
-	 * allowed locales, which are a global property.
-	 */
 	/** Stored in English, as the reason does not depend on who retired the item. */
 	private static final String RETIRE_REASON = "Created by a student in an exercise";
 	
@@ -281,7 +277,7 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		} else {
 			enrollmentDao.lockCourseEnrollments(enrollments);
 		}
-		// So that the key is the one saved last, and saving the exercise below keeps another manager's change.
+		// So that the key is the one saved last.
 		dao.lockExercise(exercise);
 		Set<CourseEnrollment> locked = new HashSet<>(enrollments);
 		Map<CourseEnrollment, ExerciseAttempt> firstGradedAttempts = new LinkedHashMap<>();
@@ -309,9 +305,7 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 				}
 			}
 		}
-		exercise.setRegradedBy(Context.getAuthenticatedUser());
-		exercise.setDateRegraded(new Date());
-		dao.saveExercise(exercise);
+		dao.saveRegrade(exercise, Context.getAuthenticatedUser(), new Date());
 		return new ExerciseRegradeResult(regraded, changed);
 	}
 	

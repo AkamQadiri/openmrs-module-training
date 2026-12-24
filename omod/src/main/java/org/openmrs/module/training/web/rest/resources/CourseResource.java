@@ -105,7 +105,7 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	
 	@Override
 	protected Course undelete(Course course, RequestContext context) {
-		return getService().unretireCourse(course);
+		return TrainingResources.asBadRequest(() -> getService().unretireCourse(course));
 	}
 	
 	@Override
@@ -150,6 +150,7 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		description.addProperty("passMark");
 		description.addProperty("published");
 		description.addProperty("retired");
+		description.addProperty("version");
 	}
 	
 	@Override
@@ -167,6 +168,13 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		DelegatingResourceDescription description = getCreatableProperties();
 		description.addProperty("names");
 		return description;
+	}
+	
+	@Override
+	public void setConvertedProperties(Course delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireCurrentVersion(propertyMap, delegate.getVersion());
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override
@@ -257,7 +265,8 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
 			model.property("name", new StringProperty()).property("description", new StringProperty())
 			        .property("estimatedMinutes", new IntegerProperty()).property("passMark", new IntegerProperty())
-			        .property("published", new BooleanProperty()).property("retired", new BooleanProperty());
+			        .property("published", new BooleanProperty()).property("retired", new BooleanProperty())
+			        .property("version", new IntegerProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("modules", new ArrayProperty(new RefProperty("#/definitions/TrainingCourseModuleGet")))
@@ -277,7 +286,7 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	public Model getUPDATEModel(Representation rep) {
 		return new ModelImpl().property("names", new MapProperty(new StringProperty()))
 		        .property("descriptions", new MapProperty(new StringProperty())).property("passMark", new IntegerProperty())
-		        .property("published", new BooleanProperty());
+		        .property("published", new BooleanProperty()).property("version", new IntegerProperty());
 	}
 	
 	private TrainingCourseService getService() {

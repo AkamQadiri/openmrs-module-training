@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.hibernate.FlushMode;
+import org.hibernate.LockMode;
+import org.hibernate.LockOptions;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.db.hibernate.DbSession;
@@ -53,6 +55,16 @@ final class RowLocks {
 	static void lockExercise(DbSession session, Integer exerciseId) {
 		lock(session, "select exercise_id from training_exercise where exercise_id in (:ids) for update",
 		    Collections.singletonList(exerciseId));
+	}
+	
+	/**
+	 * Raises the version of a course, lesson or exercise, and locks its row. Hibernate raises it by
+	 * itself only when the row changes, which leaves out a change to its names or descriptions alone.
+	 * 
+	 * @throws org.hibernate.StaleStateException if another transaction saved it since it was read
+	 */
+	static void raiseVersion(DbSession session, Object item) {
+		session.buildLockRequest(new LockOptions(LockMode.PESSIMISTIC_FORCE_INCREMENT)).lock(item);
 	}
 	
 	static void lockCourseEnrollments(DbSession session, List<Integer> enrollmentIds) {

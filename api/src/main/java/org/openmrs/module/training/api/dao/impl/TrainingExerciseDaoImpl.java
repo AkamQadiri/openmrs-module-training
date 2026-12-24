@@ -12,6 +12,7 @@ package org.openmrs.module.training.api.dao.impl;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -87,8 +88,21 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	
 	@Override
 	public Exercise saveExercise(Exercise exercise) {
+		boolean isNew = exercise.getId() == null;
 		getSession().saveOrUpdate(exercise);
+		if (!isNew) {
+			RowLocks.raiseVersion(getSession(), exercise);
+		}
 		return exercise;
+	}
+	
+	@Override
+	public void saveRegrade(Exercise exercise, User regradedBy, Date dateRegraded) {
+		DbSession session = getSession();
+		session.createQuery("update Exercise set regradedBy = :regradedBy, dateRegraded = :dateRegraded where id = :id")
+		        .setParameter("regradedBy", regradedBy).setParameter("dateRegraded", dateRegraded)
+		        .setParameter("id", exercise.getId()).executeUpdate();
+		session.refresh(exercise);
 	}
 	
 	@Override

@@ -65,7 +65,11 @@ public class TrainingLessonDaoImpl implements TrainingLessonDao {
 	
 	@Override
 	public Lesson saveLesson(Lesson lesson) {
+		boolean isNew = lesson.getId() == null;
 		getSession().saveOrUpdate(lesson);
+		if (!isNew) {
+			RowLocks.raiseVersion(getSession(), lesson);
+		}
 		return lesson;
 	}
 	

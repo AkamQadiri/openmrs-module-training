@@ -95,6 +95,14 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	}
 	
 	@Override
+	public void lockCourseForSave(Course course) {
+		DbSession session = getSession();
+		lockRows(session, course, false);
+		RowLocks.raiseVersion(session, course);
+		flushAndRefresh(session, course);
+	}
+	
+	@Override
 	public void lockCourseAndOpenEnrollments(Course course) {
 		lockCourse(course, true);
 	}

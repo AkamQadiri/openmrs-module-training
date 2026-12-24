@@ -83,7 +83,7 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 	
 	@Override
 	protected Lesson undelete(Lesson lesson, RequestContext context) {
-		return getService().unretireLesson(lesson);
+		return TrainingResources.asBadRequest(() -> getService().unretireLesson(lesson));
 	}
 	
 	@Override
@@ -125,6 +125,7 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 		description.addProperty("description");
 		description.addProperty("estimatedMinutes");
 		description.addProperty("retired");
+		description.addProperty("version");
 	}
 	
 	@Override
@@ -145,6 +146,13 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 		description.addProperty("content");
 		description.addProperty("estimatedMinutes");
 		return description;
+	}
+	
+	@Override
+	public void setConvertedProperties(Lesson delegate, Map<String, Object> propertyMap,
+	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
+		TrainingResources.requireCurrentVersion(propertyMap, delegate.getVersion());
+		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
 	
 	@Override
@@ -213,7 +221,8 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 		model.property("uuid", new StringProperty()).property("display", new StringProperty());
 		if (rep instanceof DefaultRepresentation || rep instanceof FullRepresentation) {
 			model.property("name", new StringProperty()).property("description", new StringProperty())
-			        .property("estimatedMinutes", new IntegerProperty()).property("retired", new BooleanProperty());
+			        .property("estimatedMinutes", new IntegerProperty()).property("retired", new BooleanProperty())
+			        .property("version", new IntegerProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("content", new ArrayProperty()).property("names", new MapProperty(new StringProperty()))
@@ -231,7 +240,7 @@ public class LessonResource extends DelegatingCrudResource<Lesson> {
 	public Model getUPDATEModel(Representation rep) {
 		return new ModelImpl().property("names", new MapProperty(new StringProperty()))
 		        .property("descriptions", new MapProperty(new StringProperty())).property("content", new ArrayProperty())
-		        .property("estimatedMinutes", new IntegerProperty());
+		        .property("estimatedMinutes", new IntegerProperty()).property("version", new IntegerProperty());
 	}
 	
 	private TrainingLessonService getService() {

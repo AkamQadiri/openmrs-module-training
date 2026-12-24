@@ -26,9 +26,9 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Version;
 
 import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.DynamicUpdate;
 
 import org.openmrs.Auditable;
 import org.openmrs.BaseOpenmrsObject;
@@ -42,8 +42,6 @@ import org.openmrs.User;
 @Entity
 @Table(name = "training_course")
 @BatchSize(size = 50)
-// Two managers saving the same course then lose only each other's changes to the same fields.
-@DynamicUpdate
 public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	private static final long serialVersionUID = 1L;
@@ -52,6 +50,14 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "course_id")
 	private Integer id;
+	
+	/**
+	 * Counts the saves, so that a save made from an older version is refused rather than undoing newer
+	 * ones.
+	 */
+	@Version
+	@Column(name = "version", nullable = false)
+	private Integer version;
 	
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "course")
 	@BatchSize(size = 50)
@@ -115,6 +121,10 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	@Override
 	public void setId(Integer id) {
 		this.id = id;
+	}
+	
+	public Integer getVersion() {
+		return version;
 	}
 	
 	public String getName() {

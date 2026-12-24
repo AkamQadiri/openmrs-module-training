@@ -11,12 +11,16 @@ package org.openmrs.module.training.web.rest.resources;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import javax.persistence.OptimisticLockException;
+
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.StaleStateException;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.PasswordException;
 import org.openmrs.api.ValidationException;
@@ -29,6 +33,7 @@ import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.validation.Errors;
 
 /**
@@ -52,6 +57,27 @@ public final class TrainingResources {
 	static void requireSingleProperty(String propertyName) {
 		if (StringUtils.containsAny(propertyName, '.', '[', '(')) {
 			throw new ConversionException(propertyName + " is not a property of this resource");
+		}
+	}
+	
+	/**
+	 * Requires an update that gives the {@code version} it was made from to give the current one. REST
+	 * then takes the property as unchanged.
+	 * 
+	 * @param currentVersion the version of the item, or null for a new one
+	 * @throws IllegalRequestException if the version is not an integer
+	 * @throws ConflictException if someone saved the item since
+	 */
+	static void requireCurrentVersion(Map<String, Object> properties, Integer currentVersion) {
+		Object version = properties.get("version");
+		if (version == null || currentVersion == null) {
+			return;
+		}
+		if (!(version instanceof Integer)) {
+			throw new IllegalRequestException("version must be an integer");
+		}
+		if (!currentVersion.equals(version)) {
+			throw new ConflictException();
 		}
 	}
 	
@@ -138,7 +164,8 @@ public final class TrainingResources {
 	 * REST {@link org.openmrs.module.webservices.validation.ValidationException}, which it throws
 	 * itself before a create or update reaches the service, without the arguments of its messages. The
 	 * bad request does not keep the exception as its cause, because REST would append the cause's
-	 * message, which starts with a dump of the object, to the response.
+	 * message, which starts with a dump of the object, to the response. An item that another request
+	 * saved while this one ran is reported as a conflict (HTTP 409).
 	 */
 	public static <T> T asBadRequest(Supplier<T> call) {
 		try {
@@ -146,6 +173,9 @@ public final class TrainingResources {
 		}
 		catch (TrainingRuleException e) {
 			throw new IllegalRequestException(e.getMessage());
+		}
+		catch (OptimisticLockException | OptimisticLockingFailureException | StaleStateException e) {
+			throw new ConflictException();
 		}
 		catch (ValidationException e) {
 			throw new IllegalRequestException(describe(e.getErrors(), e.getMessage()));

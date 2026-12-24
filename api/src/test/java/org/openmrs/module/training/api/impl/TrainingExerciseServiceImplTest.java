@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.api.impl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 
@@ -77,18 +79,13 @@ public class TrainingExerciseServiceImplTest extends BaseModuleContextSensitiveT
 	}
 	
 	@Test
-	public void regradeExercise_shouldLockTheUsersBeforeTheExerciseWhenNoOneAnsweredIt() {
-		assertLocksUsersBeforeExercise(e -> service.regradeExercise(e));
-	}
-	
-	@Test
-	public void regradeExercise_shouldLockAndReloadTheExerciseBeforeGradingAndSavingIt() {
+	public void regradeExercise_shouldLockAndReloadTheExerciseBeforeSavingTheRegrade() {
 		service.regradeExercise(exercise);
 		
 		InOrder order = inOrder(enrollmentDao, dao);
 		order.verify(enrollmentDao).lockUsers();
 		order.verify(dao).lockExercise(exercise);
-		order.verify(dao).saveExercise(exercise);
+		order.verify(dao).saveRegrade(eq(exercise), any(), any());
 	}
 	
 	private void assertLocksUsersBeforeExercise(Consumer<Exercise> write) {

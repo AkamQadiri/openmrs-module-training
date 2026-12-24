@@ -45,6 +45,12 @@ public interface TrainingCourseDao {
 	void lockCourse(Course course);
 	
 	/**
+	 * Locks like {@link #lockCourse(Course)}, and raises the course's version, which a change to its
+	 * names or descriptions alone does not.
+	 */
+	void lockCourseForSave(Course course);
+	
+	/**
 	 * Locks like {@link #lockCourse(Course)}, and also the course's enrollments that are not completed,
 	 * before it writes anything. Changing a module and then the enrollments' progress would otherwise
 	 * deadlock with a student's request, which holds its enrollment's lock while it saves progress that

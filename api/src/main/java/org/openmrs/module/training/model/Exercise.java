@@ -28,6 +28,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Version;
 
 import org.hibernate.annotations.BatchSize;
 
@@ -51,6 +52,14 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "exercise_id")
 	private Integer id;
+	
+	/**
+	 * Counts the saves, so that a save made from an older version is refused rather than undoing newer
+	 * ones.
+	 */
+	@Version
+	@Column(name = "version", nullable = false)
+	private Integer version;
 	
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "exercise")
 	@BatchSize(size = 50)
@@ -119,12 +128,15 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Column(name = "retire_reason")
 	private String retireReason;
 	
-	/** Who last regraded the students' answers after a change to the correct answer, or null. */
+	/**
+	 * Who last regraded the students' answers after a change to the correct answer, or null. Only the
+	 * regrade writes this and its date, so that a save at the same time does not undo them.
+	 */
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "regraded_by")
+	@JoinColumn(name = "regraded_by", updatable = false)
 	private User regradedBy;
 	
-	@Column(name = "date_regraded")
+	@Column(name = "date_regraded", updatable = false)
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date dateRegraded;
 	
@@ -136,6 +148,10 @@ public class Exercise extends BaseOpenmrsObject implements Auditable, Retireable
 	@Override
 	public void setId(Integer id) {
 		this.id = id;
+	}
+	
+	public Integer getVersion() {
+		return version;
 	}
 	
 	public String getName() {
