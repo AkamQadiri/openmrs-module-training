@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.text.DecimalFormatSymbols;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -121,6 +122,7 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 			addExerciseProperties(description);
 			description.addProperty("names");
 			description.addProperty("content");
+			description.addProperty("decimalSeparator");
 			description.addProperty("auditInfo");
 			description.addSelfLink();
 		} else {
@@ -218,6 +220,15 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 		return TrainingJsonUtil.fromJson(exercise.getContent(), Object.class);
 	}
 	
+	/**
+	 * @return the character that OpenMRS's concept page takes before the decimals of a number, in the
+	 *         user's language. It is the Java version's, which can differ from the browser's.
+	 */
+	@PropertyGetter("decimalSeparator")
+	public static String getDecimalSeparator(Exercise exercise) {
+		return String.valueOf(DecimalFormatSymbols.getInstance(Context.getLocale()).getDecimalSeparator());
+	}
+	
 	@PropertySetter("content")
 	public void setContent(Exercise exercise, Object content) {
 		exercise.setContent(TrainingJsonUtil.toJson(content));
@@ -266,7 +277,8 @@ public class ExerciseResource extends DelegatingCrudResource<Exercise> {
 			        .property("dateRegraded", new DateProperty());
 		}
 		if (rep instanceof FullRepresentation) {
-			model.property("content", new ObjectProperty()).property("names", new MapProperty(new StringProperty()));
+			model.property("content", new ObjectProperty()).property("names", new MapProperty(new StringProperty()))
+			        .property("decimalSeparator", new StringProperty());
 		}
 		return model;
 	}

@@ -11,6 +11,8 @@ package org.openmrs.module.training.api.impl;
 
 import static org.openmrs.module.training.api.util.TrainingJsonUtil.getLocalizedText;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -634,13 +636,24 @@ final class ExerciseResponseEvaluator {
 		if (criteria.has(propertyName)) {
 			Double required = criteria.get(propertyName).asDouble();
 			if (actualValue == null) {
-				result.addError("training.concept.error." + propertyName + "Missing", required);
+				result.addError("training.concept.error." + propertyName + "Missing", formatDecimal(required));
 			} else if (!required.equals(actualValue)) {
-				result.addError("training.concept.error." + propertyName + "Mismatch", actualValue, required);
+				result.addError("training.concept.error." + propertyName + "Mismatch", formatDecimal(actualValue),
+				    formatDecimal(required));
 			}
 		} else if (actualValue != null) {
-			result.addError("training.concept.error." + propertyName + "ShouldBeEmpty", actualValue);
+			result.addError("training.concept.error." + propertyName + "ShouldBeEmpty", formatDecimal(actualValue));
 		}
+	}
+	
+	/**
+	 * Core's messages format a number for the server's locale rather than the user's. The digits are
+	 * the ones the requirements show, also in Arabic.
+	 */
+	private static String formatDecimal(Double value) {
+		DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Context.getLocale());
+		symbols.setZeroDigit('0');
+		return new DecimalFormat("0.##########", symbols).format(value);
 	}
 	
 	private static void validateConceptCodedProperties(EvaluationResult result, Concept concept, JsonNode requirements,
@@ -984,7 +997,7 @@ final class ExerciseResponseEvaluator {
 		}
 	}
 	
-	private static void validateQuestionOptions(EvaluationResult result, JsonNode actualQuestion, JsonNode requiredOptions,
+	static void validateQuestionOptions(EvaluationResult result, JsonNode actualQuestion, JsonNode requiredOptions,
 	        String questionId) {
 		JsonNode actualOptions = actualQuestion.path("questionOptions");
 		validateQuestionOption(result, actualOptions, requiredOptions, "rendering", "", questionId);
@@ -993,24 +1006,16 @@ final class ExerciseResponseEvaluator {
 			JsonNode requiredConcept = requiredOptions.get("concept");
 			
 			if (requiredConcept.has("id")) {
-				String requiredId = requiredConcept.path("id").asText();
+				String requiredId = requiredConcept.path("id").asText().trim();
 				String actualId = actualOptions.path("concept").asText();
-				if (!requiredId.equals(actualId)) {
-					String requiredName = "";
-					String actualName = "";
-					
-					Concept reqConcept = Context.getConceptService().getConceptByUuid(requiredId);
-					if (reqConcept != null) {
-						requiredName = reqConcept.getName().getName();
+				if (!isSameConcept(requiredId, actualId)) {
+					String requiredName = getConceptName(requiredId);
+					if (actualId.isEmpty()) {
+						result.addError("training.form.error.questionConceptMissing", requiredName, requiredId, questionId);
+					} else {
+						result.addError("training.form.error.questionConceptMismatch", getConceptName(actualId), actualId,
+						    requiredName, requiredId, questionId);
 					}
-					
-					Concept actConcept = Context.getConceptService().getConceptByUuid(actualId);
-					if (actConcept != null) {
-						actualName = actConcept.getName().getName();
-					}
-					
-					result.addError("training.form.error.questionConceptMismatch", actualName, actualId, requiredName,
-					    requiredId, questionId);
 				}
 			}
 		} else {
@@ -1025,6 +1030,33 @@ final class ExerciseResponseEvaluator {
 	}
 	
 	/**
+	 * The author and the student may each name a concept by its uuid or by a mapping.
+	 */
+	private static boolean isSameConcept(String required, String actual) {
+		return required.equals(actual) || !Collections.disjoint(getConcepts(required), getConcepts(actual));
+	}
+	
+	/**
+	 * @param reference a uuid, or a mapping such as {@code CIEL:5089}, which several concepts can have
+	 */
+	private static List<Concept> getConcepts(String reference) {
+		Concept concept = Context.getConceptService().getConceptByUuid(reference);
+		if (concept != null) {
+			return Collections.singletonList(concept);
+		}
+		String[] mapping = reference.split(":", 2);
+		return mapping.length < 2 ? Collections.emptyList()
+		        : Context.getConceptService().getConceptsByMapping(mapping[1].trim(), mapping[0].trim(), true);
+	}
+	
+	private static String getConceptName(String reference) {
+		List<Concept> concepts = getConcepts(reference);
+		// A concept whose names are all voided has none.
+		ConceptName name = concepts.isEmpty() ? null : concepts.get(0).getName();
+		return name == null ? "" : name.getName();
+	}
+	
+	/**
 	 * Checks an option the requirements give, or that the form leaves the option empty or at its
 	 * default value when they don't.
 	 */
@@ -1034,7 +1066,9 @@ final class ExerciseResponseEvaluator {
 		String actual = actualOptions.path(option).asText();
 		if (requiredOptions.has(option)) {
 			String required = requiredOptions.path(option).asText();
-			if (!required.equals(actual)) {
+			if (actual.isEmpty()) {
+				result.addError(messageKey + "Missing", required, questionId);
+			} else if (!required.equals(actual)) {
 				result.addError(messageKey + "Mismatch", actual, required, questionId);
 			}
 		} else if (!actual.isEmpty() && !actual.equals(defaultValue)) {

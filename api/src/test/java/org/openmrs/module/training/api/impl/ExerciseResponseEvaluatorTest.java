@@ -538,6 +538,84 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void validateQuestionOptions_shouldSayWhichRequiredOptionsTheQuestionHasNot() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		Concept weight = Context.getConceptService().getConcept(5089);
+		EvaluationResult result = new EvaluationResult();
+		
+		ExerciseResponseEvaluator.validateQuestionOptions(result, mapper.readTree("{\"questionOptions\":{\"min\":\"\"}}"),
+		    mapper.readTree("{\"rendering\":\"number\",\"concept\":{\"id\":\"" + weight.getUuid()
+		            + "\"},\"min\":\"0\",\"max\":\"250\"}"),
+		    "weight");
+		
+		assertEquals(
+		    Arrays.asList("The task asks for the rendering type number for the question \"weight\", but yours has none.",
+		        "The task asks for the concept \"" + weight.getName().getName() + "\" (" + weight.getUuid()
+		                + ") for the question \"weight\", but yours has none.",
+		        "The task asks for the min 0 for the question \"weight\", but yours has none.",
+		        "The task asks for the max 250 for the question \"weight\", but yours has none."),
+		    result.getErrors());
+	}
+	
+	@Test
+	public void validateQuestionOptions_shouldTakeAUuidAndAMappingOfTheSameConceptAsEqual() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		String uuid = Context.getConceptService().getConcept(5089).getUuid();
+		String mapping = "SSTRM:WGT234";
+		String[][] conceptsAndErrors = { { mapping, uuid, "0" }, { uuid, mapping, "0" }, { mapping, "SSTRM:CD41003", "1" },
+		        { "SSTRM:unknown", uuid, "1" }, { "WGT234", uuid, "1" } };
+		for (String[] row : conceptsAndErrors) {
+			EvaluationResult result = new EvaluationResult();
+			ExerciseResponseEvaluator.validateQuestionOptions(result,
+			    mapper.readTree("{\"questionOptions\":{\"concept\":\"" + row[1] + "\"}}"),
+			    mapper.readTree("{\"concept\":{\"id\":\"" + row[0] + "\"}}"), "weight");
+			
+			assertEquals(Integer.parseInt(row[2]), result.getErrors().size(), row[0] + " and " + row[1]);
+		}
+	}
+	
+	@Test
+	public void validateQuestionOptions_shouldFindARetiredConceptByItsMappingAsByItsUuid() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		Concept weight = Context.getConceptService().getConcept(5089);
+		Context.getConceptService().retireConcept(weight, "Replaced");
+		EvaluationResult result = new EvaluationResult();
+		
+		ExerciseResponseEvaluator.validateQuestionOptions(result,
+		    mapper.readTree("{\"questionOptions\":{\"concept\":\"SSTRM:WGT234\"}}"),
+		    mapper.readTree("{\"concept\":{\"id\":\"" + weight.getUuid() + "\"}}"), "weight");
+		
+		assertEquals(Collections.emptyList(), result.getErrors());
+	}
+	
+	@Test
+	public void validateQuestionOptions_shouldFindARequiredConceptWhoseUuidWasPastedWithSpaces() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		String weight = Context.getConceptService().getConcept(5089).getUuid();
+		EvaluationResult result = new EvaluationResult();
+		
+		ExerciseResponseEvaluator.validateQuestionOptions(result,
+		    mapper.readTree("{\"questionOptions\":{\"concept\":\"" + weight + "\"}}"),
+		    mapper.readTree("{\"concept\":{\"id\":\" " + weight + "\"}}"), "weight");
+		
+		assertEquals(Collections.emptyList(), result.getErrors());
+	}
+	
+	@Test
+	public void validateQuestionOptions_shouldRefuseAConceptWhoseNamesAreAllVoided() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		Concept weight = Context.getConceptService().getConcept(5089);
+		weight.getNames().forEach(name -> name.setVoided(true));
+		EvaluationResult result = new EvaluationResult();
+		
+		ExerciseResponseEvaluator.validateQuestionOptions(result,
+		    mapper.readTree("{\"questionOptions\":{\"concept\":\"" + weight.getUuid() + "\"}}"),
+		    mapper.readTree("{\"concept\":{\"id\":\"SSTRM:CD41003\"}}"), "weight");
+		
+		assertEquals(1, result.getErrors().size());
+	}
+	
+	@Test
 	public void validateSectionProperties_shouldTakeAnExpandedFlagLeftOutAsNotExpanded() throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		EvaluationResult result = new EvaluationResult();
