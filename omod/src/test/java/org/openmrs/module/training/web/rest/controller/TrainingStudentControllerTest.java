@@ -77,10 +77,9 @@ public class TrainingStudentControllerTest extends BaseTrainingResourceTest {
 		    () -> post("student", "{\"username\":\"admin\",\"password\":\"Shared123\"," + valid + "}")).getMessage());
 		assertThrows(IllegalRequestException.class, () -> post("student",
 		    "{\"username\":\"nadia\",\"password\":\"Shared123\",\"defaultLocation\":\"missing\"," + valid + "}"));
+		String withoutGender = "{\"username\":\"nadia\",\"password\":\"Shared123\",\"givenName\":\"Nadia\"}";
 		assertEquals("Gender must be M, F, O or U",
-		    assertThrows(IllegalRequestException.class,
-		        () -> post("student", "{\"username\":\"nadia\",\"password\":\"Shared123\",\"givenName\":\"Nadia\"}"))
-		                .getMessage());
+		    assertThrows(IllegalRequestException.class, () -> post("student", withoutGender)).getMessage());
 		Location retired = Context.getLocationService().getLocation(1);
 		retired.setRetired(true);
 		assertThrows(IllegalRequestException.class,
