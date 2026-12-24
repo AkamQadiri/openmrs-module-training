@@ -45,6 +45,8 @@ public class MessagePropertiesTest {
 	
 	private static final Pattern LONE_QUOTE = Pattern.compile("(?<!')'(?!')");
 	
+	private static final Pattern CHOICE = Pattern.compile("\\{\\s*\\d+\\s*,\\s*choice\\s*,");
+	
 	@Test
 	public void everyMessageFileShouldHaveTheKeysOfTheEnglishOneAndValidMessages() throws IOException {
 		Properties english = load(RESOURCES.resolve("messages.properties"));
@@ -98,7 +100,44 @@ public class MessagePropertiesTest {
 			if (arguments.isEmpty() && message.contains("''")) {
 				problems.add(where + "takes no arguments, so an apostrophe must be a single '");
 			}
+			if (hasApostropheInChoiceWithArgument(message)) {
+				problems.add(where + "has an apostrophe in a choice option with an argument, which formatting loses");
+			}
 		}
+	}
+	
+	/**
+	 * Whether a choice option that holds an argument also holds an apostrophe. Formatting reads such an
+	 * option a second time, where the apostrophe that is left of '' starts a quote that takes the
+	 * argument and the rest of the option with it.
+	 */
+	private static boolean hasApostropheInChoiceWithArgument(String message) {
+		Matcher matcher = CHOICE.matcher(message);
+		while (matcher.find()) {
+			int depth = 0;
+			StringBuilder option = new StringBuilder();
+			for (int i = matcher.end(); i < message.length(); i++) {
+				char c = message.charAt(i);
+				if (depth == 0 && (c == '|' || c == '}')) {
+					String text = option.toString();
+					if (text.contains("{") && text.contains("'")) {
+						return true;
+					}
+					if (c == '}') {
+						break;
+					}
+					option.setLength(0);
+					continue;
+				}
+				if (c == '{') {
+					depth++;
+				} else if (c == '}') {
+					depth--;
+				}
+				option.append(c);
+			}
+		}
+		return false;
 	}
 	
 	private static Set<String> arguments(String message) {
