@@ -155,9 +155,9 @@ A manager can export a course from its page and import one from the course catal
 
 `scripts/dev` holds sample courses and scripts for development servers.
 
-- `courses/*.json`: Three full courses: an introduction to OpenMRS, concept dictionary management, and form design
+- `courses/*`: Three full courses, each a folder with the `course.json` and media of an unpacked archive: an introduction to OpenMRS, concept dictionary management, and form design
 - `test-courses/*.json`: Five small courses that together use every exercise type and every lesson block but audio and file. Their image and video link to other sites, so they show only where the server's Content Security Policy allows those sites
-- `import-courses.sh`: Imports course files and publishes each course
+- `import-courses.sh`: Imports course files and folders and publishes each course
 - `truncate-user-data.sql`: Deletes enrollments, progress, attempts, feedback and completion records
 - `truncate.sql`: Deletes all of the module's data
 - `uninstall.sql`: Drops the module's tables and removes its roles, privileges, global properties and Liquibase history; the media files in the application data directory are left for you to delete
@@ -166,7 +166,7 @@ To load the sample courses into a running server:
 
 ```bash
 OPENMRS_URL=http://localhost:8080/openmrs OPENMRS_USER=admin OPENMRS_PASSWORD=... \
-  scripts/dev/import-courses.sh scripts/dev/courses/*.json scripts/dev/test-courses/*.json
+  scripts/dev/import-courses.sh scripts/dev/courses/* scripts/dev/test-courses/*.json
 ```
 
 The SQL scripts are for development servers and work only with MySQL. Run them with, for example, `mysql -u openmrs -p openmrs < scripts/dev/truncate.sql`.

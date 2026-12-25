@@ -31,6 +31,56 @@
     "id": "Pelajari cara merancang dan membangun formulir di OpenMRS 3 dengan Pembangun Formulir. Kursus praktis ini mencakup struktur formulir, menghubungkan pertanyaan dengan konsep, tipe bidang, validasi, dan alur kerja publikasi. Untuk orang yang membangun formulir. Ikuti kursus “Pengelolaan Kamus Konsep” terlebih dahulu.",
     "km": "រៀនរចនា និងបង្កើតទម្រង់នៅក្នុង OpenMRS 3 ដោយប្រើ Form Builder។ វគ្គសិក្សាអនុវត្តនេះគ្របដណ្ដប់លើរចនាសម្ព័ន្ធទម្រង់ ការភ្ជាប់សំណួរទៅបញ្ញត្តិ ប្រភេទវាល ការផ្ទៀងផ្ទាត់ និងលំហូរការងារផ្សព្វផ្សាយ។ សម្រាប់អ្នកដែលបង្កើតទម្រង់។ សូមរៀនវគ្គសិក្សា «ការគ្រប់គ្រងវចនានុក្រមបញ្ញត្តិ» ជាមុនសិន។"
   },
+  "objectives": {
+    "en": "Structure a form in pages, sections and questions\nLink questions to the right concepts and set their validation rules\nBuild, test and publish a form with the Form Builder",
+    "fr": "Structurer un formulaire en pages, sections et questions\nLier les questions aux bons concepts et définir leurs règles de validation\nConstruire, tester et publier un formulaire avec l'outil de création de formulaires",
+    "es": "Estructurar un formulario en páginas, secciones y preguntas\nVincular las preguntas a los conceptos adecuados y establecer sus reglas de validación\nCrear, probar y publicar un formulario con el Creador de formularios",
+    "pt": "Estruturar um formulário em páginas, secções e perguntas\nLigar as perguntas aos conceitos certos e definir as suas regras de validação\nConstruir, testar e publicar um formulário com o Form Builder",
+    "it": "Strutturare un modulo in pagine, sezioni e domande\nCollegare le domande ai concetti giusti e impostarne le regole di validazione\nCostruire, testare e pubblicare un modulo con il Costruttore di moduli",
+    "ro": "Structurarea unui formular în pagini, secțiuni și întrebări\nLegarea întrebărilor de conceptele potrivite și stabilirea regulilor lor de validare\nConstruirea, testarea și publicarea unui formular cu Constructorul de formulare",
+    "zh": "用页面、分部和问题组织表单\n将问题关联到合适的概念，并设置其验证规则\n使用表单构建器构建、测试和发布表单",
+    "vi": "Tổ chức biểu mẫu thành các trang, phần và câu hỏi\nLiên kết câu hỏi với đúng khái niệm và đặt quy tắc kiểm tra tính hợp lệ cho chúng\nXây dựng, kiểm thử và xuất bản một biểu mẫu bằng Form Builder",
+    "ka": "ფორმის დაყოფა გვერდებად, სექციებად და კითხვებად\nკითხვების სწორ ცნებებთან დაკავშირება და მათი ვალიდაციის წესების დაყენება\nფორმის აგება, შემოწმება და გამოქვეყნება ფორმის ამგებში",
+    "ar": "تنظيم النموذج في صفحات وأقسام وأسئلة\nربط الأسئلة بالمفاهيم المناسبة وضبط قواعد التحقق الخاصة بها\nبناء نموذج واختباره ونشره باستخدام Form Builder",
+    "he": "בניית מבנה של טופס מעמודים, ממקטעים ומשאלות\nקישור שאלות למושגים הנכונים והגדרת כללי האימות שלהן\nבנייה, בדיקה ופרסום של טופס ב־Form Builder",
+    "id": "Menyusun formulir dalam halaman, bagian, dan pertanyaan\nMenghubungkan pertanyaan dengan konsep yang tepat dan mengatur aturan validasinya\nMembangun, menguji, dan mempublikasikan formulir dengan Pembangun Formulir",
+    "km": "រៀបចំរចនាសម្ព័ន្ធទម្រង់ជាទំព័រ ផ្នែក និងសំណួរ\nភ្ជាប់សំណួរទៅបញ្ញត្តិត្រឹមត្រូវ និងកំណត់ច្បាប់ផ្ទៀងផ្ទាត់របស់ពួកវា\nបង្កើត សាកល្បង និងផ្សព្វផ្សាយទម្រង់ដោយប្រើ Form Builder"
+  },
+  "audience": {
+    "en": "Implementers and administrators who build forms for OpenMRS 3. Take Concept Dictionary Management first.",
+    "fr": "Les responsables de déploiement et les administrateurs qui créent des formulaires pour OpenMRS 3. Suivez d'abord le cours Gestion du dictionnaire de concepts.",
+    "es": "Implementadores y administradores que crean formularios para OpenMRS 3. Haga antes el curso Gestión del diccionario de conceptos.",
+    "pt": "Implementadores e administradores que constroem formulários para o OpenMRS 3. Faça primeiro o curso Gestão do dicionário de conceitos.",
+    "it": "Implementatori e amministratori che costruiscono moduli per OpenMRS 3. Segui prima il corso «Gestione del dizionario dei concetti».",
+    "ro": "Implementatori și administratori care construiesc formulare pentru OpenMRS 3. Urmează mai întâi cursul „Gestionarea dicționarului de concepte”.",
+    "zh": "为 OpenMRS 3 构建表单的实施人员和管理员。请先学习“概念字典管理”课程。",
+    "vi": "Người triển khai và người quản trị xây dựng biểu mẫu cho OpenMRS 3. Hãy học khóa “Quản lý từ điển khái niệm” trước.",
+    "ka": "დამნერგავები და ადმინისტრატორები, რომლებიც OpenMRS 3-ისთვის ფორმებს აგებენ. ჯერ გაიარეთ კურსი „ცნებების ლექსიკონის მართვა“.",
+    "ar": "القائمون على تطبيق OpenMRS والمسؤولون الذين يبنون نماذج لـ OpenMRS 3. ابدأ أولًا بدورة «إدارة قاموس المفاهيم».",
+    "he": "מטמיעים ומנהלי מערכת שבונים טפסים ל־OpenMRS 3. כדאי לעבור קודם את הקורס „ניהול מילון המושגים”.",
+    "id": "Pelaksana implementasi dan administrator yang membangun formulir untuk OpenMRS 3. Ikuti kursus “Pengelolaan Kamus Konsep” terlebih dahulu.",
+    "km": "អ្នកដាក់ប្រព័ន្ធឱ្យប្រើប្រាស់ និងអ្នកគ្រប់គ្រងប្រព័ន្ធដែលបង្កើតទម្រង់សម្រាប់ OpenMRS 3។ សូមរៀនវគ្គសិក្សា «ការគ្រប់គ្រងវចនានុក្រមបញ្ញត្តិ» ជាមុនសិន។"
+  },
+  "categories": [
+    {
+      "uuid": "e576ca0c-9c40-5168-bc94-0cfb4e398073",
+      "name": {
+        "en": "Implementation",
+        "fr": "Déploiement",
+        "es": "Implementación",
+        "pt": "Implementação",
+        "it": "Implementazione",
+        "ro": "Implementare",
+        "zh": "实施",
+        "vi": "Triển khai",
+        "ka": "დანერგვა",
+        "ar": "تطبيق النظام",
+        "he": "הטמעה",
+        "id": "Implementasi",
+        "km": "ការដាក់ឱ្យប្រើប្រាស់"
+      }
+    }
+  ],
   "modules": [
     {
       "uuid": "38bec74b-9ebb-49d6-aaa5-a14cb4679671",
@@ -552,7 +602,9 @@
           }
         },
         "validation": {
-          "correctAnswer": "b"
+          "correctAnswers": [
+            "b"
+          ]
         },
         "feedback": {
           "correct": {
@@ -584,6 +636,53 @@
             "he": "לא בדיוק. כדאי לחזור לסעיף הקשר למילון המושגים. היתרון המרכזי הוא תקינת הנתונים: כשטפסים שונים משתמשים באותם מושגים, הנתונים שהם אוספים עקביים וניתנים להשוואה באופן אוטומטי. כך אפשר להפיק דוחות וניתוחים על פני כל המערכת שלך.",
             "id": "Belum tepat. Baca lagi bagian Hubungan dengan Kamus Konsep. Manfaat utamanya adalah standardisasi data - jika berbagai formulir menggunakan konsep yang sama, data yang dikumpulkannya otomatis konsisten dan dapat dibandingkan. Hal ini memungkinkan pelaporan dan analisis di seluruh sistem Anda.",
             "km": "មិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យផ្នែក «ការភ្ជាប់ទៅវចនានុក្រមបញ្ញត្តិ» ឡើងវិញ។ អត្ថប្រយោជន៍សំខាន់គឺស្តង់ដារកម្មទិន្នន័យ - នៅពេលទម្រង់ផ្សេងៗប្រើបញ្ញត្តិដូចគ្នា ទិន្នន័យដែលពួកវាប្រមូលមានភាពស៊ីសង្វាក់ និងអាចប្រៀបធៀបគ្នាបានដោយស្វ័យប្រវត្តិ។ នេះធ្វើឱ្យការរៀបចំរបាយការណ៍ និងការវិភាគអាចធ្វើទៅបាននៅទូទាំងប្រព័ន្ធរបស់អ្នក។"
+          },
+          "options": {
+            "a": {
+              "en": "A question links to a concept that exists already. Saving a form creates none.",
+              "fr": "Une question est liée à un concept qui existe déjà. Enregistrer un formulaire n'en crée aucun.",
+              "es": "Una pregunta se vincula a un concepto que ya existe. Guardar un formulario no crea ninguno.",
+              "pt": "Uma pergunta é ligada a um conceito que já existe. Guardar um formulário não cria nenhum.",
+              "it": "Una domanda si collega a un concetto che esiste già. Salvare un modulo non ne crea.",
+              "ro": "O întrebare se leagă de un concept care există deja. Salvarea unui formular nu creează concepte.",
+              "zh": "问题关联的是已存在的概念。保存表单不会创建概念。",
+              "vi": "Câu hỏi liên kết với một khái niệm đã có sẵn. Việc lưu biểu mẫu không tạo ra khái niệm nào.",
+              "ka": "კითხვა უკვე არსებულ ცნებას უკავშირდება. ფორმის შენახვა ცნებებს არ ქმნის.",
+              "ar": "يرتبط السؤال بمفهوم موجود من قبل. ولا يؤدي حفظ النموذج إلى إنشاء أي مفهوم.",
+              "he": "שאלה מקושרת למושג שכבר קיים. שמירת הטופס אינה יוצרת מושגים.",
+              "id": "Pertanyaan dihubungkan dengan konsep yang sudah ada. Menyimpan formulir tidak membuat konsep apa pun.",
+              "km": "សំណួរភ្ជាប់ទៅបញ្ញត្តិដែលមានស្រាប់។ ការរក្សាទុកទម្រង់មិនបង្កើតបញ្ញត្តិទេ។"
+            },
+            "c": {
+              "en": "The label of a question belongs to the form, so linking a concept does not translate it.",
+              "fr": "Le libellé d'une question appartient au formulaire : lier un concept ne le traduit donc pas.",
+              "es": "La etiqueta de una pregunta pertenece al formulario, así que vincular un concepto no la traduce.",
+              "pt": "A etiqueta de uma pergunta pertence ao formulário, por isso ligar um conceito não a traduz.",
+              "it": "L'etichetta di una domanda appartiene al modulo, quindi collegare un concetto non la traduce.",
+              "ro": "Eticheta unei întrebări aparține formularului, așa că legarea unui concept nu o traduce.",
+              "zh": "问题的标签属于表单，因此关联概念不会翻译标签。",
+              "vi": "Nhãn của câu hỏi thuộc về biểu mẫu, nên việc liên kết khái niệm không dịch nhãn đó.",
+              "ka": "კითხვის ჭდე ფორმას ეკუთვნის, ამიტომ ცნებასთან დაკავშირება მას არ თარგმნის.",
+              "ar": "تسمية السؤال تخص النموذج، لذا فإن ربط السؤال بمفهوم لا يترجمها.",
+              "he": "התווית של השאלה שייכת לטופס, ולכן קישור למושג אינו מתרגם אותה.",
+              "id": "Label pertanyaan adalah milik formulir, jadi menghubungkan konsep tidak menerjemahkannya.",
+              "km": "ស្លាករបស់សំណួរជារបស់ទម្រង់ ដូច្នេះការភ្ជាប់បញ្ញត្តិមិនបកប្រែវាទេ។"
+            },
+            "d": {
+              "en": "You choose the page and section yourself when you add the question.",
+              "fr": "Vous choisissez vous-même la page et la section lorsque vous ajoutez la question.",
+              "es": "Usted mismo elige la página y la sección cuando agrega la pregunta.",
+              "pt": "A página e a secção são escolhidas por si quando adiciona a pergunta.",
+              "it": "Scegli tu la pagina e la sezione quando aggiungi la domanda.",
+              "ro": "Tu alegi pagina și secțiunea când adaugi întrebarea.",
+              "zh": "添加问题时，由您自己选择页面和分部。",
+              "vi": "Bạn tự chọn trang và phần khi thêm câu hỏi.",
+              "ka": "გვერდსა და სექციას თქვენ თვითონ ირჩევთ კითხვის დამატებისას.",
+              "ar": "أنت من يختار الصفحة والقسم عند إضافة السؤال.",
+              "he": "מי שמוסיף את השאלה הוא שבוחר את העמוד ואת המקטע.",
+              "id": "Anda sendiri yang memilih halaman dan bagian saat menambahkan pertanyaan.",
+              "km": "អ្នកជ្រើសរើសទំព័រ និងផ្នែកដោយខ្លួនឯង នៅពេលអ្នកបន្ថែមសំណួរ។"
+            }
           }
         },
         "allowRetry": true,
@@ -1084,6 +1183,462 @@
       }
     },
     {
+      "uuid": "c8e4ca65-c8c4-5daf-ba72-5663ebe7eaf7",
+      "required": true,
+      "exercise": {
+        "uuid": "512e9f97-6ad3-5b07-8524-f6684ba54572",
+        "name": {
+          "en": "Linking Questions in Practice",
+          "fr": "Lier des questions en pratique",
+          "es": "Vincular preguntas en la práctica",
+          "pt": "Ligar perguntas na prática",
+          "it": "Collegare le domande in pratica",
+          "ro": "Legarea întrebărilor în practică",
+          "zh": "关联问题实践",
+          "vi": "Thực hành liên kết câu hỏi",
+          "ka": "კითხვების დაკავშირება პრაქტიკაში",
+          "ar": "ربط الأسئلة عمليًا",
+          "he": "קישור שאלות בפועל",
+          "id": "Praktik Menghubungkan Pertanyaan",
+          "km": "ការអនុវត្តភ្ជាប់សំណួរ"
+        },
+        "exerciseType": "QUESTION_SET",
+        "content": {
+          "instructions": {
+            "en": "You are building a follow-up form. Decide how to link its questions.",
+            "fr": "Vous construisez un formulaire de suivi. Décidez comment lier ses questions.",
+            "es": "Está creando un formulario de seguimiento. Decida cómo vincular sus preguntas.",
+            "pt": "Está a construir um formulário de seguimento. Decida como ligar as suas perguntas.",
+            "it": "Stai costruendo un modulo per le visite di controllo. Decidi come collegare le sue domande.",
+            "ro": "Construiești un formular pentru vizitele de control. Hotărăște cum legi întrebările lui.",
+            "zh": "您正在构建一份随访表单。请决定如何关联其中的问题。",
+            "vi": "Bạn đang xây dựng một biểu mẫu tái khám. Hãy quyết định cách liên kết các câu hỏi của biểu mẫu.",
+            "ka": "განმეორებითი ვიზიტის ფორმას აგებთ. გადაწყვიტეთ, როგორ დააკავშირებთ მის კითხვებს.",
+            "ar": "تبني نموذجًا لزيارات المتابعة. قرّر كيف تربط أسئلته.",
+            "he": "המשימה היא לבנות טופס מעקב. יש להחליט איך לקשר את השאלות שלו.",
+            "id": "Anda sedang membangun formulir kunjungan tindak lanjut. Tentukan cara menghubungkan pertanyaannya.",
+            "km": "អ្នកកំពុងបង្កើតទម្រង់ពិនិត្យតាមដាន។ សម្រេចថាត្រូវភ្ជាប់សំណួររបស់វាយ៉ាងដូចម្ដេច។"
+          },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "TRUE_FALSE",
+              "content": {
+                "statement": {
+                  "en": "A question should have the label \"Weight today\". You need a new concept with that name.",
+                  "fr": "Une question doit porter le libellé « Poids du jour ». Vous avez besoin d'un nouveau concept de ce nom.",
+                  "es": "Una pregunta debe tener la etiqueta «Peso de hoy». Necesita un concepto nuevo con ese nombre.",
+                  "pt": "Uma pergunta deve ter a etiqueta «Peso de hoje». Precisa de um conceito novo com esse nome.",
+                  "it": "Una domanda deve avere l'etichetta «Peso di oggi». Ti serve un nuovo concetto con quel nome.",
+                  "ro": "O întrebare trebuie să aibă eticheta „Greutatea de azi”. Ai nevoie de un concept nou cu acest nume.",
+                  "zh": "某个问题的标签应为“今日体重”。您需要用这个名称新建一个概念。",
+                  "vi": "Một câu hỏi cần có nhãn “Cân nặng hôm nay”. Bạn cần một khái niệm mới có tên đó.",
+                  "ka": "კითხვას უნდა ჰქონდეს ჭდე „დღევანდელი წონა“. ამისთვის ამავე სახელის ახალი ცნება გჭირდებათ.",
+                  "ar": "ينبغي أن تكون تسمية أحد الأسئلة «الوزن اليوم». تحتاج إلى مفهوم جديد بهذا الاسم.",
+                  "he": "לשאלה צריכה להיות התווית „משקל היום”. לשם כך צריך מושג חדש בשם הזה.",
+                  "id": "Sebuah pertanyaan harus berlabel “Berat badan hari ini”. Anda memerlukan konsep baru dengan nama itu.",
+                  "km": "សំណួរមួយគួរមានស្លាក «ទម្ងន់ថ្ងៃនេះ»។ អ្នកត្រូវការបញ្ញត្តិថ្មីដែលមានឈ្មោះនោះ។"
+                }
+              }
+            },
+            {
+              "id": "q2",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "The systolic and diastolic values of one blood pressure reading must be stored as one unit. What do you use?",
+                  "fr": "Les valeurs systolique et diastolique d'une même mesure de la pression artérielle doivent être enregistrées comme un tout. Qu'utilisez-vous ?",
+                  "es": "Los valores sistólico y diastólico de una misma medición de la presión arterial deben almacenarse como una unidad. ¿Qué usa?",
+                  "pt": "Os valores sistólico e diastólico de uma mesma medição da tensão arterial têm de ser guardados como uma unidade. O que usa?",
+                  "it": "I valori sistolico e diastolico di una misurazione della pressione arteriosa devono essere memorizzati come un'unica unità. Che cosa usi?",
+                  "ro": "Valorile sistolică și diastolică ale unei măsurări a tensiunii arteriale trebuie stocate ca un tot. Ce folosești?",
+                  "zh": "一次血压测量的收缩压和舒张压值必须作为一个整体存储。您会使用什么？",
+                  "vi": "Giá trị tâm thu và tâm trương của một lần đo huyết áp phải được lưu thành một khối. Bạn dùng gì?",
+                  "ka": "არტერიული წნევის ერთი გაზომვის სისტოლური და დიასტოლური მნიშვნელობები ერთ მთლიანობად უნდა შეინახოს. რას იყენებთ?",
+                  "ar": "يجب تخزين القيمتين الانقباضية والانبساطية لقراءة واحدة لضغط الدم كوحدة واحدة. ماذا تستخدم؟",
+                  "he": "הערך הסיסטולי והערך הדיאסטולי של מדידת לחץ דם אחת צריכים להישמר כיחידה אחת. במה משתמשים?",
+                  "id": "Nilai sistolik dan diastolik dari satu pengukuran tekanan darah harus disimpan sebagai satu kesatuan. Apa yang Anda gunakan?",
+                  "km": "តម្លៃស៊ីស្តូលីក និងឌីយ៉ាស្តូលីកនៃការវាស់សម្ពាធឈាមម្ដង ត្រូវរក្សាទុកជាឯកតាតែមួយ។ តើអ្នកប្រើអ្វី?"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "An obs group",
+                      "fr": "Un groupe d'observations (« obs group »)",
+                      "es": "Un grupo de observaciones (obs group)",
+                      "pt": "Um grupo de observações (obs group)",
+                      "it": "Un gruppo di osservazioni (obs group)",
+                      "ro": "Un grup de observații (obs group)",
+                      "zh": "观察组（obs group）",
+                      "vi": "Nhóm quan sát (obs group)",
+                      "ka": "დაკვირვებების ჯგუფს (obs group)",
+                      "ar": "مجموعة ملاحظات (obs group)",
+                      "he": "קבוצת תצפיות (obs group)",
+                      "id": "Grup obs",
+                      "km": "ក្រុម obs (obs group)"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "A concept set",
+                      "fr": "Un ensemble de concepts",
+                      "es": "Un grupo de conceptos",
+                      "pt": "Um conjunto de conceitos",
+                      "it": "Un insieme di concetti",
+                      "ro": "Un set de concepte",
+                      "zh": "概念集",
+                      "vi": "Tập hợp khái niệm",
+                      "ka": "ცნებების ნაკრებს",
+                      "ar": "مجموعة مفاهيم",
+                      "he": "קבוצת מושגים",
+                      "id": "Set konsep",
+                      "km": "សំណុំបញ្ញត្តិ"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "A section",
+                      "fr": "Une section",
+                      "es": "Una sección",
+                      "pt": "Uma secção",
+                      "it": "Una sezione",
+                      "ro": "O secțiune",
+                      "zh": "分部",
+                      "vi": "Phần",
+                      "ka": "სექციას",
+                      "ar": "قسم",
+                      "he": "מקטע",
+                      "id": "Bagian",
+                      "km": "ផ្នែក"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "A page",
+                      "fr": "Une page",
+                      "es": "Una página",
+                      "pt": "Uma página",
+                      "it": "Una pagina",
+                      "ro": "O pagină",
+                      "zh": "页面",
+                      "vi": "Trang",
+                      "ka": "გვერდს",
+                      "ar": "صفحة",
+                      "he": "עמוד",
+                      "id": "Halaman",
+                      "km": "ទំព័រ"
+                    }
+                  }
+                ],
+                "shuffleOptions": true
+              }
+            },
+            {
+              "id": "q3",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "Which rendering types fit a question linked to a coded concept? Select all that apply.",
+                  "fr": "Quels types de rendu conviennent à une question liée à un concept codé ? Sélectionnez toutes les bonnes réponses.",
+                  "es": "¿Qué tipos de renderizado se ajustan a una pregunta vinculada a un concepto codificado? Seleccione todos los que correspondan.",
+                  "pt": "Que tipos de renderização são adequados a uma pergunta ligada a um conceito codificado? Selecione todos os que se aplicam.",
+                  "it": "Quali tipi di rendering sono adatti a una domanda collegata a un concetto codificato? Seleziona tutte le risposte corrette.",
+                  "ro": "Ce tipuri de randare se potrivesc unei întrebări legate de un concept codificat? Selectează toate variantele corecte.",
+                  "zh": "哪些渲染类型适合关联到编码概念的问题？请选择所有正确的选项。",
+                  "vi": "Những kiểu hiển thị nào phù hợp với câu hỏi liên kết với một khái niệm mã hóa? Chọn tất cả đáp án phù hợp.",
+                  "ka": "რენდერის რომელი ტიპები შეესაბამება კოდირებულ ცნებასთან დაკავშირებულ კითხვას? აირჩიეთ ყველა შესაბამისი პასუხი.",
+                  "ar": "ما أنواع العرض المناسبة لسؤال مرتبط بمفهوم مرمّز؟ اختر كل ما ينطبق.",
+                  "he": "אילו סוגי תצוגה מתאימים לשאלה שמקושרת למושג מקודד? יש לבחור את כל התשובות המתאימות.",
+                  "id": "Tipe rendering mana yang cocok untuk pertanyaan yang dihubungkan dengan konsep berkode? Pilih semua yang sesuai.",
+                  "km": "តើប្រភេទបង្ហាញណាខ្លះសមនឹងសំណួរដែលភ្ជាប់ទៅបញ្ញត្តិប្រភេទកូដ? ជ្រើសរើសចម្លើយត្រឹមត្រូវទាំងអស់។"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "Dropdown",
+                      "fr": "Menu déroulant",
+                      "es": "Lista desplegable",
+                      "pt": "Lista pendente",
+                      "it": "Menu a tendina",
+                      "ro": "Listă derulantă",
+                      "zh": "下拉列表",
+                      "vi": "Danh sách thả xuống",
+                      "ka": "ჩამოსაშლელი სია",
+                      "ar": "قائمة منسدلة",
+                      "he": "רשימה נפתחת",
+                      "id": "Dropdown",
+                      "km": "បញ្ជីទម្លាក់ចុះ"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "Radio buttons",
+                      "fr": "Boutons radio",
+                      "es": "Botones de opción",
+                      "pt": "Botões de opção",
+                      "it": "Pulsanti di opzione",
+                      "ro": "Butoane radio",
+                      "zh": "单选按钮",
+                      "vi": "Nút chọn một (radio)",
+                      "ka": "რადიოღილაკები",
+                      "ar": "أزرار اختيار",
+                      "he": "לחצני בחירה",
+                      "id": "Tombol radio",
+                      "km": "ប៊ូតុងមូល (radio)"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "Checkboxes",
+                      "fr": "Cases à cocher",
+                      "es": "Casillas de verificación",
+                      "pt": "Caixas de verificação",
+                      "it": "Caselle di controllo",
+                      "ro": "Casete de bifat",
+                      "zh": "复选框",
+                      "vi": "Hộp kiểm",
+                      "ka": "მოსანიშნი ველები",
+                      "ar": "مربعات اختيار",
+                      "he": "תיבות סימון",
+                      "id": "Kotak centang",
+                      "km": "ប្រអប់ធីក"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "Number input",
+                      "fr": "Champ numérique",
+                      "es": "Campo numérico",
+                      "pt": "Campo numérico",
+                      "it": "Campo numerico",
+                      "ro": "Câmp numeric",
+                      "zh": "数字输入框",
+                      "vi": "Ô nhập số",
+                      "ka": "რიცხვის შესაყვანი ველი",
+                      "ar": "حقل إدخال رقم",
+                      "he": "שדה מספר",
+                      "id": "Input angka",
+                      "km": "ប្រអប់បញ្ចូលលេខ"
+                    }
+                  }
+                ],
+                "multipleAnswers": true,
+                "shuffleOptions": true
+              }
+            }
+          ],
+          "hint": {
+            "en": "The label belongs to the form. What the answer means belongs to the concept.",
+            "fr": "Le libellé appartient au formulaire. Le sens de la réponse appartient au concept.",
+            "es": "La etiqueta pertenece al formulario. Lo que significa la respuesta pertenece al concepto.",
+            "pt": "A etiqueta pertence ao formulário. O significado da resposta pertence ao conceito.",
+            "it": "L'etichetta appartiene al modulo. Il significato della risposta appartiene al concetto.",
+            "ro": "Eticheta aparține formularului. Semnificația răspunsului aparține conceptului.",
+            "zh": "标签属于表单。答案的含义属于概念。",
+            "vi": "Nhãn thuộc về biểu mẫu. Ý nghĩa của câu trả lời thuộc về khái niệm.",
+            "ka": "ჭდე ფორმას ეკუთვნის. რას ნიშნავს პასუხი, ამას ცნება განსაზღვრავს.",
+            "ar": "التسمية تخص النموذج. أما معنى الإجابة فيخص المفهوم.",
+            "he": "התווית שייכת לטופס. המשמעות של התשובה שייכת למושג.",
+            "id": "Label adalah milik formulir. Makna jawabannya adalah milik konsep.",
+            "km": "ស្លាកជារបស់ទម្រង់។ អត្ថន័យនៃចម្លើយជារបស់បញ្ញត្តិ។"
+          }
+        },
+        "validation": {
+          "questions": {
+            "q1": {
+              "correctAnswer": false
+            },
+            "q2": {
+              "correctAnswers": [
+                "a"
+              ]
+            },
+            "q3": {
+              "correctAnswers": [
+                "a",
+                "b",
+                "c"
+              ]
+            }
+          }
+        },
+        "feedback": {
+          "questions": {
+            "q1": {
+              "correct": {
+                "en": "Reuse the Weight (kg) concept and give the question the label you want.",
+                "fr": "Réutilisez le concept Poids (kg) et donnez à la question le libellé que vous voulez.",
+                "es": "Reutilice el concepto Weight (kg) y dé a la pregunta la etiqueta que quiera.",
+                "pt": "Reutilize o conceito Weight (kg) e dê à pergunta a etiqueta que quiser.",
+                "it": "Riutilizza il concetto Weight (kg) e dai alla domanda l'etichetta che vuoi.",
+                "ro": "Refolosește conceptul Weight (kg) și dă-i întrebării eticheta dorită.",
+                "zh": "重复使用 Weight (kg) 概念，并为问题设置您想要的标签。",
+                "vi": "Hãy dùng lại khái niệm Weight (kg) và đặt cho câu hỏi nhãn bạn muốn.",
+                "ka": "ხელახლა გამოიყენეთ ცნება Weight (kg) და კითხვას სასურველი ჭდე მიეცით.",
+                "ar": "أعد استخدام مفهوم Weight (kg) وأعطِ السؤال التسمية التي تريدها.",
+                "he": "משתמשים שוב במושג Weight (kg) ונותנים לשאלה את התווית הרצויה.",
+                "id": "Gunakan kembali konsep Weight (kg) dan beri pertanyaan label yang Anda inginkan.",
+                "km": "ប្រើបញ្ញត្តិ Weight (kg) ឡើងវិញ ហើយដាក់ស្លាកដែលអ្នកចង់បានឱ្យសំណួរ។"
+              },
+              "incorrect": {
+                "en": "The label is part of the form, so the question can use the Weight (kg) concept with any label.",
+                "fr": "Le libellé fait partie du formulaire : la question peut donc utiliser le concept Poids (kg) avec n'importe quel libellé.",
+                "es": "La etiqueta forma parte del formulario, así que la pregunta puede usar el concepto Weight (kg) con cualquier etiqueta.",
+                "pt": "A etiqueta faz parte do formulário, por isso a pergunta pode usar o conceito Weight (kg) com qualquer etiqueta.",
+                "it": "L'etichetta fa parte del modulo, quindi la domanda può usare il concetto Weight (kg) con qualsiasi etichetta.",
+                "ro": "Eticheta face parte din formular, așa că întrebarea poate folosi conceptul Weight (kg) cu orice etichetă.",
+                "zh": "标签是表单的一部分，因此问题可以使用 Weight (kg) 概念并采用任何标签。",
+                "vi": "Nhãn là một phần của biểu mẫu, nên câu hỏi có thể dùng khái niệm Weight (kg) với bất kỳ nhãn nào.",
+                "ka": "ჭდე ფორმის ნაწილია, ამიტომ კითხვას ცნების Weight (kg) გამოყენება ნებისმიერი ჭდით შეუძლია.",
+                "ar": "التسمية جزء من النموذج، لذا يمكن للسؤال استخدام مفهوم Weight (kg) بأي تسمية.",
+                "he": "התווית היא חלק מהטופס, ולכן השאלה יכולה להשתמש במושג Weight (kg) עם כל תווית.",
+                "id": "Label adalah bagian dari formulir, jadi pertanyaan dapat menggunakan konsep Weight (kg) dengan label apa pun.",
+                "km": "ស្លាកគឺជាផ្នែកមួយនៃទម្រង់ ដូច្នេះសំណួរអាចប្រើបញ្ញត្តិ Weight (kg) ជាមួយស្លាកណាក៏បាន។"
+              }
+            },
+            "q2": {
+              "correct": {
+                "en": "The two answers are saved as members of one observation.",
+                "fr": "Les deux réponses sont enregistrées comme membres d'une seule observation.",
+                "es": "Las dos respuestas se guardan como miembros de una sola observación.",
+                "pt": "As duas respostas são guardadas como membros de uma única observação.",
+                "it": "Le due risposte vengono salvate come membri di un'unica osservazione.",
+                "ro": "Cele două răspunsuri sunt salvate ca membri ai unei singure observații.",
+                "zh": "这两个答案会作为一个观察的成员保存。",
+                "vi": "Hai câu trả lời được lưu làm thành viên của một quan sát.",
+                "ka": "ორი პასუხი ერთი დაკვირვების წევრებად ინახება.",
+                "ar": "تُحفظ الإجابتان كعضوين في ملاحظة واحدة.",
+                "he": "שתי התשובות נשמרות כחברות בתצפית אחת.",
+                "id": "Kedua jawaban disimpan sebagai anggota dari satu observasi.",
+                "km": "ចម្លើយទាំងពីរត្រូវបានរក្សាទុកជាសមាជិកនៃការសង្កេតតែមួយ។"
+              },
+              "incorrect": {
+                "en": "Review the section Grouping Related Questions.",
+                "fr": "Relisez la section Regrouper des questions connexes.",
+                "es": "Repase la sección Agrupar preguntas relacionadas.",
+                "pt": "Reveja a secção Agrupar perguntas relacionadas.",
+                "it": "Rivedi la sezione Raggruppare domande correlate.",
+                "ro": "Recitește secțiunea Gruparea întrebărilor înrudite.",
+                "zh": "请复习“将相关问题归为一组”部分。",
+                "vi": "Hãy xem lại phần Nhóm các câu hỏi liên quan.",
+                "ka": "გადახედეთ განყოფილებას „დაკავშირებული კითხვების დაჯგუფება“.",
+                "ar": "راجع قسم «تجميع الأسئلة المترابطة».",
+                "he": "כדאי לחזור לסעיף קיבוץ שאלות קשורות.",
+                "id": "Baca lagi bagian Mengelompokkan Pertanyaan yang Terkait.",
+                "km": "សូមពិនិត្យផ្នែក «ការដាក់សំណួរពាក់ព័ន្ធជាក្រុម» ឡើងវិញ។"
+              },
+              "options": {
+                "b": {
+                  "en": "A concept set organizes the dictionary. It does not group the observations of a form.",
+                  "fr": "Un ensemble de concepts organise le dictionnaire. Il ne regroupe pas les observations d'un formulaire.",
+                  "es": "Un grupo de conceptos organiza el diccionario. No agrupa las observaciones de un formulario.",
+                  "pt": "Um conjunto de conceitos organiza o dicionário. Não agrupa as observações de um formulário.",
+                  "it": "Un insieme di concetti organizza il dizionario. Non raggruppa le osservazioni di un modulo.",
+                  "ro": "Un set de concepte organizează dicționarul. Nu grupează observațiile unui formular.",
+                  "zh": "概念集用于组织字典，不会将表单的观察归为一组。",
+                  "vi": "Tập hợp khái niệm dùng để tổ chức từ điển. Nó không nhóm các quan sát của biểu mẫu.",
+                  "ka": "ცნებების ნაკრები ლექსიკონს აწესრიგებს. ის ფორმის დაკვირვებებს არ აჯგუფებს.",
+                  "ar": "تنظّم مجموعة المفاهيم القاموس، لكنها لا تجمع ملاحظات النموذج.",
+                  "he": "קבוצת מושגים מארגנת את המילון. היא אינה מקבצת את התצפיות של טופס.",
+                  "id": "Set konsep mengatur kamus. Set tidak mengelompokkan observasi formulir.",
+                  "km": "សំណុំបញ្ញត្តិរៀបចំវចនានុក្រម។ វាមិនដាក់ការសង្កេតរបស់ទម្រង់ជាក្រុមទេ។"
+                },
+                "c": {
+                  "en": "A section shows questions together, but their answers are stored separately.",
+                  "fr": "Une section affiche des questions ensemble, mais leurs réponses sont enregistrées séparément.",
+                  "es": "Una sección muestra juntas las preguntas, pero sus respuestas se almacenan por separado.",
+                  "pt": "Uma secção mostra as perguntas juntas, mas as respostas são guardadas separadamente.",
+                  "it": "Una sezione mostra insieme le domande, ma le loro risposte vengono memorizzate separatamente.",
+                  "ro": "O secțiune afișează întrebările împreună, dar răspunsurile lor sunt stocate separat.",
+                  "zh": "分部将问题显示在一起，但它们的答案是分别存储的。",
+                  "vi": "Một phần hiển thị các câu hỏi cạnh nhau, nhưng câu trả lời của chúng được lưu riêng.",
+                  "ka": "სექცია კითხვებს ერთად აჩვენებს, მაგრამ მათი პასუხები ცალ-ცალკე ინახება.",
+                  "ar": "يعرض القسم الأسئلة معًا، لكن إجاباتها تُخزَّن منفصلة.",
+                  "he": "מקטע מציג שאלות יחד, אבל התשובות שלהן נשמרות בנפרד.",
+                  "id": "Bagian menampilkan pertanyaan bersama-sama, tetapi jawabannya disimpan secara terpisah.",
+                  "km": "ផ្នែកបង្ហាញសំណួរជាមួយគ្នា ប៉ុន្តែចម្លើយរបស់ពួកវាត្រូវបានរក្សាទុកដាច់ដោយឡែកពីគ្នា។"
+                },
+                "d": {
+                  "en": "A page divides the form. It does not change how answers are stored.",
+                  "fr": "Une page divise le formulaire. Elle ne change pas la façon dont les réponses sont enregistrées.",
+                  "es": "Una página divide el formulario. No cambia cómo se almacenan las respuestas.",
+                  "pt": "Uma página divide o formulário. Não altera a forma como as respostas são guardadas.",
+                  "it": "Una pagina divide il modulo. Non cambia il modo in cui le risposte vengono memorizzate.",
+                  "ro": "O pagină împarte formularul. Nu schimbă modul în care sunt stocate răspunsurile.",
+                  "zh": "页面用于划分表单，不会改变答案的存储方式。",
+                  "vi": "Trang chia nhỏ biểu mẫu. Trang không thay đổi cách lưu câu trả lời.",
+                  "ka": "გვერდი ფორმას ყოფს. ის არ ცვლის, როგორ ინახება პასუხები.",
+                  "ar": "تقسّم الصفحة النموذج، ولا تغيّر طريقة تخزين الإجابات.",
+                  "he": "עמוד מחלק את הטופס. הוא אינו משנה את האופן שבו התשובות נשמרות.",
+                  "id": "Halaman membagi formulir. Halaman tidak mengubah cara jawaban disimpan.",
+                  "km": "ទំព័របែងចែកទម្រង់។ វាមិនផ្លាស់ប្ដូររបៀបរក្សាទុកចម្លើយទេ។"
+                }
+              }
+            },
+            "q3": {
+              "correct": {
+                "en": "All three let the user choose from the concept's answers.",
+                "fr": "Tous les trois permettent à l'utilisateur de choisir parmi les réponses du concept.",
+                "es": "Los tres permiten al usuario elegir entre las respuestas del concepto.",
+                "pt": "Os três permitem que o utilizador escolha entre as respostas do conceito.",
+                "it": "Tutti e tre permettono all'utente di scegliere tra le risposte del concetto.",
+                "ro": "Toate trei îi permit utilizatorului să aleagă dintre răspunsurile conceptului.",
+                "zh": "这三种都可以让用户从概念的答案中进行选择。",
+                "vi": "Cả ba đều cho người dùng chọn trong các câu trả lời của khái niệm.",
+                "ka": "სამივე მომხმარებელს ცნების პასუხებიდან არჩევის საშუალებას აძლევს.",
+                "ar": "تتيح الأنواع الثلاثة كلها للمستخدم الاختيار من إجابات المفهوم.",
+                "he": "שלושתם מאפשרים למשתמש לבחור מתוך התשובות של המושג.",
+                "id": "Ketiganya memungkinkan pengguna memilih dari jawaban konsep.",
+                "km": "ទាំងបីអនុញ្ញាតឱ្យអ្នកប្រើជ្រើសរើសពីចម្លើយរបស់បញ្ញត្តិ។"
+              },
+              "incorrect": {
+                "en": "The user chooses from a list of answers.",
+                "fr": "L'utilisateur choisit dans une liste de réponses.",
+                "es": "El usuario elige de una lista de respuestas.",
+                "pt": "O utilizador escolhe de uma lista de respostas.",
+                "it": "L'utente sceglie da un elenco di risposte.",
+                "ro": "Utilizatorul alege dintr-o listă de răspunsuri.",
+                "zh": "用户是从答案列表中选择的。",
+                "vi": "Người dùng chọn từ một danh sách câu trả lời.",
+                "ka": "მომხმარებელი პასუხების სიიდან ირჩევს.",
+                "ar": "يختار المستخدم من قائمة إجابات.",
+                "he": "המשתמש בוחר מתוך רשימת תשובות.",
+                "id": "Pengguna memilih dari daftar jawaban.",
+                "km": "អ្នកប្រើជ្រើសរើសពីបញ្ជីចម្លើយ។"
+              },
+              "options": {
+                "d": {
+                  "en": "A number input fits a numeric concept.",
+                  "fr": "Un champ numérique convient à un concept numérique.",
+                  "es": "Un campo numérico se ajusta a un concepto numérico.",
+                  "pt": "Um campo numérico é adequado a um conceito numérico.",
+                  "it": "Un campo numerico è adatto a un concetto numerico.",
+                  "ro": "Un câmp numeric se potrivește unui concept numeric.",
+                  "zh": "数字输入框适合数值概念。",
+                  "vi": "Ô nhập số phù hợp với khái niệm dạng số.",
+                  "ka": "რიცხვის შესაყვანი ველი რიცხვით ცნებას შეესაბამება.",
+                  "ar": "حقل إدخال الرقم يناسب المفهوم الرقمي.",
+                  "he": "שדה מספר מתאים למושג מספרי.",
+                  "id": "Input angka cocok untuk konsep numerik.",
+                  "km": "ប្រអប់បញ្ចូលលេខសមនឹងបញ្ញត្តិប្រភេទលេខ។"
+                }
+              }
+            }
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 3
+      }
+    },
+    {
       "uuid": "a0ea5575-995c-4118-80fa-f09bb37f77de",
       "required": true,
       "lesson": {
@@ -1505,6 +2060,78 @@
             }
           },
           {
+            "type": "image",
+            "properties": {
+              "uuid": "7e853fd7-0418-5938-83bb-bb876ffd1d10",
+              "alt": {
+                "en": "The Form Builder with a form named Vital Signs Form. The schema editor on the left shows the form's JSON. The Interactive Builder on the right shows the page Vital Signs with the section Basic Vitals, which holds the questions Weight (kg) and Temperature (°C), each with buttons to copy, edit and delete it.",
+                "fr": "L'outil de création de formulaires avec un formulaire nommé Formulaire de signes vitaux. L'éditeur de schéma, à gauche, affiche le JSON du formulaire. L'éditeur interactif, à droite, affiche la page Signes vitaux avec la section Signes vitaux de base, qui contient les questions Poids (kg) et Température (°C), chacune avec des boutons pour la copier, la modifier et la supprimer.",
+                "es": "El Creador de formularios con un formulario llamado Formulario de signos vitales. El Editor de esquemas, a la izquierda, muestra el JSON del formulario. El Constructor Interactivo, a la derecha, muestra la página Signos vitales con la sección Signos vitales básicos, que contiene las preguntas Peso (kg) y Temperatura (°C), cada una con botones para copiarla, editarla y eliminarla.",
+                "pt": "O Form Builder com um formulário chamado Formulário de sinais vitais. O Schema editor, à esquerda, mostra o JSON do formulário. O Interactive Builder, à direita, mostra a página Sinais vitais com a secção Sinais vitais básicos, que contém as perguntas Peso (kg) e Temperatura (°C), cada uma com botões para a copiar, editar e eliminar.",
+                "it": "Il Costruttore di moduli con un modulo chiamato Vital Signs Form. L'Editor schema a sinistra mostra il JSON del modulo. Il Costruttore interattivo a destra mostra la pagina Vital Signs con la sezione Basic Vitals, che contiene le domande Weight (kg) e Temperature (°C), ciascuna con i pulsanti per copiarla, modificarla ed eliminarla.",
+                "ro": "Constructorul de formulare cu un formular numit Vital Signs Form. „Schema editor” din stânga arată JSON-ul formularului. „Interactive Builder” din dreapta arată pagina Vital Signs cu secțiunea Basic Vitals, care conține întrebările Weight (kg) și Temperature (°C), fiecare cu butoane pentru copiere, editare și ștergere.",
+                "zh": "表单构建器，其中有一份名为 Vital Signs Form 的表单。左侧的模式编辑器显示表单的 JSON。右侧的交互式构建器显示页面 Vital Signs，其中的分部 Basic Vitals 包含问题 Weight (kg) 和 Temperature (°C)，每个问题都有用于复制、编辑和删除的按钮。",
+                "vi": "Form Builder với một biểu mẫu tên là Vital Signs Form. Trình chỉnh sửa lược đồ (Schema editor) ở bên trái hiển thị JSON của biểu mẫu. Interactive Builder ở bên phải hiển thị trang Vital Signs với phần Basic Vitals, chứa các câu hỏi Weight (kg) và Temperature (°C), mỗi câu hỏi có các nút để sao chép, chỉnh sửa và xóa.",
+                "ka": "ფორმის ამგები ფორმით „Vital Signs Form“. მარცხნივ სქემის რედაქტორი (Schema editor) ფორმის JSON-ს აჩვენებს. მარჯვნივ „ინტერაქტიული ამგები“ (Interactive Builder) აჩვენებს გვერდს „Vital Signs“ და სექციას „Basic Vitals“, რომელშიც არის კითხვები Weight (kg) და Temperature (°C), თითოეული კოპირების, ჩასწორებისა და წაშლის ღილაკებით.",
+                "ar": "أداة Form Builder وفيها نموذج باسم Vital Signs Form. يعرض «محرر المخطط» (Schema editor) على اليسار نص JSON الخاص بالنموذج. ويعرض «المنشئ التفاعلي» (Interactive Builder) على اليمين الصفحة Vital Signs وفيها القسم Basic Vitals، الذي يضم السؤالين Weight (kg) وTemperature (°C)، ومع كل منهما أزرار لنسخه وتعديله وحذفه.",
+                "he": "ה־Form Builder עם טופס בשם Vital Signs Form. ה־Schema editor משמאל מציג את ה־JSON של הטופס. ה־Interactive Builder מימין מציג את העמוד Vital Signs עם המקטע Basic Vitals, ובו השאלות Weight (kg) ו־Temperature (°C). ליד כל שאלה יש לחצנים להעתקה, לעריכה ולמחיקה שלה.",
+                "id": "Pembangun Formulir dengan formulir bernama Vital Signs Form. Editor skema di sebelah kiri menampilkan JSON formulir. Pembangun Interaktif di sebelah kanan menampilkan halaman Vital Signs dengan bagian Basic Vitals, yang berisi pertanyaan Weight (kg) dan Temperature (°C), masing-masing dengan tombol untuk menyalin, mengedit, dan menghapusnya.",
+                "km": "Form Builder ដែលមានទម្រង់ឈ្មោះ Vital Signs Form។ Schema editor នៅខាងឆ្វេងបង្ហាញ JSON របស់ទម្រង់។ Interactive Builder នៅខាងស្ដាំបង្ហាញទំព័រ Vital Signs ដែលមានផ្នែក Basic Vitals ដែលផ្ទុកសំណួរ Weight (kg) និង Temperature (°C) ដោយសំណួរនីមួយៗមានប៊ូតុងសម្រាប់ចម្លង កែសម្រួល និងលុបវា។"
+              },
+              "caption": {
+                "en": "The Form Builder: the schema on the left, and the Interactive Builder with a page, a section and two questions on the right",
+                "fr": "L'outil de création de formulaires : le schéma à gauche, et l'éditeur interactif avec une page, une section et deux questions à droite",
+                "es": "El Creador de formularios: el esquema a la izquierda, y el Constructor Interactivo con una página, una sección y dos preguntas a la derecha",
+                "pt": "O Form Builder: o esquema à esquerda, e o Interactive Builder com uma página, uma secção e duas perguntas à direita",
+                "it": "Il Costruttore di moduli: a sinistra lo schema, a destra il Costruttore interattivo con una pagina, una sezione e due domande",
+                "ro": "Constructorul de formulare: schema în stânga, iar în dreapta „Interactive Builder”, cu o pagină, o secțiune și două întrebări",
+                "zh": "表单构建器：左侧是模式，右侧是交互式构建器，其中有一个页面、一个分部和两个问题",
+                "vi": "Form Builder: lược đồ ở bên trái, và Interactive Builder với một trang, một phần và hai câu hỏi ở bên phải",
+                "ka": "ფორმის ამგები: მარცხნივ სქემა, მარჯვნივ კი „ინტერაქტიული ამგები“ ერთი გვერდით, ერთი სექციითა და ორი კითხვით",
+                "ar": "أداة Form Builder: المخطط على اليسار، و«المنشئ التفاعلي» (Interactive Builder) على اليمين وفيه صفحة وقسم وسؤالان",
+                "he": "ה־Form Builder: הסכמה משמאל, וה־Interactive Builder עם עמוד, מקטע ושתי שאלות מימין",
+                "id": "Pembangun Formulir: skema di sebelah kiri, dan Pembangun Interaktif dengan satu halaman, satu bagian, dan dua pertanyaan di sebelah kanan",
+                "km": "Form Builder៖ គ្រោងការណ៍នៅខាងឆ្វេង និង Interactive Builder ដែលមានទំព័រមួយ ផ្នែកមួយ និងសំណួរពីរនៅខាងស្ដាំ"
+              }
+            }
+          },
+          {
+            "type": "image",
+            "properties": {
+              "uuid": "4cdb8623-7bb3-54ea-9b25-b750af12d3d6",
+              "alt": {
+                "en": "The dialog Create a new question, filled in: the label is Weight (kg), the question ID is weight, the question type is obs, the rendering type is number, Required is selected and the concept is Weight (kg).",
+                "fr": "La boîte de dialogue « Créer une nouvelle question », remplie : le libellé est Poids (kg), l'ID de la question est poids, le type de question est obs, le type de rendu est number, « Obligatoire » est sélectionné et le concept est Poids (kg).",
+                "es": "El cuadro de diálogo Crear una nueva pregunta, completado: la etiqueta es Peso (kg), el ID de la pregunta es peso, el tipo de pregunta es obs, el tipo de renderizado es number, está seleccionado Requerido y el concepto es Weight (kg).",
+                "pt": "A caixa de diálogo Create a new question, preenchida: a etiqueta é Peso (kg), o ID da pergunta é peso, o tipo de pergunta é obs, o tipo de renderização é number, Required está selecionado e o conceito é Weight (kg).",
+                "it": "La finestra di dialogo «Crea una nuova domanda», compilata: l'etichetta è Weight (kg), l'ID della domanda è weight, il tipo di domanda è obs, il tipo di rendering è number, è selezionato «Obbligatorio» e il concetto è Weight (kg).",
+                "ro": "Dialogul „Create a new question” (creează o întrebare nouă), completat: eticheta este Weight (kg), ID-ul întrebării este weight, tipul întrebării este obs, tipul de randare este number, este selectat „Required” (obligatoriu), iar conceptul este Weight (kg).",
+                "zh": "已填写的“创建新问题”对话框：标签为 Weight (kg)，问题 ID 为 weight，问题类型为 obs，渲染类型为 number，已选择“必需”，概念为 Weight (kg)。",
+                "vi": "Hộp thoại Create a new question (Tạo câu hỏi mới), đã điền: nhãn là Weight (kg), ID câu hỏi là weight, loại câu hỏi là obs, kiểu hiển thị là number, Required (Bắt buộc) được chọn và khái niệm là Weight (kg).",
+                "ka": "შევსებული დიალოგი „ახალი კითხვის შექმნა“ (Create a new question): ჭდეა Weight (kg), კითხვის ID არის weight, კითხვის ტიპი obs, რენდერის ტიპი number, არჩეულია „აუცილებელია“ (Required), ცნებაა Weight (kg).",
+                "ar": "مربع الحوار «إنشاء سؤال جديد» (Create a new question) بعد ملئه: التسمية Weight (kg)، ومعرّف السؤال weight، ونوع السؤال obs، ونوع العرض number، وخيار Required محدد، والمفهوم Weight (kg).",
+                "he": "תיבת הדו־שיח Create a new question אחרי מילוי: התווית היא Weight (kg), מזהה השאלה הוא weight, סוג השאלה הוא obs, סוג התצוגה הוא number, האפשרות Required נבחרה והמושג הוא Weight (kg).",
+                "id": "Dialog Buat pertanyaan baru yang sudah diisi: labelnya Weight (kg), ID pertanyaannya weight, tipe pertanyaannya obs, tipe renderingnya number, Wajib dipilih, dan konsepnya Weight (kg).",
+                "km": "ប្រអប់ Create a new question ដែលបានបំពេញ៖ ស្លាកគឺ Weight (kg) ID សំណួរគឺ weight ប្រភេទសំណួរគឺ obs ប្រភេទបង្ហាញគឺ number ជម្រើស Required ត្រូវបានជ្រើសរើស ហើយបញ្ញត្តិគឺ Weight (kg)។"
+              },
+              "caption": {
+                "en": "A new question, linked to the concept Weight (kg)",
+                "fr": "Une nouvelle question, liée au concept Poids (kg)",
+                "es": "Una pregunta nueva, vinculada al concepto Weight (kg)",
+                "pt": "Uma pergunta nova, ligada ao conceito Weight (kg)",
+                "it": "Una nuova domanda, collegata al concetto Weight (kg)",
+                "ro": "O întrebare nouă, legată de conceptul Weight (kg)",
+                "zh": "一个关联到 Weight (kg) 概念的新问题",
+                "vi": "Một câu hỏi mới, liên kết với khái niệm Weight (kg)",
+                "ka": "ახალი კითხვა, დაკავშირებული ცნებასთან Weight (kg)",
+                "ar": "سؤال جديد مرتبط بالمفهوم Weight (kg)",
+                "he": "שאלה חדשה, מקושרת למושג Weight (kg)",
+                "id": "Pertanyaan baru, yang dihubungkan dengan konsep Weight (kg)",
+                "km": "សំណួរថ្មីមួយ ដែលភ្ជាប់ទៅបញ្ញត្តិ Weight (kg)"
+              }
+            }
+          },
+          {
             "type": "heading",
             "content": {
               "en": "Testing Your Form",
@@ -1752,6 +2379,42 @@
             ],
             "properties": {
               "ordered": true
+            }
+          },
+          {
+            "type": "image",
+            "properties": {
+              "uuid": "34aa2148-7e23-5a6c-8a78-4b1eff4410dd",
+              "alt": {
+                "en": "A patient chart with the Clinical forms list open on the right. The list shows the name of each published form and when it was last completed for the patient.",
+                "fr": "Un dossier de patient avec la liste « Formulaires cliniques » ouverte à droite. La liste affiche le nom de chaque formulaire publié et la date à laquelle il a été rempli pour la dernière fois pour le patient.",
+                "es": "La historia clínica de un paciente con la lista Formularios clínicos abierta a la derecha. La lista muestra el nombre de cada formulario publicado y cuándo se completó por última vez para el paciente.",
+                "pt": "O processo de um utente com a lista «Formulários clínicos» aberta à direita. A lista mostra o nome de cada formulário publicado e quando foi preenchido pela última vez para o utente.",
+                "it": "La cartella clinica di un paziente con l'elenco Moduli clinici aperto a destra. L'elenco mostra il nome di ogni modulo pubblicato e quando è stato compilato l'ultima volta per il paziente.",
+                "ro": "Un dosar de pacient cu lista „Clinical forms” (formulare clinice) deschisă în dreapta. Lista arată numele fiecărui formular publicat și când a fost completat ultima dată pentru pacient.",
+                "zh": "患者病历，右侧打开了“临床表单”列表。列表显示每份已发布表单的名称，以及上次为该患者填写的时间。",
+                "vi": "Hồ sơ bệnh nhân với danh sách Clinical forms (Biểu mẫu lâm sàng) mở ở bên phải. Danh sách hiển thị tên của từng biểu mẫu đã xuất bản và lần gần nhất biểu mẫu đó được điền cho bệnh nhân.",
+                "ka": "პაციენტის ბარათი, რომელშიც მარჯვნივ გახსნილია სია „კლინიკური ფორმები“ (Clinical forms). სიაში ჩანს თითოეული გამოქვეყნებული ფორმის სახელი და როდის შეივსო ის ბოლოს ამ პაციენტისთვის.",
+                "ar": "السجل الطبي لمريض، وقائمة «النماذج السريرية» (Clinical forms) مفتوحة على اليمين. تعرض القائمة اسم كل نموذج منشور وتاريخ آخر مرة أُكمل فيها للمريض.",
+                "he": "כרטיס מטופל עם הרשימה „טפסים קליניים” (Clinical forms) פתוחה מימין. הרשימה מציגה את השם של כל טופס שפורסם ומתי מילאו אותו לאחרונה עבור המטופל.",
+                "id": "Rekam medis pasien dengan daftar Formulir klinis terbuka di sebelah kanan. Daftar itu menampilkan nama setiap formulir yang dipublikasikan dan kapan formulir itu terakhir diisi untuk pasien.",
+                "km": "តារាងអ្នកជំងឺដែលមានបញ្ជី «ទម្រង់វេជ្ជសាស្ត្រ» បើកនៅខាងស្ដាំ។ បញ្ជីបង្ហាញឈ្មោះទម្រង់នីមួយៗដែលបានផ្សព្វផ្សាយ និងពេលដែលវាត្រូវបានបំពេញចុងក្រោយសម្រាប់អ្នកជំងឺ។"
+              },
+              "caption": {
+                "en": "Published forms in the Clinical forms list of the patient chart",
+                "fr": "Les formulaires publiés dans la liste « Formulaires cliniques » du dossier du patient",
+                "es": "Formularios publicados en la lista Formularios clínicos de la historia clínica del paciente",
+                "pt": "Formulários publicados na lista «Formulários clínicos» do processo do utente",
+                "it": "I moduli pubblicati nell'elenco Moduli clinici della cartella clinica del paziente",
+                "ro": "Formulare publicate în lista „Clinical forms” din dosarul pacientului",
+                "zh": "患者病历“临床表单”列表中的已发布表单",
+                "vi": "Các biểu mẫu đã xuất bản trong danh sách Clinical forms của hồ sơ bệnh nhân",
+                "ka": "გამოქვეყნებული ფორმები პაციენტის ბარათის სიაში „კლინიკური ფორმები“",
+                "ar": "النماذج المنشورة في قائمة «النماذج السريرية» في السجل الطبي للمريض",
+                "he": "טפסים שפורסמו ברשימת „טפסים קליניים” בכרטיס המטופל",
+                "id": "Formulir yang dipublikasikan dalam daftar Formulir klinis di rekam medis pasien",
+                "km": "ទម្រង់ដែលបានផ្សព្វផ្សាយនៅក្នុងបញ្ជី «ទម្រង់វេជ្ជសាស្ត្រ» នៃតារាងអ្នកជំងឺ"
+              }
             }
           },
           {
@@ -2473,6 +3136,21 @@
                 ]
               }
             ]
+          },
+          "hint": {
+            "en": "The lesson Building & Publishing Forms shows the builder and the question dialog. If the check finds a mistake, correct the form, save it with Update existing version and check again.",
+            "fr": "La leçon Construire et publier des formulaires montre l'outil de création de formulaires et la boîte de dialogue de question. Si la vérification trouve une erreur, corrigez le formulaire, enregistrez-le avec « Modifier une version existante » et vérifiez à nouveau.",
+            "es": "La lección Creación y publicación de formularios muestra el Creador de formularios y el cuadro de diálogo de la pregunta. Si la comprobación encuentra un error, corrija el formulario, guárdelo con «Actualizar versión existente» y vuelva a comprobarlo.",
+            "pt": "A lição Construir e publicar formulários mostra o Form Builder e a caixa de diálogo da pergunta. Se a verificação encontrar um erro, corrija o formulário, guarde-o com Update existing version e verifique de novo.",
+            "it": "La lezione Costruire e pubblicare moduli mostra il costruttore e la finestra di dialogo della domanda. Se la verifica trova un errore, correggi il modulo, salvalo con «Aggiorna versione esistente» e verifica di nuovo.",
+            "ro": "Lecția Construirea și publicarea formularelor arată constructorul și dialogul întrebării. Dacă verificarea găsește o greșeală, corectează formularul, salvează-l cu „Update existing version” și verifică din nou.",
+            "zh": "“构建和发布表单”课时展示了构建器和问题对话框。如果检查发现错误，请更正表单，用“更新现存版本”保存，然后再次检查。",
+            "vi": "Bài học Xây dựng và xuất bản biểu mẫu cho thấy Form Builder và hộp thoại câu hỏi. Nếu lần kiểm tra phát hiện lỗi, hãy sửa biểu mẫu, lưu bằng Update existing version (Cập nhật phiên bản hiện có) rồi kiểm tra lại.",
+            "ka": "გაკვეთილი „ფორმების აგება და გამოქვეყნება“ აჩვენებს ამგებსა და კითხვის დიალოგს. თუ შემოწმება შეცდომას იპოვის, გაასწორეთ ფორმა, შეინახეთ ღილაკით „არსებული ვერსიის განახლება“ (Update existing version) და ხელახლა შეამოწმეთ.",
+            "ar": "يعرض درس «بناء النماذج ونشرها» أداة البناء ومربع حوار السؤال. إذا أظهر التحقق خطأ، فصحّح النموذج واحفظه باستخدام «تحديث الإصدار الحالي» (Update existing version) ثم تحقق مرة أخرى.",
+            "he": "השיעור בניית טפסים ופרסומם מציג את ה־Form Builder ואת תיבת הדו־שיח של השאלה. אם נמצאה טעות בבדיקה, מתקנים את הטופס, שומרים אותו עם Update existing version ובודקים שוב.",
+            "id": "Pelajaran Membangun & Mempublikasikan Formulir menampilkan Pembangun Formulir dan dialog pertanyaan. Jika pemeriksaan menemukan kesalahan, perbaiki formulir, simpan dengan Perbarui versi yang ada, lalu periksa lagi.",
+            "km": "មេរៀន «ការបង្កើត និងការផ្សព្វផ្សាយទម្រង់» បង្ហាញ Form Builder និងប្រអប់សំណួរ។ ប្រសិនបើការពិនិត្យរកឃើញកំហុស សូមកែទម្រង់ រក្សាទុកវាដោយប្រើ Update existing version រួចពិនិត្យម្ដងទៀត។"
           }
         },
         "validation": {},
@@ -2496,6 +3174,23 @@
         "allowRetry": true,
         "estimatedMinutes": 15
       }
+    }
+  ],
+  "media": [
+    {
+      "uuid": "7e853fd7-0418-5938-83bb-bb876ffd1d10",
+      "filename": "interactive-builder.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "uuid": "4cdb8623-7bb3-54ea-9b25-b750af12d3d6",
+      "filename": "create-question.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "uuid": "34aa2148-7e23-5a6c-8a78-4b1eff4410dd",
+      "filename": "clinical-forms.webp",
+      "contentType": "image/webp"
     }
   ]
 }

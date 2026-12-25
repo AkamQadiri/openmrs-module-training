@@ -31,6 +31,56 @@
     "id": "Pengantar ringkas tentang OpenMRS yang mencakup misinya, arsitektur intinya, antarmuka penggunanya, dan komponen utamanya. Pelajari hal-hal pokok tentang cara OpenMRS mendukung pelayanan kesehatan di seluruh dunia. Mulailah dari sini jika Anda baru mengenal OpenMRS.",
     "km": "ការណែនាំសង្ខេបអំពី OpenMRS ដែលគ្របដណ្ដប់លើបេសកកម្ម ស្ថាបត្យកម្មស្នូល ចំណុចប្រទាក់អ្នកប្រើ និងសមាសភាគសំខាន់ៗរបស់វា។ ស្វែងយល់ពីមូលដ្ឋានគ្រឹះអំពីរបៀបដែល OpenMRS គាំទ្រការផ្ដល់សេវាថែទាំសុខភាពនៅទូទាំងពិភពលោក។ ចាប់ផ្ដើមពីទីនេះ ប្រសិនបើអ្នកទើបស្គាល់ OpenMRS។"
   },
+  "objectives": {
+    "en": "Describe how patients, visits, encounters, observations and concepts fit together\nFind your way around OpenMRS 3 and follow a patient visit from registration to the end\nExplain what the concept dictionary, forms and reports do",
+    "fr": "Décrire comment s'articulent les patients, les visites, les consultations, les observations et les concepts\nSe repérer dans OpenMRS 3 et suivre la visite d'un patient, de l'enregistrement à la fin\nExpliquer à quoi servent le dictionnaire de concepts, les formulaires et les rapports",
+    "es": "Describir cómo se relacionan los pacientes, las consultas, los encuentros, las observaciones y los conceptos\nOrientarse en OpenMRS 3 y seguir la consulta de un paciente desde el registro hasta el final\nExplicar qué hacen el diccionario de conceptos, los formularios y los informes",
+    "pt": "Descrever como se relacionam os utentes, as visitas, as consultas, as observações e os conceitos\nOrientar-se no OpenMRS 3 e acompanhar a visita de um utente, do registo ao fim\nExplicar o que fazem o dicionário de conceitos, os formulários e os relatórios",
+    "it": "Descrivere come si collegano tra loro pazienti, visite, incontri, osservazioni e concetti\nOrientarti in OpenMRS 3 e seguire la visita di un paziente dalla registrazione alla fine\nSpiegare a cosa servono il dizionario dei concetti, i moduli e i report",
+    "ro": "Descrierea legăturilor dintre pacienți, vizite, întâlniri, observații și concepte\nOrientarea în OpenMRS 3 și parcurgerea vizitei unui pacient de la înregistrare până la sfârșit\nExplicarea rolului dicționarului de concepte, al formularelor și al rapoartelor",
+    "zh": "描述患者、就诊、问诊、观察和概念之间的关系\n熟悉 OpenMRS 3 的界面，并跟随一次患者就诊，从登记直到结束\n说明概念字典、表单和报告的作用",
+    "vi": "Mô tả mối liên hệ giữa bệnh nhân, lượt khám, cuộc gặp gỡ, quan sát và khái niệm\nTìm đường trong OpenMRS 3 và theo dõi một lượt khám từ khi đăng ký bệnh nhân đến khi kết thúc\nGiải thích vai trò của từ điển khái niệm, biểu mẫu và báo cáo",
+    "ka": "იმის აღწერა, როგორ უკავშირდება ერთმანეთს პაციენტები, ვიზიტები, კონსულტაციები, დაკვირვებები და ცნებები\nOpenMRS 3-ში ორიენტირება და პაციენტის ვიზიტის გაყოლა რეგისტრაციიდან დასრულებამდე\nიმის ახსნა, რა დანიშნულება აქვს ცნებების ლექსიკონს, ფორმებსა და ანგარიშებს",
+    "ar": "وصف العلاقة بين المرضى والزيارات والمقابلات والملاحظات والمفاهيم\nالتنقل في OpenMRS 3 ومتابعة زيارة مريض من التسجيل إلى النهاية\nشرح وظيفة كل من قاموس المفاهيم والنماذج والتقارير",
+    "he": "תיאור הקשר בין מטופלים, ביקורים, מפגשים, תצפיות ומושגים\nהתמצאות ב־OpenMRS 3 ומעקב אחר ביקור של מטופל מהרישום ועד הסיום\nהסבר על התפקיד של מילון המושגים, הטפסים והדוחות",
+    "id": "Menjelaskan kaitan antara pasien, kunjungan, pertemuan, observasi, dan konsep\nMengenal OpenMRS 3 dan mengikuti kunjungan pasien dari pendaftaran sampai selesai\nMenjelaskan fungsi kamus konsep, formulir, dan laporan",
+    "km": "ពិពណ៌នាអំពីទំនាក់ទំនងរវាងអ្នកជំងឺ ការមកទទួលសេវា ការមកពិនិត្យ ការសង្កេត និងបញ្ញត្តិ\nរុករកក្នុង OpenMRS 3 និងតាមដានការមកទទួលសេវារបស់អ្នកជំងឺពីការចុះឈ្មោះរហូតដល់ចប់\nពន្យល់ពីតួនាទីរបស់វចនានុក្រមបញ្ញត្តិ ទម្រង់ និងរបាយការណ៍"
+  },
+  "audience": {
+    "en": "Everyone who is new to OpenMRS: clinicians, data clerks and implementers. No experience is needed.",
+    "fr": "Toutes les personnes qui découvrent OpenMRS : cliniciens, opérateurs de saisie et responsables de déploiement. Aucune expérience n'est nécessaire.",
+    "es": "Todas las personas que empiezan con OpenMRS: profesionales clínicos, personal de introducción de datos e implementadores. No se necesita experiencia.",
+    "pt": "Todas as pessoas que estão a começar com o OpenMRS: clínicos, pessoal de introdução de dados e implementadores. Não é necessária experiência.",
+    "it": "Chiunque non conosca ancora OpenMRS: clinici, addetti all'inserimento dei dati e implementatori. Non serve alcuna esperienza.",
+    "ro": "Oricine nu cunoaște încă OpenMRS: clinicieni, operatori de date și implementatori. Nu este nevoie de experiență.",
+    "zh": "所有刚开始接触 OpenMRS 的人员：临床医生、数据录入员和实施人员。无需任何经验。",
+    "vi": "Tất cả những ai mới làm quen với OpenMRS: nhân viên lâm sàng, nhân viên nhập liệu và người triển khai. Không cần có kinh nghiệm.",
+    "ka": "ყველასთვის, ვინც OpenMRS-ს ახლა ეცნობა: კლინიცისტებისთვის, მონაცემთა ოპერატორებისა და დამნერგავებისთვის. გამოცდილება საჭირო არ არის.",
+    "ar": "كل من هو جديد على OpenMRS: الكادر السريري ومدخلو البيانات والقائمون على تطبيقه. لا تلزم أي خبرة سابقة.",
+    "he": "כל מי שמתחיל לעבוד עם OpenMRS: אנשי צוות קליני, קלדני נתונים ומטמיעים. לא נדרש ניסיון קודם.",
+    "id": "Semua orang yang baru mengenal OpenMRS: klinisi, petugas entri data, dan pelaksana implementasi. Tidak perlu pengalaman.",
+    "km": "អ្នកទាំងអស់ដែលទើបស្គាល់ OpenMRS៖ គ្រូពេទ្យ បុគ្គលិកបញ្ចូលទិន្នន័យ និងអ្នកដាក់ប្រព័ន្ធឱ្យប្រើប្រាស់។ មិនត្រូវការបទពិសោធន៍ទេ។"
+  },
+  "categories": [
+    {
+      "uuid": "1ad8c46a-c9d9-56cc-8b09-e1d5e88ca0be",
+      "name": {
+        "en": "OpenMRS basics",
+        "fr": "Bases d'OpenMRS",
+        "es": "Fundamentos de OpenMRS",
+        "pt": "Noções básicas do OpenMRS",
+        "it": "Nozioni di base di OpenMRS",
+        "ro": "Noțiuni de bază OpenMRS",
+        "zh": "OpenMRS 基础",
+        "vi": "OpenMRS cơ bản",
+        "ka": "OpenMRS-ის საფუძვლები",
+        "ar": "أساسيات OpenMRS",
+        "he": "יסודות OpenMRS",
+        "id": "Dasar-dasar OpenMRS",
+        "km": "មូលដ្ឋានគ្រឹះនៃ OpenMRS"
+      }
+    }
+  ],
   "modules": [
     {
       "uuid": "4ea829f3-a884-4def-a69e-04304e3e10ac",
@@ -773,6 +823,42 @@
             }
           },
           {
+            "type": "image",
+            "properties": {
+              "uuid": "3fefabd5-3b92-5cff-9dc9-ee362ef4c1f6",
+              "alt": {
+                "en": "The OpenMRS 3 home page. The menu on the left lists Service queues, Appointments, Patient lists, Laboratory, Wards, Billing and Training. The App menu is open at the top right and lists System Administration, Dispensing, Queue screen, Fast Data Entry and Training.",
+                "fr": "La page d'accueil d'OpenMRS 3. Le menu de gauche contient Files d'attente, Rendez-vous, Listes de patients, Laboratoire, Admissions, Facturation et Formation. Le menu des applications est ouvert en haut à droite et contient Administration du système, Dispensation, Écran de file d'attente, Saisie rapide de données et Formation.",
+                "es": "La página de inicio de OpenMRS 3. El menú de la izquierda contiene Colas de servicio, Citas, Listas de pacientes, Laboratorio, Unidades, Facturación y Capacitación. El Menú de la Aplicación está abierto arriba a la derecha y contiene Administración del Sistema, Dispensando, Pantalla de colas, Entrada Rápida de Datos y Capacitación.",
+                "pt": "A página inicial do OpenMRS 3. O menu à esquerda contém Filas de serviço, Agendamentos, Lista de utentes, Laboratório, Wards, Billing e Formação. O Menu da Aplicação está aberto no canto superior direito e contém Administração do Sistema, Dispensador, Tela de fila, Fast Data Entry e Formação.",
+                "it": "La pagina iniziale di OpenMRS 3. Il menu a sinistra elenca Code dei servizi, Appuntamenti, Liste pazienti, Laboratorio, Reparti, Fatturazione e Formazione. Il menu delle app è aperto in alto a destra ed elenca Amministrazione del Sistema, «Dispensazione in corso», Schermo della coda, Inserimento rapido dei dati e Formazione.",
+                "ro": "Pagina principală OpenMRS 3. Meniul din stânga conține „Service queues” (cozi de așteptare), „Appointments” (programări), „Patient lists” (liste de pacienți), „Laboratory” (laborator), „Wards” (secții), „Billing” (facturare) și „Training” (instruire). „App Menu” este deschis în dreapta sus și conține „System Administration”, „Dispensing”, „Queue screen” (ecranul cozii), „Fast Data Entry” și „Training”.",
+                "zh": "OpenMRS 3 主页。左侧菜单列出“服务队列”、“预约”、“患者列表”、“实验室”、“病区”、“计费”和“培训”。右上角的“应用菜单”已打开，列出“系统管理”、“配药”、“队列显示屏”、“快速输入数据”和“培训”。",
+                "vi": "Trang chủ của OpenMRS 3. Menu bên trái gồm Hàng đợi dịch vụ, Cuộc hẹn, Danh sách bệnh nhân, Phòng thí nghiệm, Wards (Khoa điều trị), Billing (Thanh toán) và Đào tạo. App Menu đang mở ở góc trên bên phải, gồm System Administration (Quản trị hệ thống), Phân phối, Màn hình hàng đợi, Fast Data Entry (Nhập dữ liệu nhanh) và Đào tạo.",
+                "ka": "OpenMRS 3-ის მთავარი გვერდი. მარცხენა მენიუშია „სერვისის რიგები“ (Service queues), „მიღებები“ (Appointments), „პაციენტის სიები“ (Patient lists), „ლაბორატორია“ (Laboratory), „პალატები“ (Wards), „ბილინგი“ (Billing) და „სწავლება“ (Training). ზედა მარჯვენა კუთხეში გახსნილია „აპის მენიუ“ (App Menu), რომელშიც არის „სისტემის ადმინისტრაცია“ (System Administration), „მიმდინარეობს განაწილება“ (Dispensing), „რიგის ეკრანი“ (Queue screen), „სწრაფი მონაცემების შეყვანა“ (Fast Data Entry) და „სწავლება“ (Training).",
+                "ar": "الصفحة الرئيسية في OpenMRS 3. تضم القائمة على اليسار «طوابير الخدمة» (Service queues) و«المواعيد» (Appointments) و«قوائم المرضى» (Patient lists) و«المختبر» (Laboratory) و«الأجنحة» (Wards) و«الفوترة» (Billing) و«التدريب» (Training). و«قائمة التطبيقات» (App Menu) مفتوحة أعلى اليمين، وتضم «إدارة النظام» (System Administration) و«صرف الأدوية» (Dispensing) و«شاشة الطابور» (Queue screen) و«إدخال البيانات السريع» (Fast Data Entry) و«التدريب» (Training).",
+                "he": "דף הבית של OpenMRS 3. בתפריט משמאל מופיעים Service queues (תורי השירות), Appointments (תורים), Patient lists (רשימות מטופלים), Laboratory (מעבדה), Wards (מחלקות), Billing (חיוב) ו־Training (הדרכה). „תפריט יישום” (App Menu) פתוח בפינה הימנית העליונה, ומופיעים בו System Administration (ניהול מערכת), Dispensing (ניפוק), Queue screen (מסך התור), Fast Data Entry ו־Training (הדרכה).",
+                "id": "Halaman beranda OpenMRS 3. Menu di sebelah kiri berisi Antrian layanan, Janji temu, Daftar pasien, Laboratorium, Bangsal, Penagihan, dan Pelatihan. Menu Aplikasi terbuka di kanan atas dan berisi Administrasi Sistem, Penyerahan, Layar antrian, Entri Data Cepat, dan Pelatihan.",
+                "km": "ទំព័រដើមរបស់ OpenMRS 3។ ម៉ឺនុយនៅខាងឆ្វេងរាយ ជួរនៃសេវា ការណាត់ជួប បញ្ជីអ្នកជំងឺ Laboratory, Wards, Billing និងការបណ្ដុះបណ្ដាល។ App Menu បើកនៅខាងលើផ្នែកខាងស្ដាំ ហើយរាយ System Administration, Dispensing, Queue screen, Fast Data Entry និងការបណ្ដុះបណ្ដាល។"
+              },
+              "caption": {
+                "en": "The home page with the App menu open at the top right and the menu of the home page on the left",
+                "fr": "La page d'accueil avec le menu des applications ouvert en haut à droite et le menu de la page d'accueil à gauche",
+                "es": "La página de inicio con el Menú de la Aplicación abierto arriba a la derecha y el menú de la página de inicio a la izquierda",
+                "pt": "A página inicial com o Menu da Aplicação aberto no canto superior direito e o menu da página inicial à esquerda",
+                "it": "La pagina iniziale con il menu delle app aperto in alto a destra e il menu della pagina iniziale a sinistra",
+                "ro": "Pagina principală cu „App Menu” deschis în dreapta sus și cu meniul paginii principale în stânga",
+                "zh": "主页：右上角是已打开的“应用菜单”，左侧是主页菜单",
+                "vi": "Trang chủ với App Menu mở ở góc trên bên phải và menu của trang chủ ở bên trái",
+                "ka": "მთავარი გვერდი: ზედა მარჯვენა კუთხეში გახსნილი „აპის მენიუ“, მარცხნივ კი მთავარი გვერდის მენიუ",
+                "ar": "الصفحة الرئيسية، و«قائمة التطبيقات» مفتوحة أعلى اليمين، وقائمة الصفحة الرئيسية على اليسار",
+                "he": "דף הבית, עם „תפריט יישום” פתוח בפינה הימנית העליונה ותפריט דף הבית משמאל",
+                "id": "Halaman beranda dengan Menu Aplikasi terbuka di kanan atas dan menu halaman beranda di sebelah kiri",
+                "km": "ទំព័រដើមដែលមាន App Menu បើកនៅខាងលើផ្នែកខាងស្ដាំ និងម៉ឺនុយរបស់ទំព័រដើមនៅខាងឆ្វេង"
+              }
+            }
+          },
+          {
             "type": "heading",
             "content": {
               "en": "Clinical Workflow",
@@ -880,6 +966,78 @@
             }
           },
           {
+            "type": "image",
+            "properties": {
+              "uuid": "3c4f4f76-5659-5133-a18e-f9e706d14ce3",
+              "alt": {
+                "en": "A patient chart with the Actions menu open at the top right. The menu lists Add to list, Add visit, End active visit, Mark patient deceased, Edit patient details and Delete active visit. An Active Visit tag stands next to the patient's name.",
+                "fr": "Un dossier de patient avec le menu Actions ouvert en haut à droite. Le menu contient « Ajouter à la liste », « Ajouter une visite », « Terminer la visite en cours », « Marquer comme décédé », « Modifier le patient » et « Supprimer la visite en cours ». Une étiquette « Visite en cours » figure à côté du nom du patient.",
+                "es": "La historia clínica de un paciente con el menú Acciones abierto arriba a la derecha. El menú contiene Agregar a la lista, Agregar Consulta, Finalizar consulta activa, Marcar paciente como fallecido, Editar detalles del paciente y Eliminar consulta activa. Junto al nombre del paciente hay una etiqueta Visita activa.",
+                "pt": "O processo de um utente com o menu Ações aberto no canto superior direito. O menu contém Adicionar à lista, Add visit, End active visit, Marcar paciente como óbito, Alterar detalhes do utente e Delete active visit. Ao lado do nome do utente há uma etiqueta Active Visit.",
+                "it": "La cartella clinica di un paziente con il menu Azioni aperto in alto a destra. Il menu elenca «Aggiungi alla lista», «Aggiungere visita», «Finire visita attiva», «Segna paziente come deceduto», «Modifica dettagli paziente» e «Cancellare visita attiva». Accanto al nome del paziente c'è l'indicazione che la visita è attiva.",
+                "ro": "Un dosar de pacient cu meniul „Actions” deschis în dreapta sus. Meniul conține „Add to list” (adaugă în listă), „Add visit” (adaugă vizită), „End active visit” (închide vizita activă), „Mark patient deceased” (marchează pacientul ca decedat), „Edit patient details” (editează datele pacientului) și „Delete active visit” (șterge vizita activă). Lângă numele pacientului se află eticheta „Active Visit” (vizită activă).",
+                "zh": "患者病历，右上角的“操作”菜单已打开。菜单列出“添加到列表”、“添加就诊”、“结束当前活动就诊”、“标记患者已故”、“编辑患者详情”和“删除活动就诊”。患者姓名旁边有“活动就诊”标签。",
+                "vi": "Hồ sơ bệnh nhân với menu Actions mở ở góc trên bên phải. Menu gồm Thêm vào danh sách, Add visit (Thêm lượt khám), End active visit (Kết thúc lượt khám đang diễn ra), Đánh dấu bệnh nhân đã chết, Chỉnh sửa thông tin bệnh nhân và Delete active visit (Xóa lượt khám đang diễn ra). Bên cạnh tên bệnh nhân có nhãn Active Visit (Lượt khám đang diễn ra).",
+                "ka": "პაციენტის ბარათი, რომელშიც ზედა მარჯვენა კუთხეში გახსნილია მენიუ „ქმედებები“ (Actions). მენიუშია „სიაში ჩამატება“ (Add to list), „ვიზიტის დამატება“ (Add visit), „აქტიური ვიზიტის დასრულება“ (End active visit), „პაციენტის გარდაცვალებულად მონიშვნა“ (Mark patient deceased), „პაციენტის დეტალების ჩასწორება“ (Edit patient details) და „აქტიური ვიზიტის წაშლა“ (Delete active visit). პაციენტის სახელის გვერდით ჩანს ჭდე „აქტიური ვიზიტი“ (Active Visit).",
+                "ar": "السجل الطبي لمريض، وقائمة «الإجراءات» (Actions) مفتوحة أعلى اليمين. تضم القائمة «إضافة إلى القائمة» (Add to list) و«إضافة زيارة» (Add visit) و«إنهاء الزيارة النشطة» (End active visit) و«تسجيل وفاة المريض» (Mark patient deceased) و«تعديل تفاصيل المريض» (Edit patient details) و«حذف الزيارة النشطة» (Delete active visit). وتظهر علامة «زيارة نشطة» (Active Visit) بجانب اسم المريض.",
+                "he": "כרטיס מטופל עם התפריט Actions פתוח בפינה הימנית העליונה. בתפריט מופיעים Add to list (הוספה לרשימה), Add visit (הוספת ביקור), End active visit (סיום הביקור הפעיל), Mark patient deceased (סימון המטופל כנפטר), Edit patient details (עריכת פרטי המטופל) ו־Delete active visit (מחיקת הביקור הפעיל). ליד שם המטופל מופיעה התגית Active Visit (ביקור פעיל).",
+                "id": "Rekam medis pasien dengan menu Tindakan terbuka di kanan atas. Menu itu berisi Tambahkan ke daftar, Tambahkan kunjungan, Akhiri kunjungan aktif, Tandai pasien meninggal, Edit detail pasien, dan Hapus kunjungan aktif. Di samping nama pasien terdapat label Kunjungan Aktif.",
+                "km": "តារាងអ្នកជំងឺដែលមានម៉ឺនុយ Actions បើកនៅខាងលើផ្នែកខាងស្ដាំ។ ម៉ឺនុយរាយ «បន្ថែមទៅក្នុងបញ្ជី», Add visit, End active visit, Mark patient deceased, «កែសម្រួលព័ត៌មានលម្អិតអ្នកជំងឺ» និង Delete active visit។ ស្លាក Active Visit នៅជាប់នឹងឈ្មោះអ្នកជំងឺ។"
+              },
+              "caption": {
+                "en": "The Actions menu in the patient chart, where you start and end visits",
+                "fr": "Le menu Actions du dossier du patient, où vous démarrez et terminez les visites",
+                "es": "El menú Acciones de la historia clínica del paciente, donde se inician y finalizan las consultas",
+                "pt": "O menu Ações do processo do utente, onde inicia e termina as visitas",
+                "it": "Il menu Azioni nella cartella clinica del paziente, dove avvii e termini le visite",
+                "ro": "Meniul „Actions” din dosarul pacientului, de unde pornești și închizi vizitele",
+                "zh": "患者病历中的“操作”菜单，您可以在此开始和结束就诊",
+                "vi": "Menu Actions trong hồ sơ bệnh nhân, nơi bạn bắt đầu và kết thúc lượt khám",
+                "ka": "მენიუ „ქმედებები“ პაციენტის ბარათში, საიდანაც ვიზიტებს იწყებთ და ასრულებთ",
+                "ar": "قائمة «الإجراءات» في السجل الطبي للمريض، ومنها تبدأ الزيارات وتنهيها",
+                "he": "התפריט Actions בכרטיס המטופל, שבו מתחילים ומסיימים ביקורים",
+                "id": "Menu Tindakan di rekam medis pasien, tempat Anda memulai dan mengakhiri kunjungan",
+                "km": "ម៉ឺនុយ Actions នៅក្នុងតារាងអ្នកជំងឺ ដែលអ្នកចាប់ផ្ដើម និងបញ្ចប់ការមកទទួលសេវា"
+              }
+            }
+          },
+          {
+            "type": "image",
+            "properties": {
+              "uuid": "6936df26-b98d-575b-aec2-70d0f1a19ce3",
+              "alt": {
+                "en": "A patient chart with the Record Vitals and Biometrics form open on the right. The form has fields for temperature, blood pressure, heart rate, respiration rate and SpO2, each with its unit.",
+                "fr": "Un dossier de patient avec le formulaire « Enregistrer les signes vitaux et la biométrie » ouvert à droite. Le formulaire a des champs pour la température, la tension artérielle, la fréquence cardiaque, la fréquence respiratoire et la SpO2, chacun avec son unité.",
+                "es": "La historia clínica de un paciente con el formulario Registrar Signos Vitales y Datos Biométricos abierto a la derecha. El formulario tiene campos para la temperatura, la presión arterial, la frecuencia cardíaca, la frecuencia respiratoria y la SpO2, cada uno con su unidad.",
+                "pt": "O processo de um utente com o formulário «Registar Sinais Vitais e Biométricos» aberto à direita. O formulário tem campos para a temperatura, a tensão arterial, a frequência cardíaca, a frequência respiratória e a SpO2, cada um com a sua unidade.",
+                "it": "La cartella clinica di un paziente con il modulo «Registra parametri vitali e dati biometrici» aperto a destra. Il modulo ha campi per temperatura, pressione arteriosa, frequenza cardiaca, frequenza respiratoria e SpO2, ciascuno con la sua unità di misura.",
+                "ro": "Un dosar de pacient cu formularul „Record Vitals and Biometrics” (înregistrarea semnelor vitale și a datelor biometrice) deschis în dreapta. Formularul are câmpuri pentru temperatură, tensiune arterială, frecvență cardiacă, frecvență respiratorie și SpO2, fiecare cu unitatea lui de măsură.",
+                "zh": "患者病历，右侧打开了“记录生命体征和生物测定”表单。表单中有体温、血压、心率、呼吸频率和 SpO2 字段，每个字段都带有单位。",
+                "vi": "Hồ sơ bệnh nhân với biểu mẫu Record Vitals and Biometrics (Ghi dấu hiệu sinh tồn và sinh trắc) mở ở bên phải. Biểu mẫu có các trường cho nhiệt độ, huyết áp, nhịp tim, nhịp thở và SpO2, mỗi trường có đơn vị riêng.",
+                "ka": "პაციენტის ბარათი, რომელშიც მარჯვნივ გახსნილია სასიცოცხლო მაჩვენებლებისა და ბიომეტრიის ჩაწერის ფორმა (Record Vitals and Biometrics). ფორმას აქვს ველები ტემპერატურის, არტერიული წნევის, გულისცემის სიხშირის, სუნთქვის სიხშირისა და SpO2-ისთვის, თითოეული თავისი ერთეულით.",
+                "ar": "السجل الطبي لمريض، ونموذج «تسجيل العلامات الحيوية والقياسات البيومترية» (Record Vitals and Biometrics) مفتوح على اليمين. في النموذج حقول لدرجة الحرارة وضغط الدم ومعدل ضربات القلب ومعدل التنفس وSpO2، ومع كل منها وحدة قياسه.",
+                "he": "כרטיס מטופל עם הטופס Record Vitals and Biometrics פתוח מימין. בטופס יש שדות לחום, ללחץ דם, לקצב לב, לקצב נשימה ול־SpO2, כל אחד עם יחידת המידה שלו.",
+                "id": "Rekam medis pasien dengan formulir Rekam Vital dan Biometrik terbuka di sebelah kanan. Formulir ini memiliki bidang untuk suhu, tekanan darah, denyut jantung, laju pernapasan, dan SpO2, masing-masing dengan satuannya.",
+                "km": "តារាងអ្នកជំងឺដែលមានទម្រង់ Record Vitals and Biometrics បើកនៅខាងស្ដាំ។ ទម្រង់មានវាលសម្រាប់សីតុណ្ហភាព សម្ពាធឈាម ចង្វាក់បេះដូង ចង្វាក់ដង្ហើម និង SpO2 ដោយវាលនីមួយៗមានឯកតារបស់វា។"
+              },
+              "caption": {
+                "en": "Recording vital signs during a visit",
+                "fr": "Saisie des signes vitaux pendant une visite",
+                "es": "Registro de los signos vitales durante una consulta",
+                "pt": "Registo dos sinais vitais durante uma visita",
+                "it": "Registrare i parametri vitali durante una visita",
+                "ro": "Înregistrarea semnelor vitale în timpul unei vizite",
+                "zh": "在就诊期间记录生命体征",
+                "vi": "Ghi dấu hiệu sinh tồn trong một lượt khám",
+                "ka": "სასიცოცხლო მაჩვენებლების ჩაწერა ვიზიტის დროს",
+                "ar": "تسجيل العلامات الحيوية أثناء زيارة",
+                "he": "רישום מדדים חיוניים במהלך ביקור",
+                "id": "Mencatat tanda vital selama kunjungan",
+                "km": "ការកត់ត្រាសញ្ញាជីវិតក្នុងអំឡុងការមកទទួលសេវា"
+              }
+            }
+          },
+          {
             "type": "paragraph",
             "content": {
               "en": "This workflow creates a clear audit trail of patient care. Each form saved during a visit creates an encounter, and the data in it is linked to the encounter, the visit, and the patient, maintaining data integrity throughout the system.",
@@ -958,6 +1116,551 @@
             }
           }
         ]
+      }
+    },
+    {
+      "uuid": "2190df6e-d6b4-57ca-95d1-d9862c4f10f4",
+      "required": true,
+      "exercise": {
+        "uuid": "58ae769b-a4d5-5d93-ab91-b1111317e4d2",
+        "name": {
+          "en": "Find Your Way Around OpenMRS",
+          "fr": "Se repérer dans OpenMRS",
+          "es": "Orientarse en OpenMRS",
+          "pt": "Orientar-se no OpenMRS",
+          "it": "Orientarsi in OpenMRS",
+          "ro": "Orientează-te în OpenMRS",
+          "zh": "熟悉 OpenMRS 界面",
+          "vi": "Tìm đường trong OpenMRS",
+          "ka": "ორიენტირება OpenMRS-ში",
+          "ar": "التنقل في OpenMRS",
+          "he": "התמצאות ב־OpenMRS",
+          "id": "Mengenal Navigasi OpenMRS",
+          "km": "ការរុករកក្នុង OpenMRS"
+        },
+        "exerciseType": "QUESTION_SET",
+        "content": {
+          "instructions": {
+            "en": "Answer these questions about finding your way around OpenMRS 3.",
+            "fr": "Répondez à ces questions sur la navigation dans OpenMRS 3.",
+            "es": "Responda estas preguntas sobre cómo orientarse en OpenMRS 3.",
+            "pt": "Responda a estas perguntas sobre como se orientar no OpenMRS 3.",
+            "it": "Rispondi a queste domande su come orientarti in OpenMRS 3.",
+            "ro": "Răspunde la aceste întrebări despre orientarea în OpenMRS 3.",
+            "zh": "请回答以下关于 OpenMRS 3 界面导航的问题。",
+            "vi": "Trả lời các câu hỏi sau về cách tìm đường trong OpenMRS 3.",
+            "ka": "უპასუხეთ ამ კითხვებს OpenMRS 3-ში ორიენტირების შესახებ.",
+            "ar": "أجب عن هذه الأسئلة حول التنقل في OpenMRS 3.",
+            "he": "יש לענות על השאלות האלה על התמצאות ב־OpenMRS 3.",
+            "id": "Jawab pertanyaan-pertanyaan berikut tentang navigasi di OpenMRS 3.",
+            "km": "ឆ្លើយសំណួរទាំងនេះអំពីការរុករកក្នុង OpenMRS 3។"
+          },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "Where do you start a visit for a patient?",
+                  "fr": "Où démarrez-vous une visite pour un patient ?",
+                  "es": "¿Dónde se inicia una consulta para un paciente?",
+                  "pt": "Onde inicia uma visita para um utente?",
+                  "it": "Dove avvii una visita per un paziente?",
+                  "ro": "De unde pornești o vizită pentru un pacient?",
+                  "zh": "您在哪里为患者开始就诊？",
+                  "vi": "Bạn bắt đầu lượt khám cho bệnh nhân ở đâu?",
+                  "ka": "სად იწყებთ პაციენტის ვიზიტს?",
+                  "ar": "أين تبدأ زيارة لمريض؟",
+                  "he": "איפה מתחילים ביקור של מטופל?",
+                  "id": "Di mana Anda memulai kunjungan untuk seorang pasien?",
+                  "km": "តើអ្នកចាប់ផ្ដើមការមកទទួលសេវាសម្រាប់អ្នកជំងឺនៅកន្លែងណា?"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "In the Actions menu of the patient chart",
+                      "fr": "Dans le menu Actions du dossier du patient",
+                      "es": "En el menú Acciones de la historia clínica del paciente",
+                      "pt": "No menu Ações do processo do utente",
+                      "it": "Nel menu Azioni della cartella clinica del paziente",
+                      "ro": "Din meniul „Actions” al dosarului pacientului",
+                      "zh": "在患者病历的“操作”菜单中",
+                      "vi": "Trong menu Actions của hồ sơ bệnh nhân",
+                      "ka": "პაციენტის ბარათის მენიუში „ქმედებები“",
+                      "ar": "في قائمة «الإجراءات» في السجل الطبي للمريض",
+                      "he": "בתפריט Actions שבכרטיס המטופל",
+                      "id": "Di menu Tindakan pada rekam medis pasien",
+                      "km": "នៅក្នុងម៉ឺនុយ Actions នៃតារាងអ្នកជំងឺ"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "In the App menu",
+                      "fr": "Dans le menu des applications",
+                      "es": "En el Menú de la Aplicación",
+                      "pt": "No Menu da Aplicação",
+                      "it": "Nel menu delle app",
+                      "ro": "Din „App Menu”",
+                      "zh": "在“应用菜单”中",
+                      "vi": "Trong App Menu",
+                      "ka": "„აპის მენიუში“",
+                      "ar": "في «قائمة التطبيقات» (App Menu)",
+                      "he": "ב„תפריט יישום”",
+                      "id": "Di Menu Aplikasi",
+                      "km": "នៅក្នុង App Menu"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "In System Administration",
+                      "fr": "Dans Administration du système",
+                      "es": "En Administración del Sistema",
+                      "pt": "Em Administração do Sistema",
+                      "it": "In Amministrazione del Sistema",
+                      "ro": "Din „System Administration”",
+                      "zh": "在“系统管理”中",
+                      "vi": "Trong System Administration (Quản trị hệ thống)",
+                      "ka": "„სისტემის ადმინისტრაციაში“",
+                      "ar": "في «إدارة النظام»",
+                      "he": "ב„ניהול מערכת”",
+                      "id": "Di Administrasi Sistem",
+                      "km": "នៅក្នុង System Administration"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "In Patient lists",
+                      "fr": "Dans Listes de patients",
+                      "es": "En Listas de pacientes",
+                      "pt": "Em Lista de utentes",
+                      "it": "In Liste pazienti",
+                      "ro": "Din „Patient lists”",
+                      "zh": "在“患者列表”中",
+                      "vi": "Trong Danh sách bệnh nhân",
+                      "ka": "„პაციენტის სიებში“",
+                      "ar": "في «قوائم المرضى»",
+                      "he": "ב„רשימות מטופלים”",
+                      "id": "Di Daftar pasien",
+                      "km": "នៅក្នុងបញ្ជីអ្នកជំងឺ"
+                    }
+                  }
+                ],
+                "shuffleOptions": true
+              }
+            },
+            {
+              "id": "q2",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "Which of these do you open from the App menu at the top right? Select all that apply.",
+                  "fr": "Lesquels de ces éléments ouvrez-vous depuis le menu des applications, en haut à droite ? Sélectionnez toutes les bonnes réponses.",
+                  "es": "¿Cuáles de estas opciones se abren desde el Menú de la Aplicación, arriba a la derecha? Seleccione todas las que correspondan.",
+                  "pt": "Quais destas opções abre a partir do Menu da Aplicação, no canto superior direito? Selecione todas as que se aplicam.",
+                  "it": "Quali di queste app apri dal menu delle app in alto a destra? Seleziona tutte le risposte corrette.",
+                  "ro": "Pe care dintre acestea le deschizi din „App Menu”, în dreapta sus? Selectează toate variantele corecte.",
+                  "zh": "以下哪些应用是从右上角的“应用菜单”打开的？请选择所有正确的选项。",
+                  "vi": "Bạn mở những mục nào sau đây từ App Menu ở góc trên bên phải? Chọn tất cả đáp án phù hợp.",
+                  "ka": "რომელს ხსნით ზედა მარჯვენა კუთხეში არსებული „აპის მენიუდან“? აირჩიეთ ყველა შესაბამისი პასუხი.",
+                  "ar": "أيّ مما يلي تفتحه من «قائمة التطبيقات» (App Menu) في الشريط العلوي؟ اختر كل ما ينطبق.",
+                  "he": "אילו מאלה פותחים מ„תפריט יישום” שבפינה העליונה משמאל? יש לבחור את כל התשובות המתאימות.",
+                  "id": "Mana dari berikut ini yang Anda buka dari Menu Aplikasi di kanan atas? Pilih semua yang sesuai.",
+                  "km": "តើអ្នកបើកមួយណាខ្លះក្នុងចំណោមទាំងនេះពី App Menu នៅខាងលើផ្នែកខាងស្ដាំ? ជ្រើសរើសចម្លើយត្រឹមត្រូវទាំងអស់។"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "System Administration",
+                      "fr": "Administration du système",
+                      "es": "Administración del Sistema",
+                      "pt": "Administração do Sistema",
+                      "it": "Amministrazione del Sistema",
+                      "ro": "System Administration (administrarea sistemului)",
+                      "zh": "系统管理",
+                      "vi": "System Administration (Quản trị hệ thống)",
+                      "ka": "სისტემის ადმინისტრაცია",
+                      "ar": "إدارة النظام",
+                      "he": "ניהול מערכת",
+                      "id": "Administrasi Sistem",
+                      "km": "System Administration"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "Dispensing",
+                      "fr": "Dispensation",
+                      "es": "Dispensando",
+                      "pt": "Dispensador",
+                      "it": "Dispensazione in corso",
+                      "ro": "Dispensing (eliberarea medicamentelor)",
+                      "zh": "配药",
+                      "vi": "Phân phối",
+                      "ka": "მიმდინარეობს განაწილება (Dispensing)",
+                      "ar": "صرف الأدوية (يظهر في القائمة باسم «الاستغناء»)",
+                      "he": "ניפוק",
+                      "id": "Penyerahan",
+                      "km": "Dispensing"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "Appointments",
+                      "fr": "Rendez-vous",
+                      "es": "Citas",
+                      "pt": "Agendamentos",
+                      "it": "Appuntamenti",
+                      "ro": "Appointments (programări)",
+                      "zh": "预约",
+                      "vi": "Cuộc hẹn",
+                      "ka": "მიღებები",
+                      "ar": "المواعيد",
+                      "he": "תורים",
+                      "id": "Janji temu",
+                      "km": "ការណាត់ជួប"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "Fast Data Entry",
+                      "fr": "Saisie rapide de données",
+                      "es": "Entrada Rápida de Datos",
+                      "pt": "Fast Data Entry",
+                      "it": "Inserimento rapido dei dati",
+                      "ro": "Fast Data Entry (introducerea rapidă a datelor)",
+                      "zh": "快速输入数据",
+                      "vi": "Fast Data Entry (Nhập dữ liệu nhanh)",
+                      "ka": "სწრაფი მონაცემების შეყვანა",
+                      "ar": "إدخال البيانات السريع",
+                      "he": "Fast Data Entry",
+                      "id": "Entri Data Cepat",
+                      "km": "Fast Data Entry"
+                    }
+                  },
+                  {
+                    "id": "e",
+                    "text": {
+                      "en": "Patient lists",
+                      "fr": "Listes de patients",
+                      "es": "Listas de pacientes",
+                      "pt": "Lista de utentes",
+                      "it": "Liste pazienti",
+                      "ro": "Patient lists (liste de pacienți)",
+                      "zh": "患者列表",
+                      "vi": "Danh sách bệnh nhân",
+                      "ka": "პაციენტის სიები",
+                      "ar": "قوائم المرضى",
+                      "he": "רשימות מטופלים",
+                      "id": "Daftar pasien",
+                      "km": "បញ្ជីអ្នកជំងឺ"
+                    }
+                  }
+                ],
+                "multipleAnswers": true,
+                "shuffleOptions": true
+              }
+            },
+            {
+              "id": "q3",
+              "type": "TRUE_FALSE",
+              "content": {
+                "statement": {
+                  "en": "Starting a visit also creates an encounter.",
+                  "fr": "Démarrer une visite crée aussi une consultation.",
+                  "es": "Iniciar una consulta también crea un encuentro.",
+                  "pt": "Iniciar uma visita também cria uma consulta.",
+                  "it": "Avviare una visita crea anche un incontro.",
+                  "ro": "Pornirea unei vizite creează și o întâlnire.",
+                  "zh": "开始就诊时也会创建一个问诊。",
+                  "vi": "Việc bắt đầu lượt khám cũng tạo ra một cuộc gặp gỡ.",
+                  "ka": "ვიზიტის დაწყება კონსულტაციასაც ქმნის.",
+                  "ar": "يؤدي بدء الزيارة أيضًا إلى إنشاء مقابلة.",
+                  "he": "התחלת ביקור יוצרת גם מפגש.",
+                  "id": "Memulai kunjungan juga membuat pertemuan.",
+                  "km": "ការចាប់ផ្ដើមការមកទទួលសេវាក៏បង្កើតការមកពិនិត្យមួយដែរ។"
+                }
+              }
+            },
+            {
+              "id": "q4",
+              "type": "TRUE_FALSE",
+              "content": {
+                "statement": {
+                  "en": "The data you enter in a form is stored only when you end the visit.",
+                  "fr": "Les données que vous saisissez dans un formulaire ne sont enregistrées que lorsque vous terminez la visite.",
+                  "es": "Los datos que introduce en un formulario solo se almacenan cuando finaliza la consulta.",
+                  "pt": "Os dados que introduz num formulário só ficam guardados quando termina a visita.",
+                  "it": "I dati che inserisci in un modulo vengono memorizzati solo quando termini la visita.",
+                  "ro": "Datele pe care le introduci într-un formular sunt stocate abia când închizi vizita.",
+                  "zh": "您在表单中录入的数据只有在结束就诊时才会存储。",
+                  "vi": "Dữ liệu bạn nhập vào biểu mẫu chỉ được lưu khi bạn kết thúc lượt khám.",
+                  "ka": "ფორმაში შეყვანილი მონაცემები მხოლოდ ვიზიტის დასრულებისას ინახება.",
+                  "ar": "لا تُخزَّن البيانات التي تُدخلها في نموذج إلا عند إنهاء الزيارة.",
+                  "he": "הנתונים שמזינים בטופס נשמרים רק כשמסיימים את הביקור.",
+                  "id": "Data yang Anda masukkan dalam formulir baru tersimpan saat Anda mengakhiri kunjungan.",
+                  "km": "ទិន្នន័យដែលអ្នកបញ្ចូលក្នុងទម្រង់ ត្រូវបានរក្សាទុកតែនៅពេលអ្នកបញ្ចប់ការមកទទួលសេវាប៉ុណ្ណោះ។"
+                }
+              }
+            }
+          ],
+          "hint": {
+            "en": "The first two pictures in the lesson Using OpenMRS show both menus.",
+            "fr": "Les deux premières images de la leçon Utilisation d'OpenMRS montrent les deux menus.",
+            "es": "Las dos primeras imágenes de la lección Uso de OpenMRS muestran ambos menús.",
+            "pt": "As duas primeiras imagens da lição Utilizar o OpenMRS mostram os dois menus.",
+            "it": "Le prime due immagini della lezione Usare OpenMRS mostrano entrambi i menu.",
+            "ro": "Primele două imagini din lecția Utilizarea OpenMRS arată ambele meniuri.",
+            "zh": "“使用 OpenMRS”课时中的前两张图片展示了这两个菜单。",
+            "vi": "Hai hình đầu tiên trong bài học Sử dụng OpenMRS cho thấy cả hai menu.",
+            "ka": "ორივე მენიუ ჩანს გაკვეთილის „OpenMRS-ის გამოყენება“ პირველ ორ სურათზე.",
+            "ar": "تعرض أول صورتين في درس «استخدام OpenMRS» القائمتين كلتيهما.",
+            "he": "שתי התמונות הראשונות בשיעור שימוש ב־OpenMRS מציגות את שני התפריטים.",
+            "id": "Dua gambar pertama dalam pelajaran Menggunakan OpenMRS menampilkan kedua menu itu.",
+            "km": "រូបភាពពីរដំបូងនៅក្នុងមេរៀន «ការប្រើប្រាស់ OpenMRS» បង្ហាញម៉ឺនុយទាំងពីរ។"
+          }
+        },
+        "validation": {
+          "questions": {
+            "q1": {
+              "correctAnswers": [
+                "a"
+              ]
+            },
+            "q2": {
+              "correctAnswers": [
+                "a",
+                "b",
+                "d"
+              ]
+            },
+            "q3": {
+              "correctAnswer": false
+            },
+            "q4": {
+              "correctAnswer": false
+            }
+          }
+        },
+        "feedback": {
+          "questions": {
+            "q1": {
+              "correct": {
+                "en": "Open Actions → Add visit in the patient chart.",
+                "fr": "Ouvrez Actions → « Ajouter une visite » dans le dossier du patient.",
+                "es": "Abra Acciones → Agregar Consulta en la historia clínica del paciente.",
+                "pt": "Abra Ações → Add visit no processo do utente.",
+                "it": "Apri Azioni → «Aggiungere visita» nella cartella clinica del paziente.",
+                "ro": "Deschide „Actions” → „Add visit” în dosarul pacientului.",
+                "zh": "在患者病历中打开“操作”→“添加就诊”。",
+                "vi": "Mở Actions → Add visit (Thêm lượt khám) trong hồ sơ bệnh nhân.",
+                "ka": "პაციენტის ბარათში გახსენით „ქმედებები“ → „ვიზიტის დამატება“.",
+                "ar": "افتح «الإجراءات» ← «إضافة زيارة» (Add visit) في السجل الطبي للمريض.",
+                "he": "פותחים את Actions ← Add visit בכרטיס המטופל.",
+                "id": "Buka Tindakan → Tambahkan kunjungan di rekam medis pasien.",
+                "km": "បើក Actions → Add visit នៅក្នុងតារាងអ្នកជំងឺ។"
+              },
+              "incorrect": {
+                "en": "A visit belongs to one patient, so you start it where you see that patient.",
+                "fr": "Une visite appartient à un seul patient : vous la démarrez donc là où vous voyez ce patient.",
+                "es": "Una consulta pertenece a un solo paciente, así que se inicia donde ve a ese paciente.",
+                "pt": "Uma visita pertence a um só utente, por isso inicia-a onde vê esse utente.",
+                "it": "Una visita appartiene a un solo paziente, quindi la avvii dove vedi quel paziente.",
+                "ro": "O vizită aparține unui singur pacient, așa că o pornești de acolo de unde vezi acel pacient.",
+                "zh": "一次就诊属于一位患者，因此要在能看到该患者的地方开始就诊。",
+                "vi": "Lượt khám thuộc về một bệnh nhân, nên bạn bắt đầu lượt khám ở nơi bạn xem bệnh nhân đó.",
+                "ka": "ვიზიტი ერთ პაციენტს ეკუთვნის, ამიტომ მას იქ იწყებთ, სადაც ამ პაციენტს ხედავთ.",
+                "ar": "تخص الزيارة مريضًا واحدًا، لذا تبدؤها من حيث ترى ذلك المريض.",
+                "he": "ביקור שייך למטופל אחד, ולכן מתחילים אותו במקום שבו רואים את המטופל.",
+                "id": "Kunjungan adalah milik satu pasien, jadi Anda memulainya di tempat Anda melihat pasien itu.",
+                "km": "ការមកទទួលសេវាជារបស់អ្នកជំងឺម្នាក់ ដូច្នេះអ្នកចាប់ផ្ដើមវានៅកន្លែងដែលអ្នកមើលឃើញអ្នកជំងឺនោះ។"
+              },
+              "options": {
+                "b": {
+                  "en": "The App menu opens apps. It does nothing for a single patient.",
+                  "fr": "Le menu des applications ouvre des applications. Il ne permet pas d'agir sur un patient en particulier.",
+                  "es": "El Menú de la Aplicación abre aplicaciones. No hace nada para un paciente concreto.",
+                  "pt": "O Menu da Aplicação abre aplicações. Não faz nada para um utente em particular.",
+                  "it": "Il menu delle app apre le app. Non serve ad agire su un singolo paziente.",
+                  "ro": "„App Menu” deschide aplicații. Nu acționează asupra unui anumit pacient.",
+                  "zh": "“应用菜单”用于打开应用，不能对某一位患者进行操作。",
+                  "vi": "App Menu dùng để mở các ứng dụng. Menu này không có thao tác nào cho từng bệnh nhân.",
+                  "ka": "„აპის მენიუ“ აპებს ხსნის. ცალკეული პაციენტისთვის ის არაფერს აკეთებს.",
+                  "ar": "تفتح «قائمة التطبيقات» التطبيقات، ولا تفعل شيئًا يخص مريضًا بعينه.",
+                  "he": "„תפריט יישום” פותח יישומים. הוא לא עושה דבר עבור מטופל מסוים.",
+                  "id": "Menu Aplikasi membuka aplikasi. Menu ini tidak melakukan apa pun untuk satu pasien tertentu.",
+                  "km": "App Menu បើកកម្មវិធីផ្សេងៗ។ វាមិនធ្វើអ្វីសម្រាប់អ្នកជំងឺណាម្នាក់ជាក់លាក់ទេ។"
+                },
+                "c": {
+                  "en": "System Administration is for setting up the system, not for caring for patients.",
+                  "fr": "Administration du système sert à configurer le système, pas à soigner les patients.",
+                  "es": "Administración del Sistema sirve para configurar el sistema, no para atender a los pacientes.",
+                  "pt": "Administração do Sistema serve para configurar o sistema, não para cuidar dos utentes.",
+                  "it": "Amministrazione del Sistema serve a configurare il sistema, non ad assistere i pazienti.",
+                  "ro": "„System Administration” servește la configurarea sistemului, nu la îngrijirea pacienților.",
+                  "zh": "“系统管理”用于设置系统，而不是用于诊疗患者。",
+                  "vi": "System Administration dùng để thiết lập hệ thống, không phải để chăm sóc bệnh nhân.",
+                  "ka": "„სისტემის ადმინისტრაცია“ სისტემის გასამართადაა და არა პაციენტების მოსავლელად.",
+                  "ar": "«إدارة النظام» مخصصة لإعداد النظام، لا لرعاية المرضى.",
+                  "he": "„ניהול מערכת” מיועד להגדרת המערכת, ולא לטיפול במטופלים.",
+                  "id": "Administrasi Sistem digunakan untuk menyiapkan sistem, bukan untuk merawat pasien.",
+                  "km": "System Administration គឺសម្រាប់រៀបចំប្រព័ន្ធ មិនមែនសម្រាប់ថែទាំអ្នកជំងឺទេ។"
+                },
+                "d": {
+                  "en": "A patient list helps you find a patient. You then open the patient chart to start the visit.",
+                  "fr": "Une liste de patients vous aide à trouver un patient. Vous ouvrez ensuite le dossier du patient pour démarrer la visite.",
+                  "es": "Una lista de pacientes le ayuda a encontrar a un paciente. Después, abra su historia clínica para iniciar la consulta.",
+                  "pt": "Uma lista de utentes ajuda-o a encontrar um utente. Depois, abre o processo do utente para iniciar a visita.",
+                  "it": "Una lista pazienti ti aiuta a trovare un paziente. Poi apri la sua cartella clinica per avviare la visita.",
+                  "ro": "O listă de pacienți te ajută să găsești un pacient. Apoi deschizi dosarul pacientului ca să pornești vizita.",
+                  "zh": "患者列表可以帮助您找到患者。然后，您需要打开患者病历来开始就诊。",
+                  "vi": "Danh sách bệnh nhân giúp bạn tìm bệnh nhân. Sau đó bạn mở hồ sơ bệnh nhân để bắt đầu lượt khám.",
+                  "ka": "პაციენტის სია პაციენტის პოვნაში გეხმარებათ. ვიზიტის დასაწყებად შემდეგ პაციენტის ბარათს ხსნით.",
+                  "ar": "تساعدك قائمة المرضى على العثور على المريض. بعد ذلك تفتح سجله الطبي لبدء الزيارة.",
+                  "he": "רשימת מטופלים עוזרת למצוא מטופל. אחר כך פותחים את כרטיס המטופל כדי להתחיל את הביקור.",
+                  "id": "Daftar pasien membantu Anda menemukan pasien. Setelah itu Anda membuka rekam medis pasien untuk memulai kunjungan.",
+                  "km": "បញ្ជីអ្នកជំងឺជួយអ្នកស្វែងរកអ្នកជំងឺ។ បន្ទាប់មក អ្នកបើកតារាងអ្នកជំងឺ ដើម្បីចាប់ផ្ដើមការមកទទួលសេវា។"
+                }
+              }
+            },
+            "q2": {
+              "correct": {
+                "en": "Appointments and Patient lists are in the menu on the left of the home page.",
+                "fr": "Rendez-vous et Listes de patients se trouvent dans le menu à gauche de la page d'accueil.",
+                "es": "Citas y Listas de pacientes están en el menú de la izquierda de la página de inicio.",
+                "pt": "Agendamentos e Lista de utentes estão no menu à esquerda da página inicial.",
+                "it": "Appuntamenti e Liste pazienti si trovano nel menu a sinistra della pagina iniziale.",
+                "ro": "„Appointments” și „Patient lists” se află în meniul din stânga paginii principale.",
+                "zh": "“预约”和“患者列表”位于主页左侧的菜单中。",
+                "vi": "Cuộc hẹn và Danh sách bệnh nhân nằm trong menu bên trái của trang chủ.",
+                "ka": "„მიღებები“ და „პაციენტის სიები“ მთავარი გვერდის მარცხენა მენიუშია.",
+                "ar": "تجد «المواعيد» و«قوائم المرضى» في القائمة الجانبية للصفحة الرئيسية.",
+                "he": "„תורים” ו„רשימות מטופלים” נמצאים בתפריט שבצד ימין של דף הבית.",
+                "id": "Janji temu dan Daftar pasien ada di menu di sebelah kiri halaman beranda.",
+                "km": "ការណាត់ជួប និងបញ្ជីអ្នកជំងឺ ស្ថិតនៅក្នុងម៉ឺនុយនៅខាងឆ្វេងនៃទំព័រដើម។"
+              },
+              "incorrect": {
+                "en": "Some of these are in the menu on the left of the home page instead.",
+                "fr": "Certains de ces éléments se trouvent plutôt dans le menu à gauche de la page d'accueil.",
+                "es": "Algunas de estas opciones están en el menú de la izquierda de la página de inicio.",
+                "pt": "Algumas destas opções estão, em vez disso, no menu à esquerda da página inicial.",
+                "it": "Alcune di queste app si trovano invece nel menu a sinistra della pagina iniziale.",
+                "ro": "Unele dintre acestea se află în meniul din stânga paginii principale.",
+                "zh": "其中有些位于主页左侧的菜单中。",
+                "vi": "Một số mục trong đó nằm trong menu bên trái của trang chủ.",
+                "ka": "ზოგი მათგანი მთავარი გვერდის მარცხენა მენიუშია და არა „აპის მენიუში“.",
+                "ar": "بعض هذه العناصر موجود في القائمة الجانبية للصفحة الرئيسية، لا في «قائمة التطبيقات».",
+                "he": "חלק מאלה נמצאים בתפריט שבצד ימין של דף הבית, ולא ב„תפריט יישום”.",
+                "id": "Beberapa di antaranya justru ada di menu di sebelah kiri halaman beranda.",
+                "km": "ចំណុចខ្លះក្នុងចំណោមទាំងនេះស្ថិតនៅក្នុងម៉ឺនុយនៅខាងឆ្វេងនៃទំព័រដើមវិញ។"
+              },
+              "options": {
+                "c": {
+                  "en": "Appointments is in the menu on the left of the home page.",
+                  "fr": "Rendez-vous se trouve dans le menu à gauche de la page d'accueil.",
+                  "es": "Citas está en el menú de la izquierda de la página de inicio.",
+                  "pt": "Agendamentos está no menu à esquerda da página inicial.",
+                  "it": "Appuntamenti si trova nel menu a sinistra della pagina iniziale.",
+                  "ro": "„Appointments” se află în meniul din stânga paginii principale.",
+                  "zh": "“预约”位于主页左侧的菜单中。",
+                  "vi": "Cuộc hẹn nằm trong menu bên trái của trang chủ.",
+                  "ka": "„მიღებები“ მთავარი გვერდის მარცხენა მენიუშია.",
+                  "ar": "تجد «المواعيد» في القائمة الجانبية للصفحة الرئيسية.",
+                  "he": "„תורים” נמצא בתפריט שבצד ימין של דף הבית.",
+                  "id": "Janji temu ada di menu di sebelah kiri halaman beranda.",
+                  "km": "ការណាត់ជួបស្ថិតនៅក្នុងម៉ឺនុយនៅខាងឆ្វេងនៃទំព័រដើម។"
+                },
+                "e": {
+                  "en": "Patient lists is in the menu on the left of the home page.",
+                  "fr": "Listes de patients se trouve dans le menu à gauche de la page d'accueil.",
+                  "es": "Listas de pacientes está en el menú de la izquierda de la página de inicio.",
+                  "pt": "Lista de utentes está no menu à esquerda da página inicial.",
+                  "it": "Liste pazienti si trova nel menu a sinistra della pagina iniziale.",
+                  "ro": "„Patient lists” se află în meniul din stânga paginii principale.",
+                  "zh": "“患者列表”位于主页左侧的菜单中。",
+                  "vi": "Danh sách bệnh nhân nằm trong menu bên trái của trang chủ.",
+                  "ka": "„პაციენტის სიები“ მთავარი გვერდის მარცხენა მენიუშია.",
+                  "ar": "تجد «قوائم المرضى» في القائمة الجانبية للصفحة الرئيسية.",
+                  "he": "„רשימות מטופלים” נמצא בתפריט שבצד ימין של דף הבית.",
+                  "id": "Daftar pasien ada di menu di sebelah kiri halaman beranda.",
+                  "km": "បញ្ជីអ្នកជំងឺស្ថិតនៅក្នុងម៉ឺនុយនៅខាងឆ្វេងនៃទំព័រដើម។"
+                }
+              }
+            },
+            "q3": {
+              "correct": {
+                "en": "An encounter is added to the visit when you save a form.",
+                "fr": "Une consultation est ajoutée à la visite lorsque vous enregistrez un formulaire.",
+                "es": "Se agrega un encuentro a la consulta cuando guarda un formulario.",
+                "pt": "É acrescentada uma consulta à visita quando guarda um formulário.",
+                "it": "Alla visita si aggiunge un incontro quando salvi un modulo.",
+                "ro": "O întâlnire se adaugă la vizită când salvezi un formular.",
+                "zh": "保存表单时，会为本次就诊添加一个问诊。",
+                "vi": "Một cuộc gặp gỡ được thêm vào lượt khám khi bạn lưu biểu mẫu.",
+                "ka": "კონსულტაცია ვიზიტს მაშინ ემატება, როცა ფორმას ინახავთ.",
+                "ar": "تُضاف المقابلة إلى الزيارة عندما تحفظ نموذجًا.",
+                "he": "מפגש נוסף לביקור כששומרים טופס.",
+                "id": "Pertemuan ditambahkan ke kunjungan saat Anda menyimpan formulir.",
+                "km": "ការមកពិនិត្យមួយត្រូវបានបន្ថែមទៅក្នុងការមកទទួលសេវា នៅពេលអ្នករក្សាទុកទម្រង់។"
+              },
+              "incorrect": {
+                "en": "A visit starts without encounters: each form you save adds one.",
+                "fr": "Une visite commence sans consultation : chaque formulaire que vous enregistrez en ajoute une.",
+                "es": "Una consulta empieza sin encuentros: cada formulario que guarda agrega uno.",
+                "pt": "Uma visita começa sem consultas: cada formulário que guarda acrescenta uma.",
+                "it": "Una visita inizia senza incontri: ogni modulo che salvi ne aggiunge uno.",
+                "ro": "O vizită începe fără întâlniri: fiecare formular pe care îl salvezi adaugă una.",
+                "zh": "就诊开始时没有问诊：每保存一份表单，就会添加一个问诊。",
+                "vi": "Khi mới bắt đầu, lượt khám chưa có cuộc gặp gỡ nào: mỗi biểu mẫu bạn lưu sẽ thêm một cuộc gặp gỡ.",
+                "ka": "ვიზიტი კონსულტაციების გარეშე იწყება: ყოველი შენახული ფორმა მას ერთ კონსულტაციას ამატებს.",
+                "ar": "تبدأ الزيارة دون مقابلات، ويضيف كل نموذج تحفظه مقابلةً إليها.",
+                "he": "ביקור מתחיל בלי מפגשים: כל טופס ששומרים מוסיף מפגש אחד.",
+                "id": "Kunjungan dimulai tanpa pertemuan: setiap formulir yang Anda simpan menambahkan satu pertemuan.",
+                "km": "ការមកទទួលសេវាចាប់ផ្ដើមដោយគ្មានការមកពិនិត្យ៖ ទម្រង់នីមួយៗដែលអ្នករក្សាទុក បន្ថែមការមកពិនិត្យមួយ។"
+              }
+            },
+            "q4": {
+              "correct": {
+                "en": "The data is stored as soon as you save the form. Ending the visit only closes it.",
+                "fr": "Les données sont conservées dès que vous enregistrez le formulaire. Terminer la visite ne fait que la clôturer.",
+                "es": "Los datos se almacenan en cuanto guarda el formulario. Finalizar la consulta solo la cierra.",
+                "pt": "Os dados ficam guardados assim que guarda o formulário. Terminar a visita apenas a fecha.",
+                "it": "I dati vengono memorizzati non appena salvi il modulo. Terminare la visita la chiude soltanto.",
+                "ro": "Datele sunt stocate imediat ce salvezi formularul. Închiderea vizitei doar o încheie.",
+                "zh": "保存表单时，数据即被存储。结束就诊只是将其关闭。",
+                "vi": "Dữ liệu được lưu ngay khi bạn lưu biểu mẫu. Kết thúc lượt khám chỉ đóng lượt khám lại.",
+                "ka": "მონაცემები ფორმის შენახვისთანავე ინახება. ვიზიტის დასრულება მას მხოლოდ ხურავს.",
+                "ar": "تُخزَّن البيانات فور حفظ النموذج. أما إنهاء الزيارة فيغلقها فقط.",
+                "he": "הנתונים נשמרים ברגע ששומרים את הטופס. סיום הביקור רק סוגר אותו.",
+                "id": "Data tersimpan segera setelah Anda menyimpan formulir. Mengakhiri kunjungan hanya menutupnya.",
+                "km": "ទិន្នន័យត្រូវបានរក្សាទុកភ្លាមៗនៅពេលអ្នករក្សាទុកទម្រង់។ ការបញ្ចប់ការមកទទួលសេវាគ្រាន់តែបិទវាប៉ុណ្ណោះ។"
+              },
+              "incorrect": {
+                "en": "Saving the form stores the data, so nothing is lost if the visit stays open.",
+                "fr": "Les données sont conservées dès l'enregistrement du formulaire : rien n'est perdu si la visite reste ouverte.",
+                "es": "Los datos se almacenan al guardar el formulario, así que no se pierde nada si la consulta sigue abierta.",
+                "pt": "Os dados ficam guardados quando guarda o formulário, por isso nada se perde se a visita continuar aberta.",
+                "it": "I dati vengono memorizzati quando salvi il modulo, quindi non si perde nulla se la visita resta aperta.",
+                "ro": "Datele sunt stocate când salvezi formularul, așa că nu se pierde nimic dacă vizita rămâne deschisă.",
+                "zh": "保存表单时数据就已存储，因此即使就诊一直未结束，也不会丢失任何数据。",
+                "vi": "Dữ liệu được lưu khi bạn lưu biểu mẫu, nên không mất gì nếu lượt khám vẫn mở.",
+                "ka": "ფორმის შენახვა მონაცემებს ინახავს, ამიტომ თუ ვიზიტი ღია დარჩა, არაფერი დაიკარგება.",
+                "ar": "حفظ النموذج يخزّن البيانات، لذا لا يضيع شيء إذا بقيت الزيارة مفتوحة.",
+                "he": "שמירת הטופס שומרת את הנתונים, ולכן שום דבר לא הולך לאיבוד אם הביקור נשאר פתוח.",
+                "id": "Menyimpan formulir sekaligus menyimpan datanya, jadi tidak ada yang hilang jika kunjungan tetap terbuka.",
+                "km": "ការរក្សាទុកទម្រង់ក៏រក្សាទុកទិន្នន័យដែរ ដូច្នេះគ្មានអ្វីបាត់បង់ទេ ប្រសិនបើការមកទទួលសេវានៅបើក។"
+              }
+            }
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 3
       }
     },
     {
@@ -1114,6 +1817,110 @@
         },
         "allowRetry": true,
         "estimatedMinutes": 1
+      }
+    },
+    {
+      "uuid": "c93eff37-f82e-552d-89e5-7253ff4b32db",
+      "required": false,
+      "exercise": {
+        "uuid": "fb0f74c0-27f4-5d88-a3b8-3615ca389966",
+        "name": {
+          "en": "Register a Patient and Record a Visit",
+          "fr": "Enregistrer un patient et une visite",
+          "es": "Registrar a un paciente y una consulta",
+          "pt": "Registar um utente e uma visita",
+          "it": "Registrare un paziente e una visita",
+          "ro": "Înregistrează un pacient și o vizită",
+          "zh": "登记患者并记录就诊",
+          "vi": "Đăng ký bệnh nhân và ghi lại lượt khám",
+          "ka": "პაციენტის რეგისტრაცია და ვიზიტის აღრიცხვა",
+          "ar": "تسجيل مريض وتوثيق زيارة",
+          "he": "רישום מטופל ותיעוד ביקור",
+          "id": "Mendaftarkan Pasien dan Mencatat Kunjungan",
+          "km": "ចុះឈ្មោះអ្នកជំងឺ និងកត់ត្រាការមកទទួលសេវា"
+        },
+        "exerciseType": "CLINIC_TASK",
+        "content": {
+          "instructions": {
+            "en": "Do the first steps of the clinical workflow yourself, on this training server. Register the patient below with the Add patient button at the top right of the page. In the patient chart, start a visit with Actions → Add visit, and record the two vital signs with Record vitals. Then come back here and check your work. This exercise is optional.",
+            "fr": "Effectuez vous-même les premières étapes du flux de travail clinique, sur ce serveur de formation. Enregistrez le patient ci-dessous avec le bouton « Ajouter un patient », en haut à droite de la page. Dans le dossier du patient, démarrez une visite avec Actions → « Ajouter une visite », puis saisissez les deux signes vitaux avec « Enregistrer les signes vitaux ». Revenez ensuite ici et vérifiez votre travail. Cet exercice est facultatif.",
+            "es": "Realice por su cuenta los primeros pasos del flujo de trabajo clínico en este servidor de capacitación. Registre al paciente indicado abajo con el botón Agregar paciente, arriba a la derecha de la página. En la historia clínica del paciente, inicie una consulta con Acciones → Agregar Consulta y registre los dos signos vitales con Registrar signos vitales. Luego vuelva aquí y compruebe su trabajo. Este ejercicio es opcional.",
+            "pt": "Realize por sua conta os primeiros passos do fluxo de trabalho clínico, neste servidor de formação. Registe o utente indicado abaixo com o botão Add patient, no canto superior direito da página. No processo do utente, inicie uma visita com Ações → Add visit e registe os dois sinais vitais com «Registar sinais vitais». Depois, volte aqui e verifique o seu trabalho. Este exercício é opcional.",
+            "it": "Esegui tu i primi passaggi del flusso di lavoro clinico, su questo server di formazione. Registra il paziente indicato sotto con il pulsante «Aggiungi paziente» in alto a destra nella pagina. Nella cartella clinica del paziente, avvia una visita con Azioni → «Aggiungere visita» e registra i due parametri vitali con «Registra parametri vitali». Poi torna qui e verifica il tuo lavoro. Questo esercizio è facoltativo.",
+            "ro": "Fă chiar tu primii pași ai fluxului de lucru clinic, pe acest server de instruire. Înregistrează pacientul de mai jos cu butonul „Add patient” (adaugă pacient) din dreapta sus a paginii. În dosarul pacientului, pornește o vizită cu „Actions” → „Add visit” și înregistrează cele două semne vitale cu „Record vitals” (înregistrează semnele vitale). Apoi întoarce-te aici și verifică-ți lucrarea. Acest exercițiu este opțional.",
+            "zh": "请在这台培训服务器上亲自完成临床工作流程的前几个步骤。使用页面右上角的“添加患者”按钮登记下面的患者。在患者病历中，通过“操作”→“添加就诊”开始就诊，并通过“记录生命体征”记录两项生命体征。然后回到此处检查您的作答。本练习为选修。",
+            "vi": "Hãy tự thực hiện những bước đầu tiên của quy trình lâm sàng trên máy chủ đào tạo này. Đăng ký bệnh nhân dưới đây bằng nút Add patient (Thêm bệnh nhân) ở góc trên bên phải của trang. Trong hồ sơ bệnh nhân, bắt đầu lượt khám bằng Actions → Add visit (Thêm lượt khám), và ghi hai dấu hiệu sinh tồn bằng Record vitals (Ghi dấu hiệu sinh tồn). Sau đó quay lại đây và kiểm tra bài làm. Bài tập này là tùy chọn.",
+            "ka": "კლინიკური სამუშაო პროცესის პირველი ნაბიჯები თავად შეასრულეთ ამ სასწავლო სერვერზე. დაარეგისტრირეთ ქვემოთ მითითებული პაციენტი ღილაკით „პაციენტის დამატება“, რომელიც გვერდის ზედა მარჯვენა კუთხეშია. პაციენტის ბარათში ვიზიტი დაიწყეთ მენიუდან „ქმედებები“ → „ვიზიტის დამატება“ და ორი სასიცოცხლო მაჩვენებელი ჩაწერეთ ღილაკით „სასიცოცხლო მნიშვნელობების ჩაწერა“. შემდეგ აქ დაბრუნდით და შეამოწმეთ ნამუშევარი. ეს სავარჯიშო არასავალდებულოა.",
+            "ar": "نفّذ بنفسك الخطوات الأولى من سير العمل السريري على خادم التدريب هذا. سجّل المريض أدناه باستخدام زر «إضافة مريض» (Add patient) أعلى الصفحة. وفي السجل الطبي للمريض، ابدأ زيارة من «الإجراءات» ← «إضافة زيارة» (Add visit)، وسجّل العلامتين الحيويتين باستخدام «تسجيل العلامات الحيوية» (Record vitals). ثم عُد إلى هنا وتحقق من عملك. هذا التمرين اختياري.",
+            "he": "בתרגיל הזה מתנסים בשלבים הראשונים של זרימת העבודה הקלינית, בשרת ההדרכה הזה. יש לרשום את המטופל שמופיע למטה בעזרת הלחצן Add patient שבראש הדף. בכרטיס המטופל יש להתחיל ביקור דרך Actions ← Add visit, ולרשום את שני המדדים החיוניים בעזרת „רשום מדדים חיוניים”. לאחר מכן יש לחזור לכאן ולבדוק את העבודה. התרגיל הזה הוא רשות.",
+            "id": "Lakukan sendiri langkah-langkah pertama alur kerja klinis di server pelatihan ini. Daftarkan pasien di bawah ini dengan tombol Tambah pasien di kanan atas halaman. Di rekam medis pasien, mulai kunjungan dengan Tindakan → Tambahkan kunjungan, dan catat kedua tanda vital dengan Rekam vital. Kemudian kembalilah ke sini dan periksa pekerjaan Anda. Latihan ini opsional.",
+            "km": "សូមអនុវត្តជំហានដំបូងៗនៃលំហូរការងារគ្លីនិកដោយខ្លួនឯង នៅលើម៉ាស៊ីនមេបណ្ដុះបណ្ដាលនេះ។ ចុះឈ្មោះអ្នកជំងឺខាងក្រោមដោយប្រើប៊ូតុង Add patient នៅខាងលើផ្នែកខាងស្ដាំនៃទំព័រ។ នៅក្នុងតារាងអ្នកជំងឺ ចាប់ផ្ដើមការមកទទួលសេវាដោយប្រើ Actions → Add visit ហើយកត់ត្រាសញ្ញាជីវិតទាំងពីរដោយប្រើ «កត់ត្រាសញ្ញាជីវិត»។ បន្ទាប់មក ត្រឡប់មកទីនេះវិញ ហើយពិនិត្យការងាររបស់អ្នក។ លំហាត់នេះគឺស្រេចចិត្ត។"
+          },
+          "requirements": {
+            "patient": {
+              "givenName": "Amina",
+              "familyName": "Diallo",
+              "gender": "F",
+              "birthdate": "1990-05-14"
+            },
+            "visitType": "Facility Visit",
+            "observations": [
+              {
+                "concept": {
+                  "id": "5088AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "name": {
+                    "en": "Temperature (c)"
+                  }
+                },
+                "value": "37.2"
+              },
+              {
+                "concept": {
+                  "id": "5087AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "name": {
+                    "en": "Pulse"
+                  }
+                },
+                "value": "76"
+              }
+            ]
+          },
+          "hint": {
+            "en": "Pulse is the field Heart rate in the vitals form. If you made a mistake, correct it in the patient chart and check again.",
+            "fr": "Le pouls correspond au champ « Fréquence cardiaque » du formulaire des signes vitaux. Si vous avez fait une erreur, corrigez-la dans le dossier du patient et vérifiez à nouveau.",
+            "es": "El pulso es el campo Frecuencia cardíaca del formulario de signos vitales. Si cometió un error, corríjalo en la historia clínica del paciente y vuelva a comprobar su trabajo.",
+            "pt": "Pulse (pulso) é o campo «Frequência cardíaca» do formulário de sinais vitais. Se cometeu um erro, corrija-o no processo do utente e verifique de novo.",
+            "it": "Il polso corrisponde al campo «Frequenza cardiaca» del modulo dei parametri vitali. Se hai fatto un errore, correggilo nella cartella clinica del paziente e verifica di nuovo.",
+            "ro": "Pulsul este câmpul „Heart rate” (frecvența cardiacă) din formularul de semne vitale. Dacă ai greșit, corectează valoarea în dosarul pacientului și verifică din nou.",
+            "zh": "脉搏对应生命体征表单中的“心率”字段。如果您填错了，请在患者病历中更正，然后再次检查。",
+            "vi": "Mạch là trường Heart rate (Nhịp tim) trong biểu mẫu dấu hiệu sinh tồn. Nếu bạn nhập sai, hãy sửa trong hồ sơ bệnh nhân rồi kiểm tra lại.",
+            "ka": "Pulse არის ველი „გულისცემის სიხშირე“ სასიცოცხლო მაჩვენებლების ფორმაში. თუ შეცდომა დაუშვით, გაასწორეთ ის პაციენტის ბარათში და ხელახლა შეამოწმეთ.",
+            "ar": "مفهوم Pulse هو حقل «معدل ضربات القلب» (Heart rate) في نموذج العلامات الحيوية. إذا أخطأت، فصحّح الخطأ في السجل الطبي للمريض وتحقق مرة أخرى.",
+            "he": "המושג Pulse הוא השדה „קצב לב” בטופס המדדים החיוניים. אם נפלה טעות, מתקנים אותה בכרטיס המטופל ובודקים שוב.",
+            "id": "Denyut nadi adalah bidang Denyut jantung dalam formulir tanda vital. Jika Anda membuat kesalahan, perbaiki di rekam medis pasien lalu periksa lagi.",
+            "km": "ជីពចរគឺជាវាល «ចង្វាក់បេះដូង» នៅក្នុងទម្រង់សញ្ញាជីវិត។ ប្រសិនបើអ្នកមានកំហុស សូមកែវានៅក្នុងតារាងអ្នកជំងឺ ហើយពិនិត្យម្ដងទៀត។"
+          }
+        },
+        "validation": {},
+        "feedback": {
+          "correct": {
+            "en": "Excellent! You registered a patient, started a visit and recorded vital signs. The saved form added an encounter to the visit, and each vital sign is an observation in it: the structure you learned about in the first lesson.",
+            "fr": "Excellent ! Vous avez enregistré un patient, démarré une visite et saisi des signes vitaux. Le formulaire enregistré a ajouté une consultation à la visite, et chaque signe vital en est une observation : c'est la structure que vous avez étudiée dans la première leçon.",
+            "es": "¡Excelente! Registró a un paciente, inició una consulta y registró signos vitales. El formulario guardado agregó un encuentro a la consulta, y cada signo vital es una observación de ese encuentro: la estructura que estudió en la primera lección.",
+            "pt": "Excelente! Registou um utente, iniciou uma visita e registou sinais vitais. O formulário guardado acrescentou uma consulta à visita, e cada sinal vital é uma observação dessa consulta: a estrutura que estudou na primeira lição.",
+            "it": "Eccellente! Hai registrato un paziente, avviato una visita e registrato i parametri vitali. Il modulo salvato ha aggiunto un incontro alla visita, e ogni parametro vitale è un'osservazione al suo interno: è la struttura che hai studiato nella prima lezione.",
+            "ro": "Excelent! Ai înregistrat un pacient, ai pornit o vizită și ai înregistrat semne vitale. Formularul salvat a adăugat o întâlnire la vizită, iar fiecare semn vital este o observație din ea: structura despre care ai învățat în prima lecție.",
+            "zh": "非常好！您已登记了一位患者，开始了就诊，并记录了生命体征。保存的表单为本次就诊添加了一个问诊，每项生命体征都是其中的一个观察：这就是您在第一个课时中学到的结构。",
+            "vi": "Xuất sắc! Bạn đã đăng ký một bệnh nhân, bắt đầu một lượt khám và ghi các dấu hiệu sinh tồn. Biểu mẫu đã lưu thêm một cuộc gặp gỡ vào lượt khám, và mỗi dấu hiệu sinh tồn là một quan sát trong cuộc gặp gỡ đó: đây chính là cấu trúc bạn đã học trong bài học đầu tiên.",
+            "ka": "შესანიშნავია! თქვენ დაარეგისტრირეთ პაციენტი, დაიწყეთ ვიზიტი და ჩაწერეთ სასიცოცხლო მაჩვენებლები. შენახულმა ფორმამ ვიზიტს კონსულტაცია დაამატა, თითოეული სასიცოცხლო მაჩვენებელი კი ამ კონსულტაციის დაკვირვებაა: სწორედ ამ სტრუქტურას გაეცანით პირველ გაკვეთილში.",
+            "ar": "ممتاز! لقد سجّلت مريضًا وبدأت زيارة وسجّلت علامات حيوية. أضاف النموذج المحفوظ مقابلةً إلى الزيارة، وكل علامة حيوية هي ملاحظة ضمن هذه المقابلة: إنها البنية التي تعرّفت عليها في الدرس الأول.",
+            "he": "מצוין! רשמת מטופל, התחלת ביקור ותיעדת מדדים חיוניים. הטופס שנשמר הוסיף מפגש לביקור, וכל מדד חיוני הוא תצפית במפגש הזה: זה המבנה שלמדת עליו בשיעור הראשון.",
+            "id": "Bagus sekali! Anda telah mendaftarkan pasien, memulai kunjungan, dan mencatat tanda vital. Formulir yang disimpan menambahkan pertemuan ke kunjungan, dan setiap tanda vital adalah observasi di dalamnya: inilah struktur yang Anda pelajari dalam pelajaran pertama.",
+            "km": "ល្អណាស់! អ្នកបានចុះឈ្មោះអ្នកជំងឺ ចាប់ផ្ដើមការមកទទួលសេវា និងកត់ត្រាសញ្ញាជីវិត។ ទម្រង់ដែលបានរក្សាទុកបានបន្ថែមការមកពិនិត្យមួយទៅក្នុងការមកទទួលសេវា ហើយសញ្ញាជីវិតនីមួយៗគឺជាការសង្កេតមួយនៅក្នុងនោះ៖ នេះជារចនាសម្ព័ន្ធដែលអ្នកបានរៀននៅក្នុងមេរៀនទីមួយ។"
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 8
       }
     },
     {
@@ -1504,6 +2311,23 @@
         "allowRetry": true,
         "estimatedMinutes": 2
       }
+    }
+  ],
+  "media": [
+    {
+      "uuid": "3fefabd5-3b92-5cff-9dc9-ee362ef4c1f6",
+      "filename": "home-page.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "uuid": "3c4f4f76-5659-5133-a18e-f9e706d14ce3",
+      "filename": "patient-chart-actions.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "uuid": "6936df26-b98d-575b-aec2-70d0f1a19ce3",
+      "filename": "record-vitals.webp",
+      "contentType": "image/webp"
     }
   ]
 }

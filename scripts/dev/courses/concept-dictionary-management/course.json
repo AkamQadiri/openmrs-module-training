@@ -31,6 +31,56 @@
     "id": "Pelajari cara membuat dan mengelola konsep di OpenMRS. Kursus ini mencakup konsep numerik, konsep berkode, set konsep, dan pemetaan ke terminologi referensi seperti SNOMED CT, LOINC, dan ICD-10. Untuk orang yang menyiapkan dan memelihara OpenMRS. Ikuti kursus “Pengantar OpenMRS” terlebih dahulu.",
     "km": "រៀនបង្កើត និងគ្រប់គ្រងបញ្ញត្តិនៅក្នុង OpenMRS។ វគ្គសិក្សានេះគ្របដណ្ដប់លើបញ្ញត្តិប្រភេទលេខ បញ្ញត្តិប្រភេទកូដ សំណុំបញ្ញត្តិ និងផែនទីទៅវាក្យសព្ទយោង ដូចជា SNOMED CT, LOINC និង ICD-10។ សម្រាប់អ្នកដែលរៀបចំ និងថែទាំ OpenMRS។ សូមរៀនវគ្គសិក្សា «ការណែនាំអំពី OpenMRS» ជាមុនសិន។"
   },
+  "objectives": {
+    "en": "Create numeric concepts, coded concepts and concept sets\nChoose the class, datatype and ranges that fit the data you collect\nReuse CIEL concepts, and map your own to SNOMED CT, LOINC and ICD-10",
+    "fr": "Créer des concepts numériques, des concepts codés et des ensembles de concepts\nChoisir la classe, le type de données et les plages qui conviennent aux données que vous recueillez\nRéutiliser les concepts CIEL et mettre les vôtres en correspondance avec SNOMED CT, LOINC et la CIM-10",
+    "es": "Crear conceptos numéricos, conceptos codificados y grupos de conceptos\nElegir la clase, el tipo de dato y los rangos adecuados para los datos que recoge\nReutilizar conceptos de CIEL y establecer equivalencias entre los suyos y SNOMED CT, LOINC e ICD-10",
+    "pt": "Criar conceitos numéricos, conceitos codificados e conjuntos de conceitos\nEscolher a classe, o tipo de dado e os intervalos adequados aos dados que recolhe\nReutilizar conceitos do CIEL e mapear os seus para SNOMED CT, LOINC e ICD-10",
+    "it": "Creare concetti numerici, concetti codificati e insiemi di concetti\nScegliere la classe, il tipo di dato e gli intervalli adatti ai dati che raccogli\nRiutilizzare i concetti CIEL e mappare i tuoi su SNOMED CT, LOINC e ICD-10",
+    "ro": "Crearea conceptelor numerice, a conceptelor codificate și a seturilor de concepte\nAlegerea clasei, a tipului de date și a intervalelor potrivite pentru datele pe care le colectezi\nRefolosirea conceptelor CIEL și maparea propriilor concepte la SNOMED CT, LOINC și ICD-10",
+    "zh": "创建数值概念、编码概念和概念集\n选择适合所采集数据的类、数据类型和范围\n重复使用 CIEL 概念，并将您自己的概念映射到 SNOMED CT、LOINC 和 ICD-10",
+    "vi": "Tạo khái niệm dạng số, khái niệm mã hóa và tập hợp khái niệm\nChọn phân lớp, kiểu dữ liệu và các khoảng giá trị phù hợp với dữ liệu bạn thu thập\nDùng lại khái niệm CIEL, và ánh xạ khái niệm của riêng bạn tới SNOMED CT, LOINC và ICD-10",
+    "ka": "რიცხვითი ცნებების, კოდირებული ცნებებისა და ცნებების ნაკრებების შექმნა\nთქვენი მონაცემებისთვის შესაფერისი კლასის, მონაცემთა ტიპისა და დიაპაზონების არჩევა\nCIEL-ის ცნებების ხელახლა გამოყენება და საკუთარი ცნებების ასახვა SNOMED CT-ზე, LOINC-სა და ICD-10-ზე",
+    "ar": "إنشاء مفاهيم رقمية ومفاهيم مرمّزة ومجموعات مفاهيم\nاختيار الفئة ونوع البيانات والنطاقات المناسبة للبيانات التي تجمعها\nإعادة استخدام مفاهيم CIEL، وربط مفاهيمك بـ SNOMED CT وLOINC وICD-10",
+    "he": "יצירת מושגים מספריים, מושגים מקודדים וקבוצות מושגים\nבחירת הסיווג, סוג הנתונים והטווחים שמתאימים לנתונים שנאספים\nשימוש חוזר במושגי CIEL, ומיפוי מושגים משלך ל־SNOMED CT, ל־LOINC ול־ICD-10",
+    "id": "Membuat konsep numerik, konsep berkode, dan set konsep\nMemilih kelas, tipe data, dan rentang yang sesuai dengan data yang Anda kumpulkan\nMenggunakan kembali konsep CIEL, dan memetakan konsep Anda sendiri ke SNOMED CT, LOINC, dan ICD-10",
+    "km": "បង្កើតបញ្ញត្តិប្រភេទលេខ បញ្ញត្តិប្រភេទកូដ និងសំណុំបញ្ញត្តិ\nជ្រើសរើសប្រភេទបញ្ញត្តិ ប្រភេទទិន្នន័យ និងជួរតម្លៃដែលសមនឹងទិន្នន័យដែលអ្នកប្រមូល\nប្រើបញ្ញត្តិ CIEL ឡើងវិញ និងបង្កើតផែនទីពីបញ្ញត្តិផ្ទាល់ខ្លួនរបស់អ្នកទៅ SNOMED CT, LOINC និង ICD-10"
+  },
+  "audience": {
+    "en": "Implementers and administrators who maintain the concept dictionary. Take Introduction to OpenMRS first.",
+    "fr": "Les responsables de déploiement et les administrateurs qui gèrent le dictionnaire de concepts. Suivez d'abord le cours Introduction à OpenMRS.",
+    "es": "Implementadores y administradores que mantienen el diccionario de conceptos. Haga antes el curso Introducción a OpenMRS.",
+    "pt": "Implementadores e administradores que mantêm o dicionário de conceitos. Faça primeiro o curso Introdução ao OpenMRS.",
+    "it": "Implementatori e amministratori che gestiscono il dizionario dei concetti. Segui prima il corso «Introduzione a OpenMRS».",
+    "ro": "Implementatori și administratori care întrețin dicționarul de concepte. Urmează mai întâi cursul „Introducere în OpenMRS”.",
+    "zh": "维护概念字典的实施人员和管理员。请先学习“OpenMRS 入门”课程。",
+    "vi": "Người triển khai và người quản trị phụ trách từ điển khái niệm. Hãy học khóa “Giới thiệu về OpenMRS” trước.",
+    "ka": "დამნერგავები და ადმინისტრატორები, რომლებიც ცნებების ლექსიკონს უვლიან. ჯერ გაიარეთ კურსი „შესავალი OpenMRS-ში“.",
+    "ar": "القائمون على تطبيق OpenMRS والمسؤولون الذين يتولون صيانة قاموس المفاهيم. ابدأ أولًا بدورة «مقدمة إلى OpenMRS».",
+    "he": "מטמיעים ומנהלי מערכת שמתחזקים את מילון המושגים. כדאי לעבור קודם את הקורס „מבוא ל־OpenMRS”.",
+    "id": "Pelaksana implementasi dan administrator yang memelihara kamus konsep. Ikuti kursus “Pengantar OpenMRS” terlebih dahulu.",
+    "km": "អ្នកដាក់ប្រព័ន្ធឱ្យប្រើប្រាស់ និងអ្នកគ្រប់គ្រងប្រព័ន្ធដែលថែទាំវចនានុក្រមបញ្ញត្តិ។ សូមរៀនវគ្គសិក្សា «ការណែនាំអំពី OpenMRS» ជាមុនសិន។"
+  },
+  "categories": [
+    {
+      "uuid": "e576ca0c-9c40-5168-bc94-0cfb4e398073",
+      "name": {
+        "en": "Implementation",
+        "fr": "Déploiement",
+        "es": "Implementación",
+        "pt": "Implementação",
+        "it": "Implementazione",
+        "ro": "Implementare",
+        "zh": "实施",
+        "vi": "Triển khai",
+        "ka": "დანერგვა",
+        "ar": "تطبيق النظام",
+        "he": "הטמעה",
+        "id": "Implementasi",
+        "km": "ការដាក់ឱ្យប្រើប្រាស់"
+      }
+    }
+  ],
   "modules": [
     {
       "uuid": "5729f096-5afc-49d7-a965-f3676cb205d5",
@@ -922,6 +972,42 @@
             }
           },
           {
+            "type": "image",
+            "properties": {
+              "uuid": "8d3f7f02-7105-5255-8421-551211cdb20d",
+              "alt": {
+                "en": "The Creating New Concept page, filled in for Weight (kg). The class is Finding and the datatype is Numeric. The fields that a numeric concept adds show an Absolute High of 250, an Absolute Low of 0, the units kg and a checked Allow Decimal box; Display Precision is grayed out.",
+                "fr": "La page « Creating New Concept », remplie pour Poids (kg). La classe est Finding et le type de données est Numeric. Les champs propres à un concept numérique affichent un « Absolute High » de 250, un « Absolute Low » de 0, l'unité kg et la case « Allow Decimal » cochée ; « Display Precision » est grisé.",
+                "es": "La página Creando Nuevo Concepto, completada para Weight (kg). La clase es Finding y el tipo de dato es Numeric. Los campos que agrega un concepto numérico muestran una Máxima Absoluta de 250, una Mínima Absoluta de 0, las unidades kg y la casilla Allow Decimal? marcada; Display Precision aparece atenuado.",
+                "pt": "A página Criar Novo Conceito, preenchida para Weight (kg). A classe é Finding e o tipo de dado é Numeric. Os campos que um conceito numérico acrescenta mostram um Absoluto Alto de 250, um Absoluto Baixo de 0, as unidades kg e a caixa Allow Decimal? marcada; Display Precision está desativado.",
+                "it": "La pagina di creazione di un nuovo concetto, compilata per Weight (kg). La classe è Finding e il tipo di dato è Numeric. I campi aggiunti da un concetto numerico mostrano «Assoluto Alto» 250, «Assoluto Basso» 0, l'unità di misura kg e la casella «Allow Decimal?» selezionata; «Display Precision» è disattivato.",
+                "ro": "Pagina „Creating New Concept” (crearea unui concept nou), completată pentru Weight (kg). Clasa este Finding, iar tipul de date este Numeric. Câmpurile adăugate de un concept numeric arată valoarea 250 la „Absolute High”, 0 la „Absolute Low”, unitatea de măsură kg și caseta „Allow Decimal?” bifată; „Display Precision” este dezactivat.",
+                "zh": "“Creating New Concept”（创建新概念）页面，已按 Weight (kg) 填写。类为 Finding，数据类型为 Numeric。数值概念特有的字段显示：“Absolute High”为 250，“Absolute Low”为 0，单位为 kg，“Allow Decimal?”复选框已勾选；“Display Precision”显示为灰色，不可填写。",
+                "vi": "Trang Creating New Concept (Tạo khái niệm mới), đã điền cho khái niệm Weight (kg). Phân lớp là Finding và kiểu dữ liệu là Numeric. Các trường dành riêng cho khái niệm dạng số cho thấy Absolute High là 250, Absolute Low là 0, đơn vị là kg và ô Allow Decimal được chọn; Display Precision bị mờ đi.",
+                "ka": "გვერდი „Creating New Concept“, შევსებული ცნებისთვის Weight (kg). კლასია Finding, მონაცემთა ტიპი კი Numeric. რიცხვითი ცნების დამატებით ველებში ჩანს „Absolute High“ 250, „Absolute Low“ 0, ერთეული kg და მონიშნული ველი „Allow Decimal“; „Display Precision“ ნაცრისფერია და მიუწვდომელი.",
+                "ar": "صفحة إنشاء مفهوم جديد (Creating New Concept) وقد مُلئت لمفهوم Weight (kg). الفئة هي Finding ونوع البيانات هو Numeric. تعرض الحقول التي يضيفها المفهوم الرقمي القيمة 250 في Absolute High، والقيمة 0 في Absolute Low، ووحدة القياس kg، ومربع Allow Decimal محددًا؛ أما حقل Display Precision فيظهر باللون الرمادي ولا يمكن تعديله.",
+                "he": "הדף Creating New Concept, מלא בפרטי המושג Weight (kg). הסיווג הוא Finding וסוג הנתונים הוא Numeric. בשדות שמושג מספרי מוסיף מופיעים 250 ב־Absolute High,‏ 0 ב־Absolute Low, היחידות kg ותיבה מסומנת ליד Allow Decimal; השדה Display Precision מופיע באפור ואינו זמין.",
+                "id": "Halaman “Creating New Concept” (Membuat Konsep Baru), yang sudah diisi untuk Weight (kg). Kelasnya Finding dan tipe datanya Numeric. Bidang tambahan untuk konsep numerik menampilkan “Absolute High” 250, “Absolute Low” 0, satuan kg, dan kotak “Allow Decimal?” yang dicentang; “Display Precision” berwarna abu-abu.",
+                "km": "ទំព័រ «បន្ថែមបញ្ញត្តិថ្មី» ដែលបានបំពេញសម្រាប់ Weight (kg)។ ប្រភេទបញ្ញត្តិគឺ Finding ហើយប្រភេទទិន្នន័យគឺ Numeric។ វាលបន្ថែមសម្រាប់បញ្ញត្តិប្រភេទលេខបង្ហាញ «ពិតជាខ្ពស់» ស្មើ 250 «ពិតជាទាប» ស្មើ 0 ឯកតា kg និងប្រអប់ Allow Decimal ដែលបានធីក។ វាល Display Precision មានពណ៌ប្រផេះ ហើយមិនអាចបំពេញបានទេ។"
+              },
+              "caption": {
+                "en": "The concept form shows the numeric fields once you choose the datatype Numeric",
+                "fr": "Le formulaire du concept affiche les champs numériques une fois que vous avez choisi le type de données Numeric",
+                "es": "El formulario del concepto muestra los campos numéricos cuando se elige el tipo de dato Numeric",
+                "pt": "O formulário do conceito mostra os campos numéricos depois de escolher o tipo de dado Numeric",
+                "it": "Il modulo del concetto mostra i campi numerici quando scegli il tipo di dato Numeric",
+                "ro": "Formularul conceptului afișează câmpurile numerice după ce alegi tipul de date Numeric",
+                "zh": "选择数据类型 Numeric 后，概念表单会显示数值字段",
+                "vi": "Biểu mẫu khái niệm hiển thị các trường dạng số khi bạn chọn kiểu dữ liệu Numeric",
+                "ka": "ცნების ფორმა რიცხვით ველებს მონაცემთა ტიპის Numeric არჩევის შემდეგ აჩვენებს",
+                "ar": "يعرض نموذج المفهوم الحقول الرقمية عندما تختار نوع البيانات Numeric",
+                "he": "טופס המושג מציג את השדות המספריים אחרי שבוחרים את סוג הנתונים Numeric",
+                "id": "Formulir konsep menampilkan bidang numerik setelah Anda memilih tipe data Numeric",
+                "km": "ទម្រង់បញ្ញត្តិបង្ហាញវាលសម្រាប់លេខ នៅពេលអ្នកជ្រើសរើសប្រភេទទិន្នន័យ Numeric"
+              }
+            }
+          },
+          {
             "type": "heading",
             "content": {
               "en": "Understanding Ranges",
@@ -1056,6 +1142,239 @@
       }
     },
     {
+      "uuid": "b6c8b7a3-89ee-5ac0-9a64-c8b525bb77c6",
+      "required": true,
+      "exercise": {
+        "uuid": "e9a1fd6c-47bc-5b1a-8cc8-59834c601b56",
+        "name": {
+          "en": "What the Ranges Do",
+          "fr": "À quoi servent les plages",
+          "es": "Qué hacen los rangos",
+          "pt": "O que fazem os intervalos",
+          "it": "A cosa servono gli intervalli",
+          "ro": "Ce fac intervalele",
+          "zh": "各种范围的作用",
+          "vi": "Tác dụng của các khoảng giá trị",
+          "ka": "რას აკეთებს დიაპაზონები",
+          "ar": "وظيفة النطاقات",
+          "he": "מה הטווחים עושים",
+          "id": "Fungsi Setiap Rentang",
+          "km": "តួនាទីរបស់ជួរតម្លៃ"
+        },
+        "exerciseType": "MULTIPLE_CHOICE",
+        "content": {
+          "question": {
+            "en": "A Heart Rate concept has an absolute range of 0–230, a critical range of 40–130 and a normal range of 60–100, and no reference ranges. Your server runs Platform 2.8. Which statements are true? Select all that apply.",
+            "fr": "Un concept de fréquence cardiaque a une plage absolue de 0–230, une plage critique de 40–130 et une plage normale de 60–100, et aucune plage de référence. Votre serveur utilise la plateforme 2.8. Quelles affirmations sont vraies ? Sélectionnez toutes les bonnes réponses.",
+            "es": "Un concepto de frecuencia cardíaca tiene un rango absoluto de 0–230, un rango crítico de 40–130 y un rango normal de 60–100, y no tiene rangos de referencia. Su servidor usa la versión 2.8 de la plataforma. ¿Qué enunciados son verdaderos? Seleccione todos los que correspondan.",
+            "pt": "Um conceito de frequência cardíaca tem um intervalo absoluto de 0–230, um intervalo crítico de 40–130 e um intervalo normal de 60–100, e não tem intervalos de referência. O seu servidor usa a Platform 2.8. Que afirmações são verdadeiras? Selecione todas as que se aplicam.",
+            "it": "Un concetto della frequenza cardiaca ha un intervallo assoluto di 0-230, un intervallo critico di 40-130 e un intervallo normale di 60-100, e nessun intervallo di riferimento. Il tuo server usa la versione 2.8 della piattaforma. Quali affermazioni sono vere? Seleziona tutte quelle corrette.",
+            "ro": "Un concept pentru frecvența cardiacă are un interval absolut de 0–230, un interval critic de 40–130 și un interval normal de 60–100, fără intervale de referință. Serverul tău rulează platforma 2.8. Care afirmații sunt adevărate? Selectează toate variantele corecte.",
+            "zh": "一个心率概念的绝对范围为 0 至 230，危急范围为 40 至 130，正常范围为 60 至 100，没有参考范围。您的服务器运行 Platform 2.8。以下哪些说法是正确的？请选择所有正确的选项。",
+            "vi": "Một khái niệm Nhịp tim có khoảng tuyệt đối 0–230, khoảng nguy kịch 40–130 và khoảng bình thường 60–100, không có khoảng tham chiếu. Máy chủ của bạn chạy Platform 2.8. Những phát biểu nào đúng? Chọn tất cả đáp án phù hợp.",
+            "ka": "გულისცემის სიხშირის ცნებას აქვს აბსოლუტური დიაპაზონი 0–230, კრიტიკული დიაპაზონი 40–130 და ნორმის დიაპაზონი 60–100, საცნობარო დიაპაზონები კი არ აქვს. თქვენს სერვერზე Platform 2.8 მუშაობს. რომელი დებულებებია სწორი? აირჩიეთ ყველა შესაბამისი პასუხი.",
+            "ar": "لمفهوم معدل ضربات القلب نطاق مطلق من 0 إلى 230، ونطاق حرج من 40 إلى 130، ونطاق طبيعي من 60 إلى 100، وليست له نطاقات مرجعية. يعمل خادمك على الإصدار 2.8 من المنصة. أي العبارات التالية صحيحة؟ اختر كل ما ينطبق.",
+            "he": "למושג של קצב לב יש טווח מוחלט של 0–230, טווח קריטי של 40–130 וטווח תקין של 60–100, ואין לו טווחי ייחוס. השרת שלך פועל עם Platform 2.8. אילו מהמשפטים נכונים? יש לבחור את כל התשובות המתאימות.",
+            "id": "Sebuah konsep Denyut Jantung memiliki rentang mutlak 0–230, rentang kritis 40–130, dan rentang normal 60–100, tanpa rentang referensi. Server Anda menjalankan Platform 2.8. Pernyataan mana yang benar? Pilih semua yang sesuai.",
+            "km": "បញ្ញត្តិចង្វាក់បេះដូងមួយមានជួរដាច់ខាត 0–230 ជួរកម្រិតធ្ងន់ធ្ងរ 40–130 និងជួរធម្មតា 60–100 ហើយគ្មានជួរយោងទេ។ ម៉ាស៊ីនមេរបស់អ្នកដំណើរការ Platform 2.8។ តើសេចក្ដីថ្លែងណាខ្លះពិត? ជ្រើសរើសចម្លើយត្រឹមត្រូវទាំងអស់។"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "OpenMRS refuses to save a heart rate of 250",
+                "fr": "OpenMRS refuse d'enregistrer une fréquence cardiaque de 250",
+                "es": "OpenMRS se niega a guardar una frecuencia cardíaca de 250",
+                "pt": "O OpenMRS recusa guardar uma frequência cardíaca de 250",
+                "it": "OpenMRS rifiuta di salvare una frequenza cardiaca di 250",
+                "ro": "OpenMRS refuză să salveze o frecvență cardiacă de 250",
+                "zh": "OpenMRS 拒绝保存 250 的心率",
+                "vi": "OpenMRS từ chối lưu nhịp tim 250",
+                "ka": "OpenMRS უარს ამბობს, შეინახოს გულისცემის სიხშირე 250",
+                "ar": "يرفض OpenMRS حفظ معدل ضربات قلب قدره 250",
+                "he": "OpenMRS מסרבת לשמור קצב לב של 250",
+                "id": "OpenMRS menolak menyimpan denyut jantung 250",
+                "km": "OpenMRS បដិសេធមិនរក្សាទុកចង្វាក់បេះដូង 250"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "OpenMRS refuses to save a heart rate of 140",
+                "fr": "OpenMRS refuse d'enregistrer une fréquence cardiaque de 140",
+                "es": "OpenMRS se niega a guardar una frecuencia cardíaca de 140",
+                "pt": "O OpenMRS recusa guardar uma frequência cardíaca de 140",
+                "it": "OpenMRS rifiuta di salvare una frequenza cardiaca di 140",
+                "ro": "OpenMRS refuză să salveze o frecvență cardiacă de 140",
+                "zh": "OpenMRS 拒绝保存 140 的心率",
+                "vi": "OpenMRS từ chối lưu nhịp tim 140",
+                "ka": "OpenMRS უარს ამბობს, შეინახოს გულისცემის სიხშირე 140",
+                "ar": "يرفض OpenMRS حفظ معدل ضربات قلب قدره 140",
+                "he": "OpenMRS מסרבת לשמור קצב לב של 140",
+                "id": "OpenMRS menolak menyimpan denyut jantung 140",
+                "km": "OpenMRS បដិសេធមិនរក្សាទុកចង្វាក់បេះដូង 140"
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "OpenMRS saves a heart rate of 110 and records that it is high",
+                "fr": "OpenMRS enregistre une fréquence cardiaque de 110 et note qu'elle est élevée",
+                "es": "OpenMRS guarda una frecuencia cardíaca de 110 y registra que es alta",
+                "pt": "O OpenMRS guarda uma frequência cardíaca de 110 e regista que é alta",
+                "it": "OpenMRS salva una frequenza cardiaca di 110 e registra che è alta",
+                "ro": "OpenMRS salvează o frecvență cardiacă de 110 și înregistrează că este crescută",
+                "zh": "OpenMRS 会保存 110 的心率，并记录其偏高",
+                "vi": "OpenMRS lưu nhịp tim 110 và ghi nhận rằng giá trị này cao",
+                "ka": "OpenMRS ინახავს გულისცემის სიხშირეს 110 და აღრიცხავს, რომ ის მაღალია",
+                "ar": "يحفظ OpenMRS معدل ضربات قلب قدره 110 ويسجّل أنه مرتفع",
+                "he": "OpenMRS שומרת קצב לב של 110 ורושמת שהוא גבוה",
+                "id": "OpenMRS menyimpan denyut jantung 110 dan mencatat bahwa nilainya tinggi",
+                "km": "OpenMRS រក្សាទុកចង្វាក់បេះដូង 110 ហើយកត់ត្រាថាវាខ្ពស់"
+              }
+            },
+            {
+              "id": "d",
+              "text": {
+                "en": "OpenMRS asks you to confirm a heart rate of 140 before it saves it",
+                "fr": "OpenMRS vous demande de confirmer une fréquence cardiaque de 140 avant de l'enregistrer",
+                "es": "OpenMRS le pide que confirme una frecuencia cardíaca de 140 antes de guardarla",
+                "pt": "O OpenMRS pede-lhe que confirme uma frequência cardíaca de 140 antes de a guardar",
+                "it": "OpenMRS ti chiede di confermare una frequenza cardiaca di 140 prima di salvarla",
+                "ro": "OpenMRS îți cere să confirmi o frecvență cardiacă de 140 înainte să o salveze",
+                "zh": "OpenMRS 在保存 140 的心率之前会要求您确认",
+                "vi": "OpenMRS yêu cầu bạn xác nhận nhịp tim 140 trước khi lưu",
+                "ka": "სანამ გულისცემის სიხშირეს 140 შეინახავს, OpenMRS დადასტურებას გთხოვთ",
+                "ar": "يطلب منك OpenMRS تأكيد معدل ضربات قلب قدره 140 قبل حفظه",
+                "he": "OpenMRS מבקשת לאשר קצב לב של 140 לפני שהיא שומרת אותו",
+                "id": "OpenMRS meminta Anda mengonfirmasi denyut jantung 140 sebelum menyimpannya",
+                "km": "OpenMRS សុំឱ្យអ្នកបញ្ជាក់ចង្វាក់បេះដូង 140 មុនពេលរក្សាទុកវា"
+              }
+            }
+          ],
+          "multipleAnswers": true,
+          "shuffleOptions": true,
+          "hint": {
+            "en": "Only one of the three ranges makes OpenMRS reject a value.",
+            "fr": "Une seule des trois plages amène OpenMRS à rejeter une valeur.",
+            "es": "Solo uno de los tres rangos hace que OpenMRS rechace un valor.",
+            "pt": "Só um dos três intervalos leva o OpenMRS a rejeitar um valor.",
+            "it": "Solo uno dei tre intervalli fa sì che OpenMRS rifiuti un valore.",
+            "ro": "Doar unul dintre cele trei intervale face ca OpenMRS să respingă o valoare.",
+            "zh": "三种范围中只有一种会使 OpenMRS 拒绝某个值。",
+            "vi": "Chỉ một trong ba khoảng khiến OpenMRS từ chối một giá trị.",
+            "ka": "სამი დიაპაზონიდან მხოლოდ ერთის გამო უარყოფს OpenMRS მნიშვნელობას.",
+            "ar": "نطاق واحد فقط من النطاقات الثلاثة يجعل OpenMRS يرفض القيمة.",
+            "he": "רק אחד משלושת הטווחים גורם ל־OpenMRS לדחות ערך.",
+            "id": "Hanya satu dari ketiga rentang yang membuat OpenMRS menolak suatu nilai.",
+            "km": "មានតែជួរមួយក្នុងចំណោមជួរទាំងបីប៉ុណ្ណោះ ដែលធ្វើឱ្យ OpenMRS បដិសេធតម្លៃ។"
+          }
+        },
+        "validation": {
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        "feedback": {
+          "correct": {
+            "en": "Correct! Only the absolute range makes OpenMRS reject a value. The critical and normal ranges tell how to read a value that was saved.",
+            "fr": "Correct ! Seule la plage absolue amène OpenMRS à rejeter une valeur. Les plages critique et normale indiquent comment interpréter une valeur enregistrée.",
+            "es": "¡Correcto! Solo el rango absoluto hace que OpenMRS rechace un valor. Los rangos crítico y normal indican cómo interpretar un valor que se guardó.",
+            "pt": "Correto! Só o intervalo absoluto leva o OpenMRS a rejeitar um valor. Os intervalos crítico e normal indicam como interpretar um valor que foi guardado.",
+            "it": "Corretto! Solo l'intervallo assoluto fa sì che OpenMRS rifiuti un valore. Gli intervalli critico e normale indicano come leggere un valore salvato.",
+            "ro": "Corect! Doar intervalul absolut face ca OpenMRS să respingă o valoare. Intervalele critic și normal arată cum se interpretează o valoare salvată.",
+            "zh": "正确！只有绝对范围会使 OpenMRS 拒绝某个值。危急范围和正常范围说明如何解读已保存的值。",
+            "vi": "Chính xác! Chỉ khoảng tuyệt đối khiến OpenMRS từ chối một giá trị. Khoảng nguy kịch và khoảng bình thường cho biết cách hiểu một giá trị đã được lưu.",
+            "ka": "სწორია! OpenMRS მნიშვნელობას მხოლოდ აბსოლუტური დიაპაზონის გამო უარყოფს. კრიტიკული და ნორმის დიაპაზონები გვიჩვენებს, როგორ წავიკითხოთ შენახული მნიშვნელობა.",
+            "ar": "صحيح! النطاق المطلق وحده يجعل OpenMRS يرفض القيمة. أما النطاقان الحرج والطبيعي فيوضحان كيفية قراءة القيمة المحفوظة.",
+            "he": "נכון! רק הטווח המוחלט גורם ל־OpenMRS לדחות ערך. הטווח הקריטי והטווח התקין מראים איך לקרוא ערך שנשמר.",
+            "id": "Benar! Hanya rentang mutlak yang membuat OpenMRS menolak suatu nilai. Rentang kritis dan normal menunjukkan cara membaca nilai yang sudah disimpan.",
+            "km": "ត្រឹមត្រូវ! មានតែជួរដាច់ខាតប៉ុណ្ណោះដែលធ្វើឱ្យ OpenMRS បដិសេធតម្លៃ។ ជួរកម្រិតធ្ងន់ធ្ងរ និងជួរធម្មតាប្រាប់ពីរបៀបបកស្រាយតម្លៃដែលបានរក្សាទុក។"
+          },
+          "incorrect": {
+            "en": "Not quite. Review the section Understanding Ranges, and ask for each value which of the ranges it lies outside.",
+            "fr": "Pas tout à fait. Relisez la section Comprendre les plages et demandez-vous, pour chaque valeur, en dehors de quelles plages elle se trouve.",
+            "es": "No exactamente. Repase la sección Comprender los rangos y pregúntese, para cada valor, de cuáles de los rangos queda fuera.",
+            "pt": "Não é bem assim. Reveja a secção Compreender os intervalos e pergunte-se, para cada valor, fora de quais dos intervalos ele fica.",
+            "it": "Non proprio. Rivedi la sezione Comprendere gli intervalli e chiediti, per ogni valore, fuori da quale intervallo si trova.",
+            "ro": "Nu chiar. Recitește secțiunea Înțelegerea intervalelor și întreabă-te, pentru fiecare valoare, în afara căror intervale se află.",
+            "zh": "不完全正确。请复习“理解范围”部分，并针对每个值想一想它超出了哪种范围。",
+            "vi": "Chưa đúng. Hãy xem lại phần Hiểu về các khoảng giá trị, và với mỗi giá trị, hãy tự hỏi nó nằm ngoài khoảng nào.",
+            "ka": "არც ისე. გადახედეთ განყოფილებას „დიაპაზონების გაგება“ და თითოეული მნიშვნელობისთვის დაფიქრდით, რომელი დიაპაზონის გარეთაა ის.",
+            "ar": "ليس تمامًا. راجع قسم «فهم النطاقات»، واسأل عن كل قيمة: خارج أي النطاقات تقع؟",
+            "he": "לא בדיוק. כדאי לחזור לסעיף הבנת הטווחים, ולבדוק לגבי כל ערך מאילו טווחים הוא חורג.",
+            "id": "Belum tepat. Baca lagi bagian Memahami Rentang, dan untuk setiap nilai, pikirkan rentang mana yang dilampauinya.",
+            "km": "មិនទាន់ត្រឹមត្រូវទេ។ សូមពិនិត្យផ្នែក «ការយល់ដឹងអំពីជួរតម្លៃ» ឡើងវិញ ហើយសម្រាប់តម្លៃនីមួយៗ សូមគិតថាវានៅក្រៅជួរណា។"
+          },
+          "options": {
+            "a": {
+              "en": "Right: 250 is outside the absolute range.",
+              "fr": "Exact : 250 est en dehors de la plage absolue.",
+              "es": "Correcto: 250 está fuera del rango absoluto.",
+              "pt": "Certo: 250 está fora do intervalo absoluto.",
+              "it": "Giusto: 250 è fuori dall'intervallo assoluto.",
+              "ro": "Corect: 250 este în afara intervalului absolut.",
+              "zh": "正确：250 超出了绝对范围。",
+              "vi": "Đúng: 250 nằm ngoài khoảng tuyệt đối.",
+              "ka": "სწორია: 250 აბსოლუტური დიაპაზონის გარეთაა.",
+              "ar": "صحيح: تقع القيمة 250 خارج النطاق المطلق.",
+              "he": "נכון: 250 נמצא מחוץ לטווח המוחלט.",
+              "id": "Tepat: 250 berada di luar rentang mutlak.",
+              "km": "ត្រូវហើយ៖ 250 នៅក្រៅជួរដាច់ខាត។"
+            },
+            "b": {
+              "en": "140 is inside the absolute range, so OpenMRS saves it. It is beyond the critical limit, so it is recorded as critically high.",
+              "fr": "140 est dans la plage absolue, donc OpenMRS l'enregistre. Cette valeur dépasse la limite critique : elle est donc notée comme critique (trop élevée).",
+              "es": "140 está dentro del rango absoluto, así que OpenMRS lo guarda. Supera el límite crítico, así que se registra como críticamente alto.",
+              "pt": "140 está dentro do intervalo absoluto, por isso o OpenMRS guarda-o. Ultrapassa o limite crítico, por isso é registado como criticamente alto.",
+              "it": "140 è all'interno dell'intervallo assoluto, quindi OpenMRS lo salva. Supera il limite critico, quindi viene registrato come criticamente alto.",
+              "ro": "140 se află în intervalul absolut, așa că OpenMRS îl salvează. Depășește limita critică, așa că este înregistrat drept critic de crescut.",
+              "zh": "140 在绝对范围之内，因此 OpenMRS 会保存它。它超出了危急界限，因此记录为危急偏高。",
+              "vi": "140 nằm trong khoảng tuyệt đối, nên OpenMRS lưu giá trị này. Giá trị vượt quá giới hạn nguy kịch, nên được ghi nhận là cao nguy kịch.",
+              "ka": "140 აბსოლუტური დიაპაზონის შიგნითაა, ამიტომ OpenMRS მას ინახავს. ის კრიტიკულ ზღვარს სცდება, ამიტომ კრიტიკულად მაღალ მნიშვნელობად აღირიცხება.",
+              "ar": "تقع القيمة 140 داخل النطاق المطلق، لذا يحفظها OpenMRS. وهي تتجاوز الحد الحرج، لذا تُسجَّل على أنها مرتفعة بشكل حرج.",
+              "he": "140 נמצא בתוך הטווח המוחלט, ולכן OpenMRS שומרת אותו. הוא חורג מהגבול הקריטי, ולכן הוא נרשם כגבוה באופן קריטי.",
+              "id": "140 berada di dalam rentang mutlak, sehingga OpenMRS menyimpannya. Nilai ini melewati batas kritis, sehingga dicatat sebagai sangat tinggi (kritis).",
+              "km": "140 នៅក្នុងជួរដាច់ខាត ដូច្នេះ OpenMRS រក្សាទុកវា។ វាហួសដែនកំណត់ធ្ងន់ធ្ងរ ដូច្នេះវាត្រូវបានកត់ត្រាថាខ្ពស់ធ្ងន់ធ្ងរ។"
+            },
+            "c": {
+              "en": "Right: 110 is above the normal range but below the critical limit.",
+              "fr": "Exact : 110 est au-dessus de la plage normale, mais en dessous de la limite critique.",
+              "es": "Correcto: 110 está por encima del rango normal, pero por debajo del límite crítico.",
+              "pt": "Certo: 110 está acima do intervalo normal, mas abaixo do limite crítico.",
+              "it": "Giusto: 110 è sopra l'intervallo normale ma sotto il limite critico.",
+              "ro": "Corect: 110 este peste intervalul normal, dar sub limita critică.",
+              "zh": "正确：110 高于正常范围，但低于危急界限。",
+              "vi": "Đúng: 110 cao hơn khoảng bình thường nhưng thấp hơn giới hạn nguy kịch.",
+              "ka": "სწორია: 110 ნორმის დიაპაზონზე მაღალია, მაგრამ კრიტიკულ ზღვარზე დაბალი.",
+              "ar": "صحيح: القيمة 110 أعلى من النطاق الطبيعي لكنها أقل من الحد الحرج.",
+              "he": "נכון: 110 נמצא מעל הטווח התקין אבל מתחת לגבול הקריטי.",
+              "id": "Tepat: 110 berada di atas rentang normal, tetapi di bawah batas kritis.",
+              "km": "ត្រូវហើយ៖ 110 ខ្ពស់ជាងជួរធម្មតា ប៉ុន្តែទាបជាងដែនកំណត់ធ្ងន់ធ្ងរ។"
+            },
+            "d": {
+              "en": "Nothing asks for confirmation. OpenMRS saves 140 and records that it is critically high.",
+              "fr": "Aucune confirmation n'est demandée. OpenMRS enregistre 140 et note que cette valeur est critique (trop élevée).",
+              "es": "Nada pide confirmación. OpenMRS guarda 140 y registra que es críticamente alto.",
+              "pt": "Nada pede confirmação. O OpenMRS guarda 140 e regista que é criticamente alto.",
+              "it": "Non viene chiesta alcuna conferma. OpenMRS salva 140 e registra che è criticamente alto.",
+              "ro": "Nu se cere nicio confirmare. OpenMRS salvează 140 și înregistrează că este critic de crescut.",
+              "zh": "系统不会要求确认。OpenMRS 会保存 140，并记录其为危急偏高。",
+              "vi": "Không có bước nào yêu cầu xác nhận. OpenMRS lưu 140 và ghi nhận rằng giá trị này cao nguy kịch.",
+              "ka": "დადასტურებას არაფერი ითხოვს. OpenMRS მნიშვნელობას 140 ინახავს და აღრიცხავს, რომ ის კრიტიკულად მაღალია.",
+              "ar": "لا يُطلب أي تأكيد. يحفظ OpenMRS القيمة 140 ويسجّل أنها مرتفعة بشكل حرج.",
+              "he": "שום דבר לא מבקש אישור. OpenMRS שומרת את הערך 140 ורושמת שהוא גבוה באופן קריטי.",
+              "id": "Tidak ada yang meminta konfirmasi. OpenMRS menyimpan 140 dan mencatat bahwa nilainya sangat tinggi (kritis).",
+              "km": "គ្មានអ្វីសុំការបញ្ជាក់ទេ។ OpenMRS រក្សាទុក 140 ហើយកត់ត្រាថាវាខ្ពស់ធ្ងន់ធ្ងរ។"
+            }
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 2
+      }
+    },
+    {
       "uuid": "de30e681-7d85-4930-81ba-54fa2f3ac792",
       "required": true,
       "exercise": {
@@ -1078,19 +1397,19 @@
         "exerciseType": "CONCEPT_CREATION",
         "content": {
           "instructions": {
-            "en": "Create a numeric concept for recording patient weight in kilograms. In production you would reuse CIEL's Weight (kg) concept (CIEL 5089); here you build a practice concept with the same absolute range, units, and decimal setting, plus the names, description, and display precision listed below. Leave the critical and normal ranges empty, as CIEL does: a healthy weight depends on the patient's age and height.",
-            "fr": "Créez un concept numérique pour enregistrer le poids des patients en kilogrammes. En production, vous réutiliseriez le concept Poids (kg) de CIEL (CIEL 5089) ; ici, vous créez un concept d'exercice avec la même plage absolue, la même unité et le même réglage des décimales, ainsi que les noms, la description et la précision d'affichage indiqués ci-dessous. Laissez vides les plages critique et normale, comme CIEL : un poids sain dépend de l'âge et de la taille du patient.",
-            "es": "Cree un concepto numérico para registrar el peso de los pacientes en kilogramos. En producción reutilizaría el concepto Weight (kg) de CIEL (CIEL 5089); aquí crea un concepto de práctica con el mismo rango absoluto, las mismas unidades y la misma opción de decimales, además de los nombres, la descripción y la precisión de visualización indicados abajo. Deje vacíos los rangos crítico y normal, como hace CIEL: un peso saludable depende de la edad y la talla del paciente.",
-            "pt": "Crie um conceito numérico para registar o peso do utente em quilogramas. Em produção, reutilizaria o conceito Weight (kg) do CIEL (CIEL 5089); aqui, constrói um conceito de prática com o mesmo intervalo absoluto, as mesmas unidades e a mesma definição de decimais, mais os nomes, a descrição e a precisão de apresentação indicados abaixo. Deixe vazios os intervalos crítico e normal, como faz o CIEL: um peso saudável depende da idade e da altura do utente.",
-            "it": "Crea un concetto numerico per registrare il peso del paziente in chilogrammi. In produzione riutilizzeresti il concetto Weight (kg) di CIEL (CIEL 5089); qui costruisci un concetto di esercitazione con lo stesso intervallo assoluto, la stessa unità di misura e la stessa impostazione dei decimali, più i nomi, la descrizione e la precisione di visualizzazione elencati sotto. Lascia vuoti gli intervalli critico e normale, come fa CIEL: un peso sano dipende dall'età e dall'altezza del paziente.",
-            "ro": "Creează un concept numeric pentru înregistrarea greutății pacientului în kilograme. În producție ai refolosi conceptul Weight (kg) din CIEL (CIEL 5089); aici construiești un concept de exercițiu cu același interval absolut, aceeași unitate de măsură și aceeași setare pentru zecimale, plus numele, descrierea și precizia de afișare de mai jos. Lasă goale intervalele critic și normal, așa cum face CIEL: o greutate sănătoasă depinde de vârsta și înălțimea pacientului.",
-            "zh": "创建一个以千克为单位记录患者体重的数值概念。在生产环境中，您会直接使用 CIEL 的 Weight (kg) 概念（CIEL 5089）；这里您要创建一个练习用概念，其绝对范围、单位和小数设置与之相同，另外还要添加下面列出的名称、描述和显示精度。与 CIEL 一样，将危急范围和正常范围留空：健康体重取决于患者的年龄和身高。",
-            "vi": "Tạo một khái niệm dạng số để ghi cân nặng của bệnh nhân theo kilôgam. Trong môi trường chính thức, bạn sẽ dùng lại khái niệm Weight (kg) của CIEL (CIEL 5089); ở đây bạn xây dựng một khái niệm thực hành có cùng khoảng tuyệt đối, đơn vị và thiết lập số thập phân, cùng với các tên, mô tả và độ chính xác hiển thị được liệt kê dưới đây. Để trống khoảng nguy kịch và khoảng bình thường, như CIEL: cân nặng khỏe mạnh phụ thuộc vào tuổi và chiều cao của bệnh nhân.",
-            "ka": "შექმენით რიცხვითი ცნება პაციენტის წონის კილოგრამებში ჩასაწერად. წარმოების გარემოში ხელახლა გამოიყენებდით CIEL-ის ცნებას Weight (kg) (CIEL 5089); აქ კი ქმნით სავარჯიშო ცნებას იმავე აბსოლუტური დიაპაზონით, ერთეულებითა და ათწილადის პარამეტრით, ასევე ქვემოთ ჩამოთვლილი სახელებით, აღწერითა და ჩვენების სიზუსტით. დატოვეთ კრიტიკული და ნორმის დიაპაზონები ცარიელი, როგორც ამას CIEL აკეთებს: ჯანსაღი წონა პაციენტის ასაკსა და სიმაღლეზეა დამოკიდებული.",
-            "ar": "أنشئ مفهومًا رقميًا لتسجيل وزن المريض بالكيلوغرامات. في بيئة الإنتاج، كنت ستعيد استخدام مفهوم Weight (kg) في CIEL (CIEL 5089)؛ أما هنا فتبني مفهومًا تدريبيًا بالنطاق المطلق ووحدة القياس وإعداد الكسور العشرية نفسها، إضافةً إلى الأسماء والوصف ودقة العرض المدرجة أدناه. اترك النطاقين الحرج والطبيعي فارغين، كما يفعل CIEL: فالوزن الصحي يعتمد على عمر المريض وطوله.",
-            "he": "יש ליצור מושג מספרי לרישום משקל המטופל בקילוגרמים. בסביבת ייצור פשוט משתמשים שוב במושג Weight (kg) של CIEL (CIEL 5089); כאן בונים מושג לתרגול עם אותו טווח מוחלט, אותן יחידות מידה ואותה הגדרת ערכים עשרוניים, ובנוסף את השמות, התיאור ודיוק התצוגה שמפורטים למטה. יש להשאיר את הטווחים הקריטי והתקין ריקים, כמו ב־CIEL: משקל בריא תלוי בגיל ובגובה של המטופל.",
-            "id": "Buat konsep numerik untuk mencatat berat badan pasien dalam kilogram. Di lingkungan produksi, Anda akan menggunakan kembali konsep Weight (kg) dari CIEL (CIEL 5089); di sini Anda membuat konsep latihan dengan rentang mutlak, satuan, dan pengaturan desimal yang sama, ditambah nama, deskripsi, dan presisi tampilan yang tercantum di bawah ini. Biarkan rentang kritis dan normal kosong, seperti yang dilakukan CIEL: berat badan yang sehat bergantung pada usia dan tinggi badan pasien.",
-            "km": "បង្កើតបញ្ញត្តិប្រភេទលេខសម្រាប់កត់ត្រាទម្ងន់អ្នកជំងឺជាគីឡូក្រាម។ នៅក្នុងប្រព័ន្ធប្រើប្រាស់ជាក់ស្ដែង អ្នកនឹងប្រើឡើងវិញនូវបញ្ញត្តិ Weight (kg) របស់ CIEL (CIEL 5089)។ នៅទីនេះ អ្នកបង្កើតបញ្ញត្តិសម្រាប់ហាត់រៀនមួយ ដែលមានជួរដាច់ខាត ឯកតា និងការកំណត់ទសភាគដូចគ្នា បូករួមទាំងឈ្មោះ ការពិពណ៌នា និងភាពជាក់លាក់នៃការបង្ហាញដែលរាយខាងក្រោម។ ទុកជួរកម្រិតធ្ងន់ធ្ងរ និងជួរធម្មតាឱ្យនៅទទេ ដូចដែល CIEL ធ្វើ៖ ទម្ងន់ដែលមានសុខភាពល្អអាស្រ័យលើអាយុ និងកម្ពស់របស់អ្នកជំងឺ។"
+            "en": "Create a numeric concept for recording patient weight in kilograms. In production you would reuse CIEL's Weight (kg) concept (CIEL 5089); here you build a practice concept with the same absolute range, units, and decimal setting, plus the names, description, and display precision listed below. Leave the critical and normal ranges empty, as CIEL does: a healthy weight depends on the patient's age and height. The Display Precision field opens only after you have saved the concept with Allow Decimal checked: save the concept, then edit it to enter the precision.",
+            "fr": "Créez un concept numérique pour enregistrer le poids des patients en kilogrammes. En production, vous réutiliseriez le concept Poids (kg) de CIEL (CIEL 5089) ; ici, vous créez un concept d'exercice avec la même plage absolue, la même unité et le même réglage des décimales, ainsi que les noms, la description et la précision d'affichage indiqués ci-dessous. Laissez vides les plages critique et normale, comme CIEL : un poids sain dépend de l'âge et de la taille du patient. Le champ « Display Precision » ne devient accessible qu'une fois le concept enregistré avec « Allow Decimal » coché : enregistrez le concept, puis modifiez-le pour saisir la précision.",
+            "es": "Cree un concepto numérico para registrar el peso de los pacientes en kilogramos. En producción reutilizaría el concepto Weight (kg) de CIEL (CIEL 5089); aquí crea un concepto de práctica con el mismo rango absoluto, las mismas unidades y la misma opción de decimales, además de los nombres, la descripción y la precisión de visualización indicados abajo. Deje vacíos los rangos crítico y normal, como hace CIEL: un peso saludable depende de la edad y la talla del paciente. El campo Display Precision solo se habilita después de haber guardado el concepto con la casilla Allow Decimal? marcada: guarde el concepto y luego edítelo para introducir la precisión.",
+            "pt": "Crie um conceito numérico para registar o peso do utente em quilogramas. Em produção, reutilizaria o conceito Weight (kg) do CIEL (CIEL 5089); aqui, constrói um conceito de prática com o mesmo intervalo absoluto, as mesmas unidades e a mesma definição de decimais, mais os nomes, a descrição e a precisão de apresentação indicados abaixo. Deixe vazios os intervalos crítico e normal, como faz o CIEL: um peso saudável depende da idade e da altura do utente. O campo Display Precision só fica disponível depois de guardar o conceito com Allow Decimal? marcado: guarde o conceito e depois edite-o para introduzir a precisão.",
+            "it": "Crea un concetto numerico per registrare il peso del paziente in chilogrammi. In produzione riutilizzeresti il concetto Weight (kg) di CIEL (CIEL 5089); qui costruisci un concetto di esercitazione con lo stesso intervallo assoluto, la stessa unità di misura e la stessa impostazione dei decimali, più i nomi, la descrizione e la precisione di visualizzazione elencati sotto. Lascia vuoti gli intervalli critico e normale, come fa CIEL: un peso sano dipende dall'età e dall'altezza del paziente. Il campo «Display Precision» si attiva solo dopo che hai salvato il concetto con «Allow Decimal?» selezionato: salva il concetto, poi modificalo per inserire la precisione.",
+            "ro": "Creează un concept numeric pentru înregistrarea greutății pacientului în kilograme. În producție ai refolosi conceptul Weight (kg) din CIEL (CIEL 5089); aici construiești un concept de exercițiu cu același interval absolut, aceeași unitate de măsură și aceeași setare pentru zecimale, plus numele, descrierea și precizia de afișare de mai jos. Lasă goale intervalele critic și normal, așa cum face CIEL: o greutate sănătoasă depinde de vârsta și înălțimea pacientului. Câmpul „Display Precision” se activează abia după ce ai salvat conceptul cu „Allow Decimal?” bifat: salvează conceptul, apoi editează-l ca să introduci precizia.",
+            "zh": "创建一个以千克为单位记录患者体重的数值概念。在生产环境中，您会直接使用 CIEL 的 Weight (kg) 概念（CIEL 5089）；这里您要创建一个练习用概念，其绝对范围、单位和小数设置与之相同，另外还要添加下面列出的名称、描述和显示精度。与 CIEL 一样，将危急范围和正常范围留空：健康体重取决于患者的年龄和身高。只有在勾选“Allow Decimal?”并保存概念之后，“Display Precision”字段才可填写：请先保存概念，然后编辑它以输入精度。",
+            "vi": "Tạo một khái niệm dạng số để ghi cân nặng của bệnh nhân theo kilôgam. Trong môi trường chính thức, bạn sẽ dùng lại khái niệm Weight (kg) của CIEL (CIEL 5089); ở đây bạn xây dựng một khái niệm thực hành có cùng khoảng tuyệt đối, đơn vị và thiết lập số thập phân, cùng với các tên, mô tả và độ chính xác hiển thị được liệt kê dưới đây. Để trống khoảng nguy kịch và khoảng bình thường, như CIEL: cân nặng khỏe mạnh phụ thuộc vào tuổi và chiều cao của bệnh nhân. Trường Display Precision chỉ mở sau khi bạn đã lưu khái niệm với ô Allow Decimal được chọn: hãy lưu khái niệm, rồi chỉnh sửa để nhập độ chính xác.",
+            "ka": "შექმენით რიცხვითი ცნება პაციენტის წონის კილოგრამებში ჩასაწერად. წარმოების გარემოში ხელახლა გამოიყენებდით CIEL-ის ცნებას Weight (kg) (CIEL 5089); აქ კი ქმნით სავარჯიშო ცნებას იმავე აბსოლუტური დიაპაზონით, ერთეულებითა და ათწილადის პარამეტრით, ასევე ქვემოთ ჩამოთვლილი სახელებით, აღწერითა და ჩვენების სიზუსტით. დატოვეთ კრიტიკული და ნორმის დიაპაზონები ცარიელი, როგორც ამას CIEL აკეთებს: ჯანსაღი წონა პაციენტის ასაკსა და სიმაღლეზეა დამოკიდებული. ველი „Display Precision“ ხელმისაწვდომი ხდება მხოლოდ მას შემდეგ, რაც ცნებას მონიშნული „Allow Decimal“ ველით შეინახავთ: შეინახეთ ცნება, შემდეგ კი ჩაასწორეთ და სიზუსტე შეიყვანეთ.",
+            "ar": "أنشئ مفهومًا رقميًا لتسجيل وزن المريض بالكيلوغرامات. في بيئة الإنتاج، كنت ستعيد استخدام مفهوم Weight (kg) في CIEL (CIEL 5089)؛ أما هنا فتبني مفهومًا تدريبيًا بالنطاق المطلق ووحدة القياس وإعداد الكسور العشرية نفسها، إضافةً إلى الأسماء والوصف ودقة العرض المدرجة أدناه. اترك النطاقين الحرج والطبيعي فارغين، كما يفعل CIEL: فالوزن الصحي يعتمد على عمر المريض وطوله. لا يصبح حقل «دقة العرض» (Display Precision) متاحًا إلا بعد حفظ المفهوم مع تحديد «السماح بالأعداد العشرية» (Allow Decimal): احفظ المفهوم، ثم عدّله لإدخال الدقة.",
+            "he": "יש ליצור מושג מספרי לרישום משקל המטופל בקילוגרמים. בסביבת ייצור פשוט משתמשים שוב במושג Weight (kg) של CIEL (CIEL 5089); כאן בונים מושג לתרגול עם אותו טווח מוחלט, אותן יחידות מידה ואותה הגדרת ערכים עשרוניים, ובנוסף את השמות, התיאור ודיוק התצוגה שמפורטים למטה. יש להשאיר את הטווחים הקריטי והתקין ריקים, כמו ב־CIEL: משקל בריא תלוי בגיל ובגובה של המטופל. השדה Display Precision נפתח רק אחרי ששומרים את המושג כש־Allow Decimal מסומן: שומרים את המושג, ואז עורכים אותו כדי להזין את הדיוק.",
+            "id": "Buat konsep numerik untuk mencatat berat badan pasien dalam kilogram. Di lingkungan produksi, Anda akan menggunakan kembali konsep Weight (kg) dari CIEL (CIEL 5089); di sini Anda membuat konsep latihan dengan rentang mutlak, satuan, dan pengaturan desimal yang sama, ditambah nama, deskripsi, dan presisi tampilan yang tercantum di bawah ini. Biarkan rentang kritis dan normal kosong, seperti yang dilakukan CIEL: berat badan yang sehat bergantung pada usia dan tinggi badan pasien. Bidang “Display Precision” baru dapat diisi setelah Anda menyimpan konsep dengan “Allow Decimal?” dicentang: simpan konsep, lalu edit untuk memasukkan presisinya.",
+            "km": "បង្កើតបញ្ញត្តិប្រភេទលេខសម្រាប់កត់ត្រាទម្ងន់អ្នកជំងឺជាគីឡូក្រាម។ នៅក្នុងប្រព័ន្ធប្រើប្រាស់ជាក់ស្ដែង អ្នកនឹងប្រើឡើងវិញនូវបញ្ញត្តិ Weight (kg) របស់ CIEL (CIEL 5089)។ នៅទីនេះ អ្នកបង្កើតបញ្ញត្តិសម្រាប់ហាត់រៀនមួយ ដែលមានជួរដាច់ខាត ឯកតា និងការកំណត់ទសភាគដូចគ្នា បូករួមទាំងឈ្មោះ ការពិពណ៌នា និងភាពជាក់លាក់នៃការបង្ហាញដែលរាយខាងក្រោម។ ទុកជួរកម្រិតធ្ងន់ធ្ងរ និងជួរធម្មតាឱ្យនៅទទេ ដូចដែល CIEL ធ្វើ៖ ទម្ងន់ដែលមានសុខភាពល្អអាស្រ័យលើអាយុ និងកម្ពស់របស់អ្នកជំងឺ។ វាល Display Precision អាចបំពេញបានតែបន្ទាប់ពីអ្នកបានរក្សាទុកបញ្ញត្តិដោយធីក Allow Decimal៖ សូមរក្សាទុកបញ្ញត្តិ រួចកែសម្រួលវាដើម្បីបញ្ចូលភាពជាក់លាក់។"
           },
           "requirements": {
             "name": {
@@ -1181,6 +1500,21 @@
               "hiAbsolute": 250,
               "lowAbsolute": 0
             }
+          },
+          "hint": {
+            "en": "The lesson Numeric Concepts shows the concept form with these fields.",
+            "fr": "La leçon Concepts numériques montre le formulaire du concept avec ces champs.",
+            "es": "La lección Conceptos numéricos muestra el formulario del concepto con estos campos.",
+            "pt": "A lição Conceitos numéricos mostra o formulário do conceito com estes campos.",
+            "it": "La lezione Concetti numerici mostra il modulo del concetto con questi campi.",
+            "ro": "Lecția Concepte numerice arată formularul conceptului cu aceste câmpuri.",
+            "zh": "“数值概念”课时展示了包含这些字段的概念表单。",
+            "vi": "Bài học Khái niệm dạng số cho thấy biểu mẫu khái niệm với các trường này.",
+            "ka": "გაკვეთილი „რიცხვითი ცნებები“ ცნების ფორმას ამ ველებით აჩვენებს.",
+            "ar": "يعرض درس «المفاهيم الرقمية» نموذج المفهوم بهذه الحقول.",
+            "he": "השיעור מושגים מספריים מציג את טופס המושג עם השדות האלה.",
+            "id": "Pelajaran Konsep Numerik menampilkan formulir konsep dengan bidang-bidang ini.",
+            "km": "មេរៀន «បញ្ញត្តិប្រភេទលេខ» បង្ហាញទម្រង់បញ្ញត្តិដែលមានវាលទាំងនេះ។"
           }
         },
         "validation": {},
@@ -1488,6 +1822,819 @@
       }
     },
     {
+      "uuid": "2f490f66-9bf0-5014-b8b4-091ec7b0abdd",
+      "required": true,
+      "exercise": {
+        "uuid": "10b3aa0b-1ea7-5400-b50d-d3211e18d649",
+        "name": {
+          "en": "Choosing a Datatype",
+          "fr": "Choisir un type de données",
+          "es": "Elegir un tipo de dato",
+          "pt": "Escolher um tipo de dado",
+          "it": "Scegliere un tipo di dato",
+          "ro": "Alegerea unui tip de date",
+          "zh": "选择数据类型",
+          "vi": "Chọn kiểu dữ liệu",
+          "ka": "მონაცემთა ტიპის არჩევა",
+          "ar": "اختيار نوع البيانات",
+          "he": "בחירת סוג נתונים",
+          "id": "Memilih Tipe Data",
+          "km": "ការជ្រើសរើសប្រភេទទិន្នន័យ"
+        },
+        "exerciseType": "QUESTION_SET",
+        "content": {
+          "instructions": {
+            "en": "Choose how to model each of these in the Concept Dictionary.",
+            "fr": "Choisissez comment modéliser chacun de ces cas dans le dictionnaire de concepts.",
+            "es": "Elija cómo modelar cada uno de estos casos en el diccionario de conceptos.",
+            "pt": "Escolha como modelar cada um destes casos no dicionário de conceitos.",
+            "it": "Scegli come modellare ciascuno di questi elementi nel dizionario dei concetti.",
+            "ro": "Alege cum modelezi fiecare dintre acestea în dicționarul de concepte.",
+            "zh": "请选择如何在概念字典中为以下各项建模。",
+            "vi": "Chọn cách mô hình hóa từng trường hợp sau trong Từ điển khái niệm.",
+            "ka": "აირჩიეთ, როგორ უნდა აღიწეროს თითოეული მათგანი ცნებების ლექსიკონში.",
+            "ar": "اختر كيف تمثّل كلًا مما يلي في قاموس المفاهيم.",
+            "he": "יש לבחור איך לייצג כל אחד מאלה במילון המושגים.",
+            "id": "Pilih cara memodelkan masing-masing hal berikut di Kamus Konsep.",
+            "km": "ជ្រើសរើសរបៀបរៀបចំករណីនីមួយៗខាងក្រោមនៅក្នុងវចនានុក្រមបញ្ញត្តិ។"
+          },
+          "questions": [
+            {
+              "id": "q1",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "A form asks for the patient's respiratory rate in breaths per minute. Which datatype does the concept need?",
+                  "fr": "Un formulaire demande la fréquence respiratoire du patient en respirations par minute. De quel type de données le concept a-t-il besoin ?",
+                  "es": "Un formulario pide la frecuencia respiratoria del paciente en respiraciones por minuto. ¿Qué tipo de dato necesita el concepto?",
+                  "pt": "Um formulário pede a frequência respiratória do utente em respirações por minuto. De que tipo de dado precisa o conceito?",
+                  "it": "Un modulo chiede la frequenza respiratoria del paziente in respiri al minuto. Quale tipo di dato serve al concetto?",
+                  "ro": "Un formular cere frecvența respiratorie a pacientului, în respirații pe minut. De ce tip de date are nevoie conceptul?",
+                  "zh": "表单询问患者每分钟的呼吸次数（呼吸频率）。该概念需要哪种数据类型？",
+                  "vi": "Một biểu mẫu hỏi nhịp thở của bệnh nhân, tính bằng số lần thở mỗi phút. Khái niệm cần kiểu dữ liệu nào?",
+                  "ka": "ფორმაში იწერება პაციენტის სუნთქვის სიხშირე, ჩასუნთქვების რაოდენობა წუთში. რომელი მონაცემთა ტიპი სჭირდება ცნებას?",
+                  "ar": "يسأل نموذج عن معدل تنفس المريض بعدد الأنفاس في الدقيقة. ما نوع البيانات الذي يحتاجه المفهوم؟",
+                  "he": "בטופס יש שאלה על קצב הנשימה של המטופל, בנשימות לדקה. איזה סוג נתונים המושג צריך?",
+                  "id": "Sebuah formulir menanyakan laju pernapasan pasien dalam napas per menit. Tipe data apa yang diperlukan konsepnya?",
+                  "km": "ទម្រង់មួយសួរអំពីចង្វាក់ដង្ហើមរបស់អ្នកជំងឺ គិតជាចំនួនដង្ហើមក្នុងមួយនាទី។ តើបញ្ញត្តិនេះត្រូវការប្រភេទទិន្នន័យអ្វី?"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "Numeric",
+                      "fr": "Numeric",
+                      "es": "Numeric",
+                      "pt": "Numeric",
+                      "it": "Numeric (numerico)",
+                      "ro": "Numeric",
+                      "zh": "Numeric（数值）",
+                      "vi": "Numeric",
+                      "ka": "რიცხვითი (Numeric)",
+                      "ar": "رقمي (Numeric)",
+                      "he": "Numeric (מספרי)",
+                      "id": "Numeric",
+                      "km": "Numeric"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "Coded",
+                      "fr": "Coded",
+                      "es": "Coded",
+                      "pt": "Coded",
+                      "it": "Coded (codificato)",
+                      "ro": "Coded (codificat)",
+                      "zh": "Coded（编码）",
+                      "vi": "Coded",
+                      "ka": "კოდირებული (Coded)",
+                      "ar": "مرمّز (Coded)",
+                      "he": "Coded (מקודד)",
+                      "id": "Coded",
+                      "km": "Coded"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "Text",
+                      "fr": "Text",
+                      "es": "Text",
+                      "pt": "Text",
+                      "it": "Text (testo)",
+                      "ro": "Text",
+                      "zh": "Text（文本）",
+                      "vi": "Text",
+                      "ka": "ტექსტური (Text)",
+                      "ar": "نصي (Text)",
+                      "he": "Text (טקסט)",
+                      "id": "Text",
+                      "km": "Text"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "N/A",
+                      "fr": "N/A",
+                      "es": "N/A",
+                      "pt": "N/A",
+                      "it": "N/A",
+                      "ro": "N/A",
+                      "zh": "N/A",
+                      "vi": "N/A",
+                      "ka": "N/A",
+                      "ar": "N/A",
+                      "he": "N/A",
+                      "id": "N/A",
+                      "km": "N/A"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "q2",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "A form asks for the patient's marital status, chosen from a list. Which datatype does the concept need?",
+                  "fr": "Un formulaire demande la situation matrimoniale du patient, à choisir dans une liste. De quel type de données le concept a-t-il besoin ?",
+                  "es": "Un formulario pide el estado civil del paciente, que se elige de una lista. ¿Qué tipo de dato necesita el concepto?",
+                  "pt": "Um formulário pede o estado civil do utente, escolhido de uma lista. De que tipo de dado precisa o conceito?",
+                  "it": "Un modulo chiede lo stato civile del paziente, da scegliere in un elenco. Quale tipo di dato serve al concetto?",
+                  "ro": "Un formular cere starea civilă a pacientului, aleasă dintr-o listă. De ce tip de date are nevoie conceptul?",
+                  "zh": "表单询问患者的婚姻状况，从列表中选择。该概念需要哪种数据类型？",
+                  "vi": "Một biểu mẫu hỏi tình trạng hôn nhân của bệnh nhân, được chọn từ một danh sách. Khái niệm cần kiểu dữ liệu nào?",
+                  "ka": "ფორმაში იწერება პაციენტის ოჯახური მდგომარეობა, რომელსაც სიიდან ირჩევენ. რომელი მონაცემთა ტიპი სჭირდება ცნებას?",
+                  "ar": "يسأل نموذج عن الحالة الاجتماعية للمريض، وتُختار من قائمة. ما نوع البيانات الذي يحتاجه المفهوم؟",
+                  "he": "בטופס יש שאלה על המצב המשפחתי של המטופל, שנבחר מתוך רשימה. איזה סוג נתונים המושג צריך?",
+                  "id": "Sebuah formulir menanyakan status perkawinan pasien, yang dipilih dari daftar. Tipe data apa yang diperlukan konsepnya?",
+                  "km": "ទម្រង់មួយសួរអំពីស្ថានភាពអាពាហ៍ពិពាហ៍របស់អ្នកជំងឺ ដែលជ្រើសរើសពីបញ្ជី។ តើបញ្ញត្តិនេះត្រូវការប្រភេទទិន្នន័យអ្វី?"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "Numeric",
+                      "fr": "Numeric",
+                      "es": "Numeric",
+                      "pt": "Numeric",
+                      "it": "Numeric (numerico)",
+                      "ro": "Numeric",
+                      "zh": "Numeric（数值）",
+                      "vi": "Numeric",
+                      "ka": "რიცხვითი (Numeric)",
+                      "ar": "رقمي (Numeric)",
+                      "he": "Numeric (מספרי)",
+                      "id": "Numeric",
+                      "km": "Numeric"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "Coded",
+                      "fr": "Coded",
+                      "es": "Coded",
+                      "pt": "Coded",
+                      "it": "Coded (codificato)",
+                      "ro": "Coded (codificat)",
+                      "zh": "Coded（编码）",
+                      "vi": "Coded",
+                      "ka": "კოდირებული (Coded)",
+                      "ar": "مرمّز (Coded)",
+                      "he": "Coded (מקודד)",
+                      "id": "Coded",
+                      "km": "Coded"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "Text",
+                      "fr": "Text",
+                      "es": "Text",
+                      "pt": "Text",
+                      "it": "Text (testo)",
+                      "ro": "Text",
+                      "zh": "Text（文本）",
+                      "vi": "Text",
+                      "ka": "ტექსტური (Text)",
+                      "ar": "نصي (Text)",
+                      "he": "Text (טקסט)",
+                      "id": "Text",
+                      "km": "Text"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "N/A",
+                      "fr": "N/A",
+                      "es": "N/A",
+                      "pt": "N/A",
+                      "it": "N/A",
+                      "ro": "N/A",
+                      "zh": "N/A",
+                      "vi": "N/A",
+                      "ka": "N/A",
+                      "ar": "N/A",
+                      "he": "N/A",
+                      "id": "N/A",
+                      "km": "N/A"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "q3",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "The concept Married is only used as an answer to that question. Which datatype does it need?",
+                  "fr": "Le concept Marié ne sert que de réponse à cette question. De quel type de données a-t-il besoin ?",
+                  "es": "El concepto Casado solo se usa como respuesta a esa pregunta. ¿Qué tipo de dato necesita?",
+                  "pt": "O conceito Casado só é usado como resposta a essa pergunta. De que tipo de dado precisa?",
+                  "it": "Il concetto Married (coniugato) si usa solo come risposta a quella domanda. Quale tipo di dato gli serve?",
+                  "ro": "Conceptul Married (căsătorit) este folosit doar ca răspuns la acea întrebare. De ce tip de date are nevoie?",
+                  "zh": "概念 Married（已婚）仅用作该问题的答案。它需要哪种数据类型？",
+                  "vi": "Khái niệm Đã kết hôn chỉ được dùng làm câu trả lời cho câu hỏi đó. Khái niệm này cần kiểu dữ liệu nào?",
+                  "ka": "ცნება Married (დაოჯახებული) მხოლოდ ამ კითხვის პასუხად გამოიყენება. რომელი მონაცემთა ტიპი სჭირდება მას?",
+                  "ar": "لا يُستخدم مفهوم «متزوج» (Married) إلا إجابةً عن ذلك السؤال. ما نوع البيانات الذي يحتاجه؟",
+                  "he": "המושג Married (נשוי) משמש רק כתשובה לשאלה הזאת. איזה סוג נתונים הוא צריך?",
+                  "id": "Konsep Kawin hanya digunakan sebagai jawaban untuk pertanyaan itu. Tipe data apa yang diperlukannya?",
+                  "km": "បញ្ញត្តិ «រៀបការហើយ» ត្រូវបានប្រើតែជាចម្លើយសម្រាប់សំណួរនោះប៉ុណ្ណោះ។ តើវាត្រូវការប្រភេទទិន្នន័យអ្វី?"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "Numeric",
+                      "fr": "Numeric",
+                      "es": "Numeric",
+                      "pt": "Numeric",
+                      "it": "Numeric (numerico)",
+                      "ro": "Numeric",
+                      "zh": "Numeric（数值）",
+                      "vi": "Numeric",
+                      "ka": "რიცხვითი (Numeric)",
+                      "ar": "رقمي (Numeric)",
+                      "he": "Numeric (מספרי)",
+                      "id": "Numeric",
+                      "km": "Numeric"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "Coded",
+                      "fr": "Coded",
+                      "es": "Coded",
+                      "pt": "Coded",
+                      "it": "Coded (codificato)",
+                      "ro": "Coded (codificat)",
+                      "zh": "Coded（编码）",
+                      "vi": "Coded",
+                      "ka": "კოდირებული (Coded)",
+                      "ar": "مرمّز (Coded)",
+                      "he": "Coded (מקודד)",
+                      "id": "Coded",
+                      "km": "Coded"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "Text",
+                      "fr": "Text",
+                      "es": "Text",
+                      "pt": "Text",
+                      "it": "Text (testo)",
+                      "ro": "Text",
+                      "zh": "Text（文本）",
+                      "vi": "Text",
+                      "ka": "ტექსტური (Text)",
+                      "ar": "نصي (Text)",
+                      "he": "Text (טקסט)",
+                      "id": "Text",
+                      "km": "Text"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "N/A",
+                      "fr": "N/A",
+                      "es": "N/A",
+                      "pt": "N/A",
+                      "it": "N/A",
+                      "ro": "N/A",
+                      "zh": "N/A",
+                      "vi": "N/A",
+                      "ka": "N/A",
+                      "ar": "N/A",
+                      "he": "N/A",
+                      "id": "N/A",
+                      "km": "N/A"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "q4",
+              "type": "MULTIPLE_CHOICE",
+              "content": {
+                "question": {
+                  "en": "What do you do to create a concept set? Select all that apply.",
+                  "fr": "Que faites-vous pour créer un ensemble de concepts ? Sélectionnez toutes les bonnes réponses.",
+                  "es": "¿Qué hace para crear un grupo de conceptos? Seleccione todo lo que corresponda.",
+                  "pt": "O que faz para criar um conjunto de conceitos? Selecione tudo o que se aplica.",
+                  "it": "Che cosa fai per creare un insieme di concetti? Seleziona tutte le risposte corrette.",
+                  "ro": "Ce faci ca să creezi un set de concepte? Selectează toate variantele corecte.",
+                  "zh": "创建概念集时需要做什么？请选择所有正确的选项。",
+                  "vi": "Bạn làm gì để tạo một tập hợp khái niệm? Chọn tất cả đáp án phù hợp.",
+                  "ka": "რას აკეთებთ ცნებების ნაკრების შესაქმნელად? აირჩიეთ ყველა შესაბამისი პასუხი.",
+                  "ar": "ماذا تفعل لإنشاء مجموعة مفاهيم؟ اختر كل ما ينطبق.",
+                  "he": "מה עושים כדי ליצור קבוצת מושגים? יש לבחור את כל התשובות המתאימות.",
+                  "id": "Apa yang Anda lakukan untuk membuat set konsep? Pilih semua yang sesuai.",
+                  "km": "តើអ្នកធ្វើអ្វីខ្លះដើម្បីបង្កើតសំណុំបញ្ញត្តិ? ជ្រើសរើសចម្លើយត្រឹមត្រូវទាំងអស់។"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "text": {
+                      "en": "Choose the class ConvSet",
+                      "fr": "Choisir la classe ConvSet",
+                      "es": "Elegir la clase ConvSet",
+                      "pt": "Escolher a classe ConvSet",
+                      "it": "Scegli la classe ConvSet",
+                      "ro": "Alegi clasa ConvSet",
+                      "zh": "选择类 ConvSet",
+                      "vi": "Chọn phân lớp ConvSet",
+                      "ka": "კლასის ConvSet არჩევა",
+                      "ar": "اختيار الفئة ConvSet",
+                      "he": "בוחרים את הסיווג ConvSet",
+                      "id": "Memilih kelas ConvSet",
+                      "km": "ជ្រើសរើសប្រភេទបញ្ញត្តិ ConvSet"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "text": {
+                      "en": "Choose the datatype N/A",
+                      "fr": "Choisir le type de données N/A",
+                      "es": "Elegir el tipo de dato N/A",
+                      "pt": "Escolher o tipo de dado N/A",
+                      "it": "Scegli il tipo di dato N/A",
+                      "ro": "Alegi tipul de date N/A",
+                      "zh": "选择数据类型 N/A",
+                      "vi": "Chọn kiểu dữ liệu N/A",
+                      "ka": "მონაცემთა ტიპის N/A არჩევა",
+                      "ar": "اختيار نوع البيانات N/A",
+                      "he": "בוחרים את סוג הנתונים N/A",
+                      "id": "Memilih tipe data N/A",
+                      "km": "ជ្រើសរើសប្រភេទទិន្នន័យ N/A"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "text": {
+                      "en": "Check Is Set",
+                      "fr": "Cocher « Is Set »",
+                      "es": "Marcar la casilla «Es un grupo?»",
+                      "pt": "Marcar «É um conjunto?»",
+                      "it": "Selezioni «E' impostato?»",
+                      "ro": "Bifezi „Is Set”",
+                      "zh": "勾选“Is Set”（是集合）",
+                      "vi": "Chọn ô Is Set",
+                      "ka": "„Is Set“ ველის მონიშვნა",
+                      "ar": "تحديد «هل هو مجموعة» (Is Set)",
+                      "he": "מסמנים את Is Set",
+                      "id": "Mencentang “Is Set”",
+                      "km": "ធីក «វាត្រូវបានតំឡើង?»"
+                    }
+                  },
+                  {
+                    "id": "d",
+                    "text": {
+                      "en": "Add the members as answers",
+                      "fr": "Ajouter les membres comme réponses",
+                      "es": "Agregar los miembros como respuestas",
+                      "pt": "Adicionar os membros como respostas",
+                      "it": "Aggiungi i membri come risposte",
+                      "ro": "Adaugi membrii ca răspunsuri",
+                      "zh": "将成员添加为答案",
+                      "vi": "Thêm các thành viên làm câu trả lời",
+                      "ka": "წევრების პასუხებად დამატება",
+                      "ar": "إضافة الأعضاء كإجابات",
+                      "he": "מוסיפים את החברים בקבוצה כתשובות",
+                      "id": "Menambahkan anggotanya sebagai jawaban",
+                      "km": "បន្ថែមសមាជិកជាចម្លើយ"
+                    }
+                  }
+                ],
+                "multipleAnswers": true,
+                "shuffleOptions": true
+              }
+            },
+            {
+              "id": "q5",
+              "type": "TRUE_FALSE",
+              "content": {
+                "statement": {
+                  "en": "OpenMRS refuses to save an answer that is not on a coded concept's answer list.",
+                  "fr": "OpenMRS refuse d'enregistrer une réponse qui ne figure pas dans la liste des réponses d'un concept codé.",
+                  "es": "OpenMRS se niega a guardar una respuesta que no está en la lista de respuestas de un concepto codificado.",
+                  "pt": "O OpenMRS recusa guardar uma resposta que não esteja na lista de respostas de um conceito codificado.",
+                  "it": "OpenMRS rifiuta di salvare una risposta che non è nell'elenco delle risposte di un concetto codificato.",
+                  "ro": "OpenMRS refuză să salveze un răspuns care nu se află în lista de răspunsuri a unui concept codificat.",
+                  "zh": "OpenMRS 拒绝保存不在编码概念答案列表中的答案。",
+                  "vi": "OpenMRS từ chối lưu một câu trả lời không có trong danh sách câu trả lời của khái niệm mã hóa.",
+                  "ka": "OpenMRS უარს ამბობს ისეთი პასუხის შენახვაზე, რომელიც კოდირებული ცნების პასუხების სიაში არ არის.",
+                  "ar": "يرفض OpenMRS حفظ إجابة غير موجودة في قائمة إجابات المفهوم المرمّز.",
+                  "he": "OpenMRS מסרבת לשמור תשובה שאינה ברשימת התשובות של מושג מקודד.",
+                  "id": "OpenMRS menolak menyimpan jawaban yang tidak ada dalam daftar jawaban konsep berkode.",
+                  "km": "OpenMRS បដិសេធមិនរក្សាទុកចម្លើយដែលមិននៅក្នុងបញ្ជីចម្លើយរបស់បញ្ញត្តិប្រភេទកូដ។"
+                }
+              }
+            }
+          ],
+          "hint": {
+            "en": "For each concept, ask which kind of value will be stored, if any.",
+            "fr": "Pour chaque concept, demandez-vous quel type de valeur sera enregistré, s'il y en a une.",
+            "es": "Para cada concepto, pregúntese qué tipo de valor se almacenará, si es que se almacena alguno.",
+            "pt": "Para cada conceito, pergunte-se que tipo de valor será guardado, se for guardado algum.",
+            "it": "Per ogni concetto, chiediti quale tipo di valore verrà memorizzato, se ce n'è uno.",
+            "ro": "Pentru fiecare concept, întreabă-te ce fel de valoare va fi stocată, dacă este vreuna.",
+            "zh": "对于每个概念，想一想是否会存储值；如果会，是哪种值。",
+            "vi": "Với mỗi khái niệm, hãy tự hỏi loại giá trị nào sẽ được lưu, nếu có.",
+            "ka": "თითოეული ცნებისთვის დაფიქრდით, რა სახის მნიშვნელობა შეინახება, თუ საერთოდ შეინახება.",
+            "ar": "اسأل عن كل مفهوم: ما نوع القيمة التي ستُخزَّن، إن وُجدت؟",
+            "he": "לגבי כל מושג, כדאי לשאול איזה סוג ערך יישמר, אם בכלל.",
+            "id": "Untuk setiap konsep, pikirkan jenis nilai apa yang akan disimpan, jika ada.",
+            "km": "សម្រាប់បញ្ញត្តិនីមួយៗ សូមគិតថាតើតម្លៃប្រភេទអ្វីនឹងត្រូវរក្សាទុក ប្រសិនបើមាន។"
+          }
+        },
+        "validation": {
+          "questions": {
+            "q1": {
+              "correctAnswers": [
+                "a"
+              ]
+            },
+            "q2": {
+              "correctAnswers": [
+                "b"
+              ]
+            },
+            "q3": {
+              "correctAnswers": [
+                "d"
+              ]
+            },
+            "q4": {
+              "correctAnswers": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            "q5": {
+              "correctAnswer": false
+            }
+          }
+        },
+        "feedback": {
+          "questions": {
+            "q1": {
+              "correct": {
+                "en": "A measurement with a unit is Numeric.",
+                "fr": "Une mesure avec une unité est de type Numeric.",
+                "es": "Una medición con una unidad es Numeric.",
+                "pt": "Uma medição com uma unidade é Numeric.",
+                "it": "Una misurazione con un'unità di misura è Numeric.",
+                "ro": "O măsurătoare cu unitate de măsură este Numeric.",
+                "zh": "带单位的测量值是 Numeric。",
+                "vi": "Số đo có đơn vị thì dùng Numeric.",
+                "ka": "ერთეულის მქონე გაზომვის ტიპია Numeric.",
+                "ar": "القياس الذي له وحدة يكون من النوع Numeric.",
+                "he": "מדידה עם יחידת מידה היא מסוג Numeric.",
+                "id": "Pengukuran dengan satuan menggunakan Numeric.",
+                "km": "ការវាស់វែងដែលមានឯកតា គឺជា Numeric។"
+              },
+              "incorrect": {
+                "en": "Think about the kind of value that is entered: a measurement.",
+                "fr": "Pensez au type de valeur saisi : une mesure.",
+                "es": "Piense en el tipo de valor que se introduce: una medición.",
+                "pt": "Pense no tipo de valor que é introduzido: uma medição.",
+                "it": "Pensa al tipo di valore che viene inserito: una misurazione.",
+                "ro": "Gândește-te la felul valorii introduse: o măsurătoare.",
+                "zh": "想一想录入的是哪种值：是测量值。",
+                "vi": "Hãy nghĩ về loại giá trị được nhập: một số đo.",
+                "ka": "დაფიქრდით, რა სახის მნიშვნელობა შეჰყავთ: ეს გაზომვაა.",
+                "ar": "فكّر في نوع القيمة التي تُدخل: إنها قياس.",
+                "he": "כדאי לחשוב על סוג הערך שמזינים: מדידה.",
+                "id": "Pikirkan jenis nilai yang dimasukkan: sebuah pengukuran.",
+                "km": "សូមគិតអំពីប្រភេទតម្លៃដែលត្រូវបញ្ចូល៖ ការវាស់វែង។"
+              },
+              "options": {
+                "b": {
+                  "en": "Coded is for choosing from a list of answers, not for entering a number.",
+                  "fr": "Coded sert à choisir dans une liste de réponses, pas à saisir un nombre.",
+                  "es": "Coded sirve para elegir de una lista de respuestas, no para introducir un número.",
+                  "pt": "Coded serve para escolher de uma lista de respostas, não para introduzir um número.",
+                  "it": "Coded serve per scegliere da un elenco di risposte, non per inserire un numero.",
+                  "ro": "Coded servește la alegerea dintr-o listă de răspunsuri, nu la introducerea unui număr.",
+                  "zh": "Coded 用于从答案列表中选择，而不是录入数字。",
+                  "vi": "Coded dùng để chọn từ một danh sách câu trả lời, không phải để nhập số.",
+                  "ka": "Coded განკუთვნილია პასუხების სიიდან არჩევისთვის და არა რიცხვის შესაყვანად.",
+                  "ar": "النوع Coded مخصص للاختيار من قائمة إجابات، لا لإدخال رقم.",
+                  "he": "סוג הנתונים Coded מיועד לבחירה מתוך רשימת תשובות, ולא להזנת מספר.",
+                  "id": "Coded digunakan untuk memilih dari daftar jawaban, bukan untuk memasukkan angka.",
+                  "km": "Coded គឺសម្រាប់ជ្រើសរើសពីបញ្ជីចម្លើយ មិនមែនសម្រាប់បញ្ចូលលេខទេ។"
+                },
+                "c": {
+                  "en": "As text, the values could not be checked against a range or used in calculations.",
+                  "fr": "Sous forme de texte, les valeurs ne pourraient être ni comparées à une plage ni utilisées dans des calculs.",
+                  "es": "Como texto, los valores no se podrían comprobar con un rango ni usar en cálculos.",
+                  "pt": "Como texto, os valores não poderiam ser verificados com um intervalo nem usados em cálculos.",
+                  "it": "Se fossero testo, i valori non potrebbero essere confrontati con un intervallo né usati nei calcoli.",
+                  "ro": "Ca text, valorile nu ar putea fi verificate după un interval și nici folosite în calcule.",
+                  "zh": "如果作为文本存储，这些值就无法按范围检查，也无法用于计算。",
+                  "vi": "Nếu lưu dưới dạng văn bản, các giá trị không thể được kiểm tra theo một khoảng hoặc dùng trong tính toán.",
+                  "ka": "ტექსტის სახით მნიშვნელობებს დიაპაზონთან ვერ შევადარებდით და გამოთვლებში ვერ გამოვიყენებდით.",
+                  "ar": "لو خُزّنت القيم كنص، لما أمكن التحقق منها وفق نطاق أو استخدامها في الحسابات.",
+                  "he": "כטקסט, אי אפשר היה לבדוק את הערכים מול טווח או להשתמש בהם בחישובים.",
+                  "id": "Sebagai teks, nilainya tidak dapat diperiksa terhadap rentang atau digunakan dalam perhitungan.",
+                  "km": "ប្រសិនបើជាអត្ថបទ តម្លៃមិនអាចផ្ទៀងផ្ទាត់ជាមួយជួរតម្លៃ ឬប្រើក្នុងការគណនាបានទេ។"
+                },
+                "d": {
+                  "en": "N/A concepts store no value.",
+                  "fr": "Les concepts N/A ne stockent aucune valeur.",
+                  "es": "Los conceptos N/A no almacenan ningún valor.",
+                  "pt": "Os conceitos N/A não guardam nenhum valor.",
+                  "it": "I concetti N/A non memorizzano alcun valore.",
+                  "ro": "Conceptele N/A nu stochează nicio valoare.",
+                  "zh": "N/A 概念不存储值。",
+                  "vi": "Khái niệm N/A không lưu giá trị nào.",
+                  "ka": "N/A ტიპის ცნებები მნიშვნელობას არ ინახავს.",
+                  "ar": "المفاهيم من النوع N/A لا تخزّن أي قيمة.",
+                  "he": "מושגים מסוג N/A אינם שומרים ערך.",
+                  "id": "Konsep N/A tidak menyimpan nilai.",
+                  "km": "បញ្ញត្តិ N/A មិនរក្សាទុកតម្លៃទេ។"
+                }
+              }
+            },
+            "q2": {
+              "correct": {
+                "en": "A question with a list of answers is Coded.",
+                "fr": "Une question avec une liste de réponses est de type Coded.",
+                "es": "Una pregunta con una lista de respuestas es Coded.",
+                "pt": "Uma pergunta com uma lista de respostas é Coded.",
+                "it": "Una domanda con un elenco di risposte è Coded.",
+                "ro": "O întrebare cu o listă de răspunsuri este Coded.",
+                "zh": "带有答案列表的问题是 Coded。",
+                "vi": "Câu hỏi có danh sách câu trả lời thì dùng Coded.",
+                "ka": "პასუხების სიის მქონე კითხვის ტიპია Coded.",
+                "ar": "السؤال الذي له قائمة إجابات يكون من النوع Coded.",
+                "he": "שאלה עם רשימת תשובות היא מסוג Coded.",
+                "id": "Pertanyaan dengan daftar jawaban menggunakan Coded.",
+                "km": "សំណួរដែលមានបញ្ជីចម្លើយ គឺជា Coded។"
+              },
+              "incorrect": {
+                "en": "The user chooses one of several answers.",
+                "fr": "L'utilisateur choisit une réponse parmi plusieurs.",
+                "es": "El usuario elige una de varias respuestas.",
+                "pt": "O utilizador escolhe uma de várias respostas.",
+                "it": "L'utente sceglie una tra più risposte.",
+                "ro": "Utilizatorul alege unul dintre mai multe răspunsuri.",
+                "zh": "用户是从多个答案中选择一个。",
+                "vi": "Người dùng chọn một trong nhiều câu trả lời.",
+                "ka": "მომხმარებელი რამდენიმე პასუხიდან ერთს ირჩევს.",
+                "ar": "يختار المستخدم إجابة واحدة من عدة إجابات.",
+                "he": "המשתמש בוחר אחת מכמה תשובות.",
+                "id": "Pengguna memilih salah satu dari beberapa jawaban.",
+                "km": "អ្នកប្រើជ្រើសរើសចម្លើយមួយក្នុងចំណោមចម្លើយច្រើន។"
+              },
+              "options": {
+                "a": {
+                  "en": "Marital status is not a number.",
+                  "fr": "La situation matrimoniale n'est pas un nombre.",
+                  "es": "El estado civil no es un número.",
+                  "pt": "O estado civil não é um número.",
+                  "it": "Lo stato civile non è un numero.",
+                  "ro": "Starea civilă nu este un număr.",
+                  "zh": "婚姻状况不是数字。",
+                  "vi": "Tình trạng hôn nhân không phải là một con số.",
+                  "ka": "ოჯახური მდგომარეობა რიცხვი არ არის.",
+                  "ar": "الحالة الاجتماعية ليست رقمًا.",
+                  "he": "מצב משפחתי אינו מספר.",
+                  "id": "Status perkawinan bukan angka.",
+                  "km": "ស្ថានភាពអាពាហ៍ពិពាហ៍មិនមែនជាលេខទេ។"
+                },
+                "c": {
+                  "en": "As free text, the same status could be written in many ways, which makes reports unreliable.",
+                  "fr": "En texte libre, la même situation pourrait s'écrire de nombreuses façons, ce qui rend les rapports peu fiables.",
+                  "es": "Como texto libre, el mismo estado podría escribirse de muchas maneras, lo que hace que los informes no sean fiables.",
+                  "pt": "Como texto livre, o mesmo estado civil poderia ser escrito de muitas formas, o que torna os relatórios pouco fiáveis.",
+                  "it": "Con il testo libero, lo stesso stato civile potrebbe essere scritto in molti modi, il che rende i report inaffidabili.",
+                  "ro": "Ca text liber, aceeași stare civilă ar putea fi scrisă în multe feluri, iar rapoartele nu ar mai fi de încredere.",
+                  "zh": "如果使用自由文本，同一种状况可能有多种写法，这会使报告不可靠。",
+                  "vi": "Nếu là văn bản tự do, cùng một tình trạng có thể được viết theo nhiều cách, khiến báo cáo không đáng tin cậy.",
+                  "ka": "თავისუფალ ტექსტში ერთი და იგივე მდგომარეობა ბევრნაირად შეიძლება დაიწეროს, რის გამოც ანგარიშები არასანდო ხდება.",
+                  "ar": "في النص الحر، يمكن كتابة الحالة نفسها بطرق كثيرة، مما يجعل التقارير غير موثوقة.",
+                  "he": "בטקסט חופשי אפשר לכתוב את אותו מצב בדרכים רבות, ואז הדוחות אינם אמינים.",
+                  "id": "Sebagai teks bebas, status yang sama dapat ditulis dengan banyak cara, sehingga laporan tidak dapat diandalkan.",
+                  "km": "ប្រសិនបើជាអត្ថបទសេរី ស្ថានភាពដូចគ្នាអាចត្រូវបានសរសេរតាមរបៀបជាច្រើន ដែលធ្វើឱ្យរបាយការណ៍មិនអាចទុកចិត្តបាន។"
+                },
+                "d": {
+                  "en": "N/A concepts store no value, but this question needs one.",
+                  "fr": "Les concepts N/A ne stockent aucune valeur, alors que cette question en demande une.",
+                  "es": "Los conceptos N/A no almacenan ningún valor, pero esta pregunta necesita uno.",
+                  "pt": "Os conceitos N/A não guardam nenhum valor, mas esta pergunta precisa de um.",
+                  "it": "I concetti N/A non memorizzano alcun valore, ma a questa domanda ne serve uno.",
+                  "ro": "Conceptele N/A nu stochează nicio valoare, dar această întrebare are nevoie de una.",
+                  "zh": "N/A 概念不存储值，但这个问题需要存储值。",
+                  "vi": "Khái niệm N/A không lưu giá trị nào, nhưng câu hỏi này cần một giá trị.",
+                  "ka": "N/A ტიპის ცნებები მნიშვნელობას არ ინახავს, ამ კითხვას კი მნიშვნელობა სჭირდება.",
+                  "ar": "المفاهيم من النوع N/A لا تخزّن أي قيمة، لكن هذا السؤال يحتاج إلى قيمة.",
+                  "he": "מושגים מסוג N/A אינם שומרים ערך, אבל השאלה הזאת צריכה ערך.",
+                  "id": "Konsep N/A tidak menyimpan nilai, padahal pertanyaan ini memerlukannya.",
+                  "km": "បញ្ញត្តិ N/A មិនរក្សាទុកតម្លៃទេ ប៉ុន្តែសំណួរនេះត្រូវការតម្លៃ។"
+                }
+              }
+            },
+            "q3": {
+              "correct": {
+                "en": "An answer concept stores no value of its own, so it is N/A.",
+                "fr": "Un concept de réponse ne stocke aucune valeur propre : il est donc de type N/A.",
+                "es": "Un concepto de respuesta no almacena ningún valor propio, así que es N/A.",
+                "pt": "Um conceito de resposta não guarda nenhum valor próprio, por isso é N/A.",
+                "it": "Un concetto di risposta non memorizza un proprio valore, quindi è N/A.",
+                "ro": "Un concept de răspuns nu stochează o valoare proprie, deci este N/A.",
+                "zh": "答案概念本身不存储值，因此是 N/A。",
+                "vi": "Khái niệm câu trả lời không lưu giá trị của riêng nó, nên dùng N/A.",
+                "ka": "პასუხის ცნება საკუთარ მნიშვნელობას არ ინახავს, ამიტომ მისი ტიპია N/A.",
+                "ar": "مفهوم الإجابة لا يخزّن قيمة خاصة به، لذا يكون نوعه N/A.",
+                "he": "מושג תשובה אינו שומר ערך משלו, ולכן הוא מסוג N/A.",
+                "id": "Konsep jawaban tidak menyimpan nilainya sendiri, jadi tipe datanya N/A.",
+                "km": "បញ្ញត្តិចម្លើយមិនរក្សាទុកតម្លៃផ្ទាល់ខ្លួនទេ ដូច្នេះវាជា N/A។"
+              },
+              "incorrect": {
+                "en": "Nobody enters a value for Married itself.",
+                "fr": "Personne ne saisit de valeur pour Marié lui-même.",
+                "es": "Nadie introduce un valor para Casado en sí.",
+                "pt": "Ninguém introduz um valor para o próprio conceito Casado.",
+                "it": "Nessuno inserisce un valore per il concetto Married stesso.",
+                "ro": "Nimeni nu introduce o valoare pentru conceptul Married în sine.",
+                "zh": "没有人会为 Married 本身录入值。",
+                "vi": "Không ai nhập giá trị cho chính khái niệm Đã kết hôn.",
+                "ka": "თავად ცნებისთვის Married მნიშვნელობა არავის შეჰყავს.",
+                "ar": "لا أحد يُدخل قيمة لمفهوم «متزوج» نفسه.",
+                "he": "אף אחד לא מזין ערך עבור Married עצמו.",
+                "id": "Tidak ada yang memasukkan nilai untuk Kawin itu sendiri.",
+                "km": "គ្មាននរណាបញ្ចូលតម្លៃសម្រាប់បញ្ញត្តិ «រៀបការហើយ» ខ្លួនឯងទេ។"
+              },
+              "options": {
+                "a": {
+                  "en": "No number is recorded for Married.",
+                  "fr": "Aucun nombre n'est enregistré pour Marié.",
+                  "es": "No se registra ningún número para Casado.",
+                  "pt": "Não é registado nenhum número para Casado.",
+                  "it": "Per Married non viene registrato alcun numero.",
+                  "ro": "Pentru Married nu se înregistrează niciun număr.",
+                  "zh": "不会为 Married 记录数字。",
+                  "vi": "Không có con số nào được ghi cho Đã kết hôn.",
+                  "ka": "ცნებისთვის Married რიცხვი არ იწერება.",
+                  "ar": "لا يُسجَّل أي رقم لمفهوم «متزوج».",
+                  "he": "לא נרשם שום מספר עבור Married.",
+                  "id": "Tidak ada angka yang dicatat untuk Kawin.",
+                  "km": "គ្មានលេខត្រូវបានកត់ត្រាសម្រាប់ «រៀបការហើយ» ទេ។"
+                },
+                "b": {
+                  "en": "The question is Coded. Its answers are not.",
+                  "fr": "La question est de type Coded. Ses réponses ne le sont pas.",
+                  "es": "La pregunta es Coded. Sus respuestas no lo son.",
+                  "pt": "A pergunta é Coded. As suas respostas não são.",
+                  "it": "La domanda è Coded. Le sue risposte no.",
+                  "ro": "Întrebarea este Coded. Răspunsurile ei nu sunt.",
+                  "zh": "问题是 Coded，但它的答案不是。",
+                  "vi": "Câu hỏi dùng Coded. Các câu trả lời của nó thì không.",
+                  "ka": "კითხვის ტიპია Coded, მისი პასუხებისა კი არა.",
+                  "ar": "السؤال من النوع Coded، أما إجاباته فلا.",
+                  "he": "השאלה היא מסוג Coded. התשובות שלה לא.",
+                  "id": "Pertanyaannya menggunakan Coded. Jawabannya tidak.",
+                  "km": "សំណួរគឺជា Coded។ ចម្លើយរបស់វាមិនមែនទេ។"
+                },
+                "c": {
+                  "en": "No text is recorded for Married.",
+                  "fr": "Aucun texte n'est enregistré pour Marié.",
+                  "es": "No se registra ningún texto para Casado.",
+                  "pt": "Não é registado nenhum texto para Casado.",
+                  "it": "Per Married non viene registrato alcun testo.",
+                  "ro": "Pentru Married nu se înregistrează niciun text.",
+                  "zh": "不会为 Married 记录文本。",
+                  "vi": "Không có văn bản nào được ghi cho Đã kết hôn.",
+                  "ka": "ცნებისთვის Married ტექსტი არ იწერება.",
+                  "ar": "لا يُسجَّل أي نص لمفهوم «متزوج».",
+                  "he": "לא נרשם שום טקסט עבור Married.",
+                  "id": "Tidak ada teks yang dicatat untuk Kawin.",
+                  "km": "គ្មានអត្ថបទត្រូវបានកត់ត្រាសម្រាប់ «រៀបការហើយ» ទេ។"
+                }
+              }
+            },
+            "q4": {
+              "correct": {
+                "en": "Then you add the member concepts as set members.",
+                "fr": "Vous ajoutez ensuite les concepts membres comme membres de l'ensemble.",
+                "es": "Después se agregan los conceptos miembros como miembros del grupo.",
+                "pt": "Depois, adiciona os conceitos membros como membros do conjunto.",
+                "it": "Poi aggiungi i concetti membri come membri dell'insieme.",
+                "ro": "Apoi adaugi conceptele membre ca membri ai setului.",
+                "zh": "然后将成员概念添加为集合成员。",
+                "vi": "Sau đó bạn thêm các khái niệm thành viên làm thành viên tập hợp.",
+                "ka": "შემდეგ წევრ ცნებებს ნაკრების წევრებად ამატებთ.",
+                "ar": "بعد ذلك تضيف المفاهيم الأعضاء كأعضاء في المجموعة.",
+                "he": "אחר כך מוסיפים את המושגים כחברים בקבוצה.",
+                "id": "Setelah itu Anda menambahkan konsep-konsep anggotanya sebagai anggota set.",
+                "km": "បន្ទាប់មក អ្នកបន្ថែមបញ្ញត្តិសមាជិកជាសមាជិកសំណុំ។"
+              },
+              "incorrect": {
+                "en": "Review the section Working with Concept Sets.",
+                "fr": "Relisez la section Travailler avec des ensembles de concepts.",
+                "es": "Repase la sección Trabajar con grupos de conceptos.",
+                "pt": "Reveja a secção Trabalhar com conjuntos de conceitos.",
+                "it": "Rivedi la sezione Lavorare con gli insiemi di concetti.",
+                "ro": "Recitește secțiunea Lucrul cu seturile de concepte.",
+                "zh": "请复习“使用概念集”部分。",
+                "vi": "Hãy xem lại phần Làm việc với tập hợp khái niệm.",
+                "ka": "გადახედეთ განყოფილებას „ცნებების ნაკრებებთან მუშაობა“.",
+                "ar": "راجع قسم «العمل مع مجموعات المفاهيم».",
+                "he": "כדאי לחזור לסעיף עבודה עם קבוצות מושגים.",
+                "id": "Baca lagi bagian Bekerja dengan Set Konsep.",
+                "km": "សូមពិនិត្យផ្នែក «ការធ្វើការជាមួយសំណុំបញ្ញត្តិ» ឡើងវិញ។"
+              },
+              "options": {
+                "d": {
+                  "en": "Answers belong to a coded concept. A set has set members.",
+                  "fr": "Les réponses appartiennent à un concept codé. Un ensemble a des membres.",
+                  "es": "Las respuestas pertenecen a un concepto codificado. Un grupo tiene miembros.",
+                  "pt": "As respostas pertencem a um conceito codificado. Um conjunto tem membros.",
+                  "it": "Le risposte appartengono a un concetto codificato. Un insieme ha dei membri.",
+                  "ro": "Răspunsurile aparțin unui concept codificat. Un set are membri.",
+                  "zh": "答案属于编码概念。概念集包含的是集合成员。",
+                  "vi": "Câu trả lời thuộc về khái niệm mã hóa. Tập hợp thì có các thành viên tập hợp.",
+                  "ka": "პასუხები კოდირებულ ცნებას ეკუთვნის. ნაკრებს წევრები აქვს.",
+                  "ar": "الإجابات تخص المفهوم المرمّز. أما المجموعة فلها أعضاء.",
+                  "he": "תשובות שייכות למושג מקודד. לקבוצה יש חברים.",
+                  "id": "Jawaban adalah milik konsep berkode. Set memiliki anggota set.",
+                  "km": "ចម្លើយជារបស់បញ្ញត្តិប្រភេទកូដ។ សំណុំមានសមាជិកសំណុំ។"
+                }
+              }
+            },
+            "q5": {
+              "correct": {
+                "en": "The list tells forms which answers to offer, but OpenMRS does not check a saved answer against it.",
+                "fr": "La liste indique aux formulaires quelles réponses proposer, mais OpenMRS ne vérifie pas qu'une réponse enregistrée y figure.",
+                "es": "La lista indica a los formularios qué respuestas ofrecer, pero OpenMRS no comprueba que una respuesta guardada esté en ella.",
+                "pt": "A lista indica aos formulários que respostas oferecer, mas o OpenMRS não verifica se uma resposta guardada consta dela.",
+                "it": "L'elenco indica ai moduli quali risposte offrire, ma OpenMRS non verifica che una risposta salvata ne faccia parte.",
+                "ro": "Lista le spune formularelor ce răspunsuri să ofere, dar OpenMRS nu verifică dacă un răspuns salvat se află în ea.",
+                "zh": "该列表告诉表单应提供哪些答案，但 OpenMRS 不会检查已保存的答案是否在列表中。",
+                "vi": "Danh sách cho biểu mẫu biết cần đưa ra những câu trả lời nào, nhưng OpenMRS không đối chiếu câu trả lời được lưu với danh sách đó.",
+                "ka": "სია ფორმებს კარნახობს, რომელი პასუხები შესთავაზონ, მაგრამ OpenMRS შენახულ პასუხს ამ სიასთან არ ამოწმებს.",
+                "ar": "تحدد القائمة للنماذج الإجابات التي تعرضها، لكن OpenMRS لا يتحقق من الإجابة المحفوظة وفقًا لها.",
+                "he": "הרשימה קובעת אילו תשובות הטפסים יציעו, אבל OpenMRS אינה בודקת מולה תשובה שנשמרה.",
+                "id": "Daftar itu memberi tahu formulir jawaban mana yang ditawarkan, tetapi OpenMRS tidak memeriksa apakah jawaban yang disimpan ada dalam daftar itu.",
+                "km": "បញ្ជីប្រាប់ទម្រង់ថាត្រូវផ្ដល់ចម្លើយណាខ្លះ ប៉ុន្តែ OpenMRS មិនពិនិត្យចម្លើយដែលបានរក្សាទុកធៀបនឹងបញ្ជីនោះទេ។"
+              },
+              "incorrect": {
+                "en": "The list tells forms which answers to offer. OpenMRS does not check a saved answer against it.",
+                "fr": "La liste indique aux formulaires quelles réponses proposer. OpenMRS ne vérifie pas qu'une réponse enregistrée y figure.",
+                "es": "La lista indica a los formularios qué respuestas ofrecer. OpenMRS no comprueba que una respuesta guardada esté en ella.",
+                "pt": "A lista indica aos formulários que respostas oferecer. O OpenMRS não verifica se uma resposta guardada consta dela.",
+                "it": "L'elenco indica ai moduli quali risposte offrire. OpenMRS non verifica che una risposta salvata ne faccia parte.",
+                "ro": "Lista le spune formularelor ce răspunsuri să ofere. OpenMRS nu verifică dacă un răspuns salvat se află în ea.",
+                "zh": "该列表告诉表单应提供哪些答案。OpenMRS 不会检查已保存的答案是否在列表中。",
+                "vi": "Danh sách cho biểu mẫu biết cần đưa ra những câu trả lời nào. OpenMRS không đối chiếu câu trả lời được lưu với danh sách đó.",
+                "ka": "სია ფორმებს კარნახობს, რომელი პასუხები შესთავაზონ. OpenMRS შენახულ პასუხს ამ სიასთან არ ამოწმებს.",
+                "ar": "تحدد القائمة للنماذج الإجابات التي تعرضها، ولا يتحقق OpenMRS من الإجابة المحفوظة وفقًا لها.",
+                "he": "הרשימה קובעת אילו תשובות הטפסים יציעו. OpenMRS אינה בודקת מולה תשובה שנשמרה.",
+                "id": "Daftar itu memberi tahu formulir jawaban mana yang ditawarkan. OpenMRS tidak memeriksa apakah jawaban yang disimpan ada dalam daftar itu.",
+                "km": "បញ្ជីប្រាប់ទម្រង់ថាត្រូវផ្ដល់ចម្លើយណាខ្លះ។ OpenMRS មិនពិនិត្យចម្លើយដែលបានរក្សាទុកធៀបនឹងបញ្ជីនោះទេ។"
+              }
+            }
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 4
+      }
+    },
+    {
       "uuid": "ac446fde-35b2-41ce-8177-f6af7ca547fb",
       "required": true,
       "exercise": {
@@ -1649,6 +2796,21 @@
                 }
               }
             ]
+          },
+          "hint": {
+            "en": "The concept form shows the answers once you choose the datatype Coded.",
+            "fr": "Le formulaire du concept affiche les réponses une fois que vous avez choisi le type de données Coded.",
+            "es": "El formulario del concepto muestra las respuestas cuando se elige el tipo de dato Coded.",
+            "pt": "O formulário do conceito mostra as respostas depois de escolher o tipo de dado Coded.",
+            "it": "Il modulo del concetto mostra le risposte quando scegli il tipo di dato Coded.",
+            "ro": "Formularul conceptului afișează răspunsurile după ce alegi tipul de date Coded.",
+            "zh": "选择数据类型 Coded 后，概念表单会显示答案。",
+            "vi": "Biểu mẫu khái niệm hiển thị các câu trả lời khi bạn chọn kiểu dữ liệu Coded.",
+            "ka": "ცნების ფორმა პასუხებს მონაცემთა ტიპის Coded არჩევის შემდეგ აჩვენებს.",
+            "ar": "يعرض نموذج المفهوم الإجابات عندما تختار نوع البيانات Coded.",
+            "he": "טופס המושג מציג את התשובות אחרי שבוחרים את סוג הנתונים Coded.",
+            "id": "Formulir konsep menampilkan jawaban setelah Anda memilih tipe data Coded.",
+            "km": "ទម្រង់បញ្ញត្តិបង្ហាញចម្លើយ នៅពេលអ្នកជ្រើសរើសប្រភេទទិន្នន័យ Coded។"
           }
         },
         "validation": {},
@@ -1792,6 +2954,21 @@
                 }
               }
             ]
+          },
+          "hint": {
+            "en": "The concept form shows the set members once you check Is Set.",
+            "fr": "Le formulaire du concept affiche les membres de l'ensemble une fois que vous avez coché « Is Set ».",
+            "es": "El formulario del concepto muestra los miembros del grupo cuando se marca la casilla «Es un grupo?».",
+            "pt": "O formulário do conceito mostra os membros do conjunto depois de marcar «É um conjunto?».",
+            "it": "Il modulo del concetto mostra i membri dell'insieme quando selezioni «E' impostato?».",
+            "ro": "Formularul conceptului afișează membrii setului după ce bifezi „Is Set”.",
+            "zh": "勾选“Is Set”（是集合）后，概念表单会显示集合成员。",
+            "vi": "Biểu mẫu khái niệm hiển thị các thành viên tập hợp khi bạn chọn ô Is Set.",
+            "ka": "ცნების ფორმა ნაკრების წევრებს „Is Set“ ველის მონიშვნის შემდეგ აჩვენებს.",
+            "ar": "يعرض نموذج المفهوم أعضاء المجموعة عندما تحدد «هل هو مجموعة» (Is Set).",
+            "he": "טופס המושג מציג את החברים בקבוצה אחרי שמסמנים את Is Set.",
+            "id": "Formulir konsep menampilkan anggota set setelah Anda mencentang “Is Set”.",
+            "km": "ទម្រង់បញ្ញត្តិបង្ហាញសមាជិកសំណុំ នៅពេលអ្នកធីក «វាត្រូវបានតំឡើង?»។"
           }
         },
         "validation": {},
@@ -2134,6 +3311,42 @@
               "he": "Columbia International eHealth Laboratory (CIEL) מתחזק טרמינולוגיית ממשק של יותר מ־50,000 מושגי OpenMRS. CIEL אינו תקן בין־לאומי: המושגים שלו נכתבים לשימוש קליני וממופים לתקנים כמו SNOMED CT, LOINC ו־ICD-10. יישום הייחוס של OpenMRS מגיע עם חלק מ־CIEL (כ־4,000 מושגים), ואת השאר אפשר לייבא מ־Open Concept Lab (OCL). לפני יצירת מושג, כדאי לחפש במילון שלך מושג קיים. שימוש במושגי CIEL חוסך זמן ומעניק לנתונים שלך מיפויים שנבדקו. כדי לראות איך CIEL ממדל מושג, פותחים אותו במילון: למשל, מחפשים Haemoglobin כדי לפתוח את מושג CIEL 21 ולעיין בשמות, בטווחים ובמיפויים שלו. מספר CIEL כמו 21 הוא הקוד של CIEL, שמופיע במיפוי CIEL של המושג, ולא מזהה המושג שהמילון מציג, ולכן מחפשים לפי שם: חיפוש של 21 מציג גם מושגים אחרים.",
               "id": "Columbia International eHealth Laboratory (CIEL) memelihara terminologi antarmuka berisi lebih dari 50.000 konsep OpenMRS. CIEL bukan standar internasional: konsep-konsepnya ditulis untuk penggunaan klinis dan dipetakan ke standar seperti SNOMED CT, LOINC, dan ICD-10. Aplikasi referensi OpenMRS disertai sebagian dari CIEL (sekitar 4.000 konsep), dan konsep lainnya dapat diimpor dari Open Concept Lab (OCL). Sebelum membuat konsep, cari konsep yang sudah ada di kamus Anda. Menggunakan konsep CIEL menghemat waktu dan memberi data Anda pemetaan yang sudah diperiksa. Untuk melihat cara CIEL memodelkan sebuah konsep, buka konsep itu di kamus: misalnya, cari Haemoglobin untuk membuka konsep CIEL 21 dan tinjau nama, rentang, dan pemetaannya. Nomor CIEL seperti 21 adalah kode CIEL, yang tercantum dalam pemetaan CIEL milik konsep, bukan ID konsep yang ditampilkan kamus, jadi carilah berdasarkan nama: mencari 21 juga menampilkan konsep lain.",
               "km": "Columbia International eHealth Laboratory (CIEL) ថែទាំវាក្យសព្ទអន្តរមុខ (interface terminology) ដែលមានបញ្ញត្តិ OpenMRS ជាង 50,000។ CIEL មិនមែនជាស្តង់ដារអន្តរជាតិទេ៖ បញ្ញត្តិរបស់វាត្រូវបានសរសេរសម្រាប់ការប្រើប្រាស់គ្លីនិក និងមានផែនទីទៅស្តង់ដារ ដូចជា SNOMED CT, LOINC និង ICD-10។ កម្មវិធីយោង (reference application) របស់ OpenMRS មកជាមួយផ្នែកមួយនៃ CIEL (ប្រហែល 4,000 បញ្ញត្តិ) ហើយបញ្ញត្តិផ្សេងទៀតអាចនាំចូលពី Open Concept Lab (OCL)។ មុនពេលបង្កើតបញ្ញត្តិ សូមស្វែងរកបញ្ញត្តិដែលមានស្រាប់នៅក្នុងវចនានុក្រមរបស់អ្នក។ ការប្រើបញ្ញត្តិ CIEL សន្សំពេលវេលា និងផ្ដល់ឱ្យទិន្នន័យរបស់អ្នកនូវផែនទីដែលបានត្រួតពិនិត្យ។ ដើម្បីមើលរបៀបដែល CIEL រៀបចំគំរូបញ្ញត្តិមួយ សូមបើកវានៅក្នុងវចនានុក្រម៖ ឧទាហរណ៍ ស្វែងរក Haemoglobin ដើម្បីបើកបញ្ញត្តិ CIEL 21 ហើយពិនិត្យឈ្មោះ ជួរតម្លៃ និងផែនទីរបស់វា។ លេខ CIEL ដូចជា 21 គឺជាកូដរបស់ CIEL ដែលរាយនៅក្នុងផែនទី CIEL របស់បញ្ញត្តិ មិនមែនជា ID បញ្ញត្តិដែលវចនានុក្រមបង្ហាញទេ ដូច្នេះសូមស្វែងរកតាមឈ្មោះ៖ ការស្វែងរក 21 ក៏បង្ហាញបញ្ញត្តិផ្សេងទៀតដែរ។"
+            }
+          },
+          {
+            "type": "image",
+            "properties": {
+              "uuid": "25989a03-d067-52e0-80ae-b8e3325c8561",
+              "alt": {
+                "en": "The page of the concept Haemoglobin. It shows the names, the description, the class Test, the datatype Numeric, the ranges with a Normal High of 17.8, a Normal Low of 10.4, a Critical Low of 7.0 and an Absolute Low of 0.0, and a table of mappings to SNOMED CT, LOINC, CIEL and other sources.",
+                "fr": "La page du concept Hémoglobine. Elle affiche les noms, la description, la classe Test, le type de données Numeric, les plages avec un « Normal High » de 17,8, un « Normal Low » de 10,4, un « Critical Low » de 7,0 et un « Absolute Low » de 0,0, ainsi qu'un tableau de correspondances avec SNOMED CT, LOINC, CIEL et d'autres sources.",
+                "es": "La página del concepto Haemoglobin (Medición de concentración de hemoglobina total). Muestra los nombres, la descripción, la clase Test, el tipo de dato Numeric, los rangos con una Máxima Normal de 17,8, una Mínima Normal de 10,4, una Mínima Crítica de 7,0 y una Mínima Absoluta de 0,0, y una tabla de equivalencias con SNOMED CT, LOINC, CIEL y otras fuentes.",
+                "pt": "A página do conceito Haemoglobin. Mostra os nomes, a descrição, a classe Test, o tipo de dado Numeric, os intervalos com um Normal Alto de 17,8, um Normal Baixo de 10,4, um Critico Baixo de 7,0 e um Absoluto Baixo de 0,0, e uma tabela de mapeamentos para SNOMED CT, LOINC, CIEL e outras fontes.",
+                "it": "La pagina del concetto Haemoglobin (emoglobina). Mostra i nomi, la descrizione, la classe Test, il tipo di dato Numeric, gli intervalli con «Normale Alto» 17,8, «Normale Basso» 10,4, «Critico Basso» 7,0 e «Assoluto Basso» 0,0, e una tabella di mappature verso SNOMED CT, LOINC, CIEL e altre sorgenti.",
+                "ro": "Pagina conceptului Haemoglobin (hemoglobină). Arată numele, descrierea, clasa Test, tipul de date Numeric, intervalele, cu „Normal High” 17,8, „Normal Low” 10,4, „Critical Low” 7,0 și „Absolute Low” 0,0, și un tabel cu mapări la SNOMED CT, LOINC, CIEL și alte surse.",
+                "zh": "概念 Haemoglobin（血红蛋白）的页面。页面显示名称、描述、类 Test、数据类型 Numeric 和各种范围，其中“Normal High”为 17.8，“Normal Low”为 10.4，“Critical Low”为 7.0，“Absolute Low”为 0.0，还有一个列出到 SNOMED CT、LOINC、CIEL 和其他来源的映射的表格。",
+                "vi": "Trang của khái niệm Haemoglobin (huyết sắc tố). Trang hiển thị các tên, mô tả, phân lớp Test, kiểu dữ liệu Numeric, các khoảng giá trị với Normal High là 17,8, Normal Low là 10,4, Critical Low là 7,0 và Absolute Low là 0,0, cùng một bảng các ánh xạ tới SNOMED CT, LOINC, CIEL và các nguồn khác.",
+                "ka": "ცნების Haemoglobin გვერდი. მასზე ჩანს სახელები, აღწერა, კლასი Test, მონაცემთა ტიპი Numeric, დიაპაზონები („Normal High“ 17,8, „Normal Low“ 10,4, „Critical Low“ 7,0 და „Absolute Low“ 0,0) და SNOMED CT-ზე, LOINC-ზე, CIEL-სა და სხვა წყაროებზე ასახვების ცხრილი.",
+                "ar": "صفحة المفهوم Haemoglobin. تعرض الأسماء والوصف والفئة Test ونوع البيانات Numeric، والنطاقات بالقيمة 17.8 في Normal High، و10.4 في Normal Low، و7.0 في Critical Low، و0.0 في Absolute Low، وجدولًا بالروابط إلى SNOMED CT وLOINC وCIEL ومصادر أخرى.",
+                "he": "הדף של המושג Haemoglobin. מופיעים בו השמות, התיאור, הסיווג Test, סוג הנתונים Numeric, הטווחים עם Normal High של 17.8, Normal Low של 10.4, Critical Low של 7.0 ו־Absolute Low של 0.0, וטבלת מיפויים ל־SNOMED CT, ל־LOINC, ל־CIEL ולמקורות אחרים.",
+                "id": "Halaman konsep Haemoglobin. Halaman ini menampilkan nama-nama, deskripsi, kelas Test, tipe data Numeric, rentang dengan “Normal High” 17,8, “Normal Low” 10,4, “Critical Low” 7,0, dan “Absolute Low” 0,0, serta tabel pemetaan ke SNOMED CT, LOINC, CIEL, dan sumber lainnya.",
+                "km": "ទំព័ររបស់បញ្ញត្តិ Haemoglobin។ វាបង្ហាញឈ្មោះ ការពិពណ៌នា ប្រភេទបញ្ញត្តិ Test ប្រភេទទិន្នន័យ Numeric ជួរតម្លៃដែលមាន «កំរិតខ្ពស់បំផុត» 17.8 «កំរិតទាបបំផុត» 10.4 «កំហុសតិច» 7.0 និង «ពិតជាទាប» 0.0 ព្រមទាំងតារាងផែនទីទៅ SNOMED CT, LOINC, CIEL និងប្រភពផ្សេងទៀត។"
+              },
+              "caption": {
+                "en": "CIEL's Haemoglobin concept in the dictionary, with its names, ranges and mappings",
+                "fr": "Le concept Hémoglobine de CIEL dans le dictionnaire, avec ses noms, ses plages et ses correspondances",
+                "es": "El concepto de hemoglobina de CIEL en el diccionario, con sus nombres, rangos y equivalencias",
+                "pt": "O conceito Haemoglobin do CIEL no dicionário, com os seus nomes, intervalos e mapeamentos",
+                "it": "Il concetto Haemoglobin di CIEL nel dizionario, con i suoi nomi, intervalli e mappature",
+                "ro": "Conceptul Haemoglobin din CIEL în dicționar, cu numele, intervalele și mapările lui",
+                "zh": "字典中 CIEL 的 Haemoglobin 概念，包括其名称、范围和映射",
+                "vi": "Khái niệm Haemoglobin của CIEL trong từ điển, với các tên, khoảng giá trị và ánh xạ của nó",
+                "ka": "CIEL-ის ცნება Haemoglobin ლექსიკონში, თავისი სახელებით, დიაპაზონებითა და ასახვებით",
+                "ar": "مفهوم Haemoglobin من CIEL في القاموس، مع أسمائه ونطاقاته وروابطه",
+                "he": "המושג Haemoglobin של CIEL במילון, עם השמות, הטווחים והמיפויים שלו",
+                "id": "Konsep Haemoglobin dari CIEL di kamus, dengan nama, rentang, dan pemetaannya",
+                "km": "បញ្ញត្តិ Haemoglobin របស់ CIEL នៅក្នុងវចនានុក្រម ជាមួយឈ្មោះ ជួរតម្លៃ និងផែនទីរបស់វា"
+              }
             }
           },
           {
@@ -2532,6 +3745,21 @@
                 "code": "21"
               }
             ]
+          },
+          "hint": {
+            "en": "Open Haemoglobin in a second browser tab, so that you can compare the two concepts field by field.",
+            "fr": "Ouvrez Hémoglobine dans un deuxième onglet du navigateur pour comparer les deux concepts champ par champ.",
+            "es": "Abra Medición de concentración de hemoglobina total en una segunda pestaña del navegador para comparar los dos conceptos campo por campo.",
+            "pt": "Abra Haemoglobin num segundo separador do navegador, para comparar os dois conceitos campo a campo.",
+            "it": "Apri Haemoglobin in una seconda scheda del browser, così puoi confrontare i due concetti campo per campo.",
+            "ro": "Deschide Haemoglobin într-o a doua filă a browserului, ca să poți compara cele două concepte câmp cu câmp.",
+            "zh": "请在浏览器的另一个标签页中打开 Haemoglobin，以便逐个字段比较这两个概念。",
+            "vi": "Mở Haemoglobin trong một thẻ trình duyệt thứ hai để bạn có thể so sánh hai khái niệm theo từng trường.",
+            "ka": "გახსენით Haemoglobin ბრაუზერის მეორე ჩანართში, რომ ორი ცნება ველ-ველ შეადაროთ.",
+            "ar": "افتح Haemoglobin في علامة تبويب ثانية في المتصفح، لتتمكن من مقارنة المفهومين حقلًا بحقل.",
+            "he": "כדאי לפתוח את Haemoglobin בכרטיסייה שנייה בדפדפן, כדי להשוות בין שני המושגים שדה אחרי שדה.",
+            "id": "Buka Haemoglobin di tab browser kedua, sehingga Anda dapat membandingkan kedua konsep bidang demi bidang.",
+            "km": "បើក Haemoglobin នៅក្នុងផ្ទាំងទីពីរនៃកម្មវិធីរុករក ដើម្បីឱ្យអ្នកអាចប្រៀបធៀបបញ្ញត្តិទាំងពីរពីវាលមួយទៅវាលមួយ។"
           }
         },
         "validation": {},
@@ -2684,7 +3912,22 @@
               "id": "MAPS TO",
               "km": "MAPS TO"
             }
-          ]
+          ],
+          "hint": {
+            "en": "The relationship describes your concept compared with the standard term, not the other way around.",
+            "fr": "La relation décrit votre concept par rapport au terme standard, et non l'inverse.",
+            "es": "La relación describe su concepto en comparación con el término del estándar, no al revés.",
+            "pt": "A relação descreve o seu conceito em comparação com o termo da norma, e não o contrário.",
+            "it": "La relazione descrive il tuo concetto rispetto al termine dello standard, non il contrario.",
+            "ro": "Relația descrie conceptul tău față de termenul standard, nu invers.",
+            "zh": "关系描述的是您的概念相对于标准术语的情况，而不是反过来。",
+            "vi": "Quan hệ mô tả khái niệm của bạn so với thuật ngữ chuẩn, không phải ngược lại.",
+            "ka": "მიმართება აღწერს თქვენს ცნებას სტანდარტულ ტერმინთან შედარებით და არა პირიქით.",
+            "ar": "تصف العلاقة مفهومك مقارنةً بالمصطلح المعياري، لا العكس.",
+            "he": "הקשר מתאר את המושג שלך ביחס למונח התקני, ולא להפך.",
+            "id": "Hubungan itu menggambarkan konsep Anda dibandingkan dengan istilah standar, bukan sebaliknya.",
+            "km": "ទំនាក់ទំនងពិពណ៌នាបញ្ញត្តិរបស់អ្នកធៀបនឹងពាក្យស្តង់ដារ មិនមែនផ្ទុយមកវិញទេ។"
+          }
         },
         "validation": {
           "correctAnswers": {
@@ -2728,6 +3971,18 @@
         "allowRetry": true,
         "estimatedMinutes": 2
       }
+    }
+  ],
+  "media": [
+    {
+      "uuid": "8d3f7f02-7105-5255-8421-551211cdb20d",
+      "filename": "numeric-concept-form.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "uuid": "25989a03-d067-52e0-80ae-b8e3325c8561",
+      "filename": "haemoglobin-concept.webp",
+      "contentType": "image/webp"
     }
   ]
 }
