@@ -56,7 +56,8 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	
 	/**
 	 * JSON that matches the exercise type's
-	 * {@code org/openmrs/module/training/schemas/exercise-attempt-response-*.schema.json}.
+	 * {@code org/openmrs/module/training/schemas/exercise-attempt-response-*.schema.json}. While the
+	 * attempt is in progress, it is the unfinished answer, which need not match.
 	 */
 	// Without a length, core's save validation holds the column to 255 characters.
 	@Column(name = "response", length = Integer.MAX_VALUE)
@@ -64,6 +65,13 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	
 	@Column(name = "correct")
 	private Boolean correct;
+	
+	/**
+	 * What the grading found, as the JSON of an {@link EvaluationResult}; null until the attempt is
+	 * graded.
+	 */
+	@Column(name = "evaluation", length = Integer.MAX_VALUE)
+	private String evaluation;
 	
 	/**
 	 * The uuid of the concept or form that a graded concept or form creation attempt was graded
@@ -133,6 +141,14 @@ public class ExerciseAttempt extends BaseChangeableOpenmrsData {
 	
 	public void setMetadataUuid(String metadataUuid) {
 		this.metadataUuid = metadataUuid;
+	}
+	
+	public String getEvaluation() {
+		return evaluation;
+	}
+	
+	public void setEvaluation(String evaluation) {
+		this.evaluation = evaluation;
 	}
 	
 	public Boolean getCorrect() {

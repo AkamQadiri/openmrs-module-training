@@ -193,6 +193,8 @@ public class CourseAnalytics {
 		
 		private List<AnswerCount> answerDistribution;
 		
+		private List<QuestionStatistics> questions;
+		
 		/**
 		 * @param name the name of the module's lesson or exercise
 		 */
@@ -296,6 +298,63 @@ public class CourseAnalytics {
 		
 		public void setAnswerDistribution(List<AnswerCount> answerDistribution) {
 			this.answerDistribution = answerDistribution;
+		}
+		
+		/**
+		 * @return how the students answered each question on their first attempt, or null unless the
+		 *         exercise has several questions and someone answered it
+		 */
+		public List<QuestionStatistics> getQuestions() {
+			return questions;
+		}
+		
+		public void setQuestions(List<QuestionStatistics> questions) {
+			this.questions = questions;
+		}
+	}
+	
+	/**
+	 * How the students answered one question of an exercise with several on their first attempt.
+	 */
+	public static class QuestionStatistics {
+		
+		private final String id;
+		
+		private final ExerciseType type;
+		
+		private final double firstTryPassRate;
+		
+		private final List<AnswerCount> answerDistribution;
+		
+		public QuestionStatistics(String id, ExerciseType type, double firstTryPassRate,
+		    List<AnswerCount> answerDistribution) {
+			this.id = id;
+			this.type = type;
+			this.firstTryPassRate = firstTryPassRate;
+			this.answerDistribution = answerDistribution;
+		}
+		
+		public String getId() {
+			return id;
+		}
+		
+		public ExerciseType getType() {
+			return type;
+		}
+		
+		/**
+		 * @return the percentage of the students who answered the question correctly
+		 */
+		public double getFirstTryPassRate() {
+			return firstTryPassRate;
+		}
+		
+		/**
+		 * @return how many students chose each answer, for a multiple choice or a true or false question,
+		 *         otherwise null
+		 */
+		public List<AnswerCount> getAnswerDistribution() {
+			return answerDistribution;
 		}
 	}
 	

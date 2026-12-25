@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-validation-question-set.schema.json",
+  "title": "Question Set Validation",
+  "type": "object",
+  "required": [
+    "questions"
+  ],
+  "properties": {
+    "questions": {
+      "type": "object",
+      "description": "The answers to each question by its ID, which match the validation schema of the question's type",
+      "patternProperties": {
+        "^q[1-9][0-9]{0,2}$": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

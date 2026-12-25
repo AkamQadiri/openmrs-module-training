@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.training.web.rest.controller;
 
+import java.util.Collections;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -23,7 +25,7 @@ import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 
-public class TrainingExerciseRegradeControllerTest extends BaseTrainingResourceTest {
+public class TrainingExerciseControllerTest extends BaseTrainingResourceTest {
 	
 	private static final String EXERCISE = "e0000000-0000-0000-0000-000000000003";
 	
@@ -44,6 +46,18 @@ public class TrainingExerciseRegradeControllerTest extends BaseTrainingResourceT
 	@Test
 	public void regrade_shouldGiveNotFoundForAnUnknownExercise() {
 		assertThrows(ObjectNotFoundException.class, () -> post("exercise/missing/regrade", ""));
+	}
+	
+	@Test
+	public void check_shouldGradeAnAnswerForAManagerOnly() throws Exception {
+		SimpleObject grade = post("exercise/" + EXERCISE + "/check", "{\"response\":{\"answer\":true}}");
+		assertEquals(true, grade.get("correct"));
+		assertEquals(Collections.emptyList(), grade.get("evaluationErrors"));
+		assertThrows(IllegalRequestException.class, () -> post("exercise/" + EXERCISE + "/check", "{}"));
+		
+		Context.becomeUser(STUDENT);
+		assertThrows(APIAuthenticationException.class,
+		    () -> post("exercise/" + EXERCISE + "/check", "{\"response\":{\"answer\":true}}"));
 	}
 	
 	@Test

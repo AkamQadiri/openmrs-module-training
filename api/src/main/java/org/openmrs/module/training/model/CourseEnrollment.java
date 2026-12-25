@@ -137,20 +137,6 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	@Column(name = "revoked", nullable = false)
 	private Boolean revoked = false;
 	
-	/**
-	 * The number of counted exercises answered correctly at the first graded attempt, which
-	 * {@link #getScore()} is the share of; null until the course is completed.
-	 */
-	@Column(name = "exercises_correct")
-	private Integer exercisesCorrect;
-	
-	/**
-	 * The number of counted exercises when the course was completed; null when
-	 * {@link #getExercisesCorrect()} is.
-	 */
-	@Column(name = "exercises_counted")
-	private Integer exercisesCounted;
-	
 	@Override
 	public Integer getId() {
 		return id;
@@ -292,22 +278,6 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	
 	public void setScore(Integer score) {
 		this.score = score;
-	}
-	
-	public Integer getExercisesCorrect() {
-		return exercisesCorrect;
-	}
-	
-	public void setExercisesCorrect(Integer exercisesCorrect) {
-		this.exercisesCorrect = exercisesCorrect;
-	}
-	
-	public Integer getExercisesCounted() {
-		return exercisesCounted;
-	}
-	
-	public void setExercisesCounted(Integer exercisesCounted) {
-		this.exercisesCounted = exercisesCounted;
 	}
 	
 	public Integer getPassMark() {

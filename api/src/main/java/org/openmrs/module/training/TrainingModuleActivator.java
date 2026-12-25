@@ -49,7 +49,7 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	 * Raise it when a role's privileges get a new version below, so that the next start gives them to
 	 * the existing roles.
 	 */
-	static final int ROLE_VERSION = 2;
+	static final int ROLE_VERSION = 3;
 	
 	/** The role version last applied to the existing roles; absent before the first. */
 	static final String ROLE_VERSION_PROPERTY = "training.roleVersion";
@@ -67,11 +67,11 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	
 	/**
 	 * Students practice in the same system they are trained on, so the role also grants what the
-	 * exercises need: registering patients, recording observations, and building concepts and forms.
-	 * Building them reads concept classes, datatypes, sources and map types, field types, and encounter
-	 * types and roles, which needs only the privileges to get them. The privileges are listed by the
-	 * role version that added them, the first version first; the names without a core constant are
-	 * checked by frontend modules.
+	 * exercises need: registering patients, starting their visits, recording observations, allergies
+	 * and conditions, and building concepts and forms. Building them reads concept classes, datatypes,
+	 * sources and map types, field types, and encounter types and roles, which needs only the
+	 * privileges to get them. The privileges are listed by the role version that added them, the first
+	 * version first; the names without a core constant are checked by frontend modules.
 	 */
 	private static final String[][] STUDENT_PRIVILEGES = { { TrainingPrivilegeConstants.GET_COURSES,
 	        TrainingPrivilegeConstants.TAKE_COURSES, SIGN_IN_TO_O3, "App: coreapps.systemAdministration",
@@ -90,7 +90,14 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	        PrivilegeConstants.GET_CONCEPT_MAP_TYPES, PrivilegeConstants.GET_CONCEPT_REFERENCE_TERMS,
 	        PrivilegeConstants.GET_CONCEPT_SOURCES, "App: formentryapp.forms", PrivilegeConstants.GET_FORMS, "Edit Forms",
 	        PrivilegeConstants.MANAGE_FORMS, "View Forms", PrivilegeConstants.VIEW_UNPUBLISHED_FORMS, "Preview Forms",
-	        PrivilegeConstants.GET_FIELD_TYPES, "View Field Types" }, { GET_SESSION } };
+	        PrivilegeConstants.GET_FIELD_TYPES, "View Field Types" }, { GET_SESSION },
+	        { PrivilegeConstants.ADD_VISITS, PrivilegeConstants.EDIT_VISITS, PrivilegeConstants.GET_VISIT_TYPES,
+	                PrivilegeConstants.GET_VISIT_ATTRIBUTE_TYPES, PrivilegeConstants.GET_LOCATIONS,
+	                PrivilegeConstants.GET_IDENTIFIER_TYPES, PrivilegeConstants.GET_PATIENT_IDENTIFIERS,
+	                PrivilegeConstants.ADD_PATIENT_IDENTIFIERS, PrivilegeConstants.EDIT_PATIENT_IDENTIFIERS,
+	                PrivilegeConstants.GET_PERSON_ATTRIBUTE_TYPES, PrivilegeConstants.GET_ALLERGIES,
+	                PrivilegeConstants.ADD_ALLERGIES, PrivilegeConstants.EDIT_ALLERGIES, PrivilegeConstants.GET_CONDITIONS,
+	                PrivilegeConstants.EDIT_CONDITIONS } };
 	
 	/** Roles filter the report of assigned training. */
 	private static final String[][] ANALYST_PRIVILEGES = {

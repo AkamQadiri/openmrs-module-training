@@ -9,15 +9,22 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingExerciseService;
+import org.openmrs.module.training.api.util.ExerciseQuestion;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.CourseEnrollment;
+import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
-import org.openmrs.module.training.model.ExerciseSubmissionResult;
+import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.webservices.docs.swagger.core.property.EnumProperty;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.module.webservices.rest.web.ConversionUtil;
@@ -43,21 +50,26 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
+import io.swagger.models.properties.ArrayProperty;
 import io.swagger.models.properties.BooleanProperty;
 import io.swagger.models.properties.DateProperty;
 import io.swagger.models.properties.IntegerProperty;
+import io.swagger.models.properties.MapProperty;
 import io.swagger.models.properties.ObjectProperty;
 import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 
 /**
  * {@link ExerciseAttempt} at {@code training/enrollment/{uuid}/attempt}. Creating one starts an
- * attempt at the given exercise; updating it with a {@code response} submits the answer, and the
- * reply then also lists any {@code evaluationErrors}.
+ * attempt at the given exercise. Updating it with a {@code response} submits the answer; updating
+ * it with a {@code draft} instead keeps an unfinished one.
  */
 @SubResource(parent = CourseEnrollmentResource.class, path = "attempt", supportedClass = ExerciseAttempt.class, supportedOpenmrsVersions = {
         "2.6.* - 2.*" })
 public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAttempt, CourseEnrollment, CourseEnrollmentResource> {
+	
+	/** The custom representation of an attempt's grade with its messages. */
+	public static final String GRADE = "correct,feedback,optionFeedback,evaluationErrors,questions";
 	
 	@Override
 	public ExerciseAttempt getByUniqueId(String uniqueId) {
@@ -87,15 +99,16 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		if (attempt == null || !attempt.getEnrollment().getUuid().equals(parentUniqueId)) {
 			throw new ObjectNotFoundException();
 		}
-		Object response = propertiesToUpdate.get("response");
-		String responseJson = TrainingJsonUtil.toJson(response);
-		
-		ExerciseSubmissionResult result = TrainingResources
-		        .asBadRequest(() -> getService().submitExerciseAttempt(attempt, responseJson));
-		SimpleObject representation = (SimpleObject) ConversionUtil.convertToRepresentation(result.getAttempt(),
-		    Representation.DEFAULT);
-		representation.add("evaluationErrors", result.getEvaluationResult().getErrors());
-		return representation;
+		boolean isDraft = propertiesToUpdate.containsKey("draft");
+		if (isDraft && propertiesToUpdate.containsKey("response")) {
+			throw new IllegalRequestException(
+			        Context.getMessageSourceService().getMessage("training.attempt.update.invalid"));
+		}
+		String response = TrainingJsonUtil.toJson(propertiesToUpdate.get(isDraft ? "draft" : "response"));
+		ExerciseAttempt updated = TrainingResources
+		        .asBadRequest(() -> isDraft ? getService().saveDraftResponse(attempt, response)
+		                : getService().submitExerciseAttempt(attempt, response));
+		return ConversionUtil.convertToRepresentation(updated, Representation.DEFAULT);
 	}
 	
 	@Override
@@ -157,6 +170,9 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 		description.addProperty("dateCompleted");
 		description.addProperty("correct");
 		description.addProperty("feedback");
+		description.addProperty("optionFeedback");
+		description.addProperty("evaluationErrors");
+		description.addProperty("questions");
 		description.addProperty("canRetry");
 		description.addProperty("correctAnswer");
 	}
@@ -171,7 +187,8 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	@Override
 	public DelegatingResourceDescription getUpdatableProperties() {
 		DelegatingResourceDescription description = new DelegatingResourceDescription();
-		description.addRequiredProperty("response");
+		description.addProperty("response");
+		description.addProperty("draft");
 		return description;
 	}
 	
@@ -204,17 +221,80 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	 */
 	@PropertyGetter("feedback")
 	public String getFeedback(ExerciseAttempt attempt) {
-		JsonNode feedback = TrainingJsonUtil.parseJsonNode(attempt.getExercise().getFeedback());
-		if (feedback == null || attempt.getStatus() != ExerciseAttemptStatus.COMPLETED) {
+		return attempt.getCorrect() == null ? null
+		        : getFeedback(TrainingJsonUtil.parseOrMissing(attempt.getExercise().getFeedback()), attempt.getCorrect());
+	}
+	
+	/**
+	 * @return the message of each option that a multiple choice answer chose, by option id, or null
+	 *         before the attempt is completed and for another type of exercise
+	 */
+	@PropertyGetter("optionFeedback")
+	public Map<String, String> getOptionFeedback(ExerciseAttempt attempt) {
+		if (attempt.getCorrect() == null || attempt.getExercise().getExerciseType() != ExerciseType.MULTIPLE_CHOICE) {
 			return null;
 		}
-		JsonNode messages = feedback.path(Boolean.TRUE.equals(attempt.getCorrect()) ? "correct" : "incorrect");
-		for (String key : TrainingJsonUtil.localeKeys()) {
-			if (messages.hasNonNull(key)) {
-				return messages.get(key).asText();
+		return getOptionFeedback(TrainingJsonUtil.parseOrMissing(attempt.getExercise().getFeedback()),
+		    TrainingJsonUtil.parseOrMissing(attempt.getResponse()));
+	}
+	
+	/**
+	 * @return what was wrong in the answer, in the user's language, or null before the attempt is
+	 *         completed
+	 */
+	@PropertyGetter("evaluationErrors")
+	public List<String> getEvaluationErrors(ExerciseAttempt attempt) {
+		return attempt.getEvaluation() == null ? null : toMessages(getEvaluation(attempt));
+	}
+	
+	/**
+	 * @return the grade of each question and its messages, as the attempt has them for the whole, or
+	 *         null before the attempt is completed and unless the exercise has several questions
+	 */
+	@PropertyGetter("questions")
+	public List<SimpleObject> getQuestions(ExerciseAttempt attempt) {
+		if (attempt.getEvaluation() == null || attempt.getExercise().getExerciseType() != ExerciseType.QUESTION_SET) {
+			return null;
+		}
+		Map<String, EvaluationResult> results = getEvaluation(attempt).getQuestions();
+		JsonNode answers = TrainingJsonUtil.parseOrMissing(attempt.getResponse()).path("answers");
+		List<SimpleObject> questions = new ArrayList<>();
+		for (ExerciseQuestion question : ExerciseQuestion.of(attempt.getExercise())) {
+			EvaluationResult result = results.get(question.getId());
+			SimpleObject object = new SimpleObject().add("id", question.getId()).add("correct", result.isCorrect())
+			        .add("feedback", getFeedback(question.getFeedback(), result.isCorrect()))
+			        .add("evaluationErrors", toMessages(result));
+			if (question.getType() == ExerciseType.MULTIPLE_CHOICE) {
+				object.add("optionFeedback", getOptionFeedback(question.getFeedback(), answers.path(question.getId())));
+			}
+			questions.add(object);
+		}
+		return questions;
+	}
+	
+	private static EvaluationResult getEvaluation(ExerciseAttempt attempt) {
+		return TrainingJsonUtil.fromJson(attempt.getEvaluation(), EvaluationResult.class);
+	}
+	
+	private static String getFeedback(JsonNode feedback, boolean correct) {
+		return StringUtils.trimToNull(TrainingJsonUtil.getLocalizedText(feedback.path(correct ? "correct" : "incorrect"),
+		    TrainingJsonUtil.localeKeys()));
+	}
+	
+	private static Map<String, String> getOptionFeedback(JsonNode feedback, JsonNode response) {
+		Map<String, String> messages = new LinkedHashMap<>();
+		for (JsonNode option : response.path("selectedOptions")) {
+			String message = TrainingJsonUtil.getLocalizedText(feedback.path("options").path(option.asText()),
+			    TrainingJsonUtil.localeKeys());
+			if (!message.isEmpty()) {
+				messages.put(option.asText(), message);
 			}
 		}
-		return null;
+		return messages;
+	}
+	
+	private static List<String> toMessages(EvaluationResult result) {
+		return result.getErrors().stream().map(EvaluationResult.EvaluationError::toMessage).collect(Collectors.toList());
 	}
 	
 	/**
@@ -246,8 +326,11 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 			            : "#/definitions/TrainingExerciseGetRef"))
 			        .property("attemptNumber", new IntegerProperty()).property("dateStarted", new DateProperty())
 			        .property("dateCompleted", new DateProperty()).property("correct", new BooleanProperty())
-			        .property("feedback", new StringProperty()).property("canRetry", new BooleanProperty())
-			        .property("correctAnswer", new ObjectProperty());
+			        .property("feedback", new StringProperty())
+			        .property("optionFeedback", new MapProperty(new StringProperty()))
+			        .property("evaluationErrors", new ArrayProperty(new StringProperty()))
+			        .property("questions", new ArrayProperty(new ObjectProperty()))
+			        .property("canRetry", new BooleanProperty()).property("correctAnswer", new ObjectProperty());
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("response", new ObjectProperty()).property("enrollment",
@@ -263,7 +346,7 @@ public class ExerciseAttemptSubResource extends DelegatingSubResource<ExerciseAt
 	
 	@Override
 	public Model getUPDATEModel(Representation rep) {
-		return new ModelImpl().property("response", new ObjectProperty()).required("response");
+		return new ModelImpl().property("response", new ObjectProperty()).property("draft", new ObjectProperty());
 	}
 	
 	private TrainingExerciseService getService() {

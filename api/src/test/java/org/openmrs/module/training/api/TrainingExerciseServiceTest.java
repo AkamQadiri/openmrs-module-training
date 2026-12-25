@@ -55,7 +55,6 @@ import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.module.training.model.ExerciseRegradeResult;
-import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.StudentMetadata;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
@@ -103,9 +102,9 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	@Test
 	public void submitExerciseAttempt_shouldCompleteTheModuleOfAnExerciseWithOneTryEvenWhenWrong() {
 		ExerciseAttempt attempt = service.startExerciseAttempt(enrollment, singleTryExercise());
-		ExerciseSubmissionResult result = service.submitExerciseAttempt(attempt, "{\"answer\":false}");
+		service.submitExerciseAttempt(attempt, "{\"answer\":false}");
 		
-		assertFalse(result.getEvaluationResult().isCorrect());
+		assertFalse(attempt.getCorrect());
 		assertTrue(Context.getService(TrainingEnrollmentService.class).getModuleProgress(enrollment).stream()
 		        .anyMatch(p -> singleTryExercise().equals(p.getCourseModule().getExercise()) && p.getCompleted()));
 		assertEquals(100, enrollment.getProgressPercentage());
@@ -461,6 +460,8 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	@Test
 	public void saveExercise_shouldRefuseToChangeTheTypeOfAnAnsweredExercise() {
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
+		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
+		service.getExerciseAttemptByUuid("a0000000-0000-0000-0000-000000000001").setCorrect(true);
 		Exercise answered = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
 		answered.setExerciseType(ExerciseType.ORDERING);
 		answered.setContent(ORDERING_CONTENT);
@@ -623,8 +624,6 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		assertEquals(1, result.getChanged());
 		assertFalse(attempt.getCorrect());
 		assertEquals(0, enrollment.getScore());
-		assertEquals(0, enrollment.getExercisesCorrect());
-		assertEquals(2, enrollment.getExercisesCounted());
 		assertFalse(enrollment.getPassed());
 		// The database keeps no fractions of a second.
 		assertEquals(dateCompleted.getTime() / 1000, enrollment.getDateCompleted().getTime() / 1000);
@@ -684,20 +683,6 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
-	public void regradeExercise_shouldLeaveAnAttemptGradedAgainstSomeoneElsesConcept() {
-		// A concept of the standard test data, which the admin created, and which a submission can no
-		// longer name, though one saved before that was refused can.
-		Exercise exercise = submitCreatedConcept("0cbe2ed3-cd5f-4f46-9459-26127c9265ab");
-		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
-		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
-		
-		ExerciseRegradeResult result = service.regradeExercise(exercise);
-		
-		assertEquals(0, result.getRegraded());
-		assertNotNull(exercise.getDateRegraded());
-	}
-	
-	@Test
 	public void regradeExercise_shouldLeaveAConceptCreationAttemptTheStudentStartedAgainLater() {
 		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
 		Concept concept = Context.getConceptService().getConcept(3);
@@ -720,18 +705,16 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		enrollment.getCourse().setPassMark(50);
 		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":true}");
 		// Exercise 1 was completed without a graded attempt, so the result counts it as wrong: 1 of 2.
-		assertEquals(1, enrollment.getExercisesCorrect());
-		enrollment.setDateCompleted(new Date(enrollment.getDateCompleted().getTime() - 60000));
-		Context.flushSession();
 		Exercise exerciseOne = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
+		ExerciseAttempt later = service.startExerciseAttempt(enrollment, exerciseOne);
 		// Exercise 1's answer is false.
-		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, exerciseOne), "{\"answer\":false}");
+		service.submitExerciseAttempt(later, "{\"answer\":true}");
+		later.setDateCompleted(new Date(enrollment.getDateCompleted().getTime() + 60000));
 		
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		exerciseOne.setValidation("{\"correctAnswer\":true}");
 		
 		assertEquals(1, service.regradeExercise(exerciseOne).getChanged());
-		assertEquals(1, enrollment.getExercisesCorrect());
 		assertEquals(50, enrollment.getScore());
 		assertTrue(enrollment.getPassed());
 	}

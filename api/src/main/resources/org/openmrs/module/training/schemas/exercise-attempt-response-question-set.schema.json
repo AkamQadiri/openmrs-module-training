@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-attempt-response-question-set.schema.json",
+  "title": "Question Set Response",
+  "type": "object",
+  "required": [
+    "answers"
+  ],
+  "properties": {
+    "answers": {
+      "type": "object",
+      "description": "The student's answer to each question by its ID, which matches the response schema of the question's type. A question left out is answered wrongly.",
+      "patternProperties": {
+        "^q[1-9][0-9]{0,2}$": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

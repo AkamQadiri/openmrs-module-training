@@ -155,7 +155,7 @@ public class TrainingJsonSchemaValidatorTest extends BaseModuleContextSensitiveT
 	@Test
 	public void validateExerciseValidation_shouldUseTheSchemaForTheExerciseType() {
 		assertDoesNotThrow(
-		    () -> validator.validateExerciseValidation("{\"correctAnswer\":\"b\"}", ExerciseType.MULTIPLE_CHOICE));
+		    () -> validator.validateExerciseValidation("{\"correctAnswers\":[\"b\"]}", ExerciseType.MULTIPLE_CHOICE));
 		assertDoesNotThrow(() -> validator.validateExerciseValidation("{\"correctAnswer\":true}", ExerciseType.TRUE_FALSE));
 		assertDoesNotThrow(
 		    () -> validator.validateExerciseValidation("{\"correctOrder\":[\"2\",\"1\"]}", ExerciseType.ORDERING));

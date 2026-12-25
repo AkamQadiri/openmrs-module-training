@@ -15,6 +15,7 @@ import java.util.List;
 
 import org.openmrs.Concept;
 import org.openmrs.Form;
+import org.openmrs.Patient;
 import org.openmrs.User;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -66,6 +67,16 @@ public interface TrainingExerciseDao {
 	 * @return whether anyone attempted the exercise in any course, counting voided attempts too
 	 */
 	boolean hasExerciseAttempts(Exercise exercise);
+	
+	/**
+	 * Voids every attempt at the exercise, in the name of the authenticated user.
+	 */
+	void voidExerciseAttempts(Exercise exercise, String reason);
+	
+	/**
+	 * @return when an attempt at the exercise in the enrollment was last voided, or null if none was
+	 */
+	Date getDateLastVoided(CourseEnrollment enrollment, Exercise exercise);
 	
 	ExerciseAttempt getExerciseAttemptByUuid(String uuid);
 	
@@ -146,4 +157,10 @@ public interface TrainingExerciseDao {
 	 * @return the forms that are not retired, that the user created and that have the name
 	 */
 	List<Form> getFormsByCreatorAndName(User creator, String name);
+	
+	/**
+	 * @return the patients that are not voided and that the user registered since the date, the newest
+	 *         first
+	 */
+	List<Patient> getPatientsByCreator(User creator, Date since);
 }

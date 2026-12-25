@@ -23,7 +23,6 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseRegradeResult;
-import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.StudentMetadata;
 
 /**
@@ -60,8 +59,8 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the exercise is invalid, such as content that does
 	 *             not match the exercise type's schema
-	 * @throws TrainingRuleException if the type of an exercise that students answered changes, which
-	 *             their answers no longer fit
+	 * @throws TrainingRuleException if the type of an exercise that students answered changes, or
+	 *             questions are added to it or removed, which their answers no longer fit
 	 */
 	@Authorized(MANAGE_COURSES)
 	Exercise saveExercise(Exercise exercise);
@@ -69,15 +68,14 @@ public interface TrainingExerciseService extends OpenmrsService {
 	/**
 	 * Grades the students' answers to the exercise again, after a fix to its correct answer or
 	 * requirements. In every enrollment that is not voided, in any course, the first graded attempt,
-	 * which the score counts, is graded again by the current answer. A completed course's result
-	 * changes by this exercise alone, if it counts the exercise, keeping the number of exercises and
-	 * the pass mark it was completed with, in its current completion record too; the date it was
-	 * completed stays. The progress through the course does not change. A concept or form creation
-	 * attempt is graded again against the concept or form it was graded against, as it is now and in
-	 * the student's default language; one without that concept or form, or one whose student started
-	 * another attempt since, is left as it was and not counted; grading it needs the privilege to get
-	 * concepts or forms, which the Training: Instructor role has through the student role. The exercise
-	 * records who regraded it and when.
+	 * which the score counts, is graded again by the current answer. A completed course's result is
+	 * worked out again with the pass mark it was completed with, in its current completion record too;
+	 * the date it was completed stays. The progress through the course does not change. A concept or
+	 * form creation or clinic task attempt is graded again against the concept, form or patient it was
+	 * graded against, as it is now and in the student's default language; one without it, or one whose
+	 * student started another attempt since, is left as it was and not counted; grading it needs the
+	 * privileges to get what is graded, which the Training: Instructor role has through the student
+	 * role. The exercise records who regraded it and when.
 	 * 
 	 * @return the numbers of attempts graded again and of those whose grade changed
 	 */
@@ -137,6 +135,18 @@ public interface TrainingExerciseService extends OpenmrsService {
 	ExerciseAttempt startExerciseAttempt(CourseEnrollment enrollment, Exercise exercise);
 	
 	/**
+	 * Keeps an unfinished answer in the attempt, so that the student can continue it later or on
+	 * another device. It need not match the exercise type's schema.
+	 * 
+	 * @param response the answer so far as JSON
+	 * @throws TrainingRuleException if the response is blank or larger than 64 KB, or the attempt is
+	 *             not in progress
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
+	 */
+	@Authorized(TAKE_COURSES)
+	ExerciseAttempt saveDraftResponse(ExerciseAttempt attempt, String response);
+	
+	/**
 	 * Evaluates the response, completes the attempt and, when the exercise is then done, completes its
 	 * module: an optional exercise is done once answered, a required one once an answer was correct or
 	 * the exercise allows no retries.
@@ -149,16 +159,28 @@ public interface TrainingExerciseService extends OpenmrsService {
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user
 	 */
 	@Authorized(TAKE_COURSES)
-	ExerciseSubmissionResult submitExerciseAttempt(ExerciseAttempt attempt, String response);
+	ExerciseAttempt submitExerciseAttempt(ExerciseAttempt attempt, String response);
+	
+	/**
+	 * Grades a manager's answer in the preview of a course, without keeping it. A practical task is
+	 * graded against what the manager created, a patient registered in the last day.
+	 * 
+	 * @return the graded attempt, which is not saved
+	 * @throws TrainingRuleException if the response is blank or larger than 64 KB, or a practical task
+	 *             finds nothing to grade
+	 * @throws org.openmrs.api.ValidationException if the response does not match the exercise type's
+	 *             schema
+	 */
+	@Authorized(MANAGE_COURSES)
+	ExerciseAttempt checkResponse(Exercise exercise, String response);
 	
 	/**
 	 * Gives the correct answer once the attempt is graded and the student cannot answer the exercise
 	 * again: the attempt was correct, or the exercise allows no retries, the student has no other
 	 * attempt at it open and no other course holds it. The answer has the shape of a response to the
-	 * exercise, such as {@code {"selectedOption": "b"}}.
+	 * exercise, such as {@code {"selectedOptions": ["b"]}}.
 	 * 
-	 * @return the answer as JSON, or null while the student can still try again and for concept and
-	 *         form creation
+	 * @return the answer as JSON, or null while the student can still try again and for practical tasks
 	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
 	 *             the caller cannot view analytics
 	 */

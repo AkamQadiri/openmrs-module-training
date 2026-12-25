@@ -29,7 +29,7 @@ import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
 import org.openmrs.module.training.api.dao.EnrollmentTotals;
-import org.openmrs.module.training.api.dao.ProgressRecord;
+import org.openmrs.module.training.api.dao.ModuleTotals;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseCompletion;
@@ -343,21 +343,12 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ModuleProgress> getOpenModuleProgressByModule(CourseModule courseModule) {
-		return getSession()
-		        .createQuery("from ModuleProgress p where p.courseModule = :courseModule and p.voided = false"
-		                + " and p.enrollment.voided = false and p.enrollment.dateCompleted is null")
-		        .setParameter("courseModule", courseModule).list();
-	}
-	
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<ProgressRecord> getProgressRecordsInCourse(Course course) {
-		return getSession()
-		        .createQuery("select new " + ProgressRecord.class.getName()
-		                + "(e.id, p.courseModule.id, p.completed, p.dateStarted) from ModuleProgress p join p.enrollment e"
-		                + " where p.voided = false and e.voided = false and e.test = false and e.course = :course")
-		        .setParameter("course", course).list();
+	public List<ModuleTotals> getModuleTotals(Course course) {
+		return getSession().createQuery("select new " + ModuleTotals.class.getName()
+		        + "(p.courseModule.id, count(p), sum(case when p.completed = true then 1 else 0 end))"
+		        + " from ModuleProgress p join p.enrollment e"
+		        + " where p.voided = false and e.voided = false and e.test = false and e.course = :course"
+		        + " group by p.courseModule.id").setParameter("course", course).list();
 	}
 	
 	@Override

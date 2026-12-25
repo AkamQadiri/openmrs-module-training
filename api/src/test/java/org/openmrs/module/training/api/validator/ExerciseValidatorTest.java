@@ -11,10 +11,12 @@ package org.openmrs.module.training.api.validator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
+import org.openmrs.api.ValidationException;
 import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseName;
 import org.openmrs.module.training.model.ExerciseType;
@@ -40,8 +42,30 @@ public class ExerciseValidatorTest extends BaseModuleContextSensitiveTest {
 		        + "{\"id\":\"b\",\"text\":{\"en\":\"y\"}}]}";
 		
 		assertEquals("training.exercise.validation.notAnOption",
-		    validationError(ExerciseType.MULTIPLE_CHOICE, content, "{\"correctAnswer\":\"c\"}"));
-		assertValid(ExerciseType.MULTIPLE_CHOICE, content, "{\"correctAnswer\":\"b\"}");
+		    validationError(ExerciseType.MULTIPLE_CHOICE, content, "{\"correctAnswers\":[\"c\"]}"));
+		assertValid(ExerciseType.MULTIPLE_CHOICE, content, "{\"correctAnswers\":[\"b\"]}");
+		assertEquals("training.exercise.validation.severalAnswers",
+		    validationError(ExerciseType.MULTIPLE_CHOICE, content, "{\"correctAnswers\":[\"a\",\"b\"]}"));
+		assertValid(ExerciseType.MULTIPLE_CHOICE, content.replace("\"options\"", "\"multipleAnswers\":true,\"options\""),
+		    "{\"correctAnswers\":[\"a\",\"b\"]}");
+	}
+	
+	@Test
+	public void validate_shouldCheckTheAnswerToEachQuestion() {
+		String content = "{\"questions\":[{\"id\":\"q1\",\"type\":\"ORDERING\",\"content\":" + ORDERING + "},"
+		        + "{\"id\":\"q2\",\"type\":\"MATCHING\",\"content\":" + MATCHING + "}]}";
+		String matches = "\"q2\":{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\"}}}}";
+		
+		assertValid(ExerciseType.QUESTION_SET, content,
+		    "{\"questions\":{\"q1\":{\"correctOrder\":[\"1\",\"2\"]}," + matches);
+		assertEquals("training.exercise.validation.orderItems", validationError(ExerciseType.QUESTION_SET, content,
+		    "{\"questions\":{\"q1\":{\"correctOrder\":[\"1\",\"3\"]}," + matches));
+		// The second question has no answer.
+		assertEquals("training.exercise.validation.invalid", validationError(ExerciseType.QUESTION_SET, content,
+		    "{\"questions\":{\"q1\":{\"correctOrder\":[\"1\",\"2\"]}}}"));
+		// The content of a question matches the schema of its type.
+		assertThrows(ValidationException.class, () -> TrainingJsonSchemaValidator.get()
+		        .validateExerciseContent(content.replace("ORDERING", "TRUE_FALSE"), ExerciseType.QUESTION_SET));
 	}
 	
 	@Test

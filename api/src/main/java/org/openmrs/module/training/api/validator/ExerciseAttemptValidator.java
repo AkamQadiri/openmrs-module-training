@@ -9,13 +9,19 @@
  */
 package org.openmrs.module.training.api.validator;
 
+import org.apache.commons.lang3.StringUtils;
 import org.openmrs.annotation.Handler;
 import org.openmrs.api.ValidationException;
+import org.openmrs.module.training.api.util.ExerciseQuestion;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.ExerciseAttempt;
+import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.validator.ValidateUtil;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Validates an {@link ExerciseAttempt}: its required fields, and its response against the response
@@ -48,6 +54,7 @@ public class ExerciseAttemptValidator implements Validator {
 			try {
 				TrainingJsonSchemaValidator.get().validateExerciseAttemptResponse(attempt.getResponse(),
 				    attempt.getExercise().getExerciseType());
+				validateQuestionResponses(attempt);
 			}
 			catch (ValidationException e) {
 				errors.rejectValue("response", "training.attempt.response.invalid", new Object[] { e.getMessage() }, null);
@@ -55,5 +62,22 @@ public class ExerciseAttemptValidator implements Validator {
 		}
 		
 		ValidateUtil.validateFieldLengths(errors, attempt.getClass(), "voidReason");
+	}
+	
+	/**
+	 * The schema for an exercise with several questions leaves each answer to the schema of its type.
+	 */
+	private static void validateQuestionResponses(ExerciseAttempt attempt) throws ValidationException {
+		if (attempt.getExercise().getExerciseType() != ExerciseType.QUESTION_SET
+		        || StringUtils.isBlank(attempt.getResponse())) {
+			return;
+		}
+		JsonNode answers = TrainingJsonUtil.parseJsonNode(attempt.getResponse()).path("answers");
+		for (ExerciseQuestion question : ExerciseQuestion.of(attempt.getExercise())) {
+			if (answers.has(question.getId())) {
+				TrainingJsonSchemaValidator.get().validateExerciseAttemptResponse(answers.get(question.getId()).toString(),
+				    question.getType());
+			}
+		}
 	}
 }

@@ -30,11 +30,10 @@ public class AttemptRecord {
 	
 	private final String response;
 	
-	/**
-	 * @param response the answer, or null where analytics don't need it
-	 */
+	private final String evaluation;
+	
 	public AttemptRecord(Integer enrollmentId, Integer exerciseId, Integer attemptNumber, Boolean correct, Date dateStarted,
-	    Date dateCompleted, String response) {
+	    Date dateCompleted, String response, String evaluation) {
 		this.enrollmentId = enrollmentId;
 		this.exerciseId = exerciseId;
 		this.attemptNumber = attemptNumber;
@@ -42,6 +41,7 @@ public class AttemptRecord {
 		this.dateStarted = dateStarted;
 		this.dateCompleted = dateCompleted;
 		this.response = response;
+		this.evaluation = evaluation;
 	}
 	
 	public Integer getEnrollmentId() {
@@ -70,5 +70,9 @@ public class AttemptRecord {
 	
 	public String getResponse() {
 		return response;
+	}
+	
+	public String getEvaluation() {
+		return evaluation;
 	}
 }

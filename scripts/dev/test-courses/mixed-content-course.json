@@ -130,7 +130,9 @@
           }
         },
         "validation": {
-          "correctAnswer": "a"
+          "correctAnswers": [
+            "a"
+          ]
         },
         "feedback": {
           "correct": {

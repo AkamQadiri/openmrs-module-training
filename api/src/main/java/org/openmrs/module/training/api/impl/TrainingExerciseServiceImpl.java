@@ -12,6 +12,7 @@ package org.openmrs.module.training.api.impl;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -26,9 +28,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.openmrs.Auditable;
+import org.apache.commons.lang3.time.DateUtils;
 import org.openmrs.Concept;
 import org.openmrs.Form;
+import org.openmrs.Patient;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
@@ -48,8 +51,8 @@ import org.openmrs.module.training.model.Exercise;
 import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseAttemptStatus;
 import org.openmrs.module.training.model.ExerciseRegradeResult;
-import org.openmrs.module.training.model.ExerciseSubmissionResult;
 import org.openmrs.module.training.model.ExerciseType;
+import org.openmrs.module.training.model.ModuleProgress;
 import org.openmrs.module.training.model.StudentMetadata;
 import org.openmrs.util.LocaleUtility;
 import org.openmrs.util.OpenmrsConstants;
@@ -126,40 +129,80 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	public Exercise saveExercise(Exercise exercise) {
 		lockUsersBeforeExercise();
 		ExerciseType savedType = dao.getSavedExerciseType(exercise);
-		if (savedType != null && savedType != exercise.getExerciseType() && dao.hasExerciseAttempts(exercise)) {
-			throw new TrainingRuleException("training.exercise.type.answered");
+		boolean changesType = savedType != null && savedType != exercise.getExerciseType();
+		// An answer names its questions by id, and the score counts each question of a completed course.
+		boolean changesQuestions = !changesType && savedType == ExerciseType.QUESTION_SET
+		        && !questionTypes(TrainingJsonUtil.parseJsonNode(exercise.getContent()))
+		                .equals(questionTypes(TrainingJsonUtil.parseJsonNode(dao.getSavedContent(exercise))));
+		if (changesType || changesQuestions) {
+			if (dao.isExerciseAnswered(exercise)) {
+				throw new TrainingRuleException(
+				        changesType ? "training.exercise.type.answered" : "training.exercise.questions.answered");
+			}
+			// What an author trying the exercise out, or a student who has not submitted it yet, entered no longer fits it.
+			dao.voidExerciseAttempts(exercise, "The questions of the exercise changed");
 		}
-		ExerciseType type = exercise.getExerciseType();
-		if (type == ExerciseType.ORDERING || type == ExerciseType.MATCHING) {
-			placeItems(exercise, type == ExerciseType.ORDERING);
-		}
+		placeItems(exercise);
 		return dao.saveExercise(exercise);
+	}
+	
+	private static Map<String, String> questionTypes(JsonNode content) {
+		Map<String, String> types = new HashMap<>();
+		content.path("questions")
+		        .forEach(question -> types.put(question.path("id").asText(), question.path("type").asText()));
+		return types;
+	}
+	
+	/**
+	 * Places the items of the exercise, or of each of its questions, as
+	 * {@link #placeItems(ExerciseType, ObjectNode, JsonNode, JsonNode)} does.
+	 */
+	private void placeItems(Exercise exercise) {
+		ExerciseType type = exercise.getExerciseType();
+		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
+		JsonNode validation = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
+		if (content == null || validation == null) {
+			return;
+		}
+		JsonNode savedContent = TrainingJsonUtil.parseJsonNode(dao.getSavedContent(exercise));
+		if (type == ExerciseType.QUESTION_SET) {
+			Map<String, JsonNode> savedQuestions = new HashMap<>();
+			if (savedContent != null) {
+				savedContent.path("questions")
+				        .forEach(question -> savedQuestions.put(question.path("id").asText(), question.path("content")));
+			}
+			for (JsonNode question : content.path("questions")) {
+				String id = question.path("id").asText();
+				placeItems(ExerciseType.valueOf(question.path("type").asText()), (ObjectNode) question.path("content"),
+				    validation.path("questions").path(id), savedQuestions.get(id));
+			}
+		} else {
+			placeItems(type, (ObjectNode) content, validation, savedContent);
+		}
+		exercise.setContent(TrainingJsonUtil.toJson(content));
 	}
 	
 	/**
 	 * Puts the items of an ordering exercise, or the right items of a matching exercise, in an order
 	 * that does not give the answer away. Reordering only when needed keeps the items where a student
-	 * in the middle of the exercise saw them.
+	 * in the middle of the exercise saw them. Other types stay as they are.
 	 */
-	private void placeItems(Exercise exercise, boolean ordering) {
-		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
-		JsonNode validation = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
-		if (content == null || !content.isObject() || validation == null) {
+	private static void placeItems(ExerciseType type, ObjectNode content, JsonNode validation, JsonNode savedContent) {
+		if (type != ExerciseType.ORDERING && type != ExerciseType.MATCHING) {
 			return;
 		}
-		JsonNode savedContent = TrainingJsonUtil.parseJsonNode(dao.getSavedContent(exercise));
+		boolean ordering = type == ExerciseType.ORDERING;
 		boolean changed = ordering ? itemsChanged(savedContent, content, "items")
 		        : itemsChanged(savedContent, content, "leftItems", "rightItems");
 		if (!changed) {
 			// The editor posts the items as it shows them, an ordering exercise's in the correct order.
-			putInSavedOrder((ObjectNode) content, savedContent, ordering ? "items" : "rightItems");
+			putInSavedOrder(content, savedContent, ordering ? "items" : "rightItems");
 		}
 		if (ordering && (changed || hasItemInItsCorrectPlace(content, validation))) {
-			putItemsOutOfOrder((ObjectNode) content, validation);
+			putItemsOutOfOrder(content, validation);
 		} else if (!ordering && (changed || hasMatchBesideItsRow(content, validation))) {
-			putMatchesOffTheirRows((ObjectNode) content, validation);
+			putMatchesOffTheirRows(content, validation);
 		}
-		exercise.setContent(TrainingJsonUtil.toJson(content));
 	}
 	
 	/**
@@ -297,17 +340,19 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		int changed = 0;
 		for (ExerciseAttempt attempt : firstGradedAttempts.values()) {
 			dao.refreshExerciseAttempt(attempt);
-			Boolean correct = gradeAgain(exercise, attempt);
-			if (correct == null) {
+			EvaluationResult evaluation = gradeAgain(exercise, attempt);
+			if (evaluation == null) {
 				continue;
 			}
 			regraded++;
-			if (!correct.equals(attempt.getCorrect())) {
+			boolean gradeChanged = !isSameGrade(attempt, evaluation);
+			attempt.setCorrect(evaluation.isCorrect());
+			attempt.setEvaluation(TrainingJsonUtil.toJson(evaluation));
+			dao.saveExerciseAttempt(attempt);
+			if (gradeChanged) {
 				changed++;
-				attempt.setCorrect(correct);
-				dao.saveExerciseAttempt(attempt);
 				if (attempt.getEnrollment().getDateCompleted() != null) {
-					updateResult(attempt, correct);
+					updateResult(attempt.getEnrollment());
 				}
 			}
 		}
@@ -315,36 +360,48 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 		return new ExerciseRegradeResult(regraded, changed);
 	}
 	
+	private static boolean isSameGrade(ExerciseAttempt attempt, EvaluationResult evaluation) {
+		return attempt.getCorrect().equals(evaluation.isCorrect()) && questionGrades(evaluation)
+		        .equals(questionGrades(TrainingJsonUtil.fromJson(attempt.getEvaluation(), EvaluationResult.class)));
+	}
+	
+	private static Map<String, Boolean> questionGrades(EvaluationResult evaluation) {
+		return evaluation.getQuestions().entrySet().stream()
+		        .collect(Collectors.toMap(Map.Entry::getKey, question -> question.getValue().isCorrect()));
+	}
+	
 	/**
-	 * A concept or form creation attempt is graded against the concept or form as it is now. A student
-	 * who started another attempt since has most likely changed it, which would grade the first try by
-	 * the fixed concept or form, so such an attempt is left as it was.
+	 * A practical task is graded against the concept, form or patient as it is now. A student who
+	 * started another attempt since has most likely changed it, which would grade the first try by the
+	 * fixed one, so such an attempt is left as it was.
 	 * 
-	 * @return whether the attempt is correct by the exercise's current answer, or null if it cannot be
-	 *         graded again, such as when the concept or form it was graded against was deleted since or
-	 *         is someone else's
+	 * @return the grade by the exercise's current answer, or null if the attempt cannot be graded
+	 *         again, such as when what it was graded against was deleted since
 	 */
-	private Boolean gradeAgain(Exercise exercise, ExerciseAttempt attempt) {
-		ExerciseType type = exercise.getExerciseType();
-		if (attempt.getResponse() == null) {
+	private EvaluationResult gradeAgain(Exercise exercise, ExerciseAttempt attempt) {
+		User student = attempt.getEnrollment().getUser();
+		ObjectNode response = (ObjectNode) TrainingJsonUtil.parseJsonNode(attempt.getResponse());
+		if (!exercise.getExerciseType().isGradedByValidation()
+		        && (dao.getExerciseAttempts(attempt.getEnrollment(), exercise).size() > 1
+		                || !isStillThere(exercise.getExerciseType(), response))) {
 			return null;
 		}
-		User student = attempt.getEnrollment().getUser();
-		if (type == ExerciseType.CONCEPT_CREATION || type == ExerciseType.FORM_CREATION) {
-			if (dao.getExerciseAttempts(attempt.getEnrollment(), exercise).size() > 1) {
-				return null;
-			}
-			String uuid = attempt.getMetadataUuid();
-			Auditable metadata = uuid == null ? null
-			        : type == ExerciseType.CONCEPT_CREATION ? Context.getConceptService().getConceptByUuid(uuid)
-			                : Context.getFormService().getFormByUuid(uuid);
-			// An attempt saved before grading refused someone else's concept or form may name one.
-			if (metadata == null || !student.getUserId().equals(metadata.getCreator().getUserId())) {
-				return null;
-			}
+		return ExerciseResponseEvaluator.evaluateResponse(exercise, response, student, attempt.getDateStarted(),
+		    getDefaultLocale(student), dao);
+	}
+	
+	/**
+	 * @return whether the concept, form or patient that a practical task was graded against was not
+	 *         deleted since
+	 */
+	private static boolean isStillThere(ExerciseType type, JsonNode response) {
+		if (type == ExerciseType.CLINIC_TASK) {
+			Patient patient = Context.getPatientService().getPatientByUuid(response.path("patientUuid").asText());
+			return patient != null && !patient.getVoided();
 		}
-		return ExerciseResponseEvaluator
-		        .evaluateResponse(exercise, attempt.getResponse(), student, getDefaultLocale(student), dao).isCorrect();
+		String uuid = getMetadataUuid(type, response);
+		return type == ExerciseType.CONCEPT_CREATION ? Context.getConceptService().getConceptByUuid(uuid) != null
+		        : Context.getFormService().getFormByUuid(uuid) != null;
 	}
 	
 	/**
@@ -359,49 +416,30 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	}
 	
 	/**
-	 * Changes the completed course's result by the exercise's new grade, if the result counts the
-	 * exercise, and works the score and pass out again with the pass mark the course was completed
-	 * with, in the enrollment and its current completion record. Changes to the course since it was
-	 * completed are left out.
+	 * Works the completed course's result out again with the pass mark the course was completed with,
+	 * in the enrollment and its current completion record. An answer given after the course was
+	 * completed, such as to an exercise that counted as wrong without one, is not part of the result.
 	 */
-	private void updateResult(ExerciseAttempt attempt, boolean correct) {
-		CourseEnrollment enrollment = attempt.getEnrollment();
-		if (!isCountedInScore(attempt)) {
-			return;
-		}
-		int exercisesCorrect = enrollment.getExercisesCorrect() + (correct ? 1 : -1);
-		if (exercisesCorrect < 0 || exercisesCorrect > enrollment.getExercisesCounted()) {
-			throw new IllegalStateException("Regrading enrollment " + enrollment.getUuid() + " would give "
-			        + exercisesCorrect + " of " + enrollment.getExercisesCounted() + " exercises correct");
-		}
-		EnrollmentScore score = new EnrollmentScore(exercisesCorrect, enrollment.getExercisesCounted());
-		enrollment.setExercisesCorrect(exercisesCorrect);
+	private void updateResult(CourseEnrollment enrollment) {
+		List<ExerciseAttempt> attempts = dao.getExerciseAttempts(enrollment, null).stream()
+		        .filter(attempt -> attempt.getDateCompleted() != null
+		                && attempt.getDateCompleted().getTime() <= enrollment.getDateCompleted().getTime())
+		        .collect(Collectors.toList());
+		EnrollmentScore score = EnrollmentScore.of(courseDao.getCourseModulesByCourse(enrollment.getCourse()), attempts);
 		enrollment.setScore(score.getPercent());
-		enrollment.setPassed(score.passes(enrollment.getPassMark()));
+		Boolean passed = score.passes(enrollment.getPassMark());
+		if (!Objects.equals(passed, enrollment.getPassed())) {
+			enrollment.setPassed(passed);
+			enrollment.setDateExpires(enrollment.calculateDateExpires());
+		}
 		enrollmentDao.saveCourseEnrollment(enrollment);
 		CourseCompletion completion = enrollmentDao.getLatestCourseCompletion(enrollment);
 		if (completion != null) {
 			completion.setScore(enrollment.getScore());
 			completion.setPassed(enrollment.getPassed());
+			completion.setDateExpires(enrollment.getDateExpires());
 			enrollmentDao.saveCourseCompletion(completion);
 		}
-	}
-	
-	/**
-	 * Whether the completed result counts the attempt, the first graded one at its exercise. A student
-	 * can still answer after the course was completed, such as an exercise that counted as wrong
-	 * without an answer, and such an attempt is not part of the result.
-	 */
-	private boolean isCountedInScore(ExerciseAttempt attempt) {
-		CourseEnrollment enrollment = attempt.getEnrollment();
-		Exercise exercise = attempt.getExercise();
-		if (attempt.getDateCompleted() == null
-		        || attempt.getDateCompleted().getTime() > enrollment.getDateCompleted().getTime()) {
-			return false;
-		}
-		return enrollmentDao.getModuleProgressByEnrollment(enrollment).stream()
-		        .anyMatch(progress -> Boolean.TRUE.equals(progress.getCountedInScore())
-		                && exercise.equals(progress.getCourseModule().getExercise()));
 	}
 	
 	@Override
@@ -479,58 +517,111 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 			throw new TrainingRuleException("training.exercise.noRetryAllowed");
 		}
 		
-		ExerciseAttempt attempt = new ExerciseAttempt();
-		attempt.setExercise(exercise);
-		attempt.setEnrollment(enrollment);
-		attempt.setAttemptNumber(dao.getHighestAttemptNumber(enrollment, exercise) + 1);
-		attempt.setDateStarted(new Date());
-		attempt.setStatus(ExerciseAttemptStatus.IN_PROGRESS);
+		ExerciseAttempt attempt = newAttempt(enrollment, exercise, dao.getHighestAttemptNumber(enrollment, exercise) + 1);
 		ValidateUtil.validate(attempt);
 		return dao.saveExerciseAttempt(attempt);
 	}
 	
+	private static ExerciseAttempt newAttempt(CourseEnrollment enrollment, Exercise exercise, int attemptNumber) {
+		ExerciseAttempt attempt = new ExerciseAttempt();
+		attempt.setExercise(exercise);
+		attempt.setEnrollment(enrollment);
+		attempt.setAttemptNumber(attemptNumber);
+		attempt.setDateStarted(new Date());
+		attempt.setStatus(ExerciseAttemptStatus.IN_PROGRESS);
+		return attempt;
+	}
+	
 	@Override
-	public ExerciseSubmissionResult submitExerciseAttempt(ExerciseAttempt attempt, String response) {
+	public ExerciseAttempt saveDraftResponse(ExerciseAttempt attempt, String response) {
+		requireOpenAttempt(attempt, response);
+		attempt.setResponse(response);
+		return dao.saveExerciseAttempt(attempt);
+	}
+	
+	@Override
+	public ExerciseAttempt submitExerciseAttempt(ExerciseAttempt attempt, String response) {
+		requireOpenAttempt(attempt, response);
 		CourseEnrollment enrollment = attempt.getEnrollment();
-		EnrollmentAccess.requireOwner(enrollment);
-		if (StringUtils.isBlank(response)) {
-			throw new TrainingRuleException("training.attempt.response.required");
+		grade(attempt, response, getDateBegun(attempt));
+		dao.saveExerciseAttempt(attempt);
+		
+		Exercise exercise = attempt.getExercise();
+		CourseModule courseModule = getCourseModule(enrollment, exercise);
+		if (attempt.getCorrect() || !exercise.getAllowRetry() || !courseModule.getRequired()) {
+			Context.getService(TrainingEnrollmentService.class).completeModule(enrollment, courseModule);
 		}
-		if (response.getBytes(StandardCharsets.UTF_8).length > MAX_RESPONSE_BYTES) {
-			throw new TrainingRuleException("training.attempt.response.tooLarge", MAX_RESPONSE_BYTES);
-		}
-		enrollmentDao.lockCourseEnrollment(enrollment);
+		return attempt;
+	}
+	
+	/**
+	 * Locks the enrollment and checks that the caller can still answer the attempt.
+	 */
+	private void requireOpenAttempt(ExerciseAttempt attempt, String response) {
+		EnrollmentAccess.requireOwner(attempt.getEnrollment());
+		requireResponse(response);
+		enrollmentDao.lockCourseEnrollment(attempt.getEnrollment());
 		// The attempt may have been loaded before the lock, and changed by another request since.
 		dao.refreshExerciseAttempt(attempt);
 		// A reset voids the attempts, which a page opened before it can still submit.
 		if (attempt.getStatus() != ExerciseAttemptStatus.IN_PROGRESS || attempt.getVoided()) {
 			throw new TrainingRuleException("training.exercise.attempt.notInProgress");
 		}
-		
+	}
+	
+	private static void requireResponse(String response) {
+		if (StringUtils.isBlank(response)) {
+			throw new TrainingRuleException("training.attempt.response.required");
+		}
+		if (response.getBytes(StandardCharsets.UTF_8).length > MAX_RESPONSE_BYTES) {
+			throw new TrainingRuleException("training.attempt.response.tooLarge", MAX_RESPONSE_BYTES);
+		}
+	}
+	
+	/**
+	 * Completes the attempt with the response and its grade.
+	 * 
+	 * @param since when the student began the course
+	 */
+	private void grade(ExerciseAttempt attempt, String response, Date since) {
 		attempt.setResponse(response);
 		ValidateUtil.validate(attempt);
 		
-		Exercise exercise = attempt.getExercise();
-		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(exercise, response,
-		    Context.getAuthenticatedUser(), Context.getLocale(), dao);
-		attempt.setResponse(evaluation.getResponse());
-		attempt.setMetadataUuid(getMetadataUuid(exercise.getExerciseType(), evaluation.getResponse()));
+		ExerciseType type = attempt.getExercise().getExerciseType();
+		ObjectNode graded = (ObjectNode) TrainingJsonUtil.parseJsonNode(response);
+		// Grading adds it to the kept answer. A student who sent it could name a patient from before a retake.
+		graded.remove("patientUuid");
+		EvaluationResult evaluation = ExerciseResponseEvaluator.evaluateResponse(attempt.getExercise(), graded,
+		    Context.getAuthenticatedUser(), since, Context.getLocale(), dao);
+		attempt.setResponse(graded.toString());
+		attempt.setMetadataUuid(getMetadataUuid(type, graded));
 		attempt.setCorrect(evaluation.isCorrect());
+		attempt.setEvaluation(TrainingJsonUtil.toJson(evaluation));
 		attempt.setDateCompleted(new Date());
 		attempt.setStatus(ExerciseAttemptStatus.COMPLETED);
-		dao.saveExerciseAttempt(attempt);
-		
-		// A wrong answer that can be retried is kept even if the module was removed from the course meanwhile.
-		if (evaluation.isCorrect() || !exercise.getAllowRetry()) {
-			Context.getService(TrainingEnrollmentService.class).completeModule(enrollment,
-			    getCourseModule(enrollment, exercise));
-		} else {
-			CourseModule courseModule = findCourseModule(enrollment, exercise);
-			if (courseModule != null && !courseModule.getRequired()) {
-				Context.getService(TrainingEnrollmentService.class).completeModule(enrollment, courseModule);
-			}
-		}
-		return new ExerciseSubmissionResult(attempt, evaluation);
+	}
+	
+	/**
+	 * @return when the student opened the first module, or when a manager last reset the exercise if
+	 *         that is later. A reset of the course or a retake deletes the progress, so that what the
+	 *         student did before it does not count either.
+	 */
+	private Date getDateBegun(ExerciseAttempt attempt) {
+		Date opened = enrollmentDao.getModuleProgressByEnrollment(attempt.getEnrollment()).stream()
+		        .map(ModuleProgress::getDateStarted).min(Comparator.naturalOrder()).get();
+		Date reset = dao.getDateLastVoided(attempt.getEnrollment(), attempt.getExercise());
+		return reset != null && reset.after(opened) ? reset : opened;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public ExerciseAttempt checkResponse(Exercise exercise, String response) {
+		requireResponse(response);
+		CourseEnrollment enrollment = new CourseEnrollment();
+		enrollment.setUser(Context.getAuthenticatedUser());
+		ExerciseAttempt attempt = newAttempt(enrollment, exercise, 1);
+		grade(attempt, response, DateUtils.addDays(new Date(), -1));
+		return attempt;
 	}
 	
 	@Override
@@ -645,32 +736,21 @@ public class TrainingExerciseServiceImpl extends BaseOpenmrsService implements T
 	
 	/**
 	 * @return the uuid of the concept or form that a creation attempt with this response was graded
-	 *         against, or null for another type of exercise or when the student created none
+	 *         against, or null for another type of exercise
 	 */
-	private static String getMetadataUuid(ExerciseType type, String response) {
+	private static String getMetadataUuid(ExerciseType type, JsonNode response) {
 		if (type != ExerciseType.CONCEPT_CREATION && type != ExerciseType.FORM_CREATION) {
 			return null;
 		}
-		return TrainingJsonUtil.parseJsonNode(response)
-		        .path(type == ExerciseType.CONCEPT_CREATION ? "conceptUuid" : "formUuid").asText(null);
+		return response.path(type == ExerciseType.CONCEPT_CREATION ? "conceptUuid" : "formUuid").asText(null);
 	}
 	
 	/**
 	 * @throws TrainingRuleException if the exercise is not part of the enrollment's course
 	 */
 	private CourseModule getCourseModule(CourseEnrollment enrollment, Exercise exercise) {
-		CourseModule courseModule = findCourseModule(enrollment, exercise);
-		if (courseModule == null) {
-			throw new TrainingRuleException("training.exercise.notInCourse");
-		}
-		return courseModule;
-	}
-	
-	/**
-	 * @return the module of the enrollment's course that holds the exercise, or null if there is none
-	 */
-	private CourseModule findCourseModule(CourseEnrollment enrollment, Exercise exercise) {
 		return courseDao.getCourseModulesByCourse(enrollment.getCourse()).stream()
-		        .filter(module -> exercise.equals(module.getExercise())).findFirst().orElse(null);
+		        .filter(module -> exercise.equals(module.getExercise())).findFirst()
+		        .orElseThrow(() -> new TrainingRuleException("training.exercise.notInCourse"));
 	}
 }

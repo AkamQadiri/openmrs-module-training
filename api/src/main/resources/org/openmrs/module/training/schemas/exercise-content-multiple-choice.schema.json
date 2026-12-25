@@ -26,6 +26,14 @@
         }
       }
     },
+    "multipleAnswers": {
+      "type": "boolean",
+      "description": "Whether the student can choose several options, which a question with several right ones needs."
+    },
+    "shuffleOptions": {
+      "type": "boolean",
+      "description": "Whether each attempt shows the options in an order of its own."
+    },
     "hint": {
       "$ref": "localized-text.schema.json"
     },

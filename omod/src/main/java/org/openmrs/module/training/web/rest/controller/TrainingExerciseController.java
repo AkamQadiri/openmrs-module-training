@@ -12,35 +12,64 @@ package org.openmrs.module.training.web.rest.controller;
 import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingExerciseService;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseAttempt;
 import org.openmrs.module.training.model.ExerciseRegradeResult;
+import org.openmrs.module.training.web.rest.resources.ExerciseAttemptSubResource;
+import org.openmrs.module.training.web.rest.resources.TrainingResources;
 import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RestConstants;
+import org.openmrs.module.webservices.rest.web.representation.CustomRepresentation;
 import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
- * Grades the students' answers to an exercise again after its correct answer was fixed. A custom
- * controller because the action changes many attempts and enrollments, which a resource does not
- * support.
+ * Lets course managers grade the students' answers to an exercise again after its correct answer
+ * was fixed, and check an answer of their own in the preview of a course. A custom controller
+ * because a resource does not support actions.
  */
 @Controller
-@RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/exercise/{uuid}/regrade")
-public class TrainingExerciseRegradeController extends BaseRestController {
+@RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/exercise/{uuid}")
+public class TrainingExerciseController extends BaseRestController {
 	
 	/**
 	 * @return how many attempts were graded again, and how many of them changed grade
 	 */
-	@RequestMapping(method = RequestMethod.POST)
+	@RequestMapping(value = "/regrade", method = RequestMethod.POST)
 	@ResponseBody
 	public SimpleObject regrade(@PathVariable("uuid") String uuid) {
-		// Checked before the lookup, so that a user without the privilege cannot tell which exercises exist.
+		ExerciseRegradeResult result = getService().regradeExercise(getExercise(uuid));
+		return new SimpleObject().add("regraded", result.getRegraded()).add("changed", result.getChanged());
+	}
+	
+	/**
+	 * Grades the answer that the body gives as {@code response}, without keeping it.
+	 * 
+	 * @return the grade with its messages, as an attempt has them
+	 */
+	@RequestMapping(value = "/check", method = RequestMethod.POST)
+	@ResponseBody
+	public Object check(@PathVariable("uuid") String uuid, @RequestBody SimpleObject body) {
+		Exercise exercise = getExercise(uuid);
+		String response = TrainingJsonUtil.toJson(body.get("response"));
+		ExerciseAttempt attempt = TrainingResources.asBadRequest(() -> getService().checkResponse(exercise, response));
+		return ConversionUtil.convertToRepresentation(attempt, new CustomRepresentation(ExerciseAttemptSubResource.GRADE));
+	}
+	
+	/**
+	 * Checks the privilege before the lookup, so that a user without it cannot tell which exercises
+	 * exist.
+	 */
+	private Exercise getExercise(String uuid) {
 		if (!Context.hasPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES)) {
 			throw new APIAuthenticationException(Context.getMessageSourceService().getMessage("error.privilegesRequired",
 			    new Object[] { TrainingPrivilegeConstants.MANAGE_COURSES }, Context.getLocale()));
@@ -49,8 +78,7 @@ public class TrainingExerciseRegradeController extends BaseRestController {
 		if (exercise == null) {
 			throw new ObjectNotFoundException();
 		}
-		ExerciseRegradeResult result = getService().regradeExercise(exercise);
-		return new SimpleObject().add("regraded", result.getRegraded()).add("changed", result.getChanged());
+		return exercise;
 	}
 	
 	private TrainingExerciseService getService() {

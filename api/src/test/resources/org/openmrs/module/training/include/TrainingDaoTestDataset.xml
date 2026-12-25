@@ -29,7 +29,7 @@
 	<training_lesson lesson_id="2" version="0" uuid="l0000000-0000-0000-0000-000000000002" content="{}" estimated_minutes="10" creator="1" date_created="2025-01-01 00:00:00.0" retired="true" retired_by="1" date_retired="2025-01-05 00:00:00.0" retire_reason="Outdated"/>
 
 	<!-- Exercises: 1 active, 2 retired. Created in the order 2, 1. -->
-	<training_exercise exercise_id="1" version="0" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_exercise exercise_id="1" version="0" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{}" validation="{&quot;correctAnswer&quot;:false}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
 	<training_exercise exercise_id="2" version="0" uuid="e0000000-0000-0000-0000-000000000002" exercise_type="MULTIPLE_CHOICE" content="{}" allow_retry="true" creator="1" date_created="2025-01-01 00:00:00.0" retired="true" retired_by="1" date_retired="2025-01-05 00:00:00.0" retire_reason="Outdated"/>
 
 	<!-- Modules of course 1: stored out of sort order, one voided. -->

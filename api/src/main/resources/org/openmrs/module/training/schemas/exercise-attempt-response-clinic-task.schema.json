@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-attempt-response-clinic-task.schema.json",
+  "title": "Clinic Task Response",
+  "type": "object",
+  "properties": {
+    "patientUuid": {
+      "type": "string",
+      "maxLength": 38,
+      "pattern": "^[A-Za-z0-9-]+$",
+      "description": "UUID of the patient. Without it, the patient is found by the name the exercise requires."
+    }
+  },
+  "additionalProperties": false
+}

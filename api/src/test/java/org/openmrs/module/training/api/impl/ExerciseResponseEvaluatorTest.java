@@ -15,6 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.apache.commons.lang3.time.DateUtils;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Date;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Locale;
@@ -63,6 +69,9 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	
 	private static final String NO_SUCH_UUID = "00000000-0000-0000-0000-000000000000";
 	
+	/** Before everything the tests create. */
+	private static final Date TASK_START = DateUtils.addDays(new Date(), -1);
+	
 	@Autowired
 	private TrainingJsonSchemaValidator schemaValidator;
 	
@@ -94,8 +103,12 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	 */
 	private EvaluationResult evaluate(Exercise exercise, String response) {
 		schemaValidator.validateExerciseAttemptResponse(response, exercise.getExerciseType());
-		return ExerciseResponseEvaluator.evaluateResponse(exercise, response, Context.getAuthenticatedUser(),
-		    Context.getLocale(), dao);
+		return ExerciseResponseEvaluator.evaluateResponse(exercise, (ObjectNode) TrainingJsonUtil.parseJsonNode(response),
+		    Context.getAuthenticatedUser(), TASK_START, Context.getLocale(), dao);
+	}
+	
+	private static List<String> messages(EvaluationResult result) {
+		return result.getErrors().stream().map(EvaluationResult.EvaluationError::toMessage).collect(Collectors.toList());
 	}
 	
 	private boolean isCorrect(Exercise exercise, String response) {
@@ -104,9 +117,9 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	
 	@Test
 	public void evaluateResponse_shouldGradeMultipleChoiceBySelectedOption() {
-		Exercise exercise = exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswer\":\"b\"}");
-		assertTrue(isCorrect(exercise, "{\"selectedOption\":\"b\"}"));
-		assertFalse(isCorrect(exercise, "{\"selectedOption\":\"a\"}"));
+		Exercise exercise = exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswers\":[\"b\"]}");
+		assertTrue(isCorrect(exercise, "{\"selectedOptions\":[\"b\"]}"));
+		assertFalse(isCorrect(exercise, "{\"selectedOptions\":[\"a\"]}"));
 	}
 	
 	@Test
@@ -166,17 +179,17 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	public void evaluateResponse_shouldSayHowManyAnswersAreWrongWithoutNamingThem() {
 		Exercise matching = exercise(ExerciseType.MATCHING, MATCHING, "{\"correctMatches\":{\"1\":\"a\",\"2\":\"b\"}}");
 		assertEquals(Collections.singletonList("Wrong matches: 2 of 2."),
-		    evaluate(matching, "{\"1\":\"b\",\"2\":\"a\"}").getErrors());
+		    messages(evaluate(matching, "{\"1\":\"b\",\"2\":\"a\"}")));
 		
 		Exercise ordering = exercise(ExerciseType.ORDERING, ORDERING, "{\"correctOrder\":[\"1\",\"2\",\"3\"]}");
 		assertEquals(Collections.singletonList("Items in the wrong place: 2 of 3."),
-		    evaluate(ordering, "{\"order\":[\"2\",\"1\",\"3\"]}").getErrors());
+		    messages(evaluate(ordering, "{\"order\":[\"2\",\"1\",\"3\"]}")));
 		
 		Exercise blanks = exercise(ExerciseType.FILL_IN_BLANK,
 		    "{\"text\":{\"en\":\"A ___ is filled in on a ___.\"},\"options\":[{\"en\":\"Concept\"},{\"en\":\"Form\"}]}",
 		    "{\"correctAnswers\":{\"1\":\"Concept\",\"2\":\"Form\"}}");
 		assertEquals(Collections.singletonList("Wrong blanks: 1 of 2."),
-		    evaluate(blanks, "{\"1\":\"concept\",\"2\":\"encounter\"}").getErrors());
+		    messages(evaluate(blanks, "{\"1\":\"concept\",\"2\":\"encounter\"}")));
 	}
 	
 	@Test
@@ -203,7 +216,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -217,7 +230,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -231,7 +244,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertFalse(result.isCorrect());
-		assertEquals(3, result.getErrors().size(), result.getErrors().toString());
+		assertEquals(3, messages(result).size(), messages(result).toString());
 	}
 	
 	@Test
@@ -248,7 +261,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		// The version and the description, since the empty synonyms and mappings match a concept that has none.
-		assertEquals(2, result.getErrors().size(), result.getErrors().toString());
+		assertEquals(2, messages(result).size(), messages(result).toString());
 	}
 	
 	@Test
@@ -268,7 +281,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -292,7 +305,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertEquals(Collections.singletonList("This task lists a set member without a name. Tell your instructor."),
-		    result.getErrors());
+		    messages(result));
 	}
 	
 	@Test
@@ -305,7 +318,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertEquals(Collections.singletonList("This task lists an answer without a name. Tell your instructor."),
-		    result.getErrors());
+		    messages(result));
 	}
 	
 	@Test
@@ -329,7 +342,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		Context.setLocale(new Locale("es"));
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(Collections.emptyList(), result.getErrors());
+		assertEquals(Collections.emptyList(), messages(result));
 	}
 	
 	@Test
@@ -345,7 +358,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+		assertEquals(1, messages(result).size(), messages(result).toString());
 	}
 	
 	@Test
@@ -361,7 +374,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+		assertEquals(1, messages(result).size(), messages(result).toString());
 	}
 	
 	@Test
@@ -381,9 +394,8 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(2, result.getErrors().size(), result.getErrors().toString());
-		assertTrue(result.getErrors().stream().allMatch(error -> error.contains("A negative")),
-		    result.getErrors().toString());
+		assertEquals(2, messages(result).size(), messages(result).toString());
+		assertTrue(messages(result).stream().allMatch(error -> error.contains("A negative")), messages(result).toString());
 	}
 	
 	@Test
@@ -404,7 +416,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(Collections.emptyList(), result.getErrors());
+		assertEquals(Collections.emptyList(), messages(result));
 	}
 	
 	@Test
@@ -420,7 +432,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+		assertEquals(1, messages(result).size(), messages(result).toString());
 	}
 	
 	@Test
@@ -434,7 +446,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -459,7 +471,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"formUuid\":\"" + form.getUuid() + "\"}");
 		
-		assertEquals(1, result.getErrors().size(), result.getErrors().toString());
+		assertEquals(1, messages(result).size(), messages(result).toString());
 	}
 	
 	@Test
@@ -471,7 +483,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -512,7 +524,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -554,7 +566,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		                + ") for the question \"weight\", but yours has none.",
 		        "The task asks for the min 0 for the question \"weight\", but yours has none.",
 		        "The task asks for the max 250 for the question \"weight\", but yours has none."),
-		    result.getErrors());
+		    messages(result));
 	}
 	
 	@Test
@@ -570,7 +582,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 			    mapper.readTree("{\"questionOptions\":{\"concept\":\"" + row[1] + "\"}}"),
 			    mapper.readTree("{\"concept\":{\"id\":\"" + row[0] + "\"}}"), "weight");
 			
-			assertEquals(Integer.parseInt(row[2]), result.getErrors().size(), row[0] + " and " + row[1]);
+			assertEquals(Integer.parseInt(row[2]), messages(result).size(), row[0] + " and " + row[1]);
 		}
 	}
 	
@@ -585,7 +597,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    mapper.readTree("{\"questionOptions\":{\"concept\":\"SSTRM:WGT234\"}}"),
 		    mapper.readTree("{\"concept\":{\"id\":\"" + weight.getUuid() + "\"}}"), "weight");
 		
-		assertEquals(Collections.emptyList(), result.getErrors());
+		assertEquals(Collections.emptyList(), messages(result));
 	}
 	
 	@Test
@@ -598,7 +610,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    mapper.readTree("{\"questionOptions\":{\"concept\":\"" + weight + "\"}}"),
 		    mapper.readTree("{\"concept\":{\"id\":\" " + weight + "\"}}"), "weight");
 		
-		assertEquals(Collections.emptyList(), result.getErrors());
+		assertEquals(Collections.emptyList(), messages(result));
 	}
 	
 	@Test
@@ -612,7 +624,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    mapper.readTree("{\"questionOptions\":{\"concept\":\"" + weight.getUuid() + "\"}}"),
 		    mapper.readTree("{\"concept\":{\"id\":\"SSTRM:CD41003\"}}"), "weight");
 		
-		assertEquals(1, result.getErrors().size());
+		assertEquals(1, messages(result).size());
 	}
 	
 	@Test
@@ -624,19 +636,19 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		    mapper.readTree("{\"isExpanded\":false}"), "Vitals");
 		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{\"isExpanded\":\"false\"}"),
 		    mapper.readTree("{}"), "Vitals");
-		assertEquals(Collections.emptyList(), result.getErrors());
+		assertEquals(Collections.emptyList(), messages(result));
 		
 		ExerciseResponseEvaluator.validateSectionProperties(result, mapper.readTree("{\"isExpanded\":\"true\"}"),
 		    mapper.readTree("{\"isExpanded\":false}"), "Vitals");
 		assertEquals(
 		    Collections.singletonList("The task asks for the section \"Vitals\" not to be kept expanded, but yours is."),
-		    result.getErrors());
+		    messages(result));
 	}
 	
 	@Test
 	public void getCorrectAnswer_shouldGiveTheAnswerInTheShapeOfAResponse() {
-		assertEquals("{\"selectedOption\":\"b\"}", ExerciseResponseEvaluator
-		        .getCorrectAnswer(exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswer\":\"b\"}")));
+		assertEquals("{\"selectedOptions\":[\"b\"]}", ExerciseResponseEvaluator
+		        .getCorrectAnswer(exercise(ExerciseType.MULTIPLE_CHOICE, MULTIPLE_CHOICE, "{\"correctAnswers\":[\"b\"]}")));
 		assertEquals("{\"answer\":false}", ExerciseResponseEvaluator
 		        .getCorrectAnswer(exercise(ExerciseType.TRUE_FALSE, TRUE_FALSE, "{\"correctAnswer\":false}")));
 		assertEquals("{\"1\":\"b\",\"2\":\"a\"}", ExerciseResponseEvaluator.getCorrectAnswer(
@@ -667,7 +679,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -678,7 +690,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		
 		EvaluationResult result = evaluate(exercise, "{}");
 		
-		assertTrue(result.isCorrect(), result.getErrors().toString());
+		assertTrue(result.isCorrect(), messages(result).toString());
 	}
 	
 	@Test
@@ -692,7 +704,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertEquals(Collections.singletonList("L'exercice demande un ensemble, mais votre concept n'en est pas un."),
-		    result.getErrors());
+		    messages(result));
 	}
 	
 	@Test
@@ -705,7 +717,7 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		EvaluationResult result = evaluate(exercise, "{\"conceptUuid\":\"" + concept.getUuid() + "\"}");
 		
 		assertEquals(Collections.singletonList("The task asks for the version 1.0, but your concept has none."),
-		    result.getErrors());
+		    messages(result));
 	}
 	
 	@Test
@@ -721,13 +733,13 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 		assertEquals(
 		    Arrays.asList("The task asks for the absolute high 0.00045, but your concept has 0.0004.",
 		        "The task asks for the absolute low 0.0001, but your concept has none."),
-		    evaluate(exercise, response).getErrors());
+		    messages(evaluate(exercise, response)));
 		
 		Context.setLocale(Locale.FRENCH);
 		assertEquals(
 		    Arrays.asList("L'exercice demande un haut absolu de 0,00045, mais votre concept a 0,0004.",
 		        "L'exercice demande un bas absolu de 0,0001, mais votre concept n'en a aucun."),
-		    evaluate(exercise, response).getErrors());
+		    messages(evaluate(exercise, response)));
 	}
 	
 	private ConceptNumeric saveNumericConcept(String fullySpecifiedName) {

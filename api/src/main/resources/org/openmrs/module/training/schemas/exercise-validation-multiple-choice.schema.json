@@ -3,12 +3,17 @@
   "$id": "https://openmrs.org/schemas/training/exercise-validation-multiple-choice.schema.json",
   "title": "Multiple Choice Validation",
   "type": "object",
-  "required": ["correctAnswer"],
+  "required": ["correctAnswers"],
   "properties": {
-    "correctAnswer": {
-      "type": "string",
-      "pattern": "^[a-z]$",
-      "description": "ID of the correct option (a, b, c, etc.)"
+    "correctAnswers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]$"
+      },
+      "description": "IDs of the options that a right answer chooses, all of them and no other"
     }
   },
   "additionalProperties": false

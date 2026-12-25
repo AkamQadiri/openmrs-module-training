@@ -17,11 +17,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.annotation.Handler;
 import org.openmrs.api.ValidationException;
+import org.openmrs.module.training.api.util.ExerciseQuestion;
 import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.Exercise;
@@ -84,6 +86,9 @@ public class ExerciseValidator implements Validator {
 			try {
 				TrainingJsonSchemaValidator.get().validateExerciseValidation(exercise.getValidation(),
 				    exercise.getExerciseType());
+				if (exercise.getExerciseType() == ExerciseType.QUESTION_SET && !errors.hasFieldErrors("content")) {
+					validateQuestionAnswers(exercise);
+				}
 			}
 			catch (ValidationException e) {
 				errors.rejectValue("validation", "training.exercise.validation.invalid", new Object[] { e.getMessage() },
@@ -93,7 +98,16 @@ public class ExerciseValidator implements Validator {
 		
 		if (!errors.hasFieldErrors("content") && !errors.hasFieldErrors("validation") && exercise.getExerciseType() != null
 		        && exercise.getExerciseType().isGradedByValidation()) {
-			validateAnswerFitsContent(exercise, errors);
+			if (exercise.getExerciseType() == ExerciseType.QUESTION_SET) {
+				List<ExerciseQuestion> questions = ExerciseQuestion.of(exercise);
+				requireUniqueIds(questions.stream().map(ExerciseQuestion::getId).collect(Collectors.toList()), errors);
+				for (ExerciseQuestion question : questions) {
+					validateAnswerFitsContent(question.getType(), question.getContent(), question.getValidation(), errors);
+				}
+			} else {
+				validateAnswerFitsContent(exercise.getExerciseType(), TrainingJsonUtil.parseJsonNode(exercise.getContent()),
+				    TrainingJsonUtil.parseJsonNode(exercise.getValidation()), errors);
+			}
 		}
 		
 		// Without a type, the content was not checked against a schema and may not be JSON.
@@ -119,18 +133,32 @@ public class ExerciseValidator implements Validator {
 	}
 	
 	/**
+	 * The schema for an exercise with several questions leaves the answers to each question to the
+	 * schema of its type.
+	 */
+	private static void validateQuestionAnswers(Exercise exercise) throws ValidationException {
+		for (ExerciseQuestion question : ExerciseQuestion.of(exercise)) {
+			TrainingJsonSchemaValidator.get().validateExerciseValidation(question.getValidation().toString(),
+			    question.getType());
+		}
+	}
+	
+	/**
 	 * Checks that the answer refers to what the content holds, which the schemas cannot check, so that
 	 * students can get the exercise right. Expects content and validation that match their schemas.
 	 */
-	private static void validateAnswerFitsContent(Exercise exercise, Errors errors) {
-		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
-		JsonNode validation = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
-		switch (exercise.getExerciseType()) {
+	private static void validateAnswerFitsContent(ExerciseType type, JsonNode content, JsonNode validation, Errors errors) {
+		switch (type) {
 			case MULTIPLE_CHOICE: {
 				List<String> options = ids(content.path("options"));
 				requireUniqueIds(options, errors);
-				if (!options.contains(validation.path("correctAnswer").asText())) {
+				List<String> correctAnswers = new ArrayList<>();
+				validation.path("correctAnswers").forEach(id -> correctAnswers.add(id.asText()));
+				if (!options.containsAll(correctAnswers)) {
 					errors.rejectValue("validation", "training.exercise.validation.notAnOption");
+				}
+				if (correctAnswers.size() > 1 && !content.path("multipleAnswers").asBoolean()) {
+					errors.rejectValue("validation", "training.exercise.validation.severalAnswers");
 				}
 				break;
 			}

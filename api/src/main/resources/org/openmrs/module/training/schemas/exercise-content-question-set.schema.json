@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-content-question-set.schema.json",
+  "title": "Question Set Exercise Content",
+  "type": "object",
+  "required": [
+    "questions"
+  ],
+  "properties": {
+    "instructions": {
+      "$ref": "localized-text.schema.json",
+      "description": "Shown above the questions, such as a case that they are about"
+    },
+    "image": {
+      "$ref": "exercise-image.schema.json"
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^q[1-9][0-9]{0,2}$",
+            "description": "Names the question in the answers, responses and feedback"
+          },
+          "type": {
+            "enum": [
+              "MULTIPLE_CHOICE",
+              "TRUE_FALSE",
+              "FILL_IN_BLANK",
+              "MATCHING",
+              "ORDERING"
+            ]
+          },
+          "content": {
+            "type": "object",
+            "description": "Matches the content schema of the question's type"
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "MULTIPLE_CHOICE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "content": {
+                  "$ref": "exercise-content-multiple-choice.schema.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "TRUE_FALSE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "content": {
+                  "$ref": "exercise-content-true-false.schema.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "FILL_IN_BLANK"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "content": {
+                  "$ref": "exercise-content-fill-in-blank.schema.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "MATCHING"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "content": {
+                  "$ref": "exercise-content-matching.schema.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "ORDERING"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "content": {
+                  "$ref": "exercise-content-ordering.schema.json"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

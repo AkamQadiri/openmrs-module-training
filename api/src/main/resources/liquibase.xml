@@ -996,18 +996,6 @@
 			referencedTableName="users" referencedColumnNames="user_id" />
 	</changeSet>
 
-	<changeSet id="training-20261221-0004" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_module_progress" columnName="counted_in_score" />
-			</not>
-		</preConditions>
-		<comment>Keeping which exercises a completed course's result counts</comment>
-		<addColumn tableName="training_module_progress">
-			<column name="counted_in_score" type="boolean" />
-		</addColumn>
-	</changeSet>
-
 	<changeSet id="training-20261222-0001" author="akamqadiri">
 		<preConditions onFail="MARK_RAN">
 			<columnExists tableName="training_course_enrollment" columnName="date_due" />
@@ -1155,6 +1143,27 @@
 		<addForeignKeyConstraint constraintName="training_completion_revoked_by_fk"
 			baseTableName="training_completion" baseColumnNames="revoked_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
+	</changeSet>
+
+	<changeSet id="training-20261225-0005" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="training_course_enrollment" columnName="exercises_correct" />
+		</preConditions>
+		<comment>Dropping the counts behind a score, which a regrade works out from the answers</comment>
+		<dropColumn tableName="training_course_enrollment" columnName="exercises_correct" />
+		<dropColumn tableName="training_course_enrollment" columnName="exercises_counted" />
+	</changeSet>
+
+	<changeSet id="training-20261225-0006" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_exercise_attempt" columnName="evaluation" />
+			</not>
+		</preConditions>
+		<comment>Keeping what the grading of an answer found</comment>
+		<addColumn tableName="training_exercise_attempt">
+			<column name="evaluation" type="LONGTEXT" />
+		</addColumn>
 	</changeSet>
 
 </databaseChangeLog>

@@ -33,6 +33,8 @@ import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceD
 import org.openmrs.module.webservices.rest.web.resource.impl.EmptySearchResult;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
+import org.openmrs.module.webservices.rest.web.response.ObjectNotFoundException;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
@@ -69,6 +71,26 @@ public class CourseCompletionResource extends DelegatingCrudResource<CourseCompl
 	@Override
 	public CourseCompletion save(CourseCompletion completion) {
 		throw new ResourceDoesNotSupportOperationException();
+	}
+	
+	@Override
+	public Object update(String uuid, SimpleObject propertiesToUpdate, RequestContext context) throws ResponseException {
+		CourseCompletion completion = getByUniqueId(uuid);
+		if (completion == null) {
+			throw new ObjectNotFoundException();
+		}
+		Object revoked = propertiesToUpdate.get("revoked");
+		Object reason = propertiesToUpdate.get("revokeReason");
+		CourseCompletion updated;
+		if (Boolean.TRUE.equals(revoked) && reason instanceof String && propertiesToUpdate.size() == 2) {
+			updated = TrainingResources.asBadRequest(() -> getService().revokeCertificate(completion, (String) reason));
+		} else if (Boolean.FALSE.equals(revoked) && propertiesToUpdate.size() == 1) {
+			updated = getService().restoreCertificate(completion);
+		} else {
+			throw new IllegalRequestException(
+			        Context.getMessageSourceService().getMessage("training.completion.update.invalid"));
+		}
+		return ConversionUtil.convertToRepresentation(updated, context.getRepresentation());
 	}
 	
 	@Override

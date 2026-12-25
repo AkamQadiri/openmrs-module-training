@@ -11,7 +11,46 @@
     "incorrect": {
       "$ref": "localized-text.schema.json",
       "description": "Shown after a wrong answer"
+    },
+    "options": {
+      "$ref": "#/definitions/options"
+    },
+    "questions": {
+      "type": "object",
+      "description": "The feedback on each question of an exercise with several, by the question's ID",
+      "patternProperties": {
+        "^q[1-9][0-9]{0,2}$": {
+          "type": "object",
+          "properties": {
+            "correct": {
+              "$ref": "localized-text.schema.json",
+              "description": "Shown after a correct answer to the question"
+            },
+            "incorrect": {
+              "$ref": "localized-text.schema.json",
+              "description": "Shown after a wrong answer to the question"
+            },
+            "options": {
+              "$ref": "#/definitions/options"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "definitions": {
+    "options": {
+      "type": "object",
+      "description": "Shown after an answer that chose the option, by the ID of the multiple choice option",
+      "patternProperties": {
+        "^[a-z]$": {
+          "$ref": "localized-text.schema.json"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }

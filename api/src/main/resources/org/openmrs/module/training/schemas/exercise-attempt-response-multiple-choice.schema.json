@@ -3,12 +3,18 @@
   "$id": "https://openmrs.org/schemas/training/exercise-attempt-response-multiple-choice.schema.json",
   "title": "Multiple Choice Response",
   "type": "object",
-  "required": ["selectedOption"],
+  "required": ["selectedOptions"],
   "properties": {
-    "selectedOption": {
-      "type": "string",
-      "pattern": "^[a-z]$",
-      "description": "Selected option ID (a, b, c, etc.)"
+    "selectedOptions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]$"
+      },
+      "description": "IDs of the options the student chose"
     }
   },
   "additionalProperties": false

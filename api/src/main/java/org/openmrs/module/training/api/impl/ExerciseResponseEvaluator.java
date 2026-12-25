@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -41,10 +42,12 @@ import org.openmrs.api.context.Context;
 import org.openmrs.api.db.ClobDatatypeStorage;
 import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.util.ExerciseQuestion;
 import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseType;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -53,8 +56,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Grades a student's response to an exercise. Quiz responses are compared with the exercise's
- * validation; for practical tasks, the concept or form the student created is compared with the
- * requirements in the exercise's content.
+ * validation; for practical tasks, what the student created is compared with the requirements in
+ * the exercise's content.
  */
 final class ExerciseResponseEvaluator {
 	
@@ -67,73 +70,108 @@ final class ExerciseResponseEvaluator {
 	}
 	
 	/**
-	 * Everything the student got wrong in a practical task is reported as a localized message in the
-	 * result's errors. The exercise and the response must match the schemas of the exercise's type,
-	 * which their validators check before they are saved. A practical task is graded against the
-	 * concept or form whose uuid the response gives or, without one, against the one the student
-	 * created with the name the task requires. The result's response then gives the uuid of the one
-	 * that was found, so that the saved attempt records what was graded.
+	 * Everything the student got wrong in a practical task is reported as a message in the result's
+	 * errors. The exercise and the response must match the schemas of the exercise's type, which their
+	 * validators check before they are saved. A practical task is graded against the concept, form or
+	 * patient whose uuid the response gives or, without one, against the one the student created with
+	 * the name the task requires. The response is then given the uuid of the one that was found, so
+	 * that the saved attempt records what was graded.
 	 * 
-	 * @param response the student's answer as JSON
-	 * @param student who answered, whose concept or form a practical task is graded against
+	 * @param response the student's answer
+	 * @param student who answered, whose concept, form or patient a practical task is graded against
+	 * @param since when the student began the course, before which a patient they registered does not
+	 *            count
 	 * @param locale the language in which to read the names a practical task requires
-	 * @param dao finds the concept or form the student created by its name
-	 * @throws TrainingRuleException if a practical task finds no concept or form to grade
+	 * @param dao finds what the student created
+	 * @throws TrainingRuleException if a practical task finds nothing to grade
 	 */
-	static EvaluationResult evaluateResponse(Exercise exercise, String response, User student, Locale locale,
+	static EvaluationResult evaluateResponse(Exercise exercise, ObjectNode response, User student, Date since, Locale locale,
 	        TrainingExerciseDao dao) {
 		EvaluationResult result = new EvaluationResult();
-		JsonNode responseNode = TrainingJsonUtil.parseJsonNode(response);
-		JsonNode contentNode = TrainingJsonUtil.parseJsonNode(exercise.getContent());
-		JsonNode validationNode = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
+		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
 		switch (exercise.getExerciseType()) {
+			case QUESTION_SET:
+				for (ExerciseQuestion question : ExerciseQuestion.of(exercise)) {
+					result.addQuestion(question.getId(), evaluateQuestion(question.getType(),
+					    response.path("answers").path(question.getId()), question.getValidation()));
+				}
+				return result;
+			case CONCEPT_CREATION:
+				evaluateConceptCreation(result, response, content, student, locale, dao);
+				return result;
+			case FORM_CREATION:
+				evaluateFormCreation(result, response, content, student, locale, dao);
+				return result;
+			case CLINIC_TASK:
+				ClinicTaskEvaluator.evaluate(result, response, content, student, since, locale, dao);
+				return result;
+			default:
+				return evaluateQuestion(exercise.getExerciseType(), response,
+				    TrainingJsonUtil.parseJsonNode(exercise.getValidation()));
+		}
+	}
+	
+	/**
+	 * @param response the answer, or a missing node for a question left out, which is answered wrongly
+	 */
+	private static EvaluationResult evaluateQuestion(ExerciseType type, JsonNode response, JsonNode validation) {
+		EvaluationResult result = new EvaluationResult();
+		if (response.isMissingNode()) {
+			result.setCorrect(false);
+			return result;
+		}
+		switch (type) {
 			case MULTIPLE_CHOICE:
-				evaluateMultipleChoice(result, responseNode, validationNode);
+				evaluateMultipleChoice(result, response, validation);
 				break;
 			case TRUE_FALSE:
-				evaluateTrueFalse(result, responseNode, validationNode);
+				evaluateTrueFalse(result, response, validation);
 				break;
 			case FILL_IN_BLANK:
-				evaluateFillInBlank(result, responseNode, validationNode);
+				evaluateFillInBlank(result, response, validation);
 				break;
 			case MATCHING:
-				evaluateMatching(result, responseNode, validationNode);
+				evaluateMatching(result, response, validation);
 				break;
 			case ORDERING:
-				evaluateOrdering(result, responseNode, validationNode);
-				break;
-			case CONCEPT_CREATION:
-				evaluateConceptCreation(result, responseNode, contentNode, student, locale, dao);
-				break;
-			case FORM_CREATION:
-				evaluateFormCreation(result, responseNode, contentNode, student, locale, dao);
+				evaluateOrdering(result, response, validation);
 				break;
 			default:
-				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
+				throw new APIException("training.exercise.type.unknown", new Object[] { type });
 		}
-		
-		result.setResponse(responseNode.toString());
 		return result;
 	}
 	
 	/**
-	 * Gives the exercise's correct answer in the shape of a response, such as {@code {"selectedOption":
-	 * "b"}} for multiple choice or {@code {"order": ["2", "1"]}} for ordering. A fill-in-blank answer
-	 * is the English text of the option, as the validation gives it; the client shows the option in the
-	 * user's language.
+	 * Gives the exercise's correct answer in the shape of a response, such as
+	 * {@code {"selectedOptions": ["b"]}} for multiple choice or {@code {"order": ["2", "1"]}} for
+	 * ordering. A fill-in-blank answer is the English text of the option, as the validation gives it;
+	 * the client shows the option in the user's language.
 	 * 
-	 * @return the answer as JSON, or null for concept and form creation, whose requirements the student
-	 *         already sees
+	 * @return the answer as JSON, or null for a practical task, whose requirements the student already
+	 *         sees
 	 */
 	static String getCorrectAnswer(Exercise exercise) {
 		if (!exercise.getExerciseType().isGradedByValidation()) {
 			return null;
 		}
-		JsonNode validation = TrainingJsonUtil.parseJsonNode(exercise.getValidation());
+		if (exercise.getExerciseType() == ExerciseType.QUESTION_SET) {
+			ObjectNode answer = JsonNodeFactory.instance.objectNode();
+			ObjectNode answers = answer.putObject("answers");
+			for (ExerciseQuestion question : ExerciseQuestion.of(exercise)) {
+				answers.set(question.getId(), getCorrectAnswer(question.getType(), question.getValidation()));
+			}
+			return answer.toString();
+		}
+		return getCorrectAnswer(exercise.getExerciseType(), TrainingJsonUtil.parseJsonNode(exercise.getValidation()))
+		        .toString();
+	}
+	
+	private static ObjectNode getCorrectAnswer(ExerciseType type, JsonNode validation) {
 		ObjectNode answer = JsonNodeFactory.instance.objectNode();
-		switch (exercise.getExerciseType()) {
+		switch (type) {
 			case MULTIPLE_CHOICE:
-				answer.set("selectedOption", validation.get("correctAnswer"));
+				answer.set("selectedOptions", validation.get("correctAnswers"));
 				break;
 			case TRUE_FALSE:
 				answer.set("answer", validation.get("correctAnswer"));
@@ -148,15 +186,19 @@ final class ExerciseResponseEvaluator {
 				answer.set("order", validation.get("correctOrder"));
 				break;
 			default:
-				throw new APIException("training.exercise.type.unknown", new Object[] { exercise.getExerciseType() });
+				throw new APIException("training.exercise.type.unknown", new Object[] { type });
 		}
-		return answer.toString();
+		return answer;
 	}
 	
 	private static void evaluateMultipleChoice(EvaluationResult result, JsonNode response, JsonNode validation) {
-		String selectedOption = response.path("selectedOption").asText();
-		String correctAnswer = validation.path("correctAnswer").asText();
-		result.setCorrect(selectedOption.equals(correctAnswer));
+		result.setCorrect(texts(response.path("selectedOptions")).equals(texts(validation.path("correctAnswers"))));
+	}
+	
+	private static Set<String> texts(JsonNode array) {
+		Set<String> texts = new HashSet<>();
+		array.forEach(text -> texts.add(text.asText()));
+		return texts;
 	}
 	
 	private static void evaluateTrueFalse(EvaluationResult result, JsonNode response, JsonNode validation) {
@@ -285,7 +327,7 @@ final class ExerciseResponseEvaluator {
 	 * whether accented letters are typed as one character or as a letter and a combining mark, which
 	 * don't make an answer wrong.
 	 */
-	private static boolean sameText(String required, String actual) {
+	static boolean sameText(String required, String actual) {
 		return StringUtils.normalizeSpace(nfc(StringUtils.defaultString(required)))
 		        .equalsIgnoreCase(StringUtils.normalizeSpace(nfc(StringUtils.defaultString(actual))));
 	}
@@ -650,7 +692,7 @@ final class ExerciseResponseEvaluator {
 	 * Core's messages format a number for the server's locale rather than the user's. The digits are
 	 * the ones the requirements show, also in Arabic.
 	 */
-	private static String formatDecimal(Double value) {
+	static String formatDecimal(Double value) {
 		DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Context.getLocale());
 		symbols.setZeroDigit('0');
 		return new DecimalFormat("0.##########", symbols).format(value);

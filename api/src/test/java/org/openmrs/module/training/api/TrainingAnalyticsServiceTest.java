@@ -85,6 +85,7 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 			practice.setAttemptNumber(attemptNumber);
 			practice.setStatus(ExerciseAttemptStatus.COMPLETED);
 			practice.setDateStarted(passed.getDateStarted());
+			practice.setResponse(passed.getResponse());
 			practice.setCorrect(attemptNumber % 2 == 0);
 			exerciseDao.saveExerciseAttempt(practice);
 		}
@@ -247,6 +248,7 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 	/** Grades an attempt as answered in the given seconds, or as not answered when they are null. */
 	private static void grade(String attemptUuid, Boolean correct, Long secondsSpent) {
 		ExerciseAttempt attempt = Context.getService(TrainingExerciseService.class).getExerciseAttemptByUuid(attemptUuid);
+		attempt.setResponse("{\"answer\":true}");
 		attempt.setCorrect(correct);
 		attempt.setDateCompleted(
 		    secondsSpent == null ? null : new Date(attempt.getDateStarted().getTime() + secondsSpent * 1000));

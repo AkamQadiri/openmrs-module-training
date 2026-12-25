@@ -10,6 +10,7 @@
 package org.openmrs.module.training.web.rest.controller;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -23,6 +24,7 @@ import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseAnalytics;
+import org.openmrs.module.training.model.CourseAnalytics.AnswerCount;
 import org.openmrs.module.training.model.CourseAnalytics.FeedbackSummary;
 import org.openmrs.module.training.model.CourseAnalytics.ModuleStatistics;
 import org.openmrs.module.training.model.EnrollmentStatus;
@@ -122,15 +124,28 @@ public class TrainingAnalyticsController extends BaseRestController {
 		addIfNotNull(object, "firstTryPassRate", statistics.getFirstTryPassRate());
 		addIfNotNull(object, "averageAttempts", statistics.getAverageAttempts());
 		addIfNotNull(object, "medianTimeSpentMinutes", statistics.getMedianTimeSpentMinutes());
-		if (statistics.getAnswerDistribution() != null) {
-			object.add("answerDistribution", statistics.getAnswerDistribution().stream().map(answer -> {
-				SimpleObject answerObject = new SimpleObject().add("answer", answer.getAnswer())
-				        .add("correct", answer.isCorrect()).add("count", answer.getCount());
-				addIfNotNull(answerObject, "label", answer.getLabel());
-				return answerObject;
+		addIfNotNull(object, "answerDistribution", toSimpleObjects(statistics.getAnswerDistribution()));
+		if (statistics.getQuestions() != null) {
+			object.add("questions", statistics.getQuestions().stream().map(question -> {
+				SimpleObject questionObject = new SimpleObject().add("id", question.getId()).add("type", question.getType())
+				        .add("firstTryPassRate", question.getFirstTryPassRate());
+				addIfNotNull(questionObject, "answerDistribution", toSimpleObjects(question.getAnswerDistribution()));
+				return questionObject;
 			}).collect(Collectors.toList()));
 		}
 		return object;
+	}
+	
+	private static List<SimpleObject> toSimpleObjects(List<AnswerCount> answerDistribution) {
+		if (answerDistribution == null) {
+			return null;
+		}
+		return answerDistribution.stream().map(answer -> {
+			SimpleObject object = new SimpleObject().add("answer", answer.getAnswer()).add("correct", answer.isCorrect())
+			        .add("count", answer.getCount());
+			addIfNotNull(object, "label", answer.getLabel());
+			return object;
+		}).collect(Collectors.toList());
 	}
 	
 	private static SimpleObject toSimpleObject(FeedbackSummary summary) {

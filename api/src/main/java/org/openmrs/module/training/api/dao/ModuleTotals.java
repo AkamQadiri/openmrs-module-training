@@ -9,42 +9,32 @@
  */
 package org.openmrs.module.training.api.dao;
 
-import java.util.Date;
-
 /**
- * A student's progress in a module, without the entities it refers to, for analytics over many
- * students.
+ * How many students started and completed a module of a course.
  */
-public class ProgressRecord {
-	
-	private final Integer enrollmentId;
+public class ModuleTotals {
 	
 	private final Integer courseModuleId;
 	
-	private final boolean completed;
+	private final long started;
 	
-	private final Date dateStarted;
+	private final long completed;
 	
-	public ProgressRecord(Integer enrollmentId, Integer courseModuleId, Boolean completed, Date dateStarted) {
-		this.enrollmentId = enrollmentId;
+	public ModuleTotals(Integer courseModuleId, Long started, Long completed) {
 		this.courseModuleId = courseModuleId;
-		this.completed = Boolean.TRUE.equals(completed);
-		this.dateStarted = dateStarted;
-	}
-	
-	public Integer getEnrollmentId() {
-		return enrollmentId;
+		this.started = started;
+		this.completed = completed;
 	}
 	
 	public Integer getCourseModuleId() {
 		return courseModuleId;
 	}
 	
-	public boolean isCompleted() {
-		return completed;
+	public long getStarted() {
+		return started;
 	}
 	
-	public Date getDateStarted() {
-		return dateStarted;
+	public long getCompleted() {
+		return completed;
 	}
 }

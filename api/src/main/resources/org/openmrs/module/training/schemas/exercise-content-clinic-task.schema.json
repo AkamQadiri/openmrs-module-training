@@ -1,0 +1,187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openmrs.org/schemas/training/exercise-content-clinic-task.schema.json",
+  "title": "Clinic Task Exercise Content",
+  "type": "object",
+  "required": [
+    "requirements"
+  ],
+  "properties": {
+    "instructions": {
+      "$ref": "localized-text.schema.json",
+      "description": "What the student does in the clinic apps"
+    },
+    "requirements": {
+      "type": "object",
+      "required": [
+        "patient"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "patient": {
+          "type": "object",
+          "description": "The patient the student registers, whose records are checked",
+          "required": [
+            "givenName",
+            "familyName"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "givenName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            },
+            "familyName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            },
+            "gender": {
+              "enum": [
+                "M",
+                "F",
+                "O",
+                "U"
+              ]
+            },
+            "birthdate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "format": "date"
+            }
+          }
+        },
+        "visitType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name of the type of a visit to start"
+        },
+        "observations": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "required": [
+              "concept"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "concept": {
+                "$ref": "#/definitions/concept"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "The number, with a point before the decimals, or the text to record"
+              },
+              "answer": {
+                "$ref": "#/definitions/concept",
+                "description": "The coded answer to record"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "value"
+                ]
+              },
+              {
+                "required": [
+                  "answer"
+                ]
+              }
+            ]
+          }
+        },
+        "allergies": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "required": [
+              "concept"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "concept": {
+                "$ref": "#/definitions/concept",
+                "description": "What the patient is allergic to"
+              },
+              "severity": {
+                "$ref": "#/definitions/concept"
+              },
+              "reactions": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "concept"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "concept": {
+                      "$ref": "#/definitions/concept"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "required": [
+              "concept"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "concept": {
+                "$ref": "#/definitions/concept"
+              },
+              "status": {
+                "enum": [
+                  "ACTIVE",
+                  "INACTIVE"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "hint": {
+      "$ref": "localized-text.schema.json"
+    },
+    "image": {
+      "$ref": "exercise-image.schema.json"
+    }
+  },
+  "definitions": {
+    "concept": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 38,
+          "description": "UUID of the concept"
+        },
+        "name": {
+          "$ref": "localized-text.schema.json",
+          "description": "The concept's name, as the student reads it"
+        }
+      }
+    }
+  }
+}

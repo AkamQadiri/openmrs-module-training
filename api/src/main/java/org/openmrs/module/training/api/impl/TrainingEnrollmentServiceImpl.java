@@ -722,28 +722,11 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 		Integer passMark = enrollment.getCourse().getPassMark();
 		enrollment.setDateCompleted(new Date());
 		enrollment.setScore(score.getPercent());
-		enrollment.setExercisesCorrect(score.getCorrect());
-		enrollment.setExercisesCounted(score.getTotal());
 		enrollment.setPassMark(passMark);
 		enrollment.setPassed(score.passes(passMark));
 		enrollment.setDateExpires(enrollment.calculateDateExpires());
-		markCountedExercises(enrollment, modules);
 		if (!Boolean.TRUE.equals(enrollment.getTest())) {
 			dao.saveCourseCompletion(newCompletion(enrollment));
-		}
-	}
-	
-	/**
-	 * Records which exercises the result counts, which a regrade needs once the course has changed.
-	 */
-	private void markCountedExercises(CourseEnrollment enrollment, List<CourseModule> modules) {
-		Set<CourseModule> countedExercises = new HashSet<>(EnrollmentScore.countedExerciseModules(modules));
-		for (ModuleProgress progress : dao.getModuleProgressByEnrollment(enrollment)) {
-			Boolean counted = countedExercises.contains(progress.getCourseModule());
-			if (!counted.equals(progress.getCountedInScore())) {
-				progress.setCountedInScore(counted);
-				dao.saveModuleProgress(progress);
-			}
 		}
 	}
 	
@@ -753,8 +736,6 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	private static void reopen(CourseEnrollment enrollment) {
 		enrollment.setDateCompleted(null);
 		enrollment.setScore(null);
-		enrollment.setExercisesCorrect(null);
-		enrollment.setExercisesCounted(null);
 		enrollment.setPassMark(null);
 		enrollment.setPassed(null);
 		enrollment.setDateExpires(null);

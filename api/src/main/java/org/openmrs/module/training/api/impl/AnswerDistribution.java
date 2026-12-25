@@ -10,20 +10,23 @@
 package org.openmrs.module.training.api.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.CourseAnalytics.AnswerCount;
-import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseType;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.MissingNode;
 
 /**
- * Counts the answers that students gave to a multiple choice or a true or false exercise, which
+ * Counts the answers that students gave to a multiple choice or a true or false question, which
  * shows the wrong answers that many students choose.
  */
 final class AnswerDistribution {
@@ -32,30 +35,30 @@ final class AnswerDistribution {
 	}
 	
 	/**
-	 * @param responses the responses of graded attempts, one per student
-	 * @return a count for each answer the exercise allows, in the exercise's order, or null for another
-	 *         type of exercise
+	 * @param responses the graded responses to the question, one per student
+	 * @return the number of students who chose each answer the question allows, in the question's
+	 *         order, or null for another type of question
 	 */
-	static List<AnswerCount> of(Exercise exercise, List<String> responses) {
+	static List<AnswerCount> of(ExerciseType type, JsonNode content, JsonNode validation, List<JsonNode> responses) {
 		List<AnswerCount> counts = new ArrayList<>();
-		switch (exercise.getExerciseType()) {
+		switch (type) {
 			case MULTIPLE_CHOICE: {
-				String correctAnswer = correctAnswer(exercise).asText();
-				Map<String, Long> chosen = count(responses, response -> response.path("selectedOption").asText());
+				Set<String> correctAnswers = texts(validation.path("correctAnswers")).collect(Collectors.toSet());
+				Map<String, Long> chosen = count(
+				    responses.stream().flatMap(response -> texts(response.path("selectedOptions"))));
 				List<String> userLocales = TrainingJsonUtil.localeKeys();
-				for (JsonNode option : parse(exercise.getContent()).path("options")) {
+				for (JsonNode option : content.path("options")) {
 					String id = option.path("id").asText();
 					counts.add(new AnswerCount(id, TrainingJsonUtil.getLocalizedText(option.path("text"), userLocales),
-					        id.equals(correctAnswer), chosen.getOrDefault(id, 0L)));
+					        correctAnswers.contains(id), chosen.getOrDefault(id, 0L)));
 				}
 				return counts;
 			}
 			case TRUE_FALSE: {
-				boolean correctAnswer = correctAnswer(exercise).asBoolean();
-				Map<String, Long> chosen = count(responses, response -> String.valueOf(response.path("answer").asBoolean()));
-				for (boolean answer : new boolean[] { true, false }) {
-					String id = String.valueOf(answer);
-					counts.add(new AnswerCount(id, null, answer == correctAnswer, chosen.getOrDefault(id, 0L)));
+				String correctAnswer = validation.path("correctAnswer").asText();
+				Map<String, Long> chosen = count(responses.stream().map(response -> response.path("answer").asText()));
+				for (String answer : Arrays.asList("true", "false")) {
+					counts.add(new AnswerCount(answer, null, answer.equals(correctAnswer), chosen.getOrDefault(answer, 0L)));
 				}
 				return counts;
 			}
@@ -64,17 +67,11 @@ final class AnswerDistribution {
 		}
 	}
 	
-	private static JsonNode correctAnswer(Exercise exercise) {
-		return parse(exercise.getValidation()).path("correctAnswer");
+	private static Stream<String> texts(JsonNode array) {
+		return StreamSupport.stream(array.spliterator(), false).map(JsonNode::asText);
 	}
 	
-	private static JsonNode parse(String json) {
-		JsonNode node = TrainingJsonUtil.parseJsonNode(json);
-		return node == null ? MissingNode.getInstance() : node;
-	}
-	
-	private static Map<String, Long> count(List<String> responses, Function<JsonNode, String> answer) {
-		return responses.stream().map(response -> answer.apply(parse(response)))
-		        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+	private static Map<String, Long> count(Stream<String> answers) {
+		return answers.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 	}
 }

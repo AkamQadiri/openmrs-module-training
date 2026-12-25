@@ -22,7 +22,9 @@ import org.hibernate.Query;
 import org.hibernate.type.StandardBasicTypes;
 import org.openmrs.Concept;
 import org.openmrs.Form;
+import org.openmrs.Patient;
 import org.openmrs.User;
+import org.openmrs.api.context.Context;
 import org.openmrs.api.ConceptNameType;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
@@ -137,6 +139,23 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	}
 	
 	@Override
+	public void voidExerciseAttempts(Exercise exercise, String reason) {
+		getSession()
+		        .createQuery("update ExerciseAttempt set voided = true, voidedBy = :voidedBy, dateVoided = :dateVoided,"
+		                + " voidReason = :reason where exercise = :exercise and voided = false")
+		        .setParameter("voidedBy", Context.getAuthenticatedUser()).setParameter("dateVoided", new Date())
+		        .setParameter("reason", reason).setParameter("exercise", exercise).executeUpdate();
+	}
+	
+	@Override
+	public Date getDateLastVoided(CourseEnrollment enrollment, Exercise exercise) {
+		return (Date) getSession()
+		        .createQuery("select max(dateVoided) from ExerciseAttempt where enrollment = :enrollment"
+		                + " and exercise = :exercise and voided = true")
+		        .setParameter("enrollment", enrollment).setParameter("exercise", exercise).uniqueResult();
+	}
+	
+	@Override
 	public ExerciseAttempt getExerciseAttemptByUuid(String uuid) {
 		return (ExerciseAttempt) getSession().createQuery("from ExerciseAttempt where uuid = :uuid")
 		        .setParameter("uuid", uuid).uniqueResult();
@@ -165,12 +184,10 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<AttemptRecord> getGradedAttemptRecordsInCourse(Course course) {
-		return getSession()
-		        .createQuery("select new " + AttemptRecord.class.getName()
-		                + "(e.id, a.exercise.id, a.attemptNumber, a.correct, a.dateStarted, a.dateCompleted, a.response)"
-		                + " from ExerciseAttempt a join a.enrollment e where a.voided = false and a.correct is not null"
-		                + " and e.voided = false and e.test = false and e.course = :course")
-		        .setParameter("course", course).list();
+		return getSession().createQuery("select new " + AttemptRecord.class.getName()
+		        + "(e.id, a.exercise.id, a.attemptNumber, a.correct, a.dateStarted, a.dateCompleted, a.response, a.evaluation)"
+		        + " from ExerciseAttempt a join a.enrollment e where a.voided = false and a.correct is not null"
+		        + " and e.voided = false and e.test = false and e.course = :course").setParameter("course", course).list();
 	}
 	
 	@Override
@@ -301,5 +318,14 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 	public List<Form> getFormsByCreatorAndName(User creator, String name) {
 		return getSession().createQuery("from Form where name = :name and creator = :creator and retired = false")
 		        .setParameter("name", name).setParameter("creator", creator).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Patient> getPatientsByCreator(User creator, Date since) {
+		return getSession()
+		        .createQuery("from Patient p where p.voided = false and p.creator = :creator and p.dateCreated >= :since"
+		                + " order by p.dateCreated desc, p.patientId desc")
+		        .setParameter("creator", creator).setParameter("since", since).list();
 	}
 }

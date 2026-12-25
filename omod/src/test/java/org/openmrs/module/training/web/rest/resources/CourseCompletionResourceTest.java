@@ -88,11 +88,49 @@ public class CourseCompletionResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void certificatePage_shouldShowAnyoneThatTheCertificateWasRevokedButNotWhy() throws Exception {
+		String code = get("enrollment/" + ENROLLMENT + "?v=custom:(verificationCode)").get("verificationCode");
+		String completion = "completion/"
+		        + ((Map<?, ?>) ((List<?>) get("completion?code=" + code).get("results")).get(0)).get("uuid");
+		assertThrows(APIAuthenticationException.class,
+		    () -> post(completion, "{\"revoked\":true,\"revokeReason\":\"Cheated\"}"));
+		authenticate();
+		assertThrows(IllegalRequestException.class, () -> post(completion, "{\"revoked\":true}"));
+		SimpleObject revoked = post(completion, "{\"revoked\":true,\"revokeReason\":\"Cheated\"}");
+		assertEquals("REVOKED", revoked.get("status"));
+		assertEquals("Cheated", revoked.get("revokeReason"));
+		assertNotNull(revoked.get("revokedBy"));
+		
+		Context.logout();
+		String page = download("certificate?code=" + code).getContentAsString();
+		assertTrue(page.contains("This certificate was revoked"));
+		assertTrue(page.contains("Introduction to OpenMRS"));
+		assertFalse(page.contains("Cheated"));
+		
+		authenticate();
+		assertEquals("VALID", post(completion, "{\"revoked\":false}").get("status"));
+	}
+	
+	@Test
 	public void certificatePage_shouldEscapeTheCodeOfACertificateThatDoesNotExist() throws Exception {
 		Context.logout();
 		String page = download("certificate?code=\"><script>").getContentAsString();
 		assertTrue(page.contains("There is no certificate with this code."));
 		assertFalse(page.contains("<script>"));
+	}
+	
+	@Test
+	public void certificatePage_shouldUseTheFirstLanguageOfTheBrowserThatTheServerHas() throws Exception {
+		authenticate();
+		Context.getAdministrationService().setGlobalProperty(OpenmrsConstants.GLOBAL_PROPERTY_LOCALE_ALLOWED_LIST,
+		    "en_GB, ar, fr");
+		Context.logout();
+		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/rest/v1/training/certificate");
+		request.setPreferredLocales(Arrays.asList(new Locale("nb"), new Locale("ar", "EG"), Locale.FRENCH));
+		
+		String page = respond(request).getContentAsString();
+		
+		assertTrue(page.contains("<html lang=\"ar\" dir=\"rtl\">"), page);
 	}
 	
 	@Test

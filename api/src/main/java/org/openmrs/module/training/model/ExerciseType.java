@@ -21,9 +21,13 @@ public enum ExerciseType {
 	FILL_IN_BLANK(true),
 	MATCHING(true),
 	ORDERING(true),
+	/** Several questions, each of one of the types above. */
+	QUESTION_SET(true),
 	
 	CONCEPT_CREATION(false),
-	FORM_CREATION(false);
+	FORM_CREATION(false),
+	/** Work in the clinic apps: a patient to register, and what to record for them. */
+	CLINIC_TASK(false);
 	
 	private final boolean gradedByValidation;
 	

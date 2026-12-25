@@ -10,21 +10,28 @@
 package org.openmrs.module.training.model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.openmrs.api.context.Context;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
- * The grade of an exercise response, with localized messages that explain why it was wrong. A new
- * result is correct until it is marked wrong.
+ * The grade of an exercise response, with the messages that explain why it was wrong. A new result
+ * is correct until it is marked wrong. An attempt keeps it as JSON, and the messages are put
+ * together in the language of whoever reads them.
  */
 public class EvaluationResult {
 	
 	private boolean correct = true;
 	
-	private final List<String> errors = new ArrayList<>();
+	private final List<EvaluationError> errors = new ArrayList<>();
 	
-	private String response;
+	private final Map<String, EvaluationResult> questions = new LinkedHashMap<>();
 	
 	public boolean isCorrect() {
 		return correct;
@@ -34,29 +41,66 @@ public class EvaluationResult {
 		this.correct = correct;
 	}
 	
-	/**
-	 * @return the response as graded: the student's response, with the uuid of the concept or form that
-	 *         was found by its name
-	 */
-	public String getResponse() {
-		return response;
-	}
-	
-	public void setResponse(String response) {
-		this.response = response;
-	}
-	
-	public List<String> getErrors() {
+	public List<EvaluationError> getErrors() {
 		return errors;
 	}
 	
 	/**
-	 * Adds the localized message for the key and marks the result as wrong.
+	 * @return the result of each question by its id, in the order of the questions, or none unless the
+	 *         exercise has several questions
+	 */
+	public Map<String, EvaluationResult> getQuestions() {
+		return questions;
+	}
+	
+	/**
+	 * Adds the message with the key and marks the result as wrong.
+	 * 
+	 * @param args the message's arguments: texts, numbers or null
 	 */
 	public void addError(String messageKey, Object... args) {
-		String localizedMessage = Context.getMessageSourceService().getMessage(messageKey, args, messageKey,
-		    Context.getLocale());
-		this.errors.add(localizedMessage);
+		errors.add(new EvaluationError(messageKey, Arrays.asList(args)));
 		setCorrect(false);
+	}
+	
+	/**
+	 * Adds the result of a question. The whole is correct only if every question is.
+	 */
+	public void addQuestion(String id, EvaluationResult result) {
+		questions.put(id, result);
+		if (!result.isCorrect()) {
+			setCorrect(false);
+		}
+	}
+	
+	/**
+	 * A message that explains what was wrong.
+	 */
+	public static class EvaluationError {
+		
+		private final String messageKey;
+		
+		private final List<Object> args;
+		
+		@JsonCreator
+		public EvaluationError(@JsonProperty("messageKey") String messageKey, @JsonProperty("args") List<Object> args) {
+			this.messageKey = messageKey;
+			this.args = args;
+		}
+		
+		/**
+		 * @return the message in the user's language
+		 */
+		public String toMessage() {
+			return Context.getMessageSourceService().getMessage(messageKey, args.toArray(), messageKey, Context.getLocale());
+		}
+		
+		public String getMessageKey() {
+			return messageKey;
+		}
+		
+		public List<Object> getArgs() {
+			return args;
+		}
 	}
 }
