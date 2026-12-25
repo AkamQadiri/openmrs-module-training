@@ -10,6 +10,7 @@
 package org.openmrs.module.training.model;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -30,13 +31,16 @@ import org.openmrs.User;
 
 /**
  * A user's enrollment in a course, with the user's progress through it. A user has one enrollment
- * per course.
+ * per course, and so one per revision; the one in the latest revision tells where the user stands.
  */
 @Entity
 @Table(name = "training_course_enrollment", uniqueConstraints = @UniqueConstraint(columnNames = { "user_id", "course_id" }))
 public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	
 	private static final long serialVersionUID = 1L;
+	
+	/** How many days before a certificate expires the student can take the course again. */
+	public static final int RETAKE_DAYS = 30;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -123,6 +127,17 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	private Boolean passed;
 	
 	/**
+	 * The last day the certificate is valid, in the server's time zone, or null if there is no
+	 * certificate or it does not expire.
+	 */
+	@Column(name = "date_expires")
+	private LocalDate dateExpires;
+	
+	/** Whether a manager revoked the certificate, which then counts as not passed. */
+	@Column(name = "revoked", nullable = false)
+	private Boolean revoked = false;
+	
+	/**
 	 * The number of counted exercises answered correctly at the first graded attempt, which
 	 * {@link #getScore()} is the share of; null until the course is completed.
 	 */
@@ -184,6 +199,27 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	 */
 	public boolean isNotStarted() {
 		return dateCompleted == null && lastAccessedModule == null;
+	}
+	
+	/**
+	 * @return whether the course was completed after the day it was due
+	 */
+	public boolean isCompletedLate() {
+		return dateCompleted != null && dateDue != null && getDayCompleted().isAfter(dateDue);
+	}
+	
+	/** Uses the server's time zone. */
+	private LocalDate getDayCompleted() {
+		return dateCompleted.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+	}
+	
+	/**
+	 * @return whether the student needs a new certificate, because theirs was revoked, has expired or
+	 *         does so within {@value #RETAKE_DAYS} days
+	 */
+	public boolean needsRetake() {
+		return dateCompleted != null && !Boolean.TRUE.equals(test) && (Boolean.TRUE.equals(revoked)
+		        || dateExpires != null && !LocalDate.now().isBefore(dateExpires.minusDays(RETAKE_DAYS)));
 	}
 	
 	public Date getDateLastAccessed() {
@@ -288,5 +324,30 @@ public class CourseEnrollment extends BaseChangeableOpenmrsData {
 	
 	public void setPassed(Boolean passed) {
 		this.passed = passed;
+	}
+	
+	public LocalDate getDateExpires() {
+		return dateExpires;
+	}
+	
+	public void setDateExpires(LocalDate dateExpires) {
+		this.dateExpires = dateExpires;
+	}
+	
+	/**
+	 * @return the last day a certificate of the current result is valid, or null if the course was not
+	 *         passed or its certificate does not expire
+	 */
+	public LocalDate calculateDateExpires() {
+		Integer validMonths = course.getValidMonths();
+		return Boolean.FALSE.equals(passed) || validMonths == null ? null : getDayCompleted().plusMonths(validMonths);
+	}
+	
+	public Boolean getRevoked() {
+		return revoked;
+	}
+	
+	public void setRevoked(Boolean revoked) {
+		this.revoked = revoked;
 	}
 }

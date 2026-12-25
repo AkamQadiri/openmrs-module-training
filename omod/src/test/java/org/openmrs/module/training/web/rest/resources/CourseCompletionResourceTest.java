@@ -9,10 +9,15 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -27,7 +32,9 @@ import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.web.rest.BaseTrainingResourceTest;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+import org.openmrs.util.OpenmrsConstants;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 public class CourseCompletionResourceTest extends BaseTrainingResourceTest {
 	
@@ -78,6 +85,14 @@ public class CourseCompletionResourceTest extends BaseTrainingResourceTest {
 		authenticate();
 		List<Map<String, Object>> results = get("completion?code=" + other.getVerificationCode()).get("results");
 		assertEquals(other.getUuid(), results.get(0).get("uuid"));
+	}
+	
+	@Test
+	public void certificatePage_shouldEscapeTheCodeOfACertificateThatDoesNotExist() throws Exception {
+		Context.logout();
+		String page = download("certificate?code=\"><script>").getContentAsString();
+		assertTrue(page.contains("There is no certificate with this code."));
+		assertFalse(page.contains("<script>"));
 	}
 	
 	@Test

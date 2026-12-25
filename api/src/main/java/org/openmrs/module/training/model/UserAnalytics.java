@@ -37,10 +37,11 @@ public class UserAnalytics {
 	}
 	
 	/**
-	 * @return the courses the user has completed below the pass mark
+	 * @return the courses the user has completed below the pass mark or whose certificate was revoked
 	 */
 	public long getCoursesNotPassed() {
-		return courseDetails.stream().filter(detail -> Boolean.FALSE.equals(detail.getPassed())).count();
+		return courseDetails.stream().filter(detail -> Boolean.FALSE.equals(detail.getPassed()) || detail.isRevoked())
+		        .count();
 	}
 	
 	/**
@@ -90,7 +91,15 @@ public class UserAnalytics {
 		
 		private final Boolean passed;
 		
-		public CourseDetail(CourseEnrollment enrollment) {
+		private final boolean completedLate;
+		
+		private final LocalDate dateExpires;
+		
+		private final boolean revoked;
+		
+		private final boolean canRetake;
+		
+		public CourseDetail(CourseEnrollment enrollment, boolean canRetake) {
 			this.enrollmentUuid = enrollment.getUuid();
 			this.courseUuid = enrollment.getCourse().getUuid();
 			this.courseName = enrollment.getCourse().getName();
@@ -105,6 +114,10 @@ public class UserAnalytics {
 			this.test = Boolean.TRUE.equals(enrollment.getTest());
 			this.score = enrollment.getScore();
 			this.passed = enrollment.getPassed();
+			this.completedLate = enrollment.isCompletedLate();
+			this.dateExpires = enrollment.getDateExpires();
+			this.revoked = Boolean.TRUE.equals(enrollment.getRevoked());
+			this.canRetake = canRetake;
 		}
 		
 		public String getCourseUuid() {
@@ -180,6 +193,34 @@ public class UserAnalytics {
 		 */
 		public Boolean getPassed() {
 			return passed;
+		}
+		
+		/**
+		 * @see CourseEnrollment#isCompletedLate()
+		 */
+		public boolean isCompletedLate() {
+			return completedLate;
+		}
+		
+		/**
+		 * @return through which day the certificate is valid, or null without one or if it does not expire
+		 */
+		public LocalDate getDateExpires() {
+			return dateExpires;
+		}
+		
+		/**
+		 * @return whether the certificate was revoked
+		 */
+		public boolean isRevoked() {
+			return revoked;
+		}
+		
+		/**
+		 * @return whether the user can take the course again to get a new certificate
+		 */
+		public boolean isCanRetake() {
+			return canRetake;
 		}
 	}
 }

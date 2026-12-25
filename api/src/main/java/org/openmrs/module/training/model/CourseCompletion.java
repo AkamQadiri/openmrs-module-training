@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.model;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -65,6 +66,24 @@ public class CourseCompletion extends BaseChangeableOpenmrsData {
 	/** Uppercase, from an alphabet without characters that are easy to mistake for one another. */
 	@Column(name = "verification_code", nullable = false, unique = true, length = 10)
 	private String verificationCode;
+	
+	/**
+	 * The last day the certificate is valid, in the server's time zone, or null if it does not expire.
+	 */
+	@Column(name = "date_expires")
+	private LocalDate dateExpires;
+	
+	/** When a manager revoked the certificate, or null. */
+	@Column(name = "date_revoked")
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date dateRevoked;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "revoked_by")
+	private User revokedBy;
+	
+	@Column(name = "revoke_reason", length = 255)
+	private String revokeReason;
 	
 	@Override
 	public Integer getId() {
@@ -136,5 +155,51 @@ public class CourseCompletion extends BaseChangeableOpenmrsData {
 	
 	public void setVerificationCode(String verificationCode) {
 		this.verificationCode = verificationCode;
+	}
+	
+	public LocalDate getDateExpires() {
+		return dateExpires;
+	}
+	
+	public void setDateExpires(LocalDate dateExpires) {
+		this.dateExpires = dateExpires;
+	}
+	
+	public Date getDateRevoked() {
+		return dateRevoked;
+	}
+	
+	public void setDateRevoked(Date dateRevoked) {
+		this.dateRevoked = dateRevoked;
+	}
+	
+	public User getRevokedBy() {
+		return revokedBy;
+	}
+	
+	public void setRevokedBy(User revokedBy) {
+		this.revokedBy = revokedBy;
+	}
+	
+	public String getRevokeReason() {
+		return revokeReason;
+	}
+	
+	public void setRevokeReason(String revokeReason) {
+		this.revokeReason = revokeReason;
+	}
+	
+	/**
+	 * @return where the certificate stands today
+	 */
+	public CertificateStatus getStatus() {
+		if (Boolean.FALSE.equals(passed)) {
+			return CertificateStatus.NOT_PASSED;
+		}
+		if (dateRevoked != null) {
+			return CertificateStatus.REVOKED;
+		}
+		return dateExpires != null && dateExpires.isBefore(LocalDate.now()) ? CertificateStatus.EXPIRED
+		        : CertificateStatus.VALID;
 	}
 }

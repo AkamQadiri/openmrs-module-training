@@ -84,25 +84,22 @@ public interface TrainingEnrollmentDao {
 	Role getRole(String name);
 	
 	/**
-	 * Sets the progress of the course's enrollments that are not completed or voided to the share of
-	 * the counted modules they completed. Lock the course first, so that its modules don't change
-	 * meanwhile.
-	 * 
-	 * @param countedModules the modules that completing the course needs
-	 */
-	void updateProgressInCourse(Course course, List<CourseModule> countedModules);
-	
-	/**
-	 * @return the course's enrollments that are not completed or voided, with all the counted modules
-	 *         completed, read again from the database
-	 */
-	List<CourseEnrollment> getCourseEnrollmentsToComplete(Course course);
-	
-	/**
 	 * @return whether anyone enrolled in the course, counting voided enrollments too but not test
 	 *         enrollments
 	 */
 	boolean hasCourseEnrollments(Course course);
+	
+	/**
+	 * @return the users' enrollments in any revision of the course that are not voided, those in the
+	 *         latest revision first
+	 */
+	List<CourseEnrollment> getCourseEnrollmentsInSeries(String seriesUuid, Collection<User> users);
+	
+	/**
+	 * Finds the assigned enrollments whose certificate expires by the day and whose course is open,
+	 * leaving out users who are retired or already take a later revision.
+	 */
+	List<CourseEnrollment> getAssignedEnrollmentsExpiringBy(LocalDate day);
 	
 	/**
 	 * Deletes the test enrollments in the course, with their progress, attempts, feedback and
@@ -126,12 +123,6 @@ public interface TrainingEnrollmentDao {
 	 * locked first.
 	 */
 	void lockCourseEnrollments(List<CourseEnrollment> enrollments);
-	
-	/**
-	 * @param users at most a few hundred, which the query lists
-	 * @return the users' enrollments in the course that are not voided, test enrollments included
-	 */
-	List<CourseEnrollment> getCourseEnrollments(Course course, Collection<User> users);
 	
 	/**
 	 * Locks the users' rows and the authenticated user's until the transaction ends, so that requests
@@ -185,6 +176,11 @@ public interface TrainingEnrollmentDao {
 	boolean isCourseModuleStarted(CourseModule courseModule);
 	
 	CourseCompletion saveCourseCompletion(CourseCompletion completion);
+	
+	/**
+	 * Reads the completion record again, for changes made before its enrollment was locked.
+	 */
+	void refreshCourseCompletion(CourseCompletion completion);
 	
 	CourseCompletion getCourseCompletionByUuid(String uuid);
 	

@@ -14,7 +14,11 @@ import java.util.Collections;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingEnrollmentService;
+import org.openmrs.module.training.model.CertificateStatus;
 import org.openmrs.module.training.model.CourseCompletion;
+import org.openmrs.module.webservices.docs.swagger.core.property.EnumProperty;
+import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.RequestContext;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.annotation.PropertyGetter;
@@ -30,6 +34,7 @@ import org.openmrs.module.webservices.rest.web.resource.impl.EmptySearchResult;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
+import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
@@ -40,11 +45,12 @@ import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 
 /**
- * {@link CourseCompletion} at {@code training/completion}, read-only: the module adds a record each
- * time a student completes a course. Search with {@code user} (a uuid) for a user's records, newest
- * first, or with {@code code} for the record with a certificate's verification code. Users read
- * their own records; reading or looking up other users' needs the analytics or the course manager
- * privilege.
+ * {@link CourseCompletion} at {@code training/completion}: the module adds a record each time a
+ * student completes a course, and a course manager can only revoke its certificate, with
+ * {@code revoked: true} and a {@code revokeReason}, or restore it with {@code revoked: false}.
+ * Search with {@code user} (a uuid) for a user's records, newest first, or with {@code code} for
+ * the record with a certificate's verification code. Users read their own records; reading or
+ * looking up other users' needs the analytics or the course manager privilege.
  */
 @Resource(name = RestConstants.VERSION_1
         + "/training/completion", supportedClass = CourseCompletion.class, supportedOpenmrsVersions = { "2.6.* - 2.*" })
@@ -106,12 +112,30 @@ public class CourseCompletionResource extends DelegatingCrudResource<CourseCompl
 		description.addProperty("score");
 		description.addProperty("passMark");
 		description.addProperty("passed");
+		description.addProperty("status");
+		description.addProperty("dateExpires");
+		description.addProperty("dateRevoked");
+		description.addProperty("revokedBy", Representation.REF);
+		description.addProperty("revokeReason");
+	}
+	
+	@Override
+	public DelegatingResourceDescription getUpdatableProperties() {
+		DelegatingResourceDescription description = new DelegatingResourceDescription();
+		description.addProperty("revoked");
+		description.addProperty("revokeReason");
+		return description;
 	}
 	
 	@Override
 	public Object getProperty(CourseCompletion completion, String propertyName) throws ConversionException {
 		TrainingResources.requireSingleProperty(propertyName);
 		return super.getProperty(completion, propertyName);
+	}
+	
+	@PropertyGetter("dateExpires")
+	public String getDateExpires(CourseCompletion completion) {
+		return completion.getDateExpires() == null ? null : completion.getDateExpires().toString();
 	}
 	
 	@PropertyGetter("display")
@@ -145,9 +169,18 @@ public class CourseCompletionResource extends DelegatingCrudResource<CourseCompl
 			        .property("user", new RefProperty("#/definitions/UserGetRef"))
 			        .property("course", new RefProperty("#/definitions/TrainingCourseGetRef"))
 			        .property("dateCompleted", new DateProperty()).property("score", new IntegerProperty())
-			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty());
+			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty())
+			        .property("status", new EnumProperty(CertificateStatus.class))
+			        .property("dateExpires", new DateProperty()).property("dateRevoked", new DateProperty())
+			        .property("revokedBy", new RefProperty("#/definitions/UserGetRef"))
+			        .property("revokeReason", new StringProperty());
 		}
 		return model;
+	}
+	
+	@Override
+	public Model getUPDATEModel(Representation rep) {
+		return new ModelImpl().property("revoked", new BooleanProperty()).property("revokeReason", new StringProperty());
 	}
 	
 	private TrainingEnrollmentService getService() {

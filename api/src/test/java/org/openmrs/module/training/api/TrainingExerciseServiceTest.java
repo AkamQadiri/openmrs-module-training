@@ -626,7 +626,8 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		assertEquals(0, enrollment.getExercisesCorrect());
 		assertEquals(2, enrollment.getExercisesCounted());
 		assertFalse(enrollment.getPassed());
-		assertEquals(dateCompleted, enrollment.getDateCompleted());
+		// The database keeps no fractions of a second.
+		assertEquals(dateCompleted.getTime() / 1000, enrollment.getDateCompleted().getTime() / 1000);
 		assertEquals(0, completion.getScore());
 		assertFalse(completion.getPassed());
 		assertEquals(Context.getAuthenticatedUser(), exercise.getRegradedBy());

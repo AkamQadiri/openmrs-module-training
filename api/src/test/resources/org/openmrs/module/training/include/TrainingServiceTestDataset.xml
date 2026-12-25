@@ -30,5 +30,5 @@
 	<training_exercise exercise_id="1" version="0" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{}" validation="{&quot;correctAnswer&quot;:false}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
 	<training_exercise exercise_id="3" version="0" uuid="e0000000-0000-0000-0000-000000000003" exercise_type="TRUE_FALSE" content="{}" validation="{&quot;correctAnswer&quot;:true}" allow_retry="false" creator="1" date_created="2025-01-03 00:00:00.0" retired="false"/>
 	<training_course_module course_module_id="4" uuid="m0000000-0000-0000-0000-000000000004" course_id="1" lesson_id="[NULL]" exercise_id="3" module_type="EXERCISE" sort_weight="3" required="true" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
-	<training_course_enrollment course_enrollment_id="5" uuid="n0000000-0000-0000-0000-000000000005" user_id="502" course_id="1" date_enrolled="2025-02-05 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-05 00:00:00.0" test="false" voided="false"/>
+	<training_course_enrollment course_enrollment_id="5" revoked="false" uuid="n0000000-0000-0000-0000-000000000005" user_id="502" course_id="1" date_enrolled="2025-02-05 00:00:00.0" progress_percentage="0" creator="1" date_created="2025-02-05 00:00:00.0" test="false" voided="false"/>
 </dataset>

@@ -21,8 +21,10 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.User;
+import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingAnalyticsService;
+import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.api.dao.AttemptRecord;
 import org.openmrs.module.training.api.dao.EnrollmentTotals;
 import org.openmrs.module.training.api.dao.ProgressRecord;
@@ -37,10 +39,14 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
+import org.openmrs.module.training.model.EvaluationResult;
 import org.openmrs.module.training.model.Exercise;
+import org.openmrs.module.training.model.ExerciseType;
 import org.openmrs.module.training.model.UserAnalytics;
 import org.openmrs.module.training.model.UserAnalytics.CourseDetail;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Default implementation of {@link TrainingAnalyticsService}.
@@ -174,9 +180,10 @@ public class TrainingAnalyticsServiceImpl extends BaseOpenmrsService implements 
 	@Override
 	public UserAnalytics getUserAnalytics(User user) {
 		EnrollmentAccess.requireSelfOrAnalyst(user);
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
 		List<CourseDetail> details = new ArrayList<>();
 		for (CourseEnrollment enrollment : enrollmentDao.getCourseEnrollments(user, null)) {
-			details.add(new CourseDetail(enrollment));
+			details.add(new CourseDetail(enrollment, enrollmentService.canRetake(enrollment)));
 		}
 		return new UserAnalytics(details);
 	}

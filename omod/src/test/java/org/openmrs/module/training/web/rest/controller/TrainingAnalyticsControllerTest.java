@@ -90,7 +90,8 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 		assertEquals(2, courseDetails.size());
 		Map<String, Object> detail = courseDetails.get(0);
 		assertEquals(keys("enrollmentUuid", "courseUuid", "courseName", "dateEnrolled", "dateCompleted", "dateLastAccessed",
-		    "progressPercentage", "assigned", "dateDue", "overdue", "test", "score", "passed"), detail.keySet());
+		    "progressPercentage", "assigned", "dateDue", "overdue", "test", "score", "passed", "completedLate",
+		    "dateExpires", "revoked", "canRetake"), detail.keySet());
 		assertTrue(detail.get("dateEnrolled") instanceof Number);
 		assertNull(detail.get("dateCompleted"));
 	}

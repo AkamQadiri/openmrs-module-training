@@ -10,21 +10,28 @@
 package org.openmrs.module.training;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.math.NumberUtils;
 import org.openmrs.GlobalProperty;
 import org.openmrs.Privilege;
 import org.openmrs.Role;
+import org.openmrs.api.APIException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.UserService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.BaseModuleActivator;
 import org.openmrs.module.DaemonToken;
 import org.openmrs.module.DaemonTokenAware;
+import org.openmrs.module.training.api.RetakeTask;
 import org.openmrs.module.training.api.util.TrainingDaemon;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.api.util.TrainingRoleConstants;
+import org.openmrs.scheduler.SchedulerException;
+import org.openmrs.scheduler.SchedulerService;
+import org.openmrs.scheduler.TaskDefinition;
 import org.openmrs.util.PrivilegeConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -125,7 +132,49 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 			administrationService.saveGlobalProperty(new GlobalProperty(ROLE_VERSION_PROPERTY, String.valueOf(ROLE_VERSION),
 			        "The version of the training roles' privileges last applied to them"));
 		}
+		scheduleRetakes();
 		log.info("Started the training module");
+	}
+	
+	@Override
+	public void willStop() {
+		SchedulerService scheduler = Context.getSchedulerService();
+		TaskDefinition task = scheduler.getTaskByName(RetakeTask.NAME);
+		if (task != null) {
+			try {
+				scheduler.shutdownTask(task);
+			}
+			catch (SchedulerException e) {
+				throw new APIException("training.retakeTask.failed", new Object[] {}, e);
+			}
+		}
+	}
+	
+	/**
+	 * Registers the daily task at the first start. An administrator who changes its time, or turns it
+	 * off, keeps the change.
+	 */
+	private static void scheduleRetakes() {
+		SchedulerService scheduler = Context.getSchedulerService();
+		TaskDefinition task = scheduler.getTaskByName(RetakeTask.NAME);
+		if (task == null) {
+			task = new TaskDefinition();
+			task.setName(RetakeTask.NAME);
+			task.setDescription(RetakeTask.DESCRIPTION);
+			task.setTaskClass(RetakeTask.class.getName());
+			task.setStartTime(new Date());
+			task.setRepeatInterval(TimeUnit.DAYS.toSeconds(1));
+			task.setStartOnStartup(true);
+			scheduler.saveTaskDefinition(task);
+		}
+		if (Boolean.TRUE.equals(task.getStartOnStartup())) {
+			try {
+				scheduler.scheduleTask(task);
+			}
+			catch (SchedulerException e) {
+				throw new APIException("training.retakeTask.failed", new Object[] {}, e);
+			}
+		}
 	}
 	
 	/**

@@ -94,6 +94,8 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			updated = getService().unassignCourse(enrollment);
 		} else if (propertiesToUpdate.size() == 1 && Boolean.TRUE.equals(propertiesToUpdate.get("reset"))) {
 			updated = getService().resetEnrollment(enrollment);
+		} else if (Boolean.TRUE.equals(propertiesToUpdate.get("retake"))) {
+			updated = TrainingResources.asBadRequest(() -> getService().retakeCourse(enrollment));
 		} else {
 			throw new IllegalRequestException(
 			        Context.getMessageSourceService().getMessage("training.enrollment.update.invalid"));
@@ -153,6 +155,9 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("score");
 		description.addProperty("passMark");
 		description.addProperty("passed");
+		description.addProperty("dateExpires");
+		description.addProperty("revoked");
+		description.addProperty("canRetake");
 		description.addProperty("verificationCode");
 		description.addProperty("voided");
 	}
@@ -169,6 +174,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		DelegatingResourceDescription description = new DelegatingResourceDescription();
 		description.addProperty("assigned");
 		description.addProperty("reset");
+		description.addProperty("retake");
 		return description;
 	}
 	
@@ -193,6 +199,16 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	@PropertyGetter("dateDue")
 	public String getDateDue(CourseEnrollment enrollment) {
 		return enrollment.getDateDue() == null ? null : enrollment.getDateDue().toString();
+	}
+	
+	@PropertyGetter("dateExpires")
+	public String getDateExpires(CourseEnrollment enrollment) {
+		return enrollment.getDateExpires() == null ? null : enrollment.getDateExpires().toString();
+	}
+	
+	@PropertyGetter("canRetake")
+	public boolean getCanRetake(CourseEnrollment enrollment) {
+		return getService().canRetake(enrollment);
 	}
 	
 	@PropertyGetter("assigned")
@@ -283,7 +299,11 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			        .property("overdue", new BooleanProperty()).property("dateAssigned", new DateProperty())
 			        .property("test", new BooleanProperty()).property("score", new IntegerProperty())
 			        .property("passMark", new IntegerProperty()).property("passed", new BooleanProperty())
-			        .property("verificationCode", new StringProperty()).property("voided", new BooleanProperty());
+			        .property("completedLate", new BooleanProperty())
+			        .property("assignedBy", new RefProperty("#/definitions/UserGetRef"))
+			        .property("dateExpires", new DateProperty()).property("revoked", new BooleanProperty())
+			        .property("canRetake", new BooleanProperty()).property("verificationCode", new StringProperty())
+			        .property("voided", new BooleanProperty());
 		}
 		return model;
 	}

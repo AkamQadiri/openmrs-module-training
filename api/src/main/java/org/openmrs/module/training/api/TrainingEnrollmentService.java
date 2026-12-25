@@ -16,6 +16,7 @@ import static org.openmrs.module.training.api.util.TrainingPrivilegeConstants.VI
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.openmrs.Location;
@@ -24,6 +25,7 @@ import org.openmrs.User;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.annotation.Logging;
 import org.openmrs.api.OpenmrsService;
+import org.openmrs.module.training.model.Certificate;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseCompletion;
 import org.openmrs.module.training.model.CourseEnrollment;
@@ -109,9 +111,11 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 * Enrolls the authenticated user in the course. A user who can manage courses can enroll in an
 	 * unpublished course to try it out, which makes a test enrollment.
 	 * 
-	 * @return the new enrollment, or the existing one if the user is already enrolled
+	 * @return the new enrollment, or the existing one if the user is already enrolled in the course or
+	 *         in another revision of it
 	 * @throws TrainingRuleException if the course is null, or the user is not enrolled yet and the
-	 *             course is retired, or is not published and the user cannot manage courses
+	 *             course is retired or replaced by a later revision, or is not published and the user
+	 *             cannot manage courses
 	 */
 	@Authorized(TAKE_COURSES)
 	CourseEnrollment enrollInCourse(Course course);
@@ -120,8 +124,9 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 * Assigns the course to the users, enrolling those who are not enrolled yet, and sets the date it
 	 * was assigned to now. A user who already has the course assigned, completed or not, keeps that
 	 * assignment and its due date, so that assigning the course again, such as to a role to reach its
-	 * new members, does not move anyone's deadline. A manager's test enrollment becomes a real one, and
-	 * is reset first if the try-out was completed.
+	 * new members, does not move anyone's deadline. A user enrolled in an earlier revision keeps it,
+	 * unless they need a new certificate, and then starts the course over. A manager's test enrollment
+	 * becomes a real one, started from the beginning.
 	 * 
 	 * @param dateDue when the course is due, or null for no due date
 	 * @return the enrollments it assigned, and those that already had the course assigned
@@ -143,6 +148,36 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	CourseAssignment assignCourseToRole(Course course, Role role, LocalDate dateDue);
+	
+	/**
+	 * @return whether the student can take the course again: they need a new certificate, see
+	 *         {@link CourseEnrollment#needsRetake()}, and the course has a revision open to students
+	 */
+	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS })
+	boolean canRetake(CourseEnrollment enrollment);
+	
+	/**
+	 * Lets the student take the course again, in its latest revision, to renew the certificate. The
+	 * earlier certificate stays valid until it expires. An assigned course stays assigned, and is due
+	 * when the certificate expires.
+	 * 
+	 * @return the enrollment to take the course in, which is another one if the course has a later
+	 *         revision
+	 * @throws TrainingRuleException if the student cannot take the course again now, see
+	 *             {@link #canRetake(CourseEnrollment)}
+	 * @throws org.openmrs.api.APIAuthenticationException if the enrollment belongs to another user and
+	 *             the caller cannot manage courses
+	 */
+	@Authorized({ TAKE_COURSES, MANAGE_COURSES })
+	CourseEnrollment retakeCourse(CourseEnrollment enrollment);
+	
+	/**
+	 * Finds the assigned enrollments whose certificate expires soon or has expired, for
+	 * {@link org.openmrs.module.training.api.RetakeTask}. Users who are retired or can no longer take
+	 * courses are left out, as are courses that are not open.
+	 */
+	@Authorized(MANAGE_COURSES)
+	List<CourseEnrollment> getAssignedEnrollmentsToRetake();
 	
 	/**
 	 * Takes the assignment, its due date and the date it was assigned off the enrollment, which stays.
@@ -168,24 +203,6 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	CourseEnrollment resetEnrollment(CourseEnrollment enrollment);
-	
-	/**
-	 * Brings the progress of the course's enrollments that are not completed in line with its modules,
-	 * after modules were added, removed or made required or optional, and completes those that now have
-	 * every module the course needs. Lock the course first, so that its modules don't change meanwhile.
-	 */
-	@Authorized(MANAGE_COURSES)
-	void updateProgressInCourse(Course course);
-	
-	/**
-	 * Brings the progress of the course's enrollments that are not completed in line with a module
-	 * whose required flag changed: an exercise counts as done by the rule for its new flag, and the
-	 * rest is as in {@link #updateProgressInCourse(Course)}. Completed enrollments keep their result,
-	 * completion records and progress. Lock the course and its enrollments that are not completed
-	 * first.
-	 */
-	@Authorized(MANAGE_COURSES)
-	void updateProgressAfterRequiredChanged(CourseModule courseModule);
 	
 	/**
 	 * Lists the roles that a course can be assigned to and the assigned training report can be filtered
@@ -292,6 +309,32 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized({ TAKE_COURSES, VIEW_ANALYTICS, MANAGE_COURSES })
 	CourseCompletion getCourseCompletionByVerificationCode(String verificationCode);
+	
+	/**
+	 * Looks up what anyone may know about a certificate from its verification code, without signing in.
+	 * 
+	 * @param verificationCode the code, in any case and with spaces or dashes in it
+	 * @param locale the language to name the course in
+	 * @return the certificate, or null if there is none with the code
+	 */
+	Certificate getCertificate(String verificationCode, Locale locale);
+	
+	/**
+	 * Revokes the certificate, which then no longer counts as passed and shows as revoked to whoever
+	 * checks it.
+	 * 
+	 * @param reason why, which the student sees
+	 * @throws TrainingRuleException if the reason is blank or longer than its column, or there is no
+	 *             certificate, because the course was not passed or it was revoked already
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseCompletion revokeCertificate(CourseCompletion completion, String reason);
+	
+	/**
+	 * Makes a revoked certificate valid again, unless it has expired.
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseCompletion restoreCertificate(CourseCompletion completion);
 	
 	/**
 	 * @return the record of the enrollment's current completion, or null while the course is not

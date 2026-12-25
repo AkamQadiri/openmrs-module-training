@@ -46,6 +46,8 @@ DELETE FROM privilege WHERE privilege IN (
 -- Without its changesets in the history, Liquibase creates the tables again when the module is installed.
 DELETE FROM liquibasechangelog WHERE id LIKE 'training-%';
 
+DELETE FROM scheduler_task_config WHERE name = 'Training: Retakes';
+
 DELETE FROM global_property WHERE property LIKE 'training.%';
 
 SET FOREIGN_KEY_CHECKS = 1;
