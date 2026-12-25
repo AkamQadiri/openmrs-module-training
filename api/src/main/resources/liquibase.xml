@@ -1058,4 +1058,70 @@
 		</addColumn>
 	</changeSet>
 
+	<changeSet id="training-20261225-0001" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="training_course" columnName="series_uuid" />
+			</not>
+		</preConditions>
+		<comment>Keeping the revisions of a course in a series, and how long its certificate is valid</comment>
+		<addColumn tableName="training_course">
+			<column name="valid_months" type="int" />
+			<column name="objectives" type="LONGTEXT" />
+			<column name="audience" type="LONGTEXT" />
+			<column name="series_uuid" type="char(38)" />
+			<column name="revision" type="int" defaultValueNumeric="1">
+				<constraints nullable="false" />
+			</column>
+			<column name="opened" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
+			<column name="superseded" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
+		</addColumn>
+		<sql>update training_course set series_uuid = uuid, opened = published</sql>
+		<addNotNullConstraint tableName="training_course" columnName="series_uuid" columnDataType="char(38)" />
+		<createIndex tableName="training_course" indexName="training_course_series_uuid_revision_idx" unique="true">
+			<column name="series_uuid" />
+			<column name="revision" />
+		</createIndex>
+	</changeSet>
+
+	<changeSet id="training-20261225-0002" author="akamqadiri">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="training_course_category" />
+			</not>
+		</preConditions>
+		<comment>Creating the tables of the categories of courses</comment>
+		<createTable tableName="training_course_category">
+			<column name="course_category_id" type="int" autoIncrement="true">
+				<constraints primaryKey="true" nullable="false" />
+			</column>
+			<column name="uuid" type="char(38)">
+				<constraints nullable="false" unique="true" />
+			</column>
+			<column name="names" type="LONGTEXT">
+				<constraints nullable="false" />
+			</column>
+		</createTable>
+		<createTable tableName="training_course_category_course">
+			<column name="course_id" type="int">
+				<constraints nullable="false" />
+			</column>
+			<column name="course_category_id" type="int">
+				<constraints nullable="false" />
+			</column>
+		</createTable>
+		<addPrimaryKey tableName="training_course_category_course" columnNames="course_id, course_category_id"
+			constraintName="training_course_category_course_pk" />
+		<addForeignKeyConstraint constraintName="training_course_category_course_course_fk"
+			baseTableName="training_course_category_course" baseColumnNames="course_id"
+			referencedTableName="training_course" referencedColumnNames="course_id" />
+		<addForeignKeyConstraint constraintName="training_course_category_course_category_fk"
+			baseTableName="training_course_category_course" baseColumnNames="course_category_id"
+			referencedTableName="training_course_category" referencedColumnNames="course_category_id" />
+	</changeSet>
+
 </databaseChangeLog>

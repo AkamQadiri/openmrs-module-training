@@ -63,6 +63,13 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		service = Context.getService(TrainingCourseService.class);
 	}
 	
+	/**
+	 * The modules of a course can change only while no student is enrolled in it.
+	 */
+	private static void makeEveryEnrollmentATryOut() {
+		Context.getAdministrationService().executeSQL("update training_course_enrollment set test = true", false);
+	}
+	
 	@Test
 	public void getAllCourses_shouldRequireAPrivilege() {
 		Context.logout();
@@ -73,13 +80,13 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	public void getAllCourses_shouldGiveStudentsOnlyThePublishedCoursesThatAreNotRetired() {
 		Context.becomeUser(STUDENT);
 		assertEquals(Arrays.asList(COURSE), uuids(service.getAllCourses(true)));
-		assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, true, false)));
+		assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, null, true, false)));
 	}
 	
 	@Test
 	public void getAllCourses_shouldGiveManagersUnpublishedAndRetiredCourses() {
 		assertEquals(3, service.getAllCourses(true).size());
-		assertEquals(3, service.searchCourses("", true, false).size());
+		assertEquals(3, service.searchCourses("", null, true, false).size());
 	}
 	
 	@Test
@@ -88,7 +95,7 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
 		try {
 			assertEquals(3, service.getAllCourses(true).size());
-			assertEquals(3, service.searchCourses("", true, false).size());
+			assertEquals(3, service.searchCourses("", null, true, false).size());
 		}
 		finally {
 			Context.removeProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
@@ -116,7 +123,7 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		service.getCourseByUuid(COURSE).setRetired(true);
 		Context.becomeUser(STUDENT);
 		
-		assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, false, false)));
+		assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, null, false, false)));
 	}
 	
 	@Test
@@ -125,8 +132,8 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 		Context.becomeUser(STUDENT);
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
 		try {
-			assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, false, true)));
-			assertEquals(Arrays.asList(UNPUBLISHED_COURSE), uuids(service.searchCourses(null, false, false)));
+			assertEquals(Arrays.asList(COURSE), uuids(service.searchCourses(null, null, false, true)));
+			assertEquals(Arrays.asList(UNPUBLISHED_COURSE), uuids(service.searchCourses(null, null, false, false)));
 		}
 		finally {
 			Context.removeProxyPrivilege(TrainingPrivilegeConstants.VIEW_ANALYTICS);
@@ -183,6 +190,7 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void saveCourse_shouldRefuseToPublishACourseWhoseModulesAreAllVoided() {
+		makeEveryEnrollmentATryOut();
 		Course course = service.getCourseByUuid(COURSE);
 		course.setPublished(false);
 		service.saveCourse(course);
@@ -196,6 +204,7 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void voidCourseModule_shouldRefuseToRemoveTheLastModuleOfAPublishedCourse() {
+		makeEveryEnrollmentATryOut();
 		Course course = service.getCourseByUuid(COURSE);
 		course.setPublished(true);
 		service.saveCourse(course);
@@ -378,6 +387,7 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void saveCourseModule_shouldLetAModuleKeepItsExercise() {
+		makeEveryEnrollmentATryOut();
 		CourseModule module = service.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
 		module.setSortWeight(5);
 		service.saveCourseModule(module);
@@ -386,6 +396,7 @@ public class TrainingCourseServiceTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void getCourseModulesByCourse_shouldShowTheModulesSavedAndVoidedAfterItWasRead() {
+		makeEveryEnrollmentATryOut();
 		Course course = service.getCourseByUuid(COURSE);
 		assertEquals(Arrays.asList("m0000000-0000-0000-0000-000000000002", "m0000000-0000-0000-0000-000000000001",
 		    "m0000000-0000-0000-0000-000000000004"), moduleUuids(course));

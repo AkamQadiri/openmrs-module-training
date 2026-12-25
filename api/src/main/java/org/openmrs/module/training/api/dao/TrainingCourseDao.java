@@ -14,6 +14,7 @@ import java.util.List;
 import org.openmrs.User;
 
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCategory;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -29,10 +30,28 @@ public interface TrainingCourseDao {
 	
 	/**
 	 * @param query text to find in a name or description, ignoring case; blank matches every course
+	 * @param category a category the courses have, or null for any
+	 * @param includeRetired also finds the retired courses and the revisions that a later one replaced
 	 * @param enrolledUser a user whose courses are found whether or not they are published or retired,
-	 *            or null
+	 *            each in the revision where the user stands and in no other, or null
 	 */
-	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly, User enrolledUser);
+	List<Course> searchCourses(String query, CourseCategory category, boolean includeRetired, boolean publishedOnly,
+	        User enrolledUser);
+	
+	/**
+	 * @return the revisions of the course, itself included, by revision number
+	 */
+	List<Course> getRevisions(String seriesUuid);
+	
+	/**
+	 * @return the revision that students can enroll in, or null if there is none
+	 */
+	Course getOpenRevision(String seriesUuid);
+	
+	/**
+	 * Closes the earlier revisions of the course to new students, now that this one is published.
+	 */
+	void supersedeEarlierRevisions(Course course);
 	
 	Course saveCourse(Course course);
 	
@@ -46,26 +65,12 @@ public interface TrainingCourseDao {
 	
 	/**
 	 * Locks like {@link #lockCourse(Course)}, and raises the course's version, which a change to its
-	 * names or descriptions alone does not.
-	 */
-	void lockCourseForSave(Course course);
-	
-	/**
-	 * Locks like {@link #lockCourse(Course)}, and also the course's enrollments that are not completed,
-	 * before it writes anything. Changing a module and then the enrollments' progress would otherwise
-	 * deadlock with a student's request, which holds its enrollment's lock while it saves progress that
-	 * refers to the module.
-	 */
-	void lockCourseAndOpenEnrollments(Course course);
-	
-	/**
-	 * Locks the module's course and its enrollments that are not completed, as
-	 * {@link #lockCourseAndOpenEnrollments(Course)} does, and reads whether the module is required
-	 * after the locks and before writing the change to it.
+	 * names or descriptions alone does not. Reads the pass mark after the locks and before writing the
+	 * change to it.
 	 * 
-	 * @return whether the module is required as the database holds it, or null if it was never saved
+	 * @return the course's pass mark as the database holds it, or null if it has none
 	 */
-	Boolean lockCourseAndGetSavedRequired(CourseModule courseModule);
+	Integer lockCourseForSaveAndGetSavedPassMark(Course course);
 	
 	/**
 	 * Reloads the course without locking it, so that a decision on it sees what other transactions
@@ -117,4 +122,18 @@ public interface TrainingCourseDao {
 	List<CourseFeedback> getCourseFeedbacksByCourse(Course course);
 	
 	CourseFeedback saveCourseFeedback(CourseFeedback courseFeedback);
+	
+	CourseCategory getCourseCategoryByUuid(String uuid);
+	
+	/**
+	 * @return every category, in the order they were created
+	 */
+	List<CourseCategory> getCourseCategories();
+	
+	CourseCategory saveCourseCategory(CourseCategory category);
+	
+	/**
+	 * Deletes the category and takes it off the courses that have it.
+	 */
+	void deleteCourseCategory(CourseCategory category);
 }

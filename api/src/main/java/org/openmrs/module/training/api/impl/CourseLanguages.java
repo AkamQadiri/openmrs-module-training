@@ -10,6 +10,7 @@
 package org.openmrs.module.training.api.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -45,6 +46,9 @@ final class CourseLanguages {
 	
 	private static final Pattern LANGUAGE_KEY = Pattern.compile("[a-z]{2,3}(-[A-Z]{2})?");
 	
+	/** The fields that hold a concept of the dictionary with its name. */
+	private static final List<String> CONCEPT_FIELDS = Arrays.asList("concept", "answer", "severity");
+	
 	private Set<String> common;
 	
 	private CourseLanguages() {
@@ -58,6 +62,8 @@ final class CourseLanguages {
 		languages.add(LocalizedTextUtil.toMap(course.getNames(), CourseName::getLocale, CourseName::getName));
 		languages.add(LocalizedTextUtil.toMap(course.getDescriptions(), CourseDescription::getLocale,
 		    CourseDescription::getDescription));
+		languages.addJson(course.getObjectives());
+		languages.addJson(course.getAudience());
 		for (CourseModule module : modules) {
 			Lesson lesson = module.getLesson();
 			if (lesson != null) {
@@ -108,7 +114,8 @@ final class CourseLanguages {
 	 * @param parentField the name of the field that holds that field's object
 	 */
 	private void addNode(JsonNode node, String field, String parentField) {
-		if ("conceptName".equals(field) || "id".equals(field) || "name".equals(field) && "concept".equals(parentField)) {
+		if ("conceptName".equals(field) || "id".equals(field)
+		        || "name".equals(field) && CONCEPT_FIELDS.contains(parentField)) {
 			return;
 		}
 		if (node.isObject() && isLocalizedText(node)) {

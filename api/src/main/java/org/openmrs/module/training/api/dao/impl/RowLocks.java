@@ -74,12 +74,6 @@ final class RowLocks {
 		    enrollmentIds.stream().sorted().collect(Collectors.toList()));
 	}
 	
-	static void lockOpenCourseEnrollments(DbSession session, Integer courseId) {
-		session.createSQLQuery("select course_enrollment_id from training_course_enrollment where course_id = :course"
-		        + " and voided = false and date_completed is null order by course_enrollment_id for update")
-		        .setParameter("course", courseId).setHibernateFlushMode(FlushMode.MANUAL).list();
-	}
-	
 	/**
 	 * Locks the rows in statements of at most {@link #CHUNK_SIZE} ids, fewer than the parameters that
 	 * databases allow in one statement, which keep the order of the ids.

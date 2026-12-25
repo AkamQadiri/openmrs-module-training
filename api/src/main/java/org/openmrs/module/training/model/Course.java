@@ -11,6 +11,7 @@ package org.openmrs.module.training.model;
 
 import java.util.Date;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 import javax.persistence.CascadeType;
@@ -21,6 +22,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
@@ -29,15 +32,19 @@ import javax.persistence.TemporalType;
 import javax.persistence.Version;
 
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OptimisticLock;
 
 import org.openmrs.Auditable;
 import org.openmrs.BaseOpenmrsObject;
 import org.openmrs.Retireable;
 import org.openmrs.User;
+import org.openmrs.api.context.Context;
 
 /**
  * A training course: an ordered list of lessons and exercises, with names and descriptions in
- * several languages.
+ * several languages. Once students are enrolled, its modules change only in a new revision, which
+ * is a course of its own in the same series; students partway through finish the revision they
+ * started.
  */
 @Entity
 @Table(name = "training_course")
@@ -82,6 +89,50 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	 */
 	@Column(name = "pass_mark")
 	private Integer passMark;
+	
+	/** How many months a certificate is valid, or null if it does not expire. */
+	@Column(name = "valid_months")
+	private Integer validMonths;
+	
+	/** What the student learns, as JSON text by language tag, one objective a line; may be null. */
+	@Column(name = "objectives", length = Integer.MAX_VALUE)
+	private String objectives;
+	
+	/** Who the course is for, as JSON text by language tag; may be null. */
+	@Column(name = "audience", length = Integer.MAX_VALUE)
+	private String audience;
+	
+	/**
+	 * Deleting a category does not count as a change to its courses, which would refuse an open
+	 * editor's save.
+	 */
+	@ManyToMany
+	@OptimisticLock(excluded = true)
+	@JoinTable(name = "training_course_category_course", joinColumns = @JoinColumn(name = "course_id"), inverseJoinColumns = @JoinColumn(name = "course_category_id"))
+	@BatchSize(size = 50)
+	private Set<CourseCategory> categories = new HashSet<>();
+	
+	/** Shared by the revisions of a course: the uuid of the first one. */
+	@Column(name = "series_uuid", length = 38, nullable = false, updatable = false)
+	private String seriesUuid;
+	
+	/** The number of the revision in its series, from 1. */
+	@Column(name = "revision", nullable = false, updatable = false)
+	private Integer revision = 1;
+	
+	/**
+	 * Whether the course was ever open to students. A revision that was replaces the ones before it,
+	 * even if it closes again.
+	 */
+	@Column(name = "opened", nullable = false)
+	private Boolean opened = false;
+	
+	/**
+	 * Whether a later revision was opened, after which only the students already enrolled take this
+	 * one.
+	 */
+	@Column(name = "superseded", nullable = false)
+	private Boolean superseded = false;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "creator")
@@ -128,7 +179,11 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	}
 	
 	public String getName() {
-		CourseName name = LocalizedTextSelector.select(names, CourseName::getLocale);
+		return getName(Context.getLocale());
+	}
+	
+	public String getName(Locale locale) {
+		CourseName name = LocalizedTextSelector.select(names, CourseName::getLocale, locale);
 		return name != null ? name.getName() : null;
 	}
 	
@@ -175,6 +230,77 @@ public class Course extends BaseOpenmrsObject implements Auditable, Retireable {
 	
 	public void setPassMark(Integer passMark) {
 		this.passMark = passMark;
+	}
+	
+	public Integer getValidMonths() {
+		return validMonths;
+	}
+	
+	public void setValidMonths(Integer validMonths) {
+		this.validMonths = validMonths;
+	}
+	
+	public String getObjectives() {
+		return objectives;
+	}
+	
+	public void setObjectives(String objectives) {
+		this.objectives = objectives;
+	}
+	
+	public String getAudience() {
+		return audience;
+	}
+	
+	public void setAudience(String audience) {
+		this.audience = audience;
+	}
+	
+	public Set<CourseCategory> getCategories() {
+		return categories;
+	}
+	
+	public void setCategories(Set<CourseCategory> categories) {
+		this.categories = categories;
+	}
+	
+	public String getSeriesUuid() {
+		return seriesUuid;
+	}
+	
+	public void setSeriesUuid(String seriesUuid) {
+		this.seriesUuid = seriesUuid;
+	}
+	
+	public Integer getRevision() {
+		return revision;
+	}
+	
+	public void setRevision(Integer revision) {
+		this.revision = revision;
+	}
+	
+	public Boolean getOpened() {
+		return opened;
+	}
+	
+	public void setOpened(Boolean opened) {
+		this.opened = opened;
+	}
+	
+	public Boolean getSuperseded() {
+		return superseded;
+	}
+	
+	public void setSuperseded(Boolean superseded) {
+		this.superseded = superseded;
+	}
+	
+	/**
+	 * @return whether students can enroll in the course and be assigned it
+	 */
+	public boolean isOpen() {
+		return Boolean.TRUE.equals(published) && !Boolean.TRUE.equals(retired) && !Boolean.TRUE.equals(superseded);
 	}
 	
 	@Override

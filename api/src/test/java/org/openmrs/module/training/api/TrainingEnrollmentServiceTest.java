@@ -464,31 +464,6 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void startModule_shouldRecomputeTheProgressWhenAModuleWasAddedToACompletedCourse() {
-		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
-		CourseEnrollment enrollment = studentEnrollment();
-		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
-		exerciseService.submitExerciseAttempt(exerciseService.startExerciseAttempt(enrollment,
-		    exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000003")), "{\"answer\":true}");
-		assertEquals(100, enrollment.getProgressPercentage());
-		
-		Context.addProxyPrivilege(MANAGE_COURSES);
-		CourseModule added = new CourseModule();
-		added.setCourse(enrollment.getCourse());
-		added.setModuleType(CourseModuleType.LESSON);
-		added.setLesson(
-		    Context.getService(TrainingLessonService.class).getLessonByUuid("l0000000-0000-0000-0000-000000000001"));
-		added.setSortWeight(4);
-		courseService.saveCourseModule(added);
-		Context.removeProxyPrivilege(MANAGE_COURSES);
-		
-		service.startModule(enrollment, courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"));
-		
-		assertEquals(75, enrollment.getProgressPercentage());
-		assertNotNull(enrollment.getDateCompleted());
-	}
-	
-	@Test
 	public void enrollInCourse_shouldRejectAnUnpublishedCourse() {
 		Context.addProxyPrivilege(MANAGE_COURSES);
 		Course course = courseService.getCourseByUuid("c0000000-0000-0000-0000-000000000002");
@@ -780,38 +755,6 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void saveCourseModule_shouldUpdateTheProgressOfEnrollmentsNotCompleted() {
-		CourseEnrollment enrollment = studentEnrollment();
-		markExerciseOneDone(enrollment);
-		assertEquals(33, enrollment.getProgressPercentage());
-		
-		Context.addProxyPrivilege(MANAGE_COURSES);
-		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004");
-		exercise.setRequired(false);
-		courseService.saveCourseModule(exercise);
-		Context.removeProxyPrivilege(MANAGE_COURSES);
-		Context.refreshEntity(enrollment);
-		
-		assertEquals(50, enrollment.getProgressPercentage());
-		assertNull(enrollment.getDateCompleted());
-	}
-	
-	@Test
-	public void voidCourseModule_shouldCompleteTheEnrollmentsThatHaveEveryModuleLeft() {
-		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
-		Context.addProxyPrivilege(MANAGE_COURSES);
-		courseService.voidCourseModule(courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004"),
-		    "Removed");
-		Context.removeProxyPrivilege(MANAGE_COURSES);
-		
-		CourseEnrollment enrollment = studentEnrollment();
-		Context.refreshEntity(enrollment);
-		assertEquals(100, enrollment.getProgressPercentage());
-		assertNotNull(enrollment.getDateCompleted());
-		assertEquals(0, enrollment.getScore());
-	}
-	
-	@Test
 	public void resetModule_shouldLetTheStudentDoTheExerciseAgain() {
 		CourseEnrollment enrollment = studentEnrollment();
 		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
@@ -978,57 +921,6 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
-	public void saveCourseModule_shouldCompleteAnOpenEnrollmentAndLeaveItsResultAndProgressOnceCompleted() {
-		executeDataSet(COMPLETED_PREREQUISITES_DATASET);
-		CourseEnrollment enrollment = studentEnrollment();
-		CourseModule exerciseThree = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000004");
-		CourseModule exerciseOne = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
-		Context.addProxyPrivilege(MANAGE_COURSES);
-		exerciseThree.setRequired(false);
-		courseService.saveCourseModule(exerciseThree);
-		Context.flushSession();
-		Context.refreshEntity(enrollment);
-		Date dateCompleted = enrollment.getDateCompleted();
-		assertNotNull(dateCompleted);
-		Integer score = enrollment.getScore();
-		CourseCompletion completion = service.getCurrentCourseCompletion(enrollment);
-		
-		// Exercise 1 is done without a graded attempt, which an open enrollment would no longer count.
-		exerciseOne.setRequired(false);
-		courseService.saveCourseModule(exerciseOne);
-		exerciseThree.setRequired(true);
-		courseService.saveCourseModule(exerciseThree);
-		Context.removeProxyPrivilege(MANAGE_COURSES);
-		Context.flushSession();
-		Context.refreshEntity(enrollment);
-		
-		assertEquals(dateCompleted, enrollment.getDateCompleted());
-		assertEquals(score, enrollment.getScore());
-		assertEquals(100, enrollment.getProgressPercentage());
-		assertTrue(isCompleted(enrollment, exerciseOne));
-		assertEquals(completion, service.getCurrentCourseCompletion(enrollment));
-		assertEquals(Collections.singletonList(completion), service.getCourseCompletions(enrollment.getUser()));
-	}
-	
-	@Test
-	public void saveCourseModule_shouldCountAnExerciseAnsweredWronglyAsDoneOnlyWhileItIsOptional() {
-		CourseEnrollment enrollment = studentEnrollment();
-		CourseModule exercise = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
-		answerExerciseOne(enrollment, false);
-		assertFalse(isCompleted(enrollment, exercise));
-		
-		Context.addProxyPrivilege(MANAGE_COURSES);
-		exercise.setRequired(false);
-		courseService.saveCourseModule(exercise);
-		assertTrue(isCompleted(enrollment, exercise));
-		
-		exercise.setRequired(true);
-		courseService.saveCourseModule(exercise);
-		Context.removeProxyPrivilege(MANAGE_COURSES);
-		assertFalse(isCompleted(enrollment, exercise));
-	}
-	
-	@Test
 	public void completeModule_shouldKeepACompletedExerciseWhoseAnswerARegradeTurnedWrong() {
 		CourseEnrollment enrollment = studentEnrollment();
 		CourseModule exerciseModule = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
@@ -1041,24 +933,6 @@ public class TrainingEnrollmentServiceTest extends BaseModuleContextSensitiveTes
 		Context.removeProxyPrivilege(MANAGE_COURSES);
 		
 		assertTrue(service.completeModule(enrollment, exerciseModule).getCompleted());
-	}
-	
-	@Test
-	public void saveCourseModule_shouldKeepACompletedExerciseWhoseAnswerARegradeTurnedWrongWhenTheModuleMoves() {
-		CourseEnrollment enrollment = studentEnrollment();
-		CourseModule exerciseModule = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
-		answerExerciseOne(enrollment, true);
-		Context.addProxyPrivilege(MANAGE_COURSES);
-		TrainingExerciseService exerciseService = Context.getService(TrainingExerciseService.class);
-		Exercise exercise = exerciseService.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
-		exercise.setValidation("{\"correctAnswer\":true}");
-		exerciseService.regradeExercise(exercise);
-		
-		exerciseModule.setSortWeight(exerciseModule.getSortWeight() + 1);
-		courseService.saveCourseModule(exerciseModule);
-		Context.removeProxyPrivilege(MANAGE_COURSES);
-		
-		assertTrue(isCompleted(enrollment, exerciseModule));
 	}
 	
 	@Test

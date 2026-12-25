@@ -21,7 +21,8 @@
     "alt": {
       "$ref": "localized-text.schema.json",
       "description": "What the image shows, for those who cannot see it."
-    }
+    },
+    "languages": { "$ref": "lesson-content.schema.json#/definitions/mediaByLanguage" }
   },
   "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
 }

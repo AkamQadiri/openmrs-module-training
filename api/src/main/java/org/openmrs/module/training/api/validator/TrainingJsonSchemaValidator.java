@@ -93,6 +93,13 @@ public class TrainingJsonSchemaValidator {
 	}
 	
 	/**
+	 * @throws ValidationException if the text is not a JSON object of texts by language with English
+	 */
+	public void validateLocalizedText(String text) throws ValidationException {
+		validateJson(text, LOCALIZED_TEXT_SCHEMA);
+	}
+	
+	/**
 	 * @throws ValidationException if the content is not JSON or does not match the lesson content
 	 *             schema
 	 */

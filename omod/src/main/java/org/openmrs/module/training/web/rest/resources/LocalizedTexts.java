@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.BaseOpenmrsData;
 import org.openmrs.module.training.api.util.LocalizedTextUtil;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 
 /**
@@ -39,6 +40,27 @@ final class LocalizedTexts {
 	private static final Pattern LOCALE = Pattern.compile("^[a-z]{2,3}([-_][A-Z]{2})?$");
 	
 	private LocalizedTexts() {
+	}
+	
+	/**
+	 * @param value the locale-to-text object from the request, or null
+	 * @return the texts that are not blank as JSON, or null if there are none
+	 */
+	static String toJson(Object value) {
+		if (value == null) {
+			return null;
+		}
+		if (!(value instanceof Map)) {
+			throw new ConversionException("Expected an object of texts by locale, such as {\"en\": \"...\"}");
+		}
+		Map<String, Object> texts = new TreeMap<>();
+		((Map<?, ?>) value).forEach((locale, text) -> {
+			Object stripped = text instanceof String ? LocalizedTextUtil.strip((String) text) : text;
+			if (stripped != null && !"".equals(stripped)) {
+				texts.put(String.valueOf(locale), stripped);
+			}
+		});
+		return texts.isEmpty() ? null : TrainingJsonUtil.toJson(texts);
 	}
 	
 	/**

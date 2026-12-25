@@ -25,14 +25,21 @@ final class LocalizedTextSelector {
 	}
 	
 	/**
+	 * @return the item that {@link #select(Set, Function, Locale)} picks for the user's locale
+	 */
+	static <T extends BaseOpenmrsData> T select(Set<T> items, Function<T, Locale> locale) {
+		return select(items, locale, Context.getLocale());
+	}
+	
+	/**
 	 * @return the unvoided item in the user's locale, else one in the user's language without a region,
 	 *         else one in another region of the user's language, else one in English, else any unvoided
 	 *         item, or null if there is none. Of the items that fit equally well, the one whose
 	 *         language tag comes first alphabetically, so that the choice does not change between
 	 *         requests.
 	 */
-	static <T extends BaseOpenmrsData> T select(Set<T> items, Function<T, Locale> locale) {
-		String userTag = Context.getLocale().toLanguageTag();
+	static <T extends BaseOpenmrsData> T select(Set<T> items, Function<T, Locale> locale, Locale userLocale) {
+		String userTag = userLocale.toLanguageTag();
 		T best = null;
 		int bestRank = Integer.MAX_VALUE;
 		String bestTag = null;

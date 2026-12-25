@@ -126,23 +126,6 @@ public class TrainingAnalyticsServiceTest extends BaseModuleContextSensitiveTest
 	}
 	
 	@Test
-	public void getCourseAnalytics_shouldCountOnlyTheAnswersOfStudentsWhoStartedTheModule() {
-		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
-		CourseModule removed = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
-		courseService.voidCourseModule(removed, "Removed");
-		CourseModule addedBack = new CourseModule();
-		addedBack.setCourse(removed.getCourse());
-		addedBack.setModuleType(CourseModuleType.EXERCISE);
-		addedBack.setExercise(removed.getExercise());
-		addedBack.setSortWeight(5);
-		courseService.saveCourseModule(addedBack);
-		
-		ModuleStatistics statistics = exerciseStatistics(COURSE_1);
-		assertEquals(0, statistics.getStudentsStarted());
-		assertEquals(0, statistics.getStudentsAnswered());
-	}
-	
-	@Test
 	public void getCourseAnalytics_shouldCountTheAnswerEachStudentGaveFirst() {
 		Context.getService(TrainingExerciseService.class).getExerciseByUuid("e0000000-0000-0000-0000-000000000001")
 		        .setValidation("{\"correctAnswer\":false}");

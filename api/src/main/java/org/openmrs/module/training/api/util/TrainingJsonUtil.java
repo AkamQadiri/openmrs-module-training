@@ -22,6 +22,7 @@ import org.openmrs.api.context.Context;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.MissingNode;
 
 /**
  * Converts between JSON text, which the module stores in text columns, and Java objects.
@@ -79,6 +80,15 @@ public final class TrainingJsonUtil {
 		catch (JsonProcessingException e) {
 			throw new APIException("training.json.parseFailed", new Object[] { e.getMessage() }, e);
 		}
+	}
+	
+	/**
+	 * @return the parsed tree, or a missing node if the text is blank
+	 * @throws APIException if the text is not valid JSON
+	 */
+	public static JsonNode parseOrMissing(String json) {
+		JsonNode node = parseJsonNode(json);
+		return node == null ? MissingNode.getInstance() : node;
 	}
 	
 	/**

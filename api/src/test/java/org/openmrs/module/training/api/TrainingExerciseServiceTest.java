@@ -41,6 +41,7 @@ import org.openmrs.api.ConceptService;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.dao.TrainingExerciseDao;
+import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.impl.TrainingExerciseServiceImpl;
 import org.openmrs.module.training.api.util.InThreadTrainingDaemon;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
@@ -73,6 +74,9 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	        + "{\"id\":\"1\",\"text\":{\"en\":\"First\"}},{\"id\":\"2\",\"text\":{\"en\":\"Second\"}}]}";
 	
 	private CourseEnrollment enrollment;
+	
+	@Autowired
+	private TrainingCourseDao courseDao;
 	
 	@Autowired
 	private TrainingExerciseDao exerciseDao;
@@ -220,7 +224,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		otherCourseModule.setModuleType(CourseModuleType.EXERCISE);
 		otherCourseModule.setExercise(singleTryExercise());
 		otherCourseModule.setSortWeight(0);
-		courseService.saveCourseModule(otherCourseModule);
+		courseDao.saveCourseModule(otherCourseModule);
 		Context.removeProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		
 		assertNull(service.getCorrectAnswer(attempt));
@@ -247,7 +251,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		module.setModuleType(CourseModuleType.EXERCISE);
 		module.setExercise(exercise);
 		module.setSortWeight(0);
-		Context.getService(TrainingCourseService.class).saveCourseModule(module);
+		courseDao.saveCourseModule(module);
 		Context.becomeUser(STUDENT);
 		// The student role on a real server can read the concepts its users create.
 		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
@@ -273,7 +277,7 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		module.setModuleType(CourseModuleType.EXERCISE);
 		module.setExercise(exercise);
 		module.setSortWeight(0);
-		Context.getService(TrainingCourseService.class).saveCourseModule(module);
+		courseDao.saveCourseModule(module);
 		Context.becomeUser(STUDENT);
 		Context.addProxyPrivilege(PrivilegeConstants.GET_CONCEPTS);
 		
@@ -630,29 +634,11 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
-	public void regradeExercise_shouldKeepTheExercisesTheCourseWasCompletedWith() {
-		Exercise exercise = completeWithExerciseThreeWrongThenMakeExerciseOneOptional();
-		
-		service.regradeExercise(exercise);
-		
-		// Exercise 1 no longer counts in the course, but it did when the course was completed: 1 of 2.
-		assertEquals(1, enrollment.getExercisesCorrect());
-		assertEquals(2, enrollment.getExercisesCounted());
-		assertEquals(50, enrollment.getScore());
-		assertFalse(enrollment.getPassed());
-		CourseCompletion completion = Context.getService(TrainingEnrollmentService.class)
-		        .getCurrentCourseCompletion(enrollment);
-		assertEquals(50, completion.getScore());
-		assertFalse(completion.getPassed());
-	}
-	
-	@Test
 	public void regradeExercise_shouldLeaveAResultThatDoesNotCountTheExercise() {
 		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
 		CourseModule exerciseOneModule = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
 		exerciseOneModule.setRequired(false);
-		courseService.saveCourseModule(exerciseOneModule);
 		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":true}");
 		assertEquals(100, enrollment.getScore());
 		Exercise exerciseOne = service.getExerciseByUuid("e0000000-0000-0000-0000-000000000001");
@@ -661,29 +647,6 @@ public class TrainingExerciseServiceTest extends BaseModuleContextSensitiveTest 
 		
 		assertEquals(1, service.regradeExercise(exerciseOne).getChanged());
 		assertEquals(100, enrollment.getScore());
-		assertEquals(1, enrollment.getExercisesCorrect());
-		assertEquals(1, enrollment.getExercisesCounted());
-	}
-	
-	/**
-	 * Completes the course with exercise 3 answered wrongly and exercise 1 without a graded attempt (0
-	 * of 2 with a pass mark of 60), makes exercise 1 optional and fixes exercise 3's answer to match
-	 * the student's.
-	 * 
-	 * @return exercise 3
-	 */
-	private Exercise completeWithExerciseThreeWrongThenMakeExerciseOneOptional() {
-		enrollment.getCourse().setPassMark(60);
-		service.submitExerciseAttempt(service.startExerciseAttempt(enrollment, singleTryExercise()), "{\"answer\":false}");
-		assertEquals(0, enrollment.getScore());
-		Context.addProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
-		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
-		CourseModule exerciseOne = courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000002");
-		exerciseOne.setRequired(false);
-		courseService.saveCourseModule(exerciseOne);
-		Exercise exercise = singleTryExercise();
-		exercise.setValidation("{\"correctAnswer\":false}");
-		return exercise;
 	}
 	
 	@Test

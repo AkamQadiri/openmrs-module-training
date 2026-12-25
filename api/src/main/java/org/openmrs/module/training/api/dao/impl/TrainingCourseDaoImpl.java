@@ -22,6 +22,7 @@ import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCategory;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -33,10 +34,23 @@ import org.openmrs.module.training.model.Lesson;
  */
 public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
+	private static final String IS_IN_EARLIER_REVISION = isInRevision("<");
+	
+	private static final String IS_IN_LATER_REVISION = isInRevision(">");
+	
 	private final DbSessionFactory sessionFactory;
 	
 	public TrainingCourseDaoImpl(DbSessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
+	}
+	
+	/**
+	 * @return the condition that the user is enrolled in an earlier or later revision than the course
+	 *         c, other than to try it out
+	 */
+	private static String isInRevision(String comparison) {
+		return "exists (select r.id from CourseEnrollment r where r.user = :user and r.voided = false and r.test = false"
+		        + " and r.course.seriesUuid = c.seriesUuid and r.course.revision " + comparison + " c.revision)";
 	}
 	
 	private DbSession getSession() {
@@ -50,7 +64,8 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly, User enrolledUser) {
+	public List<Course> searchCourses(String query, CourseCategory category, boolean includeRetired, boolean publishedOnly,
+	        User enrolledUser) {
 		String trimmedQuery = StringUtils.trimToEmpty(query);
 		boolean hasQuery = !trimmedQuery.isEmpty();
 		StringBuilder hql = new StringBuilder("select distinct c from Course c");
@@ -61,18 +76,25 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 			conditions.add("((lower(cn.name) like :pattern" + LikePattern.ESCAPE + " and cn.voided = false)"
 			        + " or (lower(cd.description) like :pattern" + LikePattern.ESCAPE + " and cd.voided = false))");
 		}
+		if (category != null) {
+			conditions.add(":category member of c.categories");
+		}
 		List<String> statusConditions = new ArrayList<>();
 		if (!includeRetired) {
-			statusConditions.add("c.retired = false");
+			statusConditions.add("c.retired = false and c.superseded = false");
 		}
 		if (publishedOnly) {
 			statusConditions.add("c.published = true");
 		}
+		if (enrolledUser != null) {
+			statusConditions.add("not " + IS_IN_EARLIER_REVISION);
+		}
 		if (!statusConditions.isEmpty()) {
 			String status = String.join(" and ", statusConditions);
 			conditions.add(enrolledUser == null ? status
-			        : "((" + status + ") or exists (select e.id from CourseEnrollment e"
-			                + " where e.course = c and e.user = :user and e.voided = false))");
+			        : "((" + status + ") or (exists (select e.id from CourseEnrollment e"
+			                + " where e.course = c and e.user = :user and e.voided = false) and not " + IS_IN_LATER_REVISION
+			                + "))");
 		}
 		if (!conditions.isEmpty()) {
 			hql.append(" where ").append(String.join(" and ", conditions));
@@ -83,7 +105,10 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		if (hasQuery) {
 			courses.setParameter("pattern", LikePattern.containing(trimmedQuery.toLowerCase(Locale.ROOT)));
 		}
-		if (enrolledUser != null && !statusConditions.isEmpty()) {
+		if (category != null) {
+			courses.setParameter("category", category);
+		}
+		if (enrolledUser != null) {
 			courses.setParameter("user", enrolledUser);
 		}
 		return courses.list();
@@ -91,47 +116,54 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	
 	@Override
 	public void lockCourse(Course course) {
-		lockCourse(course, false);
-	}
-	
-	@Override
-	public void lockCourseForSave(Course course) {
 		DbSession session = getSession();
-		lockRows(session, course, false);
-		RowLocks.raiseVersion(session, course);
+		lockRows(session, course);
 		flushAndRefresh(session, course);
 	}
 	
-	@Override
-	public void lockCourseAndOpenEnrollments(Course course) {
-		lockCourse(course, true);
-	}
-	
-	@Override
-	public Boolean lockCourseAndGetSavedRequired(CourseModule courseModule) {
-		DbSession session = getSession();
-		lockRows(session, courseModule.getCourse(), true);
-		Boolean savedRequired = courseModule.getId() == null ? null
-		        : (Boolean) session
-		                .createSQLQuery("select required from training_course_module where course_module_id = :id")
-		                .addScalar("required", StandardBasicTypes.BOOLEAN).setParameter("id", courseModule.getId())
-		                .setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
-		flushAndRefresh(session, courseModule.getCourse());
-		return savedRequired;
-	}
-	
-	private void lockCourse(Course course, boolean withOpenEnrollments) {
-		DbSession session = getSession();
-		lockRows(session, course, withOpenEnrollments);
-		flushAndRefresh(session, course);
-	}
-	
-	private static void lockRows(DbSession session, Course course, boolean withOpenEnrollments) {
+	private static void lockRows(DbSession session, Course course) {
 		RowLocks.lockUsersAndAuthenticatedUser(session);
 		RowLocks.lockCourse(session, course.getId());
-		if (withOpenEnrollments) {
-			RowLocks.lockOpenCourseEnrollments(session, course.getId());
-		}
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Course> getRevisions(String seriesUuid) {
+		return getSession().createQuery("from Course where seriesUuid = :series order by revision")
+		        .setParameter("series", seriesUuid).list();
+	}
+	
+	@Override
+	public Course getOpenRevision(String seriesUuid) {
+		return (Course) getSession()
+		        .createQuery(
+		            "from Course where seriesUuid = :series and published = true and retired = false and superseded = false")
+		        .setParameter("series", seriesUuid).uniqueResult();
+	}
+	
+	/**
+	 * Raises their versions too, so that a save of one made from before is refused.
+	 */
+	@Override
+	public void supersedeEarlierRevisions(Course course) {
+		getSession()
+		        .createQuery("update versioned Course set superseded = true"
+		                + " where seriesUuid = :series and revision < :revision and superseded = false")
+		        .setParameter("series", course.getSeriesUuid()).setParameter("revision", course.getRevision())
+		        .executeUpdate();
+	}
+	
+	@Override
+	public Integer lockCourseForSaveAndGetSavedPassMark(Course course) {
+		DbSession session = getSession();
+		lockRows(session, course);
+		Integer savedPassMark = (Integer) session
+		        .createSQLQuery("select pass_mark from training_course where course_id = :id")
+		        .addScalar("pass_mark", StandardBasicTypes.INTEGER).setParameter("id", course.getId())
+		        .setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
+		RowLocks.raiseVersion(session, course);
+		flushAndRefresh(session, course);
+		return savedPassMark;
 	}
 	
 	private static void flushAndRefresh(DbSession session, Course course) {
@@ -234,5 +266,32 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	public CourseFeedback saveCourseFeedback(CourseFeedback courseFeedback) {
 		getSession().saveOrUpdate(courseFeedback);
 		return courseFeedback;
+	}
+	
+	@Override
+	public CourseCategory getCourseCategoryByUuid(String uuid) {
+		return (CourseCategory) getSession().createQuery("from CourseCategory where uuid = :uuid").setParameter("uuid", uuid)
+		        .uniqueResult();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CourseCategory> getCourseCategories() {
+		return getSession().createQuery("from CourseCategory order by id").list();
+	}
+	
+	@Override
+	public CourseCategory saveCourseCategory(CourseCategory category) {
+		getSession().saveOrUpdate(category);
+		return category;
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public void deleteCourseCategory(CourseCategory category) {
+		List<Course> courses = getSession().createQuery("from Course c where :category member of c.categories")
+		        .setParameter("category", category).list();
+		courses.forEach(course -> course.getCategories().remove(category));
+		getSession().delete(category);
 	}
 }

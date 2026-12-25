@@ -23,6 +23,7 @@ import java.util.List;
 import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCategory;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -61,22 +62,69 @@ public interface TrainingCourseService extends OpenmrsService {
 	 * always search with {@code publishedOnly} and without {@code includeRetired}.
 	 * 
 	 * @param query the text to look for; blank matches every course
-	 * @param includeRetired also finds the retired courses
+	 * @param category a category the courses have, or null for any
+	 * @param includeRetired also finds the retired courses and the revisions that a later one replaced
 	 * @param publishedOnly finds only the published courses, and the courses the user is enrolled in,
-	 *            whether or not those are published or retired
+	 *            whether or not those are published or retired. Of a course with several revisions,
+	 *            that is the one the user is enrolled in, or else the one open to students.
 	 * @return the matching courses, oldest first
 	 */
 	@Authorized(GET_COURSES)
-	List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly);
+	List<Course> searchCourses(String query, CourseCategory category, boolean includeRetired, boolean publishedOnly);
 	
 	/**
-	 * Saves the course.
+	 * Saves the course. Publishing a revision closes the earlier ones to new students.
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the course is invalid, such as having no name
-	 * @throws TrainingRuleException if the course is published and has no modules that are not voided
+	 * @throws TrainingRuleException if the course is published and has no modules that are not voided,
+	 *             or its pass mark changed after students enrolled, which needs a new revision
 	 */
 	@Authorized(MANAGE_COURSES)
 	Course saveCourse(Course course);
+	
+	/**
+	 * Creates the next revision of the course as an unpublished draft, with copies of its lessons and
+	 * exercises, so that its modules and pass mark can change without affecting the students already
+	 * enrolled. They finish the revision they started.
+	 *
+	 * @throws TrainingRuleException if the course has a later revision that is not retired
+	 */
+	@Authorized(MANAGE_COURSES)
+	Course createRevision(Course course);
+	
+	/**
+	 * @return whether students are enrolled in the course, which fixes its modules and pass mark; test
+	 *         enrollments do not count
+	 */
+	@Authorized(MANAGE_COURSES)
+	boolean hasStudents(Course course);
+	
+	/**
+	 * @return the revisions of the course, itself included, the first one first
+	 */
+	@Authorized({ MANAGE_COURSES, VIEW_ANALYTICS })
+	List<Course> getRevisions(Course course);
+	
+	/**
+	 * @return every category of courses, by name
+	 */
+	@Authorized(GET_COURSES)
+	List<CourseCategory> getCourseCategories();
+	
+	@Authorized(GET_COURSES)
+	CourseCategory getCourseCategoryByUuid(String uuid);
+	
+	/**
+	 * @throws org.openmrs.api.ValidationException if the category has no English name
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseCategory saveCourseCategory(CourseCategory category);
+	
+	/**
+	 * Deletes the category. The courses that have it stay.
+	 */
+	@Authorized(MANAGE_COURSES)
+	void deleteCourseCategory(CourseCategory category);
 	
 	/**
 	 * Retires the course with the reason. Students no longer see a retired course or enroll in it.
@@ -167,12 +215,12 @@ public interface TrainingCourseService extends OpenmrsService {
 	Integer getEstimatedMinutes(Course course);
 	
 	/**
-	 * Saves the course module and updates the progress of the enrollments not completed yet, see
-	 * {@link TrainingEnrollmentService#updateProgressAfterRequiredChanged(CourseModule)}. Completed
-	 * enrollments keep their result and progress.
+	 * Saves the course module.
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the module is invalid, such as a lesson module
 	 *             without a lesson
+	 * @throws TrainingRuleException if students are enrolled in the course, which then changes in a new
+	 *             revision
 	 */
 	@Authorized(MANAGE_COURSES)
 	CourseModule saveCourseModule(CourseModule courseModule);
@@ -181,6 +229,8 @@ public interface TrainingCourseService extends OpenmrsService {
 	 * Voids the course module with the reason, which removes it from the course.
 	 * 
 	 * @throws org.openmrs.api.ValidationException if the reason is longer than its column
+	 * @throws TrainingRuleException if students are enrolled in the course, which then changes in a new
+	 *             revision, or the course is published and this is its last module
 	 */
 	@Authorized(MANAGE_COURSES)
 	CourseModule voidCourseModule(CourseModule courseModule, String reason);

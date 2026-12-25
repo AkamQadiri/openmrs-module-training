@@ -12,6 +12,7 @@ package org.openmrs.module.training.api.impl;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -21,13 +22,13 @@ import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.training.api.TrainingCourseService;
-import org.openmrs.module.training.api.TrainingEnrollmentService;
 import org.openmrs.module.training.api.TrainingRuleException;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
 import org.openmrs.module.training.api.dao.TrainingEnrollmentDao;
 import org.openmrs.module.training.api.util.TrainingPrivilegeConstants;
 import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCategory;
 import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseFeedback;
 import org.openmrs.module.training.model.CourseModule;
@@ -69,17 +70,17 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	@Transactional(readOnly = true)
 	public List<Course> getAllCourses(boolean includeRetired) {
-		return searchCourses(null, includeRetired, false);
+		return searchCourses(null, null, includeRetired, false);
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<Course> searchCourses(String query, boolean includeRetired, boolean publishedOnly) {
+	public List<Course> searchCourses(String query, CourseCategory category, boolean includeRetired, boolean publishedOnly) {
 		boolean seesEveryCourse = seesEveryCourse();
 		boolean onlyCoursesToTake = publishedOnly || !seesEveryCourse;
 		// A course the user is enrolled in stays theirs to finish after it is unpublished or retired.
 		User enrolledUser = onlyCoursesToTake ? Context.getAuthenticatedUser() : null;
-		return dao.searchCourses(query, includeRetired && seesEveryCourse, onlyCoursesToTake, enrolledUser);
+		return dao.searchCourses(query, category, includeRetired && seesEveryCourse, onlyCoursesToTake, enrolledUser);
 	}
 	
 	/**
@@ -107,12 +108,92 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	public Course saveCourse(Course course) {
 		if (course.getId() != null) {
-			dao.lockCourseForSave(course);
+			Integer savedPassMark = dao.lockCourseForSaveAndGetSavedPassMark(course);
+			if (!Objects.equals(savedPassMark, course.getPassMark())) {
+				requireNoStudents(course);
+			}
+		} else if (course.getSeriesUuid() == null) {
+			course.setSeriesUuid(course.getUuid());
 		}
-		if (Boolean.TRUE.equals(course.getPublished()) && (course.getId() == null || !dao.hasCourseModules(course))) {
-			throw new TrainingRuleException("training.course.publish.noModules");
+		if (Boolean.TRUE.equals(course.getPublished())) {
+			if (course.getId() == null || !dao.hasCourseModules(course)) {
+				throw new TrainingRuleException("training.course.publish.noModules");
+			}
+			replaceEarlierRevisionsIfOpen(course);
 		}
 		return dao.saveCourse(course);
+	}
+	
+	/**
+	 * Closes the earlier revisions to new students once the course is open to them.
+	 */
+	private void replaceEarlierRevisionsIfOpen(Course course) {
+		if (course.isOpen()) {
+			course.setOpened(true);
+			dao.supersedeEarlierRevisions(course);
+		}
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public boolean hasStudents(Course course) {
+		return enrollmentDao.hasCourseEnrollments(course);
+	}
+	
+	/**
+	 * Students who enrolled finish the course as it was, so what they need to do does not change.
+	 */
+	private void requireNoStudents(Course course) {
+		if (hasStudents(course)) {
+			throw new TrainingRuleException("training.course.hasStudents");
+		}
+	}
+	
+	/**
+	 * Reads what other requests committed, so that of two requests at once the second finds the first
+	 * one's revision.
+	 */
+	@Override
+	@Transactional(isolation = Isolation.READ_COMMITTED)
+	public Course createRevision(Course course) {
+		dao.lockCourse(course);
+		List<Course> revisions = dao.getRevisions(course.getSeriesUuid());
+		if (Boolean.TRUE.equals(course.getRetired()) || revisions.stream()
+		        .anyMatch(other -> other.getRevision() > course.getRevision() && !Boolean.TRUE.equals(other.getRetired()))) {
+			throw new TrainingRuleException("training.course.revision.notLatest");
+		}
+		return CourseArchive.revise(course, dao.getCourseModulesByCourse(course),
+		    revisions.get(revisions.size() - 1).getRevision() + 1);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<Course> getRevisions(Course course) {
+		return dao.getRevisions(course.getSeriesUuid());
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<CourseCategory> getCourseCategories() {
+		List<CourseCategory> categories = new ArrayList<>(dao.getCourseCategories());
+		categories.sort(CourseCategory.byName());
+		return categories;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public CourseCategory getCourseCategoryByUuid(String uuid) {
+		return dao.getCourseCategoryByUuid(uuid);
+	}
+	
+	@Override
+	public CourseCategory saveCourseCategory(CourseCategory category) {
+		return dao.saveCourseCategory(category);
+	}
+	
+	@Override
+	public void deleteCourseCategory(CourseCategory category) {
+		dao.deleteCourseCategory(category);
 	}
 	
 	@Override
@@ -125,6 +206,7 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	@Override
 	public Course unretireCourse(Course course) {
 		dao.lockCourse(course);
+		replaceEarlierRevisionsIfOpen(course);
 		return dao.saveCourse(course);
 	}
 	
@@ -136,7 +218,16 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 			throw new TrainingRuleException("training.course.purge.hasEnrollments");
 		}
 		enrollmentDao.deleteTestEnrollments(course);
+		List<Course> others = dao.getRevisions(course.getSeriesUuid());
+		others.remove(course);
 		dao.deleteCourse(course);
+		// The revision that the deleted one replaced, if any, takes its place again, and the drafts after it can too.
+		int lastOpened = others.stream().filter(other -> Boolean.TRUE.equals(other.getOpened()))
+		        .mapToInt(Course::getRevision).max().orElse(0);
+		others.stream().filter(other -> other.getRevision() >= lastOpened).forEach(other -> other.setSuperseded(false));
+		// A draft published while it was superseded opens only now.
+		others.stream().filter(Course::isOpen).reduce((earlier, later) -> later)
+		        .ifPresent(this::replaceEarlierRevisionsIfOpen);
 	}
 	
 	@Override
@@ -202,28 +293,21 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	}
 	
 	/**
-	 * Reads what other requests committed, as the progress update does, so that an enrollment it
-	 * completes gets its score from the same attempts.
+	 * Reads what other requests committed, so that it sees the first student enroll.
 	 */
 	@Override
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public CourseModule saveCourseModule(CourseModule courseModule) {
 		Course course = courseModule.getCourse();
-		Boolean savedRequired = dao.lockCourseAndGetSavedRequired(courseModule);
+		dao.lockCourse(course);
+		requireNoStudents(course);
 		// The validator checked this before the lock, so two requests at once could both have passed it.
 		if (courseModule.getExercise() != null && !Boolean.TRUE.equals(courseModule.getVoided())
 		        && dao.getCourseModulesByCourse(course).stream().anyMatch(
 		            other -> !other.equals(courseModule) && courseModule.getExercise().equals(other.getExercise()))) {
 			throw new TrainingRuleException("training.courseModule.exercise.alreadyInCourse");
 		}
-		dao.saveCourseModule(courseModule);
-		// Only a change to the flag reopens an exercise, such as one whose answer a regrade turned wrong.
-		if (savedRequired != null && !savedRequired.equals(courseModule.getRequired())) {
-			Context.getService(TrainingEnrollmentService.class).updateProgressAfterRequiredChanged(courseModule);
-		} else {
-			Context.getService(TrainingEnrollmentService.class).updateProgressInCourse(course);
-		}
-		return courseModule;
+		return dao.saveCourseModule(courseModule);
 	}
 	
 	/**
@@ -234,14 +318,13 @@ public class TrainingCourseServiceImpl extends BaseOpenmrsService implements Tra
 	public CourseModule voidCourseModule(CourseModule courseModule, String reason) {
 		ValidateUtil.validate(courseModule);
 		Course course = courseModule.getCourse();
-		dao.lockCourseAndOpenEnrollments(course);
+		dao.lockCourse(course);
+		requireNoStudents(course);
 		if (Boolean.TRUE.equals(course.getPublished())
 		        && dao.getCourseModulesByCourse(course).stream().allMatch(module -> module.equals(courseModule))) {
 			throw new TrainingRuleException("training.course.publish.lastModule");
 		}
-		dao.saveCourseModule(courseModule);
-		Context.getService(TrainingEnrollmentService.class).updateProgressInCourse(course);
-		return courseModule;
+		return dao.saveCourseModule(courseModule);
 	}
 	
 	@Override

@@ -12,9 +12,9 @@
 -->
 <dataset>
 	<!-- Courses: 1 published, 2 unpublished, 3 retired and published. Created in the order 2, 1, 3. -->
-	<training_course course_id="1" version="0" uuid="c0000000-0000-0000-0000-000000000001" published="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
-	<training_course course_id="2" version="0" uuid="c0000000-0000-0000-0000-000000000002" published="false" creator="1" date_created="2025-01-01 00:00:00.0" retired="false"/>
-	<training_course course_id="3" version="0" uuid="c0000000-0000-0000-0000-000000000003" published="true" creator="1" date_created="2025-01-03 00:00:00.0" retired="true"/>
+	<training_course course_id="1" version="0" uuid="c0000000-0000-0000-0000-000000000001" series_uuid="c0000000-0000-0000-0000-000000000001" revision="1" opened="true" superseded="false" published="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_course course_id="2" version="0" uuid="c0000000-0000-0000-0000-000000000002" series_uuid="c0000000-0000-0000-0000-000000000002" revision="1" opened="false" superseded="false" published="false" creator="1" date_created="2025-01-01 00:00:00.0" retired="false"/>
+	<training_course course_id="3" version="0" uuid="c0000000-0000-0000-0000-000000000003" series_uuid="c0000000-0000-0000-0000-000000000003" revision="1" opened="true" superseded="false" published="true" creator="1" date_created="2025-01-03 00:00:00.0" retired="true"/>
 
 	<training_course_name course_name_id="1" uuid="c1000000-0000-0000-0000-000000000001" course_id="1" name="Introduction to OpenMRS" locale="en" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
 	<training_course_name course_name_id="2" uuid="c1000000-0000-0000-0000-000000000002" course_id="2" name="Concept Dictionary" locale="en" creator="1" date_created="2025-01-01 00:00:00.0" voided="false"/>

@@ -406,13 +406,15 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 	@Test
 	public void importCourse_shouldStoreTheImageOfAnExerciseQuestionAgainAndShowIt() throws IOException {
 		String imageUuid = mediaService.uploadTrainingMedia(IMAGE, "screen.png", "image/png").getUuid();
+		String frenchImageUuid = mediaService.uploadTrainingMedia(IMAGE, "ecran.png", "image/png").getUuid();
 		Course course = createCourse(null);
 		Exercise exercise = courseService.getCourseModulesByCourse(course).get(1).getExercise();
 		exercise.setContent("{\"statement\":{\"en\":\"The screen shows a patient.\"},\"image\":{\"uuid\":\"" + imageUuid
-		        + "\",\"alt\":{\"en\":\"A patient chart\"}}}");
+		        + "\",\"alt\":{\"en\":\"A patient chart\"},\"languages\":{\"fr\":{\"uuid\":\"" + frenchImageUuid + "\"}}}}");
 		Context.getService(TrainingExerciseService.class).saveExercise(exercise);
 		Map<String, byte[]> entries = export(course);
-		assertEquals(Arrays.asList("course.json", "media/" + imageUuid), new ArrayList<>(entries.keySet()));
+		assertEquals(Arrays.asList("course.json", "media/" + imageUuid, "media/" + frenchImageUuid),
+		    new ArrayList<>(entries.keySet()));
 		
 		Course copy = courseService.importCourse(new ByteArrayInputStream(zip(entries)), true);
 		
@@ -420,6 +422,9 @@ public class TrainingCourseArchiveTest extends BaseModuleContextSensitiveTest {
 		String newImageUuid = MAPPER.readTree(copied.getContent()).get("image").get("uuid").asText();
 		assertNotEquals(imageUuid, newImageUuid);
 		assertNotNull(mediaService.getTrainingMediaByUuid(newImageUuid));
+		String newFrenchUuid = MAPPER.readTree(copied.getContent()).at("/image/languages/fr/uuid").asText();
+		assertNotEquals(frenchImageUuid, newFrenchUuid);
+		assertEquals("ecran.png", mediaService.getTrainingMediaByUuid(newFrenchUuid).getFilename());
 	}
 	
 	@Test

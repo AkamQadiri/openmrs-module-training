@@ -18,6 +18,7 @@ import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -49,6 +50,7 @@ import org.openmrs.module.training.api.util.LocalizedTextUtil;
 import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.api.validator.TrainingJsonSchemaValidator;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCategory;
 import org.openmrs.module.training.model.CourseDescription;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseModuleType;
@@ -141,10 +143,20 @@ final class CourseArchive {
 	 *             added word is too long
 	 */
 	static Course copy(Course course, List<CourseModule> modules) {
-		ObjectNode root = toCourseNode(course, modules, new HashMap<>());
-		giveNewUuids(root);
+		ObjectNode root = toCourseNodeWithNewUuids(course, modules);
 		addCopyToNames(root);
-		return save(root, Collections.emptyMap());
+		return save(new Course(), root, Collections.emptyMap());
+	}
+	
+	/**
+	 * Creates an unpublished revision of the course, which copies the lessons and exercises as
+	 * {@link #copy} does and keeps the names.
+	 */
+	static Course revise(Course course, List<CourseModule> modules, int revision) {
+		Course next = new Course();
+		next.setSeriesUuid(course.getSeriesUuid());
+		next.setRevision(revision);
+		return save(next, toCourseNodeWithNewUuids(course, modules), Collections.emptyMap());
 	}
 	
 	private static void addCopyToNames(ObjectNode course) {
@@ -183,6 +195,12 @@ final class CourseArchive {
 		}
 	}
 	
+	private static ObjectNode toCourseNodeWithNewUuids(Course course, List<CourseModule> modules) {
+		ObjectNode root = toCourseNode(course, modules, new HashMap<>());
+		giveNewUuids(root);
+		return root;
+	}
+	
 	private static ObjectNode toCourseNode(Course course, List<CourseModule> modules, Map<String, TrainingMedia> media) {
 		ObjectNode root = MAPPER.createObjectNode();
 		root.put("formatVersion", FORMAT_VERSION);
@@ -192,6 +210,21 @@ final class CourseArchive {
 		    toTexts(course.getDescriptions(), CourseDescription::getLocale, CourseDescription::getDescription));
 		if (course.getPassMark() != null) {
 			root.put("passMark", course.getPassMark());
+		}
+		if (course.getValidMonths() != null) {
+			root.put("validMonths", course.getValidMonths());
+		}
+		if (course.getObjectives() != null) {
+			root.set("objectives", TrainingJsonUtil.parseJsonNode(course.getObjectives()));
+		}
+		if (course.getAudience() != null) {
+			root.set("audience", TrainingJsonUtil.parseJsonNode(course.getAudience()));
+		}
+		if (!course.getCategories().isEmpty()) {
+			ArrayNode categoryNodes = root.putArray("categories");
+			course.getCategories().stream().sorted(Comparator.comparing(CourseCategory::getUuid))
+			        .forEach(category -> categoryNodes.addObject().put("uuid", category.getUuid()).set("name",
+			            TrainingJsonUtil.parseJsonNode(category.getNames())));
 		}
 		ArrayNode moduleNodes = root.putArray("modules");
 		for (CourseModule module : modules) {
@@ -238,7 +271,7 @@ final class CourseArchive {
 		node.set("name", toTexts(exercise.getNames(), ExerciseName::getLocale, ExerciseName::getName));
 		node.put("exerciseType", exercise.getExerciseType().name());
 		JsonNode content = TrainingJsonUtil.parseJsonNode(exercise.getContent());
-		addMedia(exerciseImage(content), media);
+		addMedia(exerciseImages(content), media);
 		node.set("content", content);
 		if (StringUtils.isNotBlank(exercise.getValidation())) {
 			node.set("validation", TrainingJsonUtil.parseJsonNode(exercise.getValidation()));
@@ -271,7 +304,7 @@ final class CourseArchive {
 		if (!startsWithZipSignature(buffered)) {
 			JsonNode course = readCourseJson(buffered, validator, asCopy);
 			requireNoMedia(course);
-			return save(course, new HashMap<>());
+			return save(new Course(), course, new HashMap<>());
 		}
 		
 		ZipInputStream zip = new ZipInputStream(buffered);
@@ -319,7 +352,7 @@ final class CourseArchive {
 				throw new TrainingRuleException("training.course.archive.mediaMissing", uuid);
 			}
 		}
-		return save(course, newMediaUuids);
+		return save(new Course(), course, newMediaUuids);
 	}
 	
 	/**
@@ -426,8 +459,7 @@ final class CourseArchive {
 		}
 	}
 	
-	private static Course save(JsonNode node, Map<String, String> newMediaUuids) {
-		Course course = new Course();
+	private static Course save(Course course, JsonNode node, Map<String, String> newMediaUuids) {
 		course.setUuid(node.get("uuid").asText());
 		course.setNames(toItems(node.get("name"), () -> {
 			CourseName name = new CourseName();
@@ -441,6 +473,18 @@ final class CourseArchive {
 		}, CourseDescription::setLocale, CourseDescription::setDescription));
 		if (node.has("passMark")) {
 			course.setPassMark(node.get("passMark").asInt());
+		}
+		if (node.has("validMonths")) {
+			course.setValidMonths(node.get("validMonths").asInt());
+		}
+		if (node.has("objectives")) {
+			course.setObjectives(node.get("objectives").toString());
+		}
+		if (node.has("audience")) {
+			course.setAudience(node.get("audience").toString());
+		}
+		for (JsonNode category : node.path("categories")) {
+			course.getCategories().add(findOrSaveCategory(category));
 		}
 		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
 		courseService.saveCourse(course);
@@ -467,6 +511,29 @@ final class CourseArchive {
 			courseService.saveCourseModule(module);
 		}
 		return course;
+	}
+	
+	/**
+	 * Uses the server's category with the same uuid or the same English name, so that courses from
+	 * another server join the categories used here.
+	 */
+	private static CourseCategory findOrSaveCategory(JsonNode node) {
+		TrainingCourseService courseService = Context.getService(TrainingCourseService.class);
+		String uuid = node.get("uuid").asText();
+		CourseCategory existing = courseService.getCourseCategoryByUuid(uuid);
+		if (existing != null) {
+			return existing;
+		}
+		String englishName = node.get("name").get("en").asText();
+		for (CourseCategory category : courseService.getCourseCategories()) {
+			if (englishName.equalsIgnoreCase(TrainingJsonUtil.parseJsonNode(category.getNames()).get("en").asText())) {
+				return category;
+			}
+		}
+		CourseCategory category = new CourseCategory();
+		category.setUuid(uuid);
+		category.setNames(node.get("name").toString());
+		return courseService.saveCourseCategory(category);
 	}
 	
 	private static Lesson saveLesson(JsonNode node, Map<String, String> newMediaUuids) {
@@ -510,7 +577,7 @@ final class CourseArchive {
 		}, ExerciseName::setLocale, ExerciseName::setName));
 		exercise.setExerciseType(ExerciseType.valueOf(node.get("exerciseType").asText()));
 		JsonNode content = node.get("content").deepCopy();
-		useNewMediaUuids(exerciseImage(content), newMediaUuids);
+		useNewMediaUuids(exerciseImages(content), newMediaUuids);
 		exercise.setContent(content.toString());
 		if (node.has("validation")) {
 			exercise.setValidation(node.get("validation").toString());
@@ -529,15 +596,15 @@ final class CourseArchive {
 	
 	/**
 	 * @return the objects that name a stored media file by its uuid: the properties of the blocks that
-	 *         show one, and their caption files
+	 *         show one, their caption files and their media in other languages
 	 */
 	private static List<ObjectNode> mediaProperties(JsonNode content) {
 		List<ObjectNode> properties = new ArrayList<>();
 		for (JsonNode block : content) {
 			String type = block.path("type").asText();
 			JsonNode blockProperties = block.path("properties");
-			if (MEDIA_BLOCK_TYPES.contains(type) && blockProperties.hasNonNull("uuid")) {
-				properties.add((ObjectNode) blockProperties);
+			if (MEDIA_BLOCK_TYPES.contains(type)) {
+				addStoredMedia(properties, blockProperties);
 			}
 			for (JsonNode captionFile : blockProperties.path("captionFiles")) {
 				properties.add((ObjectNode) captionFile);
@@ -547,11 +614,28 @@ final class CourseArchive {
 	}
 	
 	/**
-	 * @return the image shown with an exercise's question, if it has one
+	 * Adds the media and the ones shown instead in other languages, except those that are only linked.
 	 */
-	private static List<ObjectNode> exerciseImage(JsonNode content) {
-		JsonNode image = content.path("image");
-		return image.hasNonNull("uuid") ? Collections.singletonList((ObjectNode) image) : Collections.emptyList();
+	private static void addStoredMedia(List<ObjectNode> stored, JsonNode media) {
+		if (media.hasNonNull("uuid")) {
+			stored.add((ObjectNode) media);
+		}
+		for (JsonNode languageMedia : media.path("languages")) {
+			addStoredMedia(stored, languageMedia);
+		}
+	}
+	
+	/**
+	 * @return the stored images shown with the exercise and with each of its questions, in every
+	 *         language
+	 */
+	private static List<ObjectNode> exerciseImages(JsonNode content) {
+		List<ObjectNode> images = new ArrayList<>();
+		addStoredMedia(images, content.path("image"));
+		for (JsonNode question : content.path("questions")) {
+			images.addAll(exerciseImages(question.path("content")));
+		}
+		return images;
 	}
 	
 	private static <T extends BaseOpenmrsData> ObjectNode toTexts(Set<T> items, Function<T, Locale> locale,

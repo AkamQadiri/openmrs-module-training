@@ -12,13 +12,19 @@ package org.openmrs.module.training.web.rest.resources;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.openmrs.api.context.Context;
 import org.openmrs.module.training.api.TrainingCourseService;
 import org.openmrs.module.training.api.util.LocalizedTextUtil;
+import org.openmrs.module.training.api.util.TrainingJsonUtil;
 import org.openmrs.module.training.model.Course;
+import org.openmrs.module.training.model.CourseCategory;
 import org.openmrs.module.training.model.CourseDescription;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.CourseName;
@@ -36,6 +42,7 @@ import org.openmrs.module.webservices.rest.web.representation.Representation;
 import org.openmrs.module.webservices.rest.web.resource.api.PageableResult;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResource;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingResourceDescription;
+import org.openmrs.module.webservices.rest.web.resource.impl.EmptySearchResult;
 import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ConversionException;
 import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
@@ -52,8 +59,9 @@ import io.swagger.models.properties.StringProperty;
 
 /**
  * {@link Course} at {@code training/course}. The full representation includes the course's modules.
- * Search with {@code q} for text in a name or description and {@code published=true} for the
- * published courses and the courses the user is enrolled in.
+ * Search with {@code q} for text in a name or description, {@code category} (a uuid) and
+ * {@code published=true} for the published courses and the courses the user is enrolled in, or with
+ * {@code revisionsOf} (a uuid) for the revisions of a course.
  */
 @Resource(name = RestConstants.VERSION_1 + "/training/course", supportedClass = Course.class, supportedOpenmrsVersions = {
         "2.6.* - 2.*" })
@@ -76,20 +84,24 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	
 	/**
 	 * Creates a course, or with {@code copyOf} as the only property an unpublished copy of the course
-	 * with that uuid, with copies of its lessons and exercises.
+	 * with that uuid, or with {@code revisionOf} its next revision, with copies of its lessons and
+	 * exercises.
 	 */
 	@Override
 	public Object create(SimpleObject propertiesToCreate, RequestContext context) throws ResponseException {
-		if (!propertiesToCreate.containsKey("copyOf")) {
+		boolean isRevision = propertiesToCreate.containsKey("revisionOf");
+		if (!isRevision && !propertiesToCreate.containsKey("copyOf")) {
 			return TrainingResources.asBadRequest(() -> super.create(propertiesToCreate, context));
 		}
-		Object copyOf = propertiesToCreate.get("copyOf");
-		Course course = copyOf instanceof String && propertiesToCreate.size() == 1 ? getByUniqueId((String) copyOf) : null;
+		Object original = propertiesToCreate.get(isRevision ? "revisionOf" : "copyOf");
+		Course course = original instanceof String && propertiesToCreate.size() == 1 ? getByUniqueId((String) original)
+		        : null;
 		if (course == null) {
 			throw new IllegalRequestException(
-			        Context.getMessageSourceService().getMessage("training.course.copyOf.invalid"));
+			        Context.getMessageSourceService().getMessage("training.course.original.invalid"));
 		}
-		Course copy = TrainingResources.asBadRequest(() -> getService().duplicateCourse(course));
+		Course copy = TrainingResources
+		        .asBadRequest(() -> isRevision ? getService().createRevision(course) : getService().duplicateCourse(course));
 		return ConversionUtil.convertToRepresentation(copy, context.getRepresentation());
 	}
 	
@@ -131,6 +143,8 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 			addCourseProperties(description);
 			description.addProperty("names");
 			description.addProperty("descriptions");
+			description.addProperty("objectives");
+			description.addProperty("audience");
 			description.addProperty("languages");
 			description.addProperty("modules", Representation.DEFAULT);
 			description.addProperty("auditInfo");
@@ -148,8 +162,12 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		description.addProperty("description");
 		description.addProperty("estimatedMinutes");
 		description.addProperty("passMark");
+		description.addProperty("validMonths");
+		description.addProperty("categories", Representation.REF);
 		description.addProperty("published");
 		description.addProperty("retired");
+		description.addProperty("revision");
+		description.addProperty("superseded");
 		description.addProperty("version");
 	}
 	
@@ -158,7 +176,11 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		DelegatingResourceDescription description = new DelegatingResourceDescription();
 		description.addRequiredProperty("names");
 		description.addProperty("descriptions");
+		description.addProperty("objectives");
+		description.addProperty("audience");
 		description.addProperty("passMark");
+		description.addProperty("validMonths");
+		description.addProperty("categories");
 		description.addProperty("published");
 		return description;
 	}
@@ -173,7 +195,8 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	@Override
 	public void setConvertedProperties(Course delegate, Map<String, Object> propertyMap,
 	        DelegatingResourceDescription description, boolean mustIncludeRequiredProperties) throws ConversionException {
-		TrainingResources.requireNoNestedObjects(propertyMap, "names", "descriptions");
+		TrainingResources.requireNoNestedObjects(propertyMap, "names", "descriptions", "objectives", "audience",
+		    "categories");
 		TrainingResources.requireCurrentVersion(propertyMap, delegate.getVersion());
 		super.setConvertedProperties(delegate, propertyMap, description, mustIncludeRequiredProperties);
 	}
@@ -187,6 +210,14 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	@PropertyGetter("estimatedMinutes")
 	public Integer getEstimatedMinutes(Course course) {
 		return getService().getEstimatedMinutes(course);
+	}
+	
+	/**
+	 * Only for managers, and in a custom representation.
+	 */
+	@PropertyGetter("hasStudents")
+	public boolean getHasStudents(Course course) {
+		return getService().hasStudents(course);
 	}
 	
 	@PropertyGetter("languages")
@@ -223,6 +254,48 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 		}, CourseDescription::getLocale, CourseDescription::setLocale, CourseDescription::setDescription);
 	}
 	
+	@PropertyGetter("objectives")
+	public Object getObjectives(Course course) {
+		return TrainingJsonUtil.fromJson(course.getObjectives(), Object.class);
+	}
+	
+	@PropertySetter("objectives")
+	public void setObjectives(Course course, Object value) {
+		course.setObjectives(LocalizedTexts.toJson(value));
+	}
+	
+	@PropertyGetter("audience")
+	public Object getAudience(Course course) {
+		return TrainingJsonUtil.fromJson(course.getAudience(), Object.class);
+	}
+	
+	@PropertySetter("audience")
+	public void setAudience(Course course, Object value) {
+		course.setAudience(LocalizedTexts.toJson(value));
+	}
+	
+	@PropertyGetter("categories")
+	public List<CourseCategory> getCategories(Course course) {
+		return course.getCategories().stream().sorted(CourseCategory.byName()).collect(Collectors.toList());
+	}
+	
+	/**
+	 * @param value the uuids of the categories, or null for none
+	 */
+	@PropertySetter("categories")
+	public void setCategories(Course course, List<String> value) {
+		Set<CourseCategory> categories = new HashSet<>();
+		for (Object uuid : value == null ? Collections.emptyList() : value) {
+			CourseCategory category = getService().getCourseCategoryByUuid(String.valueOf(uuid));
+			if (category == null) {
+				throw new ConversionException("No category has the uuid " + uuid);
+			}
+			categories.add(category);
+		}
+		course.getCategories().retainAll(categories);
+		course.getCategories().addAll(categories);
+	}
+	
 	@PropertyGetter("display")
 	public String getDisplay(Course course) {
 		return course.getName();
@@ -244,9 +317,19 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	 */
 	@Override
 	protected PageableResult doSearch(RequestContext context) {
+		String revisionsOf = context.getParameter("revisionsOf");
+		if (revisionsOf != null) {
+			Course course = getByUniqueId(revisionsOf);
+			return course == null ? new EmptySearchResult() : new NeedsPaging<>(getService().getRevisions(course), context);
+		}
+		String categoryUuid = context.getParameter("category");
+		CourseCategory category = categoryUuid == null ? null : getService().getCourseCategoryByUuid(categoryUuid);
+		if (categoryUuid != null && category == null) {
+			return new EmptySearchResult();
+		}
 		boolean publishedOnly = Boolean.parseBoolean(context.getParameter("published"));
 		List<Course> courses = new ArrayList<>(
-		        getService().searchCourses(context.getParameter("q"), context.getIncludeAll(), publishedOnly));
+		        getService().searchCourses(context.getParameter("q"), category, context.getIncludeAll(), publishedOnly));
 		String sort = context.getParameter("sort");
 		if ("name".equals(sort)) {
 			courses.sort(
@@ -267,12 +350,16 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 			model.property("name", new StringProperty()).property("description", new StringProperty())
 			        .property("estimatedMinutes", new IntegerProperty()).property("passMark", new IntegerProperty())
 			        .property("published", new BooleanProperty()).property("retired", new BooleanProperty())
-			        .property("version", new IntegerProperty());
+			        .property("version", new IntegerProperty()).property("validMonths", new IntegerProperty())
+			        .property("revision", new IntegerProperty()).property("superseded", new BooleanProperty())
+			        .property("categories", new ArrayProperty(new RefProperty("#/definitions/TrainingCategoryGetRef")));
 		}
 		if (rep instanceof FullRepresentation) {
 			model.property("modules", new ArrayProperty(new RefProperty("#/definitions/TrainingCourseModuleGet")))
 			        .property("names", new MapProperty(new StringProperty()))
 			        .property("descriptions", new MapProperty(new StringProperty()))
+			        .property("objectives", new MapProperty(new StringProperty()))
+			        .property("audience", new MapProperty(new StringProperty()))
 			        .property("languages", new ArrayProperty(new StringProperty()));
 		}
 		return model;
@@ -280,14 +367,18 @@ public class CourseResource extends DelegatingCrudResource<Course> {
 	
 	@Override
 	public Model getCREATEModel(Representation rep) {
-		return ((ModelImpl) getUPDATEModel(rep)).property("copyOf", new StringProperty());
+		return ((ModelImpl) getUPDATEModel(rep)).property("copyOf", new StringProperty()).property("revisionOf",
+		    new StringProperty());
 	}
 	
 	@Override
 	public Model getUPDATEModel(Representation rep) {
 		return new ModelImpl().property("names", new MapProperty(new StringProperty()))
 		        .property("descriptions", new MapProperty(new StringProperty())).property("passMark", new IntegerProperty())
-		        .property("published", new BooleanProperty()).property("version", new IntegerProperty());
+		        .property("objectives", new MapProperty(new StringProperty()))
+		        .property("audience", new MapProperty(new StringProperty())).property("validMonths", new IntegerProperty())
+		        .property("categories", new ArrayProperty(new StringProperty())).property("published", new BooleanProperty())
+		        .property("version", new IntegerProperty());
 	}
 	
 	private TrainingCourseService getService() {

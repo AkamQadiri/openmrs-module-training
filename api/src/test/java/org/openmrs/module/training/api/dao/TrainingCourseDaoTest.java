@@ -62,50 +62,50 @@ public class TrainingCourseDaoTest extends BaseModuleContextSensitiveTest {
 	
 	@Test
 	public void searchCourses_shouldReturnAllActiveCoursesForABlankQuery() {
-		assertEquals(ids(2, 1), ids(dao.searchCourses(" ", false, false, null)));
+		assertEquals(ids(2, 1), ids(dao.searchCourses(" ", null, false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldMatchNamesIgnoringCase() {
-		assertEquals(ids(2), ids(dao.searchCourses("DICTIONARY", false, false, null)));
+		assertEquals(ids(2), ids(dao.searchCourses("DICTIONARY", null, false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldIgnoreSpacesAroundTheQuery() {
-		assertEquals(ids(2), ids(dao.searchCourses(" dictionary ", false, false, null)));
+		assertEquals(ids(2), ids(dao.searchCourses(" dictionary ", null, false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldMatchDescriptions() {
-		assertEquals(ids(1), ids(dao.searchCourses("basics", false, false, null)));
+		assertEquals(ids(1), ids(dao.searchCourses("basics", null, false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldReturnEachCourseOnceWhenNameAndDescriptionBothMatch() {
 		// "introduction" is in the name of course 1 and the description of course 2
-		assertEquals(ids(2, 1), ids(dao.searchCourses("introduction", false, false, null)));
+		assertEquals(ids(2, 1), ids(dao.searchCourses("introduction", null, false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldMatchWildcardCharactersLiterally() {
-		assertEquals(ids(), ids(dao.searchCourses("_", true, false, null)));
-		assertEquals(ids(), ids(dao.searchCourses("%", true, false, null)));
+		assertEquals(ids(), ids(dao.searchCourses("_", null, true, false, null)));
+		assertEquals(ids(), ids(dao.searchCourses("%", null, true, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldIgnoreVoidedNames() {
-		assertEquals(ids(), ids(dao.searchCourses("pharmacy", false, false, null)));
+		assertEquals(ids(), ids(dao.searchCourses("pharmacy", null, false, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldIncludeRetiredCoursesWhenAsked() {
-		assertEquals(ids(2, 1, 3), ids(dao.searchCourses("introduction", true, false, null)));
+		assertEquals(ids(2, 1, 3), ids(dao.searchCourses("introduction", null, true, false, null)));
 	}
 	
 	@Test
 	public void searchCourses_shouldReturnOnlyPublishedCoursesWhenAsked() {
-		assertEquals(ids(1), ids(dao.searchCourses(null, false, true, null)));
-		assertEquals(ids(1, 3), ids(dao.searchCourses("introduction", true, true, null)));
+		assertEquals(ids(1), ids(dao.searchCourses(null, null, false, true, null)));
+		assertEquals(ids(1, 3), ids(dao.searchCourses("introduction", null, true, true, null)));
 	}
 	
 	@Test
@@ -114,10 +114,12 @@ public class TrainingCourseDaoTest extends BaseModuleContextSensitiveTest {
 		User enrolledInTheUnpublishedAndTheRetiredCourse = Context.getUserService().getUser(1);
 		User withAVoidedEnrollmentInTheUnpublishedCourse = Context.getUserService().getUser(501);
 		
-		assertEquals(ids(), ids(dao.searchCourses(null, false, true, null)));
-		assertEquals(ids(2, 1), ids(dao.searchCourses(null, false, true, enrolledInTheUnpublishedAndTheRetiredCourse)));
-		assertEquals(ids(1), ids(dao.searchCourses(null, false, true, withAVoidedEnrollmentInTheUnpublishedCourse)));
-		assertEquals(ids(2), ids(dao.searchCourses("dictionary", false, true, enrolledInTheUnpublishedAndTheRetiredCourse)));
+		assertEquals(ids(), ids(dao.searchCourses(null, null, false, true, null)));
+		assertEquals(ids(2, 1),
+		    ids(dao.searchCourses(null, null, false, true, enrolledInTheUnpublishedAndTheRetiredCourse)));
+		assertEquals(ids(1), ids(dao.searchCourses(null, null, false, true, withAVoidedEnrollmentInTheUnpublishedCourse)));
+		assertEquals(ids(2),
+		    ids(dao.searchCourses("dictionary", null, false, true, enrolledInTheUnpublishedAndTheRetiredCourse)));
 	}
 	
 	@Test

@@ -17,6 +17,8 @@ DROP TABLE IF EXISTS training_module_progress;
 DROP TABLE IF EXISTS training_course_module;
 DROP TABLE IF EXISTS training_course_description;
 DROP TABLE IF EXISTS training_course_name;
+DROP TABLE IF EXISTS training_course_category_course;
+DROP TABLE IF EXISTS training_course_category;
 DROP TABLE IF EXISTS training_course;
 -- The media files stay in the training/media folder of the application data directory; delete it by hand.
 DROP TABLE IF EXISTS training_media;

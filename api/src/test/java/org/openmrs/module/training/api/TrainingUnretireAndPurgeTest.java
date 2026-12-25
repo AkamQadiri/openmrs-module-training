@@ -163,8 +163,7 @@ public class TrainingUnretireAndPurgeTest extends BaseModuleContextSensitiveTest
 	
 	@Test
 	public void purgeLesson_shouldRefuseALessonThatStudentsOpenedInAModuleThatIsNowVoided() {
-		courseService.voidCourseModule(courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001"),
-		    "Removed");
+		courseService.getCourseModuleByUuid("m0000000-0000-0000-0000-000000000001").setVoided(true);
 		Lesson lesson = lessonService.getLessonByUuid(LESSON);
 		
 		assertThrows(TrainingRuleException.class, () -> lessonService.purgeLesson(lesson));

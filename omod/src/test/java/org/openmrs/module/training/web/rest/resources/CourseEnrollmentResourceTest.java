@@ -67,9 +67,6 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 		SimpleObject progress = post("enrollment/" + ENROLLMENT + "/progress",
 		    "{\"courseModule\":\"m0000000-0000-0000-0000-000000000002\"}");
 		assertEquals(false, progress.get("completed"));
-		// Set once the course is completed.
-		assertTrue(progress.containsKey("countedInScore"));
-		assertNull(progress.get("countedInScore"));
 		
 		SimpleObject enrollment = get("enrollment/" + ENROLLMENT + "?v=full");
 		Map<String, Object> lastAccessed = enrollment.get("lastAccessedModule");
@@ -277,6 +274,9 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	
 	@Test
 	public void get_shouldGiveTheScoreAndPassOnlyOnceTheCourseIsCompleted() throws Exception {
+		authenticate();
+		makeEveryEnrollmentATryOut();
+		Context.becomeUser(STUDENT);
 		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
 		String attempt = post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000001\"}").get("uuid");
 		post(attemptPath + "/" + attempt, "{\"response\":{\"answer\":false}}");

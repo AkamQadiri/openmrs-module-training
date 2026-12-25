@@ -85,6 +85,7 @@ public class TrainingResourcesTest extends BaseTrainingResourceTest {
 	
 	@Test
 	public void create_shouldKeepTheVersionOfTheCourseThatAModuleIsAddedTo() throws Exception {
+		makeEveryEnrollmentATryOut();
 		Object version = get(COURSE).get("version");
 		post(COURSE + "/module", "{\"moduleType\": \"LESSON\", \"lesson\": \"l0000000-0000-0000-0000-000000000002\","
 		        + " \"sortWeight\": 9, \"required\": true}");

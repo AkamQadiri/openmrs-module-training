@@ -15,6 +15,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.webservices.rest.SimpleObject;
 import org.openmrs.web.test.jupiter.BaseModuleWebContextSensitiveTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,11 @@ public abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensi
 	public void loadTrainingData() {
 		executeDataSet("org/openmrs/module/training/include/TrainingDaoTestDataset.xml");
 		executeDataSet("org/openmrs/module/training/include/TrainingServiceTestDataset.xml");
+	}
+	
+	/** Lets the modules and pass marks of the courses change, which students' enrollments prevent. */
+	protected static void makeEveryEnrollmentATryOut() {
+		Context.getAdministrationService().executeSQL("update training_course_enrollment set test = true", false);
 	}
 	
 	protected SimpleObject get(String path) throws Exception {
@@ -85,7 +91,7 @@ public abstract class BaseTrainingResourceTest extends BaseModuleWebContextSensi
 		return body.isEmpty() ? null : new ObjectMapper().readValue(body, SimpleObject.class);
 	}
 	
-	private MockHttpServletResponse respond(MockHttpServletRequest request) throws Exception {
+	protected MockHttpServletResponse respond(MockHttpServletRequest request) throws Exception {
 		if (request.getRequestURI().contains("?")) {
 			String[] parts = request.getRequestURI().split("\\?", 2);
 			request.setRequestURI(parts[0]);

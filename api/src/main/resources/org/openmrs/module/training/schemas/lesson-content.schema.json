@@ -33,6 +33,30 @@
         }
       }
     },
+    "mediaByLanguage": {
+      "type": "object",
+      "description": "The media to show instead in a language, such as a screenshot in that language, by language.",
+      "patternProperties": {
+        "^[a-z]{2,3}(-[A-Z]{2})?$": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "uuid": {
+              "type": "string",
+              "description": "UUID reference to a file stored in the OpenMRS system."
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://",
+              "description": "External URL of the media."
+            }
+          },
+          "oneOf": [{ "required": ["uuid"] }, { "required": ["url"] }]
+        }
+      },
+      "additionalProperties": false
+    },
     "contentBlock": {
       "type": "object",
       "required": ["type"],
@@ -176,6 +200,7 @@
                     "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://",
                     "description": "External URL to image."
                   },
+                  "languages": { "$ref": "#/definitions/mediaByLanguage" },
                   "alt": {
                     "$ref": "localized-text.schema.json",
                     "description": "Alt text for accessibility. Describe the image content for screen readers."
@@ -210,6 +235,7 @@
                     "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://",
                     "description": "URL to video file"
                   },
+                  "languages": { "$ref": "#/definitions/mediaByLanguage" },
                   "caption": {
                     "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the video."
@@ -241,6 +267,7 @@
                     "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://",
                     "description": "URL to audio file"
                   },
+                  "languages": { "$ref": "#/definitions/mediaByLanguage" },
                   "caption": {
                     "$ref": "localized-text.schema.json",
                     "description": "Caption displayed below the audio player."
@@ -267,6 +294,7 @@
                     "type": "string",
                     "description": "UUID reference to a file, such as a PDF, stored in the OpenMRS system. Students can open and download it."
                   },
+                  "languages": { "$ref": "#/definitions/mediaByLanguage" },
                   "title": {
                     "$ref": "localized-text.schema.json",
                     "description": "Title shown for the file. Without it, the file name is shown."

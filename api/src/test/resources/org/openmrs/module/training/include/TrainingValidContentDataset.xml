@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    This Source Code Form is subject to the terms of the Mozilla Public License,
+    v. 2.0. If a copy of the MPL was not distributed with this file, You can
+    obtain one at http://mozilla.org/MPL/2.0/. OpenMRS is also distributed under
+    the terms of the Healthcare Disclaimer located at http://openmrs.org/license.
+
+    Copyright (C) OpenMRS Inc. OpenMRS is a registered trademark and the OpenMRS
+    graphic logo is a trademark of OpenMRS Inc.
+
+-->
+<!-- Loaded after TrainingServiceTestDataset.xml. Gives course 1's lesson and exercises names and content that can be copied. -->
+<dataset>
+	<training_lesson lesson_id="1" version="0" uuid="l0000000-0000-0000-0000-000000000001" content="[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:{&quot;en&quot;:&quot;Welcome&quot;}}]" estimated_minutes="10" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_lesson_name lesson_name_id="1" uuid="l1000000-0000-0000-0000-000000000001" lesson_id="1" name="Welcome" locale="en" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+	<training_exercise exercise_id="1" version="0" uuid="e0000000-0000-0000-0000-000000000001" exercise_type="TRUE_FALSE" content="{&quot;statement&quot;:{&quot;en&quot;:&quot;OpenMRS is open source.&quot;}}" validation="{&quot;correctAnswer&quot;:false}" allow_retry="true" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_exercise exercise_id="3" version="0" uuid="e0000000-0000-0000-0000-000000000003" exercise_type="TRUE_FALSE" content="{&quot;statement&quot;:{&quot;en&quot;:&quot;OpenMRS is open source.&quot;}}" validation="{&quot;correctAnswer&quot;:true}" allow_retry="false" creator="1" date_created="2025-01-02 00:00:00.0" retired="false"/>
+	<training_exercise_name exercise_name_id="1" uuid="e1000000-0000-0000-0000-000000000001" exercise_id="1" name="Closed source" locale="en" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+	<training_exercise_name exercise_name_id="3" uuid="e1000000-0000-0000-0000-000000000003" exercise_id="3" name="Open source" locale="en" creator="1" date_created="2025-01-02 00:00:00.0" voided="false"/>
+</dataset>

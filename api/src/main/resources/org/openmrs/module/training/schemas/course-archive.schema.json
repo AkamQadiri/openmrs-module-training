@@ -17,6 +17,27 @@
       "maximum": 100,
       "description": "The score in percent that a student needs to pass."
     },
+    "validMonths": {
+      "type": "integer",
+      "description": "How many months the certificate is valid."
+    },
+    "objectives": {
+      "$ref": "localized-text.schema.json",
+      "description": "What the student learns, one objective a line."
+    },
+    "audience": { "$ref": "localized-text.schema.json", "description": "Who the course is for." },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["uuid", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "uuid": { "$ref": "#/definitions/uuid" },
+          "name": { "$ref": "localized-text.schema.json" }
+        }
+      }
+    },
     "modules": {
       "type": "array",
       "items": { "$ref": "#/definitions/module" }
@@ -48,7 +69,7 @@
     },
     "localizedText": {
       "type": "object",
-      "description": "Names and descriptions by language tag, such as {\"en\": \"...\", \"fr-FR\": \"...\"}. Java locales such as fr_FR, which older archives use, are read too. English is not required.",
+      "description": "Names and descriptions by language tag, such as {\"en\": \"...\", \"fr-FR\": \"...\"}. Java locales such as fr_FR are read too. English is not required.",
       "minProperties": 1,
       "patternProperties": {
         "^[a-z]{2,3}([-_][A-Z]{2})?$": { "type": "string" }
@@ -87,7 +108,7 @@
         "uuid": { "$ref": "#/definitions/uuid" },
         "name": { "$ref": "#/definitions/localizedText" },
         "exerciseType": {
-          "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE", "FILL_IN_BLANK", "MATCHING", "ORDERING", "CONCEPT_CREATION", "FORM_CREATION"]
+          "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE", "FILL_IN_BLANK", "MATCHING", "ORDERING", "QUESTION_SET", "CONCEPT_CREATION", "FORM_CREATION", "CLINIC_TASK"]
         },
         "content": { "type": "object" },
         "validation": { "type": "object" },

@@ -10,6 +10,7 @@
 package org.openmrs.module.training.api.validator;
 
 import org.openmrs.annotation.Handler;
+import org.openmrs.api.ValidationException;
 import org.openmrs.module.training.model.Course;
 import org.openmrs.module.training.model.CourseDescription;
 import org.openmrs.module.training.model.CourseName;
@@ -20,10 +21,19 @@ import org.springframework.validation.Validator;
 
 /**
  * Validates a {@link Course}: it needs a name that is not voided, its pass mark must be a
- * percentage from 1 to 100, and its texts must fit their columns.
+ * percentage from 1 to 100, its certificate must be valid long enough, and its texts must fit their
+ * columns.
  */
 @Handler(supports = { Course.class }, order = 50)
 public class CourseValidator implements Validator {
+	
+	/**
+	 * With fewer, a student could be asked to take the course again right after completing it, see
+	 * {@link org.openmrs.module.training.model.CourseEnrollment#RETAKE_DAYS}.
+	 */
+	private static final int MIN_VALID_MONTHS = 2;
+	
+	private static final int MAX_VALID_MONTHS = 120;
 	
 	@Override
 	public boolean supports(Class<?> clazz) {
@@ -47,11 +57,30 @@ public class CourseValidator implements Validator {
 		if (course.getPassMark() != null && (course.getPassMark() < 1 || course.getPassMark() > 100)) {
 			errors.rejectValue("passMark", "training.course.passMark.invalid");
 		}
+		if (course.getValidMonths() != null
+		        && (course.getValidMonths() < MIN_VALID_MONTHS || course.getValidMonths() > MAX_VALID_MONTHS)) {
+			errors.rejectValue("validMonths", "training.course.validMonths.invalid",
+			    new Object[] { MIN_VALID_MONTHS, MAX_VALID_MONTHS }, null);
+		}
+		validateLocalizedText(errors, "objectives", course.getObjectives());
+		validateLocalizedText(errors, "audience", course.getAudience());
 		
 		LocalizedTextLengths.validate(errors, "names", course.getNames(), CourseName.class, "name", CourseName::getName,
 		    CourseName::getLocale);
 		LocalizedTextLengths.validate(errors, "descriptions", course.getDescriptions(), CourseDescription.class,
 		    "description", CourseDescription::getDescription, CourseDescription::getLocale);
 		ValidateUtil.validateFieldLengths(errors, course.getClass(), "retireReason");
+	}
+	
+	private static void validateLocalizedText(Errors errors, String field, String text) {
+		if (text == null) {
+			return;
+		}
+		try {
+			TrainingJsonSchemaValidator.get().validateLocalizedText(text);
+		}
+		catch (ValidationException e) {
+			errors.rejectValue(field, "training.localizedText.invalid", new Object[] { field, e.getMessage() }, null);
+		}
 	}
 }

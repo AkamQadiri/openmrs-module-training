@@ -15,6 +15,8 @@ TRUNCATE training_module_progress;
 TRUNCATE training_course_module;
 TRUNCATE training_course_description;
 TRUNCATE training_course_name;
+TRUNCATE training_course_category_course;
+TRUNCATE training_course_category;
 TRUNCATE training_course;
 TRUNCATE training_media;
 

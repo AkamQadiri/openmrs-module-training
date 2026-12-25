@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -111,7 +112,40 @@ public class CourseResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void create_shouldMakeARevisionWithTheTextsAndCategories() throws Exception {
+		executeDataSet("org/openmrs/module/training/include/TrainingValidContentDataset.xml");
+		String category = post("category", "{\"names\":{\"en\":\"Nursing\",\"pt-BR\":\"Enfermagem\"}}").get("uuid");
+		assertThrows(IllegalRequestException.class, () -> post("category", "{\"names\":{\"fr\":\"Soins\"}}"));
+		post("course/" + COURSE, "{\"objectives\":{\"en\":\"Find a patient\"},\"audience\":{\"en\":\"Nurses\"},"
+		        + "\"validMonths\":12,\"categories\":[\"" + category + "\"]}");
+		assertThrows(IllegalRequestException.class, () -> post("course/" + COURSE, "{\"passMark\":80}"));
+		
+		String uuid = post("course", "{\"revisionOf\":\"" + COURSE + "\"}").get("uuid");
+		
+		SimpleObject revision = get("course/" + uuid + "?v=full");
+		assertEquals(2, (int) revision.get("revision"));
+		assertEquals(false, revision.get("published"));
+		assertEquals(false, get("course/" + uuid + "?v=custom:(hasStudents)").get("hasStudents"));
+		assertEquals(true, get("course/" + COURSE + "?v=custom:(hasStudents)").get("hasStudents"));
+		assertEquals(12, (int) revision.get("validMonths"));
+		assertEquals(Collections.singletonMap("en", "Find a patient"), revision.get("objectives"));
+		assertEquals(Collections.singletonMap("en", "Nurses"), revision.get("audience"));
+		assertEquals(Collections.singletonList("Nursing"), displays(revision.get("categories")));
+		assertEquals(2, ((List<?>) get("course?revisionsOf=" + uuid).get("results")).size());
+		assertEquals(2, ((List<?>) get("course?category=" + category).get("results")).size());
+		assertEquals(0, ((List<?>) get("course?category=missing").get("results")).size());
+		
+		post("course/" + uuid, "{\"categories\":null}");
+		assertEquals(1, ((List<?>) get("course?category=" + category).get("results")).size());
+	}
+	
+	private static List<Object> displays(List<Map<String, Object>> references) {
+		return references.stream().map(reference -> reference.get("display")).collect(Collectors.toList());
+	}
+	
+	@Test
 	public void createModule_shouldLinkTheGivenLesson() throws Exception {
+		makeEveryEnrollmentATryOut();
 		SimpleObject created = post("course/" + COURSE + "/module",
 		    "{\"moduleType\":\"LESSON\",\"lesson\":\"l0000000-0000-0000-0000-000000000001\",\"sortWeight\":9}");
 		
