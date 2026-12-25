@@ -34,10 +34,11 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
-	public void started_shouldLetAnalystsFilterTheAssignedTrainingByRole() {
+	public void started_shouldLetAnalystsFilterTheAssignedTrainingByRoleAndLocation() {
 		new TrainingModuleActivator().started();
 		
 		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get Roles"));
+		assertTrue(Context.getUserService().getRole(TrainingRoleConstants.ANALYST).hasPrivilege("Get Locations"));
 	}
 	
 	@Test
@@ -71,13 +72,13 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 		new TrainingModuleActivator().started();
 		Role instructor = userService.getRole(TrainingRoleConstants.INSTRUCTOR);
 		instructor.addPrivilege(privilege("Edit Users"));
-		instructor.removePrivilege(userService.getPrivilege("Get Locations"));
+		instructor.removePrivilege(userService.getPrivilege("View People"));
 		userService.saveRole(instructor);
 		
 		new TrainingModuleActivator().started();
 		
 		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Edit Users"));
-		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("View People"));
 	}
 	
 	@Test
@@ -86,20 +87,20 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 		new TrainingModuleActivator().started();
 		Role instructor = userService.getRole(TrainingRoleConstants.INSTRUCTOR);
 		instructor.addPrivilege(privilege("Edit User Passwords"));
-		instructor.removePrivilege(userService.getPrivilege("Get Locations"));
+		instructor.removePrivilege(userService.getPrivilege("View People"));
 		userService.saveRole(instructor);
 		Context.getAdministrationService().setGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY, "0");
 		
 		new TrainingModuleActivator().started();
 		
-		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("View People"));
 		assertTrue(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Edit User Passwords"));
-		instructor.removePrivilege(userService.getPrivilege("Get Locations"));
+		instructor.removePrivilege(userService.getPrivilege("View People"));
 		userService.saveRole(instructor);
 		
 		new TrainingModuleActivator().started();
 		
-		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("Get Locations"));
+		assertFalse(userService.getRole(TrainingRoleConstants.INSTRUCTOR).hasPrivilege("View People"));
 	}
 	
 	@Test

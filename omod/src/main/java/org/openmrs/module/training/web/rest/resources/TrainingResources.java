@@ -146,10 +146,11 @@ public final class TrainingResources {
 	
 	/**
 	 * Reads the filters that the report of assigned training and its counts by status share:
-	 * {@code course}, {@code role} and {@code q}, and {@code completedFrom} and {@code completedTo} as
-	 * days such as 2026-12-31.
+	 * {@code course}, {@code role}, {@code location}, {@code q} and {@code completedLate=true}, and
+	 * {@code completedFrom} and {@code completedTo} as days such as 2026-12-31.
 	 * 
-	 * @return the criteria, or null if the course or role named is not found, which nothing matches
+	 * @return the criteria, or null if the course, role or location named is not found, which nothing
+	 *         matches
 	 * @throws APIAuthenticationException if the user may not view training analytics, checked first so
 	 *             that a user without the privilege cannot tell which courses exist
 	 */
@@ -173,6 +174,14 @@ public final class TrainingResources {
 				return null;
 			}
 		}
+		String locationUuid = parameter.apply("location");
+		if (locationUuid != null) {
+			criteria.setLocation(Context.getLocationService().getLocationByUuid(locationUuid));
+			if (criteria.getLocation() == null) {
+				return null;
+			}
+		}
+		criteria.setCompletedLate(Boolean.parseBoolean(parameter.apply("completedLate")));
 		criteria.setQuery(parameter.apply("q"));
 		criteria.setCompletedFrom(parseDate(parameter.apply("completedFrom")));
 		criteria.setCompletedTo(parseDate(parameter.apply("completedTo")));

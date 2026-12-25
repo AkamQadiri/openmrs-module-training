@@ -99,11 +99,11 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	                PrivilegeConstants.ADD_ALLERGIES, PrivilegeConstants.EDIT_ALLERGIES, PrivilegeConstants.GET_CONDITIONS,
 	                PrivilegeConstants.EDIT_CONDITIONS } };
 	
-	/** Roles filter the report of assigned training. */
+	/** Roles and locations filter the report of assigned training. */
 	private static final String[][] ANALYST_PRIVILEGES = {
 	        { TrainingPrivilegeConstants.GET_COURSES, TrainingPrivilegeConstants.VIEW_ANALYTICS, SIGN_IN_TO_O3,
 	                PrivilegeConstants.GET_USERS, PrivilegeConstants.GET_ROLES },
-	        { GET_SESSION } };
+	        { GET_SESSION }, { PrivilegeConstants.GET_LOCATIONS } };
 	
 	/**
 	 * Instructors also create student accounts, through the module, which adds the person and the user
@@ -111,9 +111,9 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	 * add people edit any person, whoever may add users give them any role whose privileges they hold,
 	 * and whoever may edit users change any user's password, an administrator's included.
 	 */
-	private static final String[][] INSTRUCTOR_PRIVILEGES = { { TrainingPrivilegeConstants.MANAGE_COURSES, "View Users",
-	        PrivilegeConstants.GET_PROVIDERS, PrivilegeConstants.GET_PERSONS, "View People", PrivilegeConstants.GET_ROLES,
-	        PrivilegeConstants.GET_LOCATIONS } };
+	private static final String[][] INSTRUCTOR_PRIVILEGES = {
+	        { TrainingPrivilegeConstants.MANAGE_COURSES, "View Users", PrivilegeConstants.GET_PROVIDERS,
+	                PrivilegeConstants.GET_PERSONS, "View People", PrivilegeConstants.GET_ROLES } };
 	
 	@Override
 	public void setDaemonToken(DaemonToken token) {

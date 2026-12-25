@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.web.rest.controller;
 
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,6 +53,20 @@ public class TrainingAssignmentControllerTest extends BaseTrainingResourceTest {
 		
 		Context.removeProxyPrivilege(TrainingPrivilegeConstants.MANAGE_COURSES);
 		assertEquals(1, (int) result.get("assigned"));
+	}
+	
+	@Test
+	public void assignCourse_shouldAssignTheUsersOfALocation() throws Exception {
+		String location = Context.getLocationService().getLocation(3).getUuid();
+		Context.getUserService().setUserProperty(Context.getUserService().getUser(502), "defaultLocation", "3");
+		
+		SimpleObject result = post("assignment", "{\"course\":\"" + COURSE + "\",\"location\":\"" + location + "\"}");
+		
+		assertEquals(1, (int) result.get("assigned"));
+		assertEquals(1, ((List<?>) get("enrollment?assigned=true&location=" + location).get("results")).size());
+		assertEquals(0, ((List<?>) get("enrollment?assigned=true&completedLate=true").get("results")).size());
+		assertThrows(IllegalRequestException.class, () -> post("assignment",
+		    "{\"course\":\"" + COURSE + "\",\"location\":\"" + location + "\",\"role\":\"" + STUDENT_ROLE + "\"}"));
 	}
 	
 	@Test

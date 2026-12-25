@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.training.web.rest.resources;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -55,9 +56,12 @@ import io.swagger.models.properties.StringProperty;
  * {@link CourseEnrollment} at {@code training/enrollment}. Creating one enrolls the authenticated
  * user in the given course, or returns the enrollment the user already has. Search with
  * {@code user} and {@code course} uuids; reading other users' enrollments needs the analytics
- * privilege. A course manager can update an enrollment with {@code assigned: false}, which takes
- * the assignment off, or with {@code reset: true}, which resets it so that the student starts the
- * course over. Courses are assigned at {@code training/assignment}.
+ * privilege. An update takes one property: {@code retake: true} starts the course over to renew the
+ * certificate, and gives back the enrollment to take it in, which is another one if the course has
+ * a later revision. A course manager can also give {@code assigned: false}, which takes the
+ * assignment off, {@code dateDue}, a date or null, which moves or removes the due date, or
+ * {@code reset: true}, which lets the student start the course over. Courses are assigned at
+ * {@code training/assignment}.
  */
 @Resource(name = RestConstants.VERSION_1
         + "/training/enrollment", supportedClass = CourseEnrollment.class, supportedOpenmrsVersions = { "2.6.* - 2.*" })
@@ -90,17 +94,27 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 			throw new ObjectNotFoundException();
 		}
 		CourseEnrollment updated;
-		if (propertiesToUpdate.size() == 1 && Boolean.FALSE.equals(propertiesToUpdate.get("assigned"))) {
+		if (propertiesToUpdate.size() != 1) {
+			throw invalidUpdate();
+		}
+		if (Boolean.FALSE.equals(propertiesToUpdate.get("assigned"))) {
 			updated = getService().unassignCourse(enrollment);
-		} else if (propertiesToUpdate.size() == 1 && Boolean.TRUE.equals(propertiesToUpdate.get("reset"))) {
+		} else if (propertiesToUpdate.containsKey("dateDue")) {
+			LocalDate dateDue = TrainingResources.parseDate(propertiesToUpdate.get("dateDue"));
+			updated = TrainingResources.asBadRequest(() -> getService().changeDueDate(enrollment, dateDue));
+		} else if (Boolean.TRUE.equals(propertiesToUpdate.get("reset"))) {
 			updated = getService().resetEnrollment(enrollment);
 		} else if (Boolean.TRUE.equals(propertiesToUpdate.get("retake"))) {
 			updated = TrainingResources.asBadRequest(() -> getService().retakeCourse(enrollment));
 		} else {
-			throw new IllegalRequestException(
-			        Context.getMessageSourceService().getMessage("training.enrollment.update.invalid"));
+			throw invalidUpdate();
 		}
 		return ConversionUtil.convertToRepresentation(updated, context.getRepresentation());
+	}
+	
+	private static IllegalRequestException invalidUpdate() {
+		return new IllegalRequestException(
+		        Context.getMessageSourceService().getMessage("training.enrollment.update.invalid"));
 	}
 	
 	/**
@@ -150,7 +164,9 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 		description.addProperty("assigned");
 		description.addProperty("dateDue");
 		description.addProperty("overdue");
+		description.addProperty("completedLate");
 		description.addProperty("dateAssigned");
+		description.addProperty("assignedBy", Representation.REF);
 		description.addProperty("test");
 		description.addProperty("score");
 		description.addProperty("passMark");
@@ -173,6 +189,7 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	public DelegatingResourceDescription getUpdatableProperties() {
 		DelegatingResourceDescription description = new DelegatingResourceDescription();
 		description.addProperty("assigned");
+		description.addProperty("dateDue");
 		description.addProperty("reset");
 		description.addProperty("retake");
 		return description;
@@ -315,7 +332,8 @@ public class CourseEnrollmentResource extends DelegatingCrudResource<CourseEnrol
 	
 	@Override
 	public Model getUPDATEModel(Representation rep) {
-		return new ModelImpl().property("assigned", new BooleanProperty()).property("reset", new BooleanProperty());
+		return new ModelImpl().property("assigned", new BooleanProperty()).property("dateDue", new DateProperty())
+		        .property("reset", new BooleanProperty()).property("retake", new BooleanProperty());
 	}
 	
 	private TrainingEnrollmentService getService() {

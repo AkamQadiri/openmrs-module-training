@@ -70,8 +70,8 @@ public class TrainingAnalyticsController extends BaseRestController {
 	}
 	
 	/**
-	 * Counts the assigned enrollments in each status, for a summary of the report of assigned training.
-	 * Takes the report's filters but its status.
+	 * Counts the assigned enrollments in each status, and those completed late, for a summary of the
+	 * report of assigned training. Takes the report's filters but its status.
 	 * 
 	 * @see TrainingResources#assignedCriteria
 	 */
@@ -79,15 +79,18 @@ public class TrainingAnalyticsController extends BaseRestController {
 	@ResponseBody
 	public SimpleObject getAssignedCounts(HttpServletRequest request) {
 		AssignedEnrollmentCriteria criteria = TrainingResources.assignedCriteria(request::getParameter);
+		TrainingEnrollmentService enrollmentService = Context.getService(TrainingEnrollmentService.class);
 		Map<EnrollmentStatus, Long> counts = new EnumMap<>(EnrollmentStatus.class);
 		for (EnrollmentStatus status : EnrollmentStatus.values()) {
 			counts.put(status, 0L);
 		}
+		long completedLate = 0;
 		if (criteria != null) {
-			counts.putAll(
-			    Context.getService(TrainingEnrollmentService.class).getCountsOfAssignedEnrollmentsByStatus(criteria));
+			counts.putAll(enrollmentService.getCountsOfAssignedEnrollmentsByStatus(criteria));
+			criteria.setCompletedLate(true);
+			completedLate = enrollmentService.getCountOfAssignedEnrollments(criteria, null);
 		}
-		SimpleObject object = new SimpleObject();
+		SimpleObject object = new SimpleObject().add("completedLate", completedLate);
 		counts.forEach((status, count) -> object.add(status.name(), count));
 		return object;
 	}

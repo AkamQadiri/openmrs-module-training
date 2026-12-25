@@ -294,7 +294,52 @@ public class CourseEnrollmentResourceTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
-	public void update_shouldRejectAnythingButTakingTheAssignmentOffOrAReset() {
+	public void update_shouldMoveTheDueDateOfAnAssignment() throws Exception {
+		authenticate();
+		String enrollment = "enrollment/" + ENROLLMENT;
+		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"dateDue\":\"2099-01-31\"}"));
+		post("assignment", "{\"course\":\"c0000000-0000-0000-0000-000000000001\",\"users\":[\""
+		        + Context.getUserService().getUser(502).getUuid() + "\"]}");
+		
+		assertEquals("2099-01-31", post(enrollment, "{\"dateDue\":\"2099-01-31\"}").get("dateDue"));
+		assertNull(post(enrollment, "{\"dateDue\":null}").get("dateDue"));
+		SimpleObject assigned = get(enrollment);
+		assertEquals(true, assigned.get("assigned"));
+		assertNotNull(assigned.get("assignedBy"));
+		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"dateDue\":\"2020-01-31\"}"));
+		assertThrows(IllegalRequestException.class, () -> post(enrollment, "{\"retake\":true}"));
+	}
+	
+	@Test
+	public void attempt_shouldKeepADraftAndGiveTheMessageOfTheOptionChosen() throws Exception {
+		executeDataSet("org/openmrs/module/training/include/TrainingCompletedPrerequisitesDataset.xml");
+		authenticate();
+		String exercise = "exercise/e0000000-0000-0000-0000-000000000003";
+		post(exercise,
+		    "{\"names\":{\"en\":\"Vitals\"},\"exerciseType\":\"MULTIPLE_CHOICE\",\"content\":{\"question\":"
+		            + "{\"en\":\"Which is a vital sign?\"},\"options\":[{\"id\":\"a\",\"text\":{\"en\":\"Name\"}},"
+		            + "{\"id\":\"b\",\"text\":{\"en\":\"Pulse\"}}]},\"validation\":{\"correctAnswers\":[\"b\"]},"
+		            + "\"feedback\":{\"options\":{\"a\":{\"en\":\"A name is an attribute.\"}}}}");
+		Context.becomeUser(STUDENT);
+		String attemptPath = "enrollment/" + ENROLLMENT + "/attempt";
+		String attempt = attemptPath + "/"
+		        + post(attemptPath, "{\"exercise\":\"e0000000-0000-0000-0000-000000000003\"}").get("uuid");
+		
+		assertEquals("IN_PROGRESS", post(attempt, "{\"draft\":{\"selectedOptions\":[\"a\"]}}").get("status"));
+		SimpleObject draft = get(attempt + "?v=full");
+		assertEquals(Collections.singletonMap("selectedOptions", Collections.singletonList("a")), draft.get("response"));
+		assertNull(draft.get("optionFeedback"));
+		assertNull(draft.get("evaluationErrors"));
+		assertThrows(IllegalRequestException.class, () -> post(attempt, "{\"draft\":{},\"response\":{}}"));
+		
+		SimpleObject graded = post(attempt, "{\"response\":{\"selectedOptions\":[\"a\"]}}");
+		assertEquals(Collections.singletonMap("a", "A name is an attribute."), graded.get("optionFeedback"));
+		assertEquals(Collections.emptyList(), graded.get("evaluationErrors"));
+		assertNull(graded.get("questions"));
+	}
+	
+	@Test
+	public void update_shouldRejectAnythingButOneOfItsChanges() {
 		authenticate();
 		String enrollment = "enrollment/n0000000-0000-0000-0000-000000000001";
 		assertThrows(IllegalRequestException.class,

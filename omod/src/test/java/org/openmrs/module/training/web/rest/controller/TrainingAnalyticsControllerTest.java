@@ -40,7 +40,8 @@ public class TrainingAnalyticsControllerTest extends BaseTrainingResourceTest {
 		
 		SimpleObject counts = get("analytics/assigned?course=" + COURSE + "&completedFrom=2025-01-01");
 		
-		assertEquals(keys("NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NOT_PASSED", "OVERDUE"), counts.keySet());
+		assertEquals(keys("completedLate", "NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NOT_PASSED", "OVERDUE"),
+		    counts.keySet());
 		assertThrows(IllegalRequestException.class, () -> get("analytics/assigned?completedTo=31/12/2025"));
 		assertEquals(0L, ((Number) get("analytics/assigned?course=missing").get("OVERDUE")).longValue());
 		assertThrows(IllegalRequestException.class, () -> get("analytics/assigned?completedTo=%2B999999999-12-31"));

@@ -12,7 +12,10 @@ package org.openmrs.module.training.web.rest.controller;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
+import org.openmrs.Location;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
@@ -32,17 +35,17 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
- * Assigns a course to users, or once to everyone who has a role now, with an optional due date. A
- * custom controller because one request creates or updates many enrollments, which a resource does
- * not support.
+ * Assigns a course to users, or once to everyone who has a role now or whose default location is a
+ * location or one below it, with an optional due date. A custom controller because one request
+ * creates or updates many enrollments, which a resource does not support.
  */
 @Controller
 @RequestMapping("/rest/" + RestConstants.VERSION_1 + "/training/assignment")
 public class TrainingAssignmentController extends BaseRestController {
 	
 	/**
-	 * @param body {@code course}, either {@code users} (uuids) or {@code role} (a uuid), and optionally
-	 *            {@code dateDue}, a date such as 2026-12-31
+	 * @param body {@code course}, one of {@code users} (uuids), {@code role} (a uuid) and
+	 *            {@code location} (a uuid), and optionally {@code dateDue}, a date such as 2026-12-31
 	 * @return how many users got the assignment, how many of them had already completed the course, and
 	 *         how many already had the course assigned and kept their due date
 	 */
@@ -56,8 +59,12 @@ public class TrainingAssignmentController extends BaseRestController {
 		LocalDate dateDue = TrainingResources.parseDate(body.get("dateDue"));
 		Object users = body.get("users");
 		Object role = body.get("role");
+		Object location = body.get("location");
+		if (Stream.of(users, role, location).filter(Objects::nonNull).count() != 1) {
+			throw invalid();
+		}
 		CourseAssignment assignment;
-		if (users instanceof List && role == null) {
+		if (users instanceof List) {
 			List<User> found = new ArrayList<>();
 			for (Object uuid : (List<?>) users) {
 				User user = Context.getUserService().getUserByUuid(asString(uuid));
@@ -67,12 +74,18 @@ public class TrainingAssignmentController extends BaseRestController {
 				found.add(user);
 			}
 			assignment = TrainingResources.asBadRequest(() -> getService().assignCourse(course, found, dateDue));
-		} else if (role != null && users == null) {
+		} else if (role != null) {
 			Role found = Context.getUserService().getRoleByUuid(asString(role));
 			if (found == null) {
 				throw invalid();
 			}
 			assignment = TrainingResources.asBadRequest(() -> getService().assignCourseToRole(course, found, dateDue));
+		} else if (location != null) {
+			Location found = Context.getLocationService().getLocationByUuid(asString(location));
+			if (found == null) {
+				throw invalid();
+			}
+			assignment = TrainingResources.asBadRequest(() -> getService().assignCourseToLocation(course, found, dateDue));
 		} else {
 			throw invalid();
 		}

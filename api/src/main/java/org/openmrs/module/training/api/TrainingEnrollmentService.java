@@ -130,8 +130,8 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 * 
 	 * @param dateDue when the course is due, or null for no due date
 	 * @return the enrollments it assigned, and those that already had the course assigned
-	 * @throws TrainingRuleException if the due date has passed, the course is not published or is
-	 *             retired, or a user is retired or cannot take courses
+	 * @throws TrainingRuleException if the due date has passed, the course is not published, is retired
+	 *             or was replaced by a later revision, or a user is retired or cannot take courses
 	 */
 	@Authorized(MANAGE_COURSES)
 	CourseAssignment assignCourse(Course course, Collection<User> users, LocalDate dateDue);
@@ -148,6 +148,28 @@ public interface TrainingEnrollmentService extends OpenmrsService {
 	 */
 	@Authorized(MANAGE_COURSES)
 	CourseAssignment assignCourseToRole(Course course, Role role, LocalDate dateDue);
+	
+	/**
+	 * Assigns the course to the users whose default location is the location or one below it and who
+	 * can take courses, as {@link #assignCourse(Course, Collection, LocalDate)} does. Users who get the
+	 * location later are not assigned.
+	 * 
+	 * @return the enrollments it assigned, and those that already had the course assigned
+	 * @throws TrainingRuleException as {@link #assignCourse(Course, Collection, LocalDate)} does
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseAssignment assignCourseToLocation(Course course, Location location, LocalDate dateDue);
+	
+	/**
+	 * Moves or removes the due date of an assigned course that is not completed.
+	 * 
+	 * @param dateDue the new due date, or null for none
+	 * @return the enrollment
+	 * @throws TrainingRuleException if the due date has passed, or the course is not assigned or is
+	 *             completed
+	 */
+	@Authorized(MANAGE_COURSES)
+	CourseEnrollment changeDueDate(CourseEnrollment enrollment, LocalDate dateDue);
 	
 	/**
 	 * @return whether the student can take the course again: they need a new certificate, see

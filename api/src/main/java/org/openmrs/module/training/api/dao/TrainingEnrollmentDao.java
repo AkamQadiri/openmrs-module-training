@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+import org.openmrs.Location;
 import org.openmrs.Role;
 import org.openmrs.User;
 import org.openmrs.module.training.api.AssignedEnrollmentCriteria;
@@ -100,6 +101,11 @@ public interface TrainingEnrollmentDao {
 	 * leaving out users who are retired or already take a later revision.
 	 */
 	List<CourseEnrollment> getAssignedEnrollmentsExpiringBy(LocalDate day);
+	
+	/**
+	 * @return the users, retired ones left out, whose default location is the location or below it
+	 */
+	List<User> getUsersByDefaultLocation(Location location);
 	
 	/**
 	 * Deletes the test enrollments in the course, with their progress, attempts, feedback and

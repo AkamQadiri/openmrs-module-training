@@ -11,6 +11,7 @@ package org.openmrs.module.training.api;
 
 import java.time.LocalDate;
 
+import org.openmrs.Location;
 import org.openmrs.Role;
 import org.openmrs.module.training.model.Course;
 
@@ -26,10 +27,17 @@ public class AssignedEnrollmentCriteria {
 	
 	private String query;
 	
+	private Location location;
+	
+	private boolean completedLate;
+	
 	private LocalDate completedFrom;
 	
 	private LocalDate completedTo;
 	
+	/**
+	 * @return the course, any revision of which matches
+	 */
 	public Course getCourse() {
 		return course;
 	}
@@ -59,6 +67,28 @@ public class AssignedEnrollmentCriteria {
 	
 	public void setQuery(String query) {
 		this.query = query;
+	}
+	
+	/**
+	 * @return the student's default location, or one above it
+	 */
+	public Location getLocation() {
+		return location;
+	}
+	
+	public void setLocation(Location location) {
+		this.location = location;
+	}
+	
+	/**
+	 * @return whether to match only the enrollments completed after they were due
+	 */
+	public boolean isCompletedLate() {
+		return completedLate;
+	}
+	
+	public void setCompletedLate(boolean completedLate) {
+		this.completedLate = completedLate;
 	}
 	
 	/**

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.hibernate.FlushMode;
 import org.hibernate.Query;
@@ -37,6 +38,7 @@ import org.openmrs.module.training.model.CourseEnrollment;
 import org.openmrs.module.training.model.CourseModule;
 import org.openmrs.module.training.model.EnrollmentStatus;
 import org.openmrs.module.training.model.ModuleProgress;
+import org.openmrs.util.OpenmrsConstants;
 
 /**
  * Hibernate implementation of {@link TrainingEnrollmentDao}.
@@ -50,6 +52,16 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	private static final String IS_LATEST_REVISION = "not exists (select r.id from CourseEnrollment r where r.user = e.user"
 	        + " and r.voided = false and r.test = false and r.course.seriesUuid = e.course.seriesUuid"
 	        + " and r.course.revision > e.course.revision)";
+	
+	/**
+	 * Goes after "from User u": the users whose default location, saved as an id or a uuid, is one of
+	 * the :locations.
+	 */
+	private static final String JOIN_WHERE_DEFAULT_LOCATION = " join u.userProperties p where index(p) = '"
+	        + OpenmrsConstants.USER_PROPERTY_DEFAULT_LOCATION + "' and p in (:locations)";
+	
+	/** Keep in step with {@link CourseEnrollment#isCompletedLate()}. */
+	private static final String COMPLETED_LATE = "e.dateDue is not null and cast(e.dateCompleted as date) > e.dateDue";
 	
 	/** Keep in step with {@link CourseEnrollment#isNotStarted()}. */
 	private static final Map<EnrollmentStatus, String> STATUS_CONDITIONS = new EnumMap<>(EnrollmentStatus.class);
@@ -156,30 +168,22 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 	private Query createEnrollmentQuery(String select, User user, Course course, String query,
 	        AssignedEnrollmentCriteria assigned, EnrollmentStatus status, String orderBy) {
 		StringBuilder hql = new StringBuilder(select).append(" from CourseEnrollment e where e.voided = false");
+		Map<String, Object> parameters = new HashMap<>();
 		if (user != null) {
 			hql.append(" and e.user = :user");
+			parameters.put("user", user);
 		} else {
 			hql.append(" and e.test = false");
 		}
-		if (course != null) {
+		if (course != null && assigned != null) {
+			hql.append(" and e.course.seriesUuid = :series");
+			parameters.put("series", course.getSeriesUuid());
+		} else if (course != null) {
 			hql.append(" and e.course = :course");
+			parameters.put("course", course);
 		}
 		if (assigned != null) {
-			hql.append(" and e.assignedBy is not null");
-			if (assigned.getRole() != null) {
-				hql.append(" and :role member of e.user.roles");
-			}
-			if (status != null) {
-				hql.append(STATUS_CONDITIONS.get(status));
-			}
-			if (assigned.getCompletedFrom() != null) {
-				hql.append(" and e.dateCompleted >= :completedFrom");
-			}
-			if (hasUpperBound(assigned.getCompletedTo())) {
-				hql.append(" and e.dateCompleted < :completedBefore");
-			} else if (assigned.getCompletedTo() != null) {
-				hql.append(" and e.dateCompleted is not null");
-			}
+			appendAssignedConditions(hql, parameters, assigned, status);
 		}
 		String[] words = LikePattern.words(query);
 		for (int i = 0; i < words.length; i++) {
@@ -188,30 +192,49 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 			        .append(" or exists (select n from PersonName n where n.person = e.user.person and n.voided = false")
 			        .append(" and (lower(n.givenName) like ").append(word).append(" or lower(n.middleName) like ")
 			        .append(word).append(" or lower(n.familyName) like ").append(word).append(")))");
-		}
-		Query enrollments = getSession().createQuery(hql.append(orderBy).toString());
-		if (user != null) {
-			enrollments.setParameter("user", user);
-		}
-		if (course != null) {
-			enrollments.setParameter("course", course);
-		}
-		for (int i = 0; i < words.length; i++) {
-			enrollments.setParameter("word" + i, LikePattern.containing(words[i]));
-		}
-		if (assigned != null && assigned.getRole() != null) {
-			enrollments.setParameter("role", assigned.getRole());
+			parameters.put("word" + i, LikePattern.containing(words[i]));
 		}
 		if (hql.indexOf(":today") >= 0) {
-			enrollments.setParameter("today", LocalDate.now());
+			parameters.put("today", LocalDate.now());
 		}
-		if (assigned != null && assigned.getCompletedFrom() != null) {
-			enrollments.setParameter("completedFrom", startOf(assigned.getCompletedFrom()));
-		}
-		if (assigned != null && hasUpperBound(assigned.getCompletedTo())) {
-			enrollments.setParameter("completedBefore", startOf(assigned.getCompletedTo().plusDays(1)));
-		}
+		Query enrollments = getSession().createQuery(hql.append(orderBy).toString());
+		parameters.forEach((name, value) -> {
+			if (value instanceof Collection) {
+				enrollments.setParameterList(name, (Collection<?>) value);
+			} else {
+				enrollments.setParameter(name, value);
+			}
+		});
 		return enrollments;
+	}
+	
+	private static void appendAssignedConditions(StringBuilder hql, Map<String, Object> parameters,
+	        AssignedEnrollmentCriteria assigned, EnrollmentStatus status) {
+		hql.append(" and e.assignedBy is not null and ").append(IS_LATEST_REVISION);
+		if (assigned.getLocation() != null) {
+			hql.append(" and e.user.userId in (select u.userId from User u").append(JOIN_WHERE_DEFAULT_LOCATION).append(")");
+			parameters.put("locations", locationProperties(assigned.getLocation()));
+		}
+		if (assigned.isCompletedLate()) {
+			hql.append(" and ").append(COMPLETED_LATE);
+		}
+		if (assigned.getRole() != null) {
+			hql.append(" and :role member of e.user.roles");
+			parameters.put("role", assigned.getRole());
+		}
+		if (status != null) {
+			hql.append(STATUS_CONDITIONS.get(status));
+		}
+		if (assigned.getCompletedFrom() != null) {
+			hql.append(" and e.dateCompleted >= :completedFrom");
+			parameters.put("completedFrom", startOf(assigned.getCompletedFrom()));
+		}
+		if (hasUpperBound(assigned.getCompletedTo())) {
+			hql.append(" and e.dateCompleted < :completedBefore");
+			parameters.put("completedBefore", startOf(assigned.getCompletedTo().plusDays(1)));
+		} else if (assigned.getCompletedTo() != null) {
+			hql.append(" and e.dateCompleted is not null");
+		}
 	}
 	
 	/**
@@ -313,6 +336,22 @@ public class TrainingEnrollmentDaoImpl implements TrainingEnrollmentDao {
 		                + " and exists (select c.id from Course c where c.seriesUuid = e.course.seriesUuid"
 		                + " and c.published = true and c.retired = false and c.superseded = false) order by e.id")
 		        .setParameter("day", day).list();
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<User> getUsersByDefaultLocation(Location location) {
+		return getSession().createQuery("select u from User u" + JOIN_WHERE_DEFAULT_LOCATION + " and u.retired = false")
+		        .setParameterList("locations", locationProperties(location)).list();
+	}
+	
+	/**
+	 * @return the ids, which core saves in a user's property, and the uuids, which O3 saves, of the
+	 *         location and those below it
+	 */
+	private static List<String> locationProperties(Location location) {
+		return Stream.concat(Stream.of(location), location.getDescendantLocations(true).stream())
+		        .flatMap(each -> Stream.of(each.getUuid(), each.getLocationId().toString())).collect(Collectors.toList());
 	}
 	
 	@Override

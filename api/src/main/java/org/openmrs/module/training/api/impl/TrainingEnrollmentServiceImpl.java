@@ -285,6 +285,25 @@ public class TrainingEnrollmentServiceImpl extends BaseOpenmrsService implements
 	}
 	
 	@Override
+	@Transactional(isolation = Isolation.READ_COMMITTED)
+	public CourseAssignment assignCourseToLocation(Course course, Location location, LocalDate dateDue) {
+		List<User> users = dao.getUsersByDefaultLocation(location).stream().filter(this::canTakeCourses)
+		        .collect(Collectors.toList());
+		return assignCourse(course, users, dateDue);
+	}
+	
+	@Override
+	public CourseEnrollment changeDueDate(CourseEnrollment enrollment, LocalDate dateDue) {
+		requireDueDateAhead(dateDue);
+		dao.lockCourseEnrollment(enrollment);
+		if (enrollment.getAssignedBy() == null || enrollment.getDateCompleted() != null) {
+			throw new TrainingRuleException("training.enrollment.dateDue.notOpen");
+		}
+		enrollment.setDateDue(dateDue);
+		return dao.saveCourseEnrollment(enrollment);
+	}
+	
+	@Override
 	@Transactional(readOnly = true)
 	public boolean canRetake(CourseEnrollment enrollment) {
 		Course course = enrollment.needsRetake() ? courseDao.getOpenRevision(enrollment.getCourse().getSeriesUuid()) : null;
