@@ -49,7 +49,7 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	 * Raise it when a role's privileges get a new version below, so that the next start gives them to
 	 * the existing roles.
 	 */
-	static final int ROLE_VERSION = 3;
+	static final int ROLE_VERSION = 1;
 	
 	/** The role version last applied to the existing roles; absent before the first. */
 	static final String ROLE_VERSION_PROPERTY = "training.roleVersion";
@@ -74,7 +74,7 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	 * version first; the names without a core constant are checked by frontend modules.
 	 */
 	private static final String[][] STUDENT_PRIVILEGES = { { TrainingPrivilegeConstants.GET_COURSES,
-	        TrainingPrivilegeConstants.TAKE_COURSES, SIGN_IN_TO_O3, "App: coreapps.systemAdministration",
+	        TrainingPrivilegeConstants.TAKE_COURSES, SIGN_IN_TO_O3, GET_SESSION, "App: coreapps.systemAdministration",
 	        "App: referenceapplication.legacyAdmin", PrivilegeConstants.VIEW_ADMIN_FUNCTIONS,
 	        "App: adminui.configuremetadata", PrivilegeConstants.VIEW_NAVIGATION_MENU, "App: coreapps.findPatient",
 	        "App: coreapps.patientDashboard", PrivilegeConstants.GET_USERS, PrivilegeConstants.GET_VISITS,
@@ -90,20 +90,18 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	        PrivilegeConstants.GET_CONCEPT_MAP_TYPES, PrivilegeConstants.GET_CONCEPT_REFERENCE_TERMS,
 	        PrivilegeConstants.GET_CONCEPT_SOURCES, "App: formentryapp.forms", PrivilegeConstants.GET_FORMS, "Edit Forms",
 	        PrivilegeConstants.MANAGE_FORMS, "View Forms", PrivilegeConstants.VIEW_UNPUBLISHED_FORMS, "Preview Forms",
-	        PrivilegeConstants.GET_FIELD_TYPES, "View Field Types" }, { GET_SESSION },
-	        { PrivilegeConstants.ADD_VISITS, PrivilegeConstants.EDIT_VISITS, PrivilegeConstants.GET_VISIT_TYPES,
-	                PrivilegeConstants.GET_VISIT_ATTRIBUTE_TYPES, PrivilegeConstants.GET_LOCATIONS,
-	                PrivilegeConstants.GET_IDENTIFIER_TYPES, PrivilegeConstants.GET_PATIENT_IDENTIFIERS,
-	                PrivilegeConstants.ADD_PATIENT_IDENTIFIERS, PrivilegeConstants.EDIT_PATIENT_IDENTIFIERS,
-	                PrivilegeConstants.GET_PERSON_ATTRIBUTE_TYPES, PrivilegeConstants.GET_ALLERGIES,
-	                PrivilegeConstants.ADD_ALLERGIES, PrivilegeConstants.EDIT_ALLERGIES, PrivilegeConstants.GET_CONDITIONS,
-	                PrivilegeConstants.EDIT_CONDITIONS } };
+	        PrivilegeConstants.GET_FIELD_TYPES, "View Field Types", PrivilegeConstants.ADD_VISITS,
+	        PrivilegeConstants.EDIT_VISITS, PrivilegeConstants.GET_VISIT_TYPES, PrivilegeConstants.GET_VISIT_ATTRIBUTE_TYPES,
+	        PrivilegeConstants.GET_LOCATIONS, PrivilegeConstants.GET_IDENTIFIER_TYPES,
+	        PrivilegeConstants.GET_PATIENT_IDENTIFIERS, PrivilegeConstants.ADD_PATIENT_IDENTIFIERS,
+	        PrivilegeConstants.EDIT_PATIENT_IDENTIFIERS, PrivilegeConstants.GET_PERSON_ATTRIBUTE_TYPES,
+	        PrivilegeConstants.GET_ALLERGIES, PrivilegeConstants.ADD_ALLERGIES, PrivilegeConstants.EDIT_ALLERGIES,
+	        PrivilegeConstants.GET_CONDITIONS, PrivilegeConstants.EDIT_CONDITIONS } };
 	
 	/** Roles and locations filter the report of assigned training. */
 	private static final String[][] ANALYST_PRIVILEGES = {
-	        { TrainingPrivilegeConstants.GET_COURSES, TrainingPrivilegeConstants.VIEW_ANALYTICS, SIGN_IN_TO_O3,
-	                PrivilegeConstants.GET_USERS, PrivilegeConstants.GET_ROLES },
-	        { GET_SESSION }, { PrivilegeConstants.GET_LOCATIONS } };
+	        { TrainingPrivilegeConstants.GET_COURSES, TrainingPrivilegeConstants.VIEW_ANALYTICS, SIGN_IN_TO_O3, GET_SESSION,
+	                PrivilegeConstants.GET_USERS, PrivilegeConstants.GET_ROLES, PrivilegeConstants.GET_LOCATIONS } };
 	
 	/**
 	 * Instructors also create student accounts, through the module, which adds the person and the user
@@ -190,7 +188,7 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	 * 
 	 * @param privilegesByVersion the privileges that each role version added, the first version first
 	 */
-	private Role createOrUpdateRole(String name, String uuid, String description, String[][] privilegesByVersion,
+	static Role createOrUpdateRole(String name, String uuid, String description, String[][] privilegesByVersion,
 	        int appliedVersion, UserService userService, Role... inheritedRoles) {
 		Role role = userService.getRole(name);
 		boolean changed = role == null;
@@ -217,7 +215,7 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	 * Some privileges the roles need, such as "Edit Forms", are checked by frontend modules but not
 	 * defined by any module on the server, so they are created here.
 	 */
-	private Privilege getOrCreatePrivilege(String name, UserService userService) {
+	private static Privilege getOrCreatePrivilege(String name, UserService userService) {
 		Privilege privilege = userService.getPrivilege(name);
 		if (privilege == null) {
 			privilege = userService.savePrivilege(new Privilege(name, null));

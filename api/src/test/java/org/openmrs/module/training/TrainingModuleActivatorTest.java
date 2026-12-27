@@ -104,19 +104,16 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
-	public void started_shouldGiveTheExistingRolesOnlyThePrivilegesOfTheNewerRoleVersions() {
+	public void createOrUpdateRole_shouldGiveAnExistingRoleOnlyThePrivilegesOfTheNewerRoleVersions() {
 		UserService userService = Context.getUserService();
-		new TrainingModuleActivator().started();
-		Role student = userService.getRole(TrainingRoleConstants.STUDENT);
-		student.removePrivilege(userService.getPrivilege("Delete Observations"));
-		student.removePrivilege(userService.getPrivilege("Get Providers"));
-		userService.saveRole(student);
-		Context.getAdministrationService().setGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY, "1");
+		String[][] privilegesByVersion = { { "Get Providers", "Delete Observations" }, { "Get Locations" } };
+		Role role = userService.saveRole(new Role("Trainee", "Existing"));
 		
-		new TrainingModuleActivator().started();
+		TrainingModuleActivator.createOrUpdateRole(role.getRole(), role.getUuid(), role.getDescription(),
+		    privilegesByVersion, 1, userService);
 		
-		assertTrue(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get Providers"));
-		assertFalse(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Delete Observations"));
+		assertTrue(userService.getRole("Trainee").hasPrivilege("Get Locations"));
+		assertFalse(userService.getRole("Trainee").hasPrivilege("Delete Observations"));
 	}
 	
 	@Test
