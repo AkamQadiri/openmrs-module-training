@@ -66,12 +66,21 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	private static final String GET_SESSION = PrivilegeConstants.GET_PROVIDERS;
 	
 	/**
+	 * Given only where the queue module has defined it. When that module is installed, it gives the
+	 * privilege to every role with "Get Visits", students included, but only if no role has it yet.
+	 */
+	private static final String GET_QUEUE_ENTRIES = "Get Queue Entries";
+	
+	/**
 	 * Students practice in the same system they are trained on, so the role also grants what the
 	 * exercises need: registering patients, starting their visits, recording observations, allergies
 	 * and conditions, and building concepts and forms. Building them reads concept classes, datatypes,
 	 * sources and map types, field types, and encounter types and roles, which needs only the
-	 * privileges to get them. The privileges are listed by the role version that added them, the first
-	 * version first; the names without a core constant are checked by frontend modules.
+	 * privileges to get them. Starting a visit in O3 reads admission locations and beds, and the
+	 * patient chart shows an error for orders, programs, queue entries and appointments that the user
+	 * may not read. The privileges are listed by the role version that added them, the first version
+	 * first; the names without a core constant are checked by frontend modules or defined by other
+	 * modules.
 	 */
 	private static final String[][] STUDENT_PRIVILEGES = { { TrainingPrivilegeConstants.GET_COURSES,
 	        TrainingPrivilegeConstants.TAKE_COURSES, SIGN_IN_TO_O3, GET_SESSION, "App: coreapps.systemAdministration",
@@ -96,7 +105,9 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 	        PrivilegeConstants.GET_PATIENT_IDENTIFIERS, PrivilegeConstants.ADD_PATIENT_IDENTIFIERS,
 	        PrivilegeConstants.EDIT_PATIENT_IDENTIFIERS, PrivilegeConstants.GET_PERSON_ATTRIBUTE_TYPES,
 	        PrivilegeConstants.GET_ALLERGIES, PrivilegeConstants.ADD_ALLERGIES, PrivilegeConstants.EDIT_ALLERGIES,
-	        PrivilegeConstants.GET_CONDITIONS, PrivilegeConstants.EDIT_CONDITIONS } };
+	        PrivilegeConstants.GET_CONDITIONS, PrivilegeConstants.EDIT_CONDITIONS, "Get Admission Locations", "Get Beds",
+	        PrivilegeConstants.GET_CARE_SETTINGS, PrivilegeConstants.GET_ORDERS, PrivilegeConstants.GET_PATIENT_PROGRAMS,
+	        GET_QUEUE_ENTRIES, "View Appointments" } };
 	
 	/** Roles and locations filter the report of assigned training. */
 	private static final String[][] ANALYST_PRIVILEGES = {
@@ -202,7 +213,9 @@ public class TrainingModuleActivator extends BaseModuleActivator implements Daem
 		}
 		for (int version = firstVersion; version <= privilegesByVersion.length; version++) {
 			for (String privilegeName : privilegesByVersion[version - 1]) {
-				if (!role.hasPrivilege(privilegeName)) {
+				boolean available = !GET_QUEUE_ENTRIES.equals(privilegeName)
+				        || userService.getPrivilege(privilegeName) != null;
+				if (available && !role.hasPrivilege(privilegeName)) {
 					role.addPrivilege(getOrCreatePrivilege(privilegeName, userService));
 					changed = true;
 				}

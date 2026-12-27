@@ -42,6 +42,30 @@ public class TrainingModuleActivatorTest extends BaseModuleContextSensitiveTest 
 	}
 	
 	@Test
+	public void started_shouldLetStudentsStartAVisitInO3() {
+		new TrainingModuleActivator().started();
+		
+		Role student = Context.getUserService().getRole(TrainingRoleConstants.STUDENT);
+		for (String privilege : new String[] { "Add Visits", "Get Visit Types", "Get Admission Locations", "Get Beds" }) {
+			assertTrue(student.hasPrivilege(privilege), privilege);
+		}
+	}
+	
+	@Test
+	public void started_shouldLetStudentsGetQueueEntriesOnlyWhereTheQueueModuleDefinesThePrivilege() {
+		new TrainingModuleActivator().started();
+		
+		UserService userService = Context.getUserService();
+		assertFalse(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get Queue Entries"));
+		
+		privilege("Get Queue Entries");
+		Context.getAdministrationService().setGlobalProperty(TrainingModuleActivator.ROLE_VERSION_PROPERTY, "0");
+		new TrainingModuleActivator().started();
+		
+		assertTrue(userService.getRole(TrainingRoleConstants.STUDENT).hasPrivilege("Get Queue Entries"));
+	}
+	
+	@Test
 	public void started_shouldGiveNoRoleThePrivilegesToAddEditOrDeletePeopleOrUsers() {
 		new TrainingModuleActivator().started();
 		
