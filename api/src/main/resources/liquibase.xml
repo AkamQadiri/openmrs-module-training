@@ -15,13 +15,10 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-2.0.xsd">
 
-	<changeSet id="training-20250517-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_course table</comment>
+	<!-- MySQL commits each statement at once, so an installation that fails halfway leaves tables behind:
+	     drop them before starting the module again. -->
+	<changeSet id="training-20261226-0001" author="akamqadiri">
+		<comment>Creating the tables of the training module</comment>
 		<createTable tableName="training_course">
 			<column name="course_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -33,6 +30,24 @@
 				<constraints nullable="false" />
 			</column>
 			<column name="pass_mark" type="int" />
+			<column name="valid_months" type="int" />
+			<column name="objectives" type="LONGTEXT" />
+			<column name="audience" type="LONGTEXT" />
+			<column name="series_uuid" type="char(38)">
+				<constraints nullable="false" />
+			</column>
+			<column name="revision" type="int" defaultValueNumeric="1">
+				<constraints nullable="false" />
+			</column>
+			<column name="opened" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
+			<column name="superseded" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
+			<column name="version" type="int" defaultValueNumeric="0">
+				<constraints nullable="false" />
+			</column>
 			<column name="creator" type="int">
 				<constraints nullable="false" />
 			</column>
@@ -57,15 +72,11 @@
 		<addForeignKeyConstraint constraintName="training_course_retired_by_fk"
 			baseTableName="training_course" baseColumnNames="retired_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
+		<createIndex tableName="training_course" indexName="training_course_series_uuid_revision_idx" unique="true">
+			<column name="series_uuid" />
+			<column name="revision" />
+		</createIndex>
 
-	<changeSet id="training-20250517-0002" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course_name" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_course_name table</comment>
 		<createTable tableName="training_course_name">
 			<column name="course_name_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -113,15 +124,7 @@
 			<column name="course_id" />
 			<column name="locale" />
 		</createIndex>
-	</changeSet>
 
-	<changeSet id="training-20250517-0003" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course_description" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_course_description table</comment>
 		<createTable tableName="training_course_description">
 			<column name="course_description_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -170,15 +173,35 @@
 			<column name="course_id" />
 			<column name="locale" />
 		</createIndex>
-	</changeSet>
 
-	<changeSet id="training-20250517-0004" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_lesson" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_lesson table</comment>
+		<createTable tableName="training_course_category">
+			<column name="course_category_id" type="int" autoIncrement="true">
+				<constraints primaryKey="true" nullable="false" />
+			</column>
+			<column name="uuid" type="char(38)">
+				<constraints nullable="false" unique="true" />
+			</column>
+			<column name="names" type="LONGTEXT">
+				<constraints nullable="false" />
+			</column>
+		</createTable>
+		<createTable tableName="training_course_category_course">
+			<column name="course_id" type="int">
+				<constraints nullable="false" />
+			</column>
+			<column name="course_category_id" type="int">
+				<constraints nullable="false" />
+			</column>
+		</createTable>
+		<addPrimaryKey tableName="training_course_category_course" columnNames="course_id, course_category_id"
+			constraintName="training_course_category_course_pk" />
+		<addForeignKeyConstraint constraintName="training_course_category_course_course_fk"
+			baseTableName="training_course_category_course" baseColumnNames="course_id"
+			referencedTableName="training_course" referencedColumnNames="course_id" />
+		<addForeignKeyConstraint constraintName="training_course_category_course_category_fk"
+			baseTableName="training_course_category_course" baseColumnNames="course_category_id"
+			referencedTableName="training_course_category" referencedColumnNames="course_category_id" />
+
 		<createTable tableName="training_lesson">
 			<column name="lesson_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -190,6 +213,9 @@
 				<constraints nullable="false" />
 			</column>
 			<column name="estimated_minutes" type="int" />
+			<column name="version" type="int" defaultValueNumeric="0">
+				<constraints nullable="false" />
+			</column>
 			<column name="creator" type="int">
 				<constraints nullable="false" />
 			</column>
@@ -214,15 +240,7 @@
 		<addForeignKeyConstraint constraintName="training_lesson_retired_by_fk"
 			baseTableName="training_lesson" baseColumnNames="retired_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
 
-	<changeSet id="training-20250517-0005" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_lesson_name" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_lesson_name table</comment>
 		<createTable tableName="training_lesson_name">
 			<column name="lesson_name_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -270,15 +288,7 @@
 			<column name="lesson_id" />
 			<column name="locale" />
 		</createIndex>
-	</changeSet>
 
-	<changeSet id="training-20250517-0006" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_lesson_description" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_lesson_description table</comment>
 		<createTable tableName="training_lesson_description">
 			<column name="lesson_description_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -327,15 +337,7 @@
 			<column name="lesson_id" />
 			<column name="locale" />
 		</createIndex>
-	</changeSet>
 
-	<changeSet id="training-20250517-0007" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_exercise" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_exercise table</comment>
 		<createTable tableName="training_exercise">
 			<column name="exercise_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -355,6 +357,11 @@
 				<constraints nullable="false" />
 			</column>
 			<column name="estimated_minutes" type="int" />
+			<column name="regraded_by" type="int" />
+			<column name="date_regraded" type="datetime" />
+			<column name="version" type="int" defaultValueNumeric="0">
+				<constraints nullable="false" />
+			</column>
 			<column name="creator" type="int">
 				<constraints nullable="false" />
 			</column>
@@ -379,15 +386,10 @@
 		<addForeignKeyConstraint constraintName="training_exercise_retired_by_fk"
 			baseTableName="training_exercise" baseColumnNames="retired_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
+		<addForeignKeyConstraint constraintName="training_exercise_regraded_by_fk"
+			baseTableName="training_exercise" baseColumnNames="regraded_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
 
-	<changeSet id="training-20250517-0008" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_exercise_name" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_exercise_name table</comment>
 		<createTable tableName="training_exercise_name">
 			<column name="exercise_name_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -435,15 +437,7 @@
 			<column name="exercise_id" />
 			<column name="locale" />
 		</createIndex>
-	</changeSet>
 
-	<changeSet id="training-20250517-0009" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course_module" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_course_module table</comment>
 		<createTable tableName="training_course_module">
 			<column name="course_module_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -502,15 +496,13 @@
 			<column name="course_id" />
 			<column name="sort_weight" />
 		</createIndex>
-	</changeSet>
+		<createIndex tableName="training_course_module" indexName="training_course_module_lesson_id_idx">
+			<column name="lesson_id" />
+		</createIndex>
+		<createIndex tableName="training_course_module" indexName="training_course_module_exercise_id_idx">
+			<column name="exercise_id" />
+		</createIndex>
 
-	<changeSet id="training-20250517-0010" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course_enrollment" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_course_enrollment table</comment>
 		<createTable tableName="training_course_enrollment">
 			<column name="course_enrollment_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -532,9 +524,17 @@
 			<column name="progress_percentage" type="int" defaultValueNumeric="0">
 				<constraints nullable="false" />
 			</column>
+			<column name="score" type="int" />
+			<column name="pass_mark" type="int" />
+			<column name="passed" type="boolean" />
+			<column name="date_expires" type="date" />
+			<column name="revoked" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
 			<column name="date_last_accessed" type="datetime" />
 			<column name="assigned_by" type="int" />
-			<column name="date_due" type="datetime" />
+			<column name="date_assigned" type="datetime" />
+			<column name="date_due" type="date" />
 			<column name="test" type="boolean" defaultValueBoolean="false">
 				<constraints nullable="false" />
 			</column>
@@ -579,15 +579,13 @@
 			<column name="user_id" />
 			<column name="course_id" />
 		</createIndex>
-	</changeSet>
+		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_course_id_idx">
+			<column name="course_id" />
+		</createIndex>
+		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_last_accessed_module_id_idx">
+			<column name="last_accessed_module_id" />
+		</createIndex>
 
-	<changeSet id="training-20250517-0011" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_module_progress" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_module_progress table</comment>
 		<createTable tableName="training_module_progress">
 			<column name="module_progress_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -644,15 +642,10 @@
 			<column name="course_enrollment_id" />
 			<column name="course_module_id" />
 		</createIndex>
-	</changeSet>
+		<createIndex tableName="training_module_progress" indexName="training_module_progress_course_module_id_idx">
+			<column name="course_module_id" />
+		</createIndex>
 
-	<changeSet id="training-20250517-0012" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_exercise_attempt" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_exercise_attempt table</comment>
 		<createTable tableName="training_exercise_attempt">
 			<column name="exercise_attempt_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -671,6 +664,8 @@
 			</column>
 			<column name="response" type="LONGTEXT" />
 			<column name="correct" type="boolean" />
+			<column name="evaluation" type="LONGTEXT" />
+			<column name="metadata_uuid" type="char(38)" />
 			<column name="date_started" type="datetime">
 				<constraints nullable="false" />
 			</column>
@@ -714,15 +709,13 @@
 			<column name="exercise_id" />
 			<column name="attempt_number" />
 		</createIndex>
-	</changeSet>
+		<createIndex tableName="training_exercise_attempt" indexName="training_exercise_attempt_metadata_uuid_idx">
+			<column name="metadata_uuid" />
+		</createIndex>
+		<createIndex tableName="training_exercise_attempt" indexName="training_exercise_attempt_exercise_id_idx">
+			<column name="exercise_id" />
+		</createIndex>
 
-	<changeSet id="training-20250517-0013" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course_feedback" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_course_feedback table</comment>
 		<createTable tableName="training_course_feedback">
 			<column name="course_feedback_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -773,19 +766,67 @@
 		<addForeignKeyConstraint constraintName="training_course_feedback_voided_by_fk"
 			baseTableName="training_course_feedback" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-		<createIndex tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx"
-			unique="true">
+		<createIndex tableName="training_course_feedback" indexName="training_course_feedback_enrollment_idx">
 			<column name="course_enrollment_id" />
 		</createIndex>
-	</changeSet>
 
-	<changeSet id="training-20261218-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_media" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_media table</comment>
+		<createTable tableName="training_completion">
+			<column name="completion_id" type="int" autoIncrement="true">
+				<constraints primaryKey="true" nullable="false" />
+			</column>
+			<column name="uuid" type="char(38)">
+				<constraints nullable="false" unique="true" />
+			</column>
+			<column name="course_enrollment_id" type="int">
+				<constraints nullable="false" />
+			</column>
+			<column name="date_completed" type="datetime">
+				<constraints nullable="false" />
+			</column>
+			<column name="score" type="int" />
+			<column name="pass_mark" type="int" />
+			<column name="passed" type="boolean" />
+			<column name="verification_code" type="varchar(10)">
+				<constraints nullable="false" unique="true" />
+			</column>
+			<column name="date_expires" type="date" />
+			<column name="date_revoked" type="datetime" />
+			<column name="revoked_by" type="int" />
+			<column name="revoke_reason" type="varchar(255)" />
+			<column name="creator" type="int">
+				<constraints nullable="false" />
+			</column>
+			<column name="date_created" type="datetime">
+				<constraints nullable="false" />
+			</column>
+			<column name="changed_by" type="int" />
+			<column name="date_changed" type="datetime" />
+			<column name="voided" type="boolean" defaultValueBoolean="false">
+				<constraints nullable="false" />
+			</column>
+			<column name="voided_by" type="int" />
+			<column name="date_voided" type="datetime" />
+			<column name="void_reason" type="varchar(255)" />
+		</createTable>
+		<addForeignKeyConstraint constraintName="training_completion_course_enrollment_fk"
+			baseTableName="training_completion" baseColumnNames="course_enrollment_id"
+			referencedTableName="training_course_enrollment" referencedColumnNames="course_enrollment_id" />
+		<addForeignKeyConstraint constraintName="training_completion_creator_fk"
+			baseTableName="training_completion" baseColumnNames="creator"
+			referencedTableName="users" referencedColumnNames="user_id" />
+		<addForeignKeyConstraint constraintName="training_completion_changed_by_fk"
+			baseTableName="training_completion" baseColumnNames="changed_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
+		<addForeignKeyConstraint constraintName="training_completion_voided_by_fk"
+			baseTableName="training_completion" baseColumnNames="voided_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
+		<addForeignKeyConstraint constraintName="training_completion_revoked_by_fk"
+			baseTableName="training_completion" baseColumnNames="revoked_by"
+			referencedTableName="users" referencedColumnNames="user_id" />
+		<createIndex tableName="training_completion" indexName="training_completion_course_enrollment_id_idx">
+			<column name="course_enrollment_id" />
+		</createIndex>
+
 		<createTable tableName="training_media">
 			<column name="media_id" type="int" autoIncrement="true">
 				<constraints primaryKey="true" nullable="false" />
@@ -826,344 +867,6 @@
 		<addForeignKeyConstraint constraintName="training_media_voided_by_fk"
 			baseTableName="training_media" baseColumnNames="voided_by"
 			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
-
-	<changeSet id="training-20261220-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_course_enrollment" columnName="score" />
-			</not>
-		</preConditions>
-		<comment>Keeping the score and the pass of a completed course</comment>
-		<addColumn tableName="training_course_enrollment">
-			<column name="score" type="int" />
-			<column name="pass_mark" type="int" />
-		</addColumn>
-	</changeSet>
-
-	<changeSet id="training-20261220-0002" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_exercise_attempt" columnName="metadata_uuid" />
-			</not>
-		</preConditions>
-		<comment>Keeping the uuid of the concept or form that a creation attempt was graded against</comment>
-		<addColumn tableName="training_exercise_attempt">
-			<column name="metadata_uuid" type="char(38)" />
-		</addColumn>
-		<createIndex tableName="training_exercise_attempt" indexName="training_exercise_attempt_metadata_uuid_idx">
-			<column name="metadata_uuid" />
-		</createIndex>
-	</changeSet>
-
-	<changeSet id="training-20261220-0003" author="akamqadiri" dbms="postgresql">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<indexExists tableName="training_course_enrollment" indexName="training_course_enrollment_course_id_idx" />
-			</not>
-		</preConditions>
-		<comment>Indexing the foreign keys that queries filter by, which MySQL indexes by itself and PostgreSQL does not</comment>
-		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_course_id_idx">
-			<column name="course_id" />
-		</createIndex>
-		<createIndex tableName="training_course_enrollment" indexName="training_course_enrollment_last_accessed_module_id_idx">
-			<column name="last_accessed_module_id" />
-		</createIndex>
-		<createIndex tableName="training_course_module" indexName="training_course_module_lesson_id_idx">
-			<column name="lesson_id" />
-		</createIndex>
-		<createIndex tableName="training_course_module" indexName="training_course_module_exercise_id_idx">
-			<column name="exercise_id" />
-		</createIndex>
-		<createIndex tableName="training_exercise_attempt" indexName="training_exercise_attempt_exercise_id_idx">
-			<column name="exercise_id" />
-		</createIndex>
-		<createIndex tableName="training_module_progress" indexName="training_module_progress_course_module_id_idx">
-			<column name="course_module_id" />
-		</createIndex>
-	</changeSet>
-
-	<changeSet id="training-20261220-0004" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<indexExists tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx" />
-		</preConditions>
-		<comment>Allowing new feedback after a reset voids the old feedback of an enrollment</comment>
-		<!-- MySQL needs an index on the foreign key column while the unique one is dropped. -->
-		<createIndex tableName="training_course_feedback" indexName="training_course_feedback_enrollment_idx">
-			<column name="course_enrollment_id" />
-		</createIndex>
-		<dropIndex tableName="training_course_feedback" indexName="training_course_feedback_course_enrollment_idx" />
-	</changeSet>
-
-	<!-- One changeset per table: MySQL commits each DDL statement at once, so a changeset that fails
-	     halfway is not rolled back, and its precondition must tell whether it ran. -->
-	<changeSet id="training-20261221-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_course_enrollment" columnName="passed" />
-			</not>
-		</preConditions>
-		<comment>Keeping whether a completed course was passed, which the rounded score cannot always tell, the exercise counts behind its score, so that a regrade changes only its exercise's part, and when the course was last assigned; earlier completions and assignments stay without the counts and the date</comment>
-		<addColumn tableName="training_course_enrollment">
-			<column name="passed" type="boolean" />
-			<column name="exercises_correct" type="int" />
-			<column name="exercises_counted" type="int" />
-			<column name="date_assigned" type="datetime" />
-		</addColumn>
-		<!-- Completions before this one were judged by the rounded score, and keep that result. -->
-		<update tableName="training_course_enrollment">
-			<column name="passed" valueBoolean="true" />
-			<where>date_completed is not null and pass_mark is not null and (score is null or score &gt;= pass_mark)</where>
-		</update>
-		<update tableName="training_course_enrollment">
-			<column name="passed" valueBoolean="false" />
-			<where>date_completed is not null and pass_mark is not null and score &lt; pass_mark</where>
-		</update>
-	</changeSet>
-
-	<changeSet id="training-20261221-0002" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_exercise" columnName="regraded_by" />
-			</not>
-		</preConditions>
-		<comment>Recording who last regraded the answers to an exercise, and when</comment>
-		<addColumn tableName="training_exercise">
-			<column name="regraded_by" type="int" />
-			<column name="date_regraded" type="datetime" />
-		</addColumn>
-		<addForeignKeyConstraint constraintName="training_exercise_regraded_by_fk"
-			baseTableName="training_exercise" baseColumnNames="regraded_by"
-			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
-
-	<changeSet id="training-20261221-0003" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_completion" />
-			</not>
-		</preConditions>
-		<comment>Creating the training_completion table</comment>
-		<createTable tableName="training_completion">
-			<column name="completion_id" type="int" autoIncrement="true">
-				<constraints primaryKey="true" nullable="false" />
-			</column>
-			<column name="uuid" type="char(38)">
-				<constraints nullable="false" unique="true" />
-			</column>
-			<column name="course_enrollment_id" type="int">
-				<constraints nullable="false" />
-			</column>
-			<column name="date_completed" type="datetime">
-				<constraints nullable="false" />
-			</column>
-			<column name="score" type="int" />
-			<column name="pass_mark" type="int" />
-			<column name="passed" type="boolean" />
-			<column name="verification_code" type="varchar(10)">
-				<constraints nullable="false" unique="true" />
-			</column>
-			<column name="creator" type="int">
-				<constraints nullable="false" />
-			</column>
-			<column name="date_created" type="datetime">
-				<constraints nullable="false" />
-			</column>
-			<column name="changed_by" type="int" />
-			<column name="date_changed" type="datetime" />
-			<column name="voided" type="boolean" defaultValueBoolean="false">
-				<constraints nullable="false" />
-			</column>
-			<column name="voided_by" type="int" />
-			<column name="date_voided" type="datetime" />
-			<column name="void_reason" type="varchar(255)" />
-		</createTable>
-		<!-- Queries filter by it, which PostgreSQL does not index for the foreign key by itself. -->
-		<createIndex tableName="training_completion" indexName="training_completion_course_enrollment_id_idx">
-			<column name="course_enrollment_id" />
-		</createIndex>
-		<addForeignKeyConstraint constraintName="training_completion_course_enrollment_fk"
-			baseTableName="training_completion" baseColumnNames="course_enrollment_id"
-			referencedTableName="training_course_enrollment" referencedColumnNames="course_enrollment_id" />
-		<addForeignKeyConstraint constraintName="training_completion_creator_fk"
-			baseTableName="training_completion" baseColumnNames="creator"
-			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="training_completion_changed_by_fk"
-			baseTableName="training_completion" baseColumnNames="changed_by"
-			referencedTableName="users" referencedColumnNames="user_id" />
-		<addForeignKeyConstraint constraintName="training_completion_voided_by_fk"
-			baseTableName="training_completion" baseColumnNames="voided_by"
-			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
-
-	<changeSet id="training-20261222-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_course_enrollment" columnName="date_due" />
-		</preConditions>
-		<comment>Making the due date of an assignment a day rather than a moment</comment>
-		<modifyDataType tableName="training_course_enrollment" columnName="date_due" newDataType="date" />
-	</changeSet>
-
-	<changeSet id="training-20261224-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_course" columnName="version" />
-			</not>
-		</preConditions>
-		<comment>Counting the saves of a course, so that a save made from an older version is refused</comment>
-		<addColumn tableName="training_course">
-			<column name="version" type="int" defaultValueNumeric="0">
-				<constraints nullable="false" />
-			</column>
-		</addColumn>
-	</changeSet>
-
-	<changeSet id="training-20261224-0002" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_lesson" columnName="version" />
-			</not>
-		</preConditions>
-		<comment>Counting the saves of a lesson, so that a save made from an older version is refused</comment>
-		<addColumn tableName="training_lesson">
-			<column name="version" type="int" defaultValueNumeric="0">
-				<constraints nullable="false" />
-			</column>
-		</addColumn>
-	</changeSet>
-
-	<changeSet id="training-20261224-0003" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_exercise" columnName="version" />
-			</not>
-		</preConditions>
-		<comment>Counting the saves of an exercise, so that a save made from an older version is refused</comment>
-		<addColumn tableName="training_exercise">
-			<column name="version" type="int" defaultValueNumeric="0">
-				<constraints nullable="false" />
-			</column>
-		</addColumn>
-	</changeSet>
-
-	<changeSet id="training-20261225-0001" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_course" columnName="series_uuid" />
-			</not>
-		</preConditions>
-		<comment>Keeping the revisions of a course in a series, and how long its certificate is valid</comment>
-		<addColumn tableName="training_course">
-			<column name="valid_months" type="int" />
-			<column name="objectives" type="LONGTEXT" />
-			<column name="audience" type="LONGTEXT" />
-			<column name="series_uuid" type="char(38)" />
-			<column name="revision" type="int" defaultValueNumeric="1">
-				<constraints nullable="false" />
-			</column>
-			<column name="opened" type="boolean" defaultValueBoolean="false">
-				<constraints nullable="false" />
-			</column>
-			<column name="superseded" type="boolean" defaultValueBoolean="false">
-				<constraints nullable="false" />
-			</column>
-		</addColumn>
-		<sql>update training_course set series_uuid = uuid, opened = published</sql>
-		<addNotNullConstraint tableName="training_course" columnName="series_uuid" columnDataType="char(38)" />
-		<createIndex tableName="training_course" indexName="training_course_series_uuid_revision_idx" unique="true">
-			<column name="series_uuid" />
-			<column name="revision" />
-		</createIndex>
-	</changeSet>
-
-	<changeSet id="training-20261225-0002" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<tableExists tableName="training_course_category" />
-			</not>
-		</preConditions>
-		<comment>Creating the tables of the categories of courses</comment>
-		<createTable tableName="training_course_category">
-			<column name="course_category_id" type="int" autoIncrement="true">
-				<constraints primaryKey="true" nullable="false" />
-			</column>
-			<column name="uuid" type="char(38)">
-				<constraints nullable="false" unique="true" />
-			</column>
-			<column name="names" type="LONGTEXT">
-				<constraints nullable="false" />
-			</column>
-		</createTable>
-		<createTable tableName="training_course_category_course">
-			<column name="course_id" type="int">
-				<constraints nullable="false" />
-			</column>
-			<column name="course_category_id" type="int">
-				<constraints nullable="false" />
-			</column>
-		</createTable>
-		<addPrimaryKey tableName="training_course_category_course" columnNames="course_id, course_category_id"
-			constraintName="training_course_category_course_pk" />
-		<addForeignKeyConstraint constraintName="training_course_category_course_course_fk"
-			baseTableName="training_course_category_course" baseColumnNames="course_id"
-			referencedTableName="training_course" referencedColumnNames="course_id" />
-		<addForeignKeyConstraint constraintName="training_course_category_course_category_fk"
-			baseTableName="training_course_category_course" baseColumnNames="course_category_id"
-			referencedTableName="training_course_category" referencedColumnNames="course_category_id" />
-	</changeSet>
-
-	<changeSet id="training-20261225-0003" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_course_enrollment" columnName="date_expires" />
-			</not>
-		</preConditions>
-		<comment>Keeping when a certificate expires and whether it was revoked with the enrollment</comment>
-		<addColumn tableName="training_course_enrollment">
-			<column name="date_expires" type="date" />
-			<column name="revoked" type="boolean" defaultValueBoolean="false">
-				<constraints nullable="false" />
-			</column>
-		</addColumn>
-	</changeSet>
-
-	<changeSet id="training-20261225-0004" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_completion" columnName="date_expires" />
-			</not>
-		</preConditions>
-		<comment>Keeping when a certificate expires, and who revoked it and why</comment>
-		<addColumn tableName="training_completion">
-			<column name="date_expires" type="date" />
-			<column name="date_revoked" type="datetime" />
-			<column name="revoked_by" type="int" />
-			<column name="revoke_reason" type="varchar(255)" />
-		</addColumn>
-		<addForeignKeyConstraint constraintName="training_completion_revoked_by_fk"
-			baseTableName="training_completion" baseColumnNames="revoked_by"
-			referencedTableName="users" referencedColumnNames="user_id" />
-	</changeSet>
-
-	<changeSet id="training-20261225-0005" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<columnExists tableName="training_course_enrollment" columnName="exercises_correct" />
-		</preConditions>
-		<comment>Dropping the counts behind a score, which a regrade works out from the answers</comment>
-		<dropColumn tableName="training_course_enrollment" columnName="exercises_correct" />
-		<dropColumn tableName="training_course_enrollment" columnName="exercises_counted" />
-	</changeSet>
-
-	<changeSet id="training-20261225-0006" author="akamqadiri">
-		<preConditions onFail="MARK_RAN">
-			<not>
-				<columnExists tableName="training_exercise_attempt" columnName="evaluation" />
-			</not>
-		</preConditions>
-		<comment>Keeping what the grading of an answer found</comment>
-		<addColumn tableName="training_exercise_attempt">
-			<column name="evaluation" type="LONGTEXT" />
-		</addColumn>
 	</changeSet>
 
 </databaseChangeLog>
