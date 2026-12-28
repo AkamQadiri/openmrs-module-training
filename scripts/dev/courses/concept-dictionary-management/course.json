@@ -122,19 +122,19 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "The Concept Dictionary is central to OpenMRS. It serves as the central repository for all medical and administrative terminology used throughout the system. Clinical data captured in OpenMRS - from vital signs to diagnoses - is described by concepts. Understanding how to create and manage concepts is essential for building effective forms and ensuring data quality.",
-              "fr": "Le dictionnaire de concepts est central dans OpenMRS. Il sert de référentiel central pour toute la terminologie médicale et administrative utilisée dans le système. Les données cliniques recueillies dans OpenMRS - des signes vitaux aux diagnostics - sont décrites par des concepts. Comprendre comment créer et gérer des concepts est essentiel pour construire des formulaires efficaces et assurer la qualité des données.",
-              "es": "El diccionario de conceptos es un elemento central de OpenMRS. Es el repositorio central de toda la terminología médica y administrativa que se usa en el sistema. Los datos clínicos registrados en OpenMRS, desde los signos vitales hasta los diagnósticos, se describen mediante conceptos. Comprender cómo crear y gestionar conceptos es esencial para crear formularios eficaces y garantizar la calidad de los datos.",
-              "pt": "O dicionário de conceitos é central no OpenMRS. Funciona como o repositório central de toda a terminologia médica e administrativa usada no sistema. Os dados clínicos registados no OpenMRS, dos sinais vitais aos diagnósticos, são descritos por conceitos. Saber criar e gerir conceitos é essencial para construir formulários eficazes e garantir a qualidade dos dados.",
-              "it": "Il dizionario dei concetti è centrale in OpenMRS. È l'archivio centrale di tutta la terminologia medica e amministrativa usata nel sistema. I dati clinici registrati in OpenMRS, dai parametri vitali alle diagnosi, sono descritti da concetti. Capire come creare e gestire i concetti è essenziale per costruire moduli efficaci e garantire la qualità dei dati.",
-              "ro": "Dicționarul de concepte are un rol central în OpenMRS. Este depozitul central al întregii terminologii medicale și administrative folosite în sistem. Datele clinice înregistrate în OpenMRS, de la semnele vitale la diagnostice, sunt descrise prin concepte. Înțelegerea modului în care creezi și gestionezi concepte este esențială pentru a construi formulare eficiente și a asigura calitatea datelor.",
-              "zh": "概念字典是 OpenMRS 的核心。它是整个系统所用全部医学和管理术语的中央存储库。OpenMRS 中采集的临床数据（从生命体征到诊断）都由概念描述。了解如何创建和管理概念，是构建有效表单和确保数据质量的基础。",
-              "vi": "Từ điển khái niệm là trung tâm của OpenMRS. Từ điển đóng vai trò kho lưu trữ trung tâm của mọi thuật ngữ y khoa và hành chính được dùng trong toàn hệ thống. Dữ liệu lâm sàng ghi nhận trong OpenMRS – từ dấu hiệu sinh tồn đến chẩn đoán – đều được mô tả bằng khái niệm. Hiểu cách tạo và quản lý khái niệm là điều thiết yếu để xây dựng biểu mẫu hiệu quả và bảo đảm chất lượng dữ liệu.",
-              "ka": "ცნებების ლექსიკონი OpenMRS-ის ცენტრალური ნაწილია. ის არის სისტემაში გამოყენებული მთელი სამედიცინო და ადმინისტრაციული ტერმინოლოგიის ცენტრალური საცავი. OpenMRS-ში აღრიცხულ კლინიკურ მონაცემებს, სასიცოცხლო მაჩვენებლებიდან დიაგნოზებამდე, ცნებები აღწერს. ცნებების შექმნისა და მართვის ცოდნა აუცილებელია ეფექტიანი ფორმების ასაგებად და მონაცემთა ხარისხის უზრუნველსაყოფად.",
-              "ar": "قاموس المفاهيم محوري في OpenMRS. فهو المستودع المركزي لجميع المصطلحات الطبية والإدارية المستخدمة في النظام. والبيانات السريرية المسجّلة في OpenMRS، من العلامات الحيوية إلى التشخيصات، توصف بالمفاهيم. وفهم كيفية إنشاء المفاهيم وإدارتها ضروري لبناء نماذج فعّالة وضمان جودة البيانات.",
-              "he": "מילון המושגים הוא לב ליבה של OpenMRS. הוא משמש כמאגר המרכזי של כל המינוח הרפואי והמנהלי שבשימוש בכל המערכת. הנתונים הקליניים שמתועדים ב־OpenMRS, ממדדים חיוניים ועד אבחנות, מתוארים באמצעות מושגים. ההבנה איך ליצור ולנהל מושגים חיונית לבניית טפסים יעילים ולהבטחת איכות הנתונים.",
-              "id": "Kamus Konsep adalah inti dari OpenMRS. Kamus ini berfungsi sebagai repositori pusat untuk semua terminologi medis dan administratif yang digunakan di seluruh sistem. Data klinis yang dicatat di OpenMRS - mulai dari tanda vital hingga diagnosis - dideskripsikan oleh konsep. Memahami cara membuat dan mengelola konsep sangat penting untuk membangun formulir yang efektif dan menjamin kualitas data.",
-              "km": "វចនានុក្រមបញ្ញត្តិគឺជាស្នូលនៃ OpenMRS។ វាបម្រើជាឃ្លាំងកណ្ដាលសម្រាប់វាក្យសព្ទវេជ្ជសាស្ត្រ និងរដ្ឋបាលទាំងអស់ដែលប្រើនៅទូទាំងប្រព័ន្ធ។ ទិន្នន័យគ្លីនិកដែលកត់ត្រានៅក្នុង OpenMRS - ចាប់ពីសញ្ញាជីវិតរហូតដល់រោគវិនិច្ឆ័យ - ត្រូវបានពិពណ៌នាដោយបញ្ញត្តិ។ ការយល់ដឹងពីរបៀបបង្កើត និងគ្រប់គ្រងបញ្ញត្តិ គឺចាំបាច់សម្រាប់ការបង្កើតទម្រង់ប្រកបដោយប្រសិទ្ធភាព និងធានាគុណភាពទិន្នន័យ។"
+              "en": "The Concept Dictionary is central to OpenMRS. It serves as the central repository for all medical and administrative terminology used throughout the system. Clinical data captured in OpenMRS - from vital signs to diagnoses - is described by concepts. Understanding how to create and manage concepts is essential for building effective forms and ensuring data quality. Many of the concepts on this server come from CIEL, a dictionary of ready-made clinical concepts for OpenMRS.",
+              "fr": "Le dictionnaire de concepts est central dans OpenMRS. Il sert de référentiel central pour toute la terminologie médicale et administrative utilisée dans le système. Les données cliniques recueillies dans OpenMRS - des signes vitaux aux diagnostics - sont décrites par des concepts. Comprendre comment créer et gérer des concepts est essentiel pour construire des formulaires efficaces et assurer la qualité des données. Beaucoup de concepts de ce serveur proviennent de CIEL, un dictionnaire de concepts cliniques prêts à l'emploi pour OpenMRS.",
+              "es": "El diccionario de conceptos es un elemento central de OpenMRS. Es el repositorio central de toda la terminología médica y administrativa que se usa en el sistema. Los datos clínicos registrados en OpenMRS, desde los signos vitales hasta los diagnósticos, se describen mediante conceptos. Comprender cómo crear y gestionar conceptos es esencial para crear formularios eficaces y garantizar la calidad de los datos. Muchos de los conceptos de este servidor provienen de CIEL, un diccionario de conceptos clínicos listos para usar en OpenMRS.",
+              "pt": "O dicionário de conceitos é central no OpenMRS. Funciona como o repositório central de toda a terminologia médica e administrativa usada no sistema. Os dados clínicos registados no OpenMRS, dos sinais vitais aos diagnósticos, são descritos por conceitos. Saber criar e gerir conceitos é essencial para construir formulários eficazes e garantir a qualidade dos dados. Muitos dos conceitos deste servidor vêm do CIEL, um dicionário de conceitos clínicos prontos a usar no OpenMRS.",
+              "it": "Il dizionario dei concetti è centrale in OpenMRS. È l'archivio centrale di tutta la terminologia medica e amministrativa usata nel sistema. I dati clinici registrati in OpenMRS, dai parametri vitali alle diagnosi, sono descritti da concetti. Capire come creare e gestire i concetti è essenziale per costruire moduli efficaci e garantire la qualità dei dati. Molti dei concetti su questo server provengono da CIEL, un dizionario di concetti clinici pronti all'uso per OpenMRS.",
+              "ro": "Dicționarul de concepte are un rol central în OpenMRS. Este depozitul central al întregii terminologii medicale și administrative folosite în sistem. Datele clinice înregistrate în OpenMRS, de la semnele vitale la diagnostice, sunt descrise prin concepte. Înțelegerea modului în care creezi și gestionezi concepte este esențială pentru a construi formulare eficiente și a asigura calitatea datelor. Multe dintre conceptele de pe acest server provin din CIEL, un dicționar de concepte clinice gata de folosit în OpenMRS.",
+              "zh": "概念字典是 OpenMRS 的核心。它是整个系统所用全部医学和管理术语的中央存储库。OpenMRS 中采集的临床数据（从生命体征到诊断）都由概念描述。了解如何创建和管理概念，是构建有效表单和确保数据质量的基础。本服务器上的许多概念来自 CIEL，这是一部为 OpenMRS 提供现成临床概念的字典。",
+              "vi": "Từ điển khái niệm là trung tâm của OpenMRS. Từ điển đóng vai trò kho lưu trữ trung tâm của mọi thuật ngữ y khoa và hành chính được dùng trong toàn hệ thống. Dữ liệu lâm sàng ghi nhận trong OpenMRS – từ dấu hiệu sinh tồn đến chẩn đoán – đều được mô tả bằng khái niệm. Hiểu cách tạo và quản lý khái niệm là điều thiết yếu để xây dựng biểu mẫu hiệu quả và bảo đảm chất lượng dữ liệu. Nhiều khái niệm trên máy chủ này đến từ CIEL, một từ điển gồm các khái niệm lâm sàng có sẵn cho OpenMRS.",
+              "ka": "ცნებების ლექსიკონი OpenMRS-ის ცენტრალური ნაწილია. ის არის სისტემაში გამოყენებული მთელი სამედიცინო და ადმინისტრაციული ტერმინოლოგიის ცენტრალური საცავი. OpenMRS-ში აღრიცხულ კლინიკურ მონაცემებს, სასიცოცხლო მაჩვენებლებიდან დიაგნოზებამდე, ცნებები აღწერს. ცნებების შექმნისა და მართვის ცოდნა აუცილებელია ეფექტიანი ფორმების ასაგებად და მონაცემთა ხარისხის უზრუნველსაყოფად. ამ სერვერზე არსებული ბევრი ცნება CIEL-იდანაა, OpenMRS-ისთვის განკუთვნილი მზა კლინიკური ცნებების ლექსიკონიდან.",
+              "ar": "قاموس المفاهيم محوري في OpenMRS. فهو المستودع المركزي لجميع المصطلحات الطبية والإدارية المستخدمة في النظام. والبيانات السريرية المسجّلة في OpenMRS، من العلامات الحيوية إلى التشخيصات، توصف بالمفاهيم. وفهم كيفية إنشاء المفاهيم وإدارتها ضروري لبناء نماذج فعّالة وضمان جودة البيانات. ويأتي كثير من المفاهيم على هذا الخادم من CIEL، وهو قاموس مفاهيم سريرية جاهزة لنظام OpenMRS.",
+              "he": "מילון המושגים הוא לב ליבה של OpenMRS. הוא משמש כמאגר המרכזי של כל המינוח הרפואי והמנהלי שבשימוש בכל המערכת. הנתונים הקליניים שמתועדים ב־OpenMRS, ממדדים חיוניים ועד אבחנות, מתוארים באמצעות מושגים. ההבנה איך ליצור ולנהל מושגים חיונית לבניית טפסים יעילים ולהבטחת איכות הנתונים. רבים מהמושגים בשרת הזה מגיעים מ־CIEL, מילון של מושגים קליניים מוכנים לשימוש ב־OpenMRS.",
+              "id": "Kamus Konsep adalah inti dari OpenMRS. Kamus ini berfungsi sebagai repositori pusat untuk semua terminologi medis dan administratif yang digunakan di seluruh sistem. Data klinis yang dicatat di OpenMRS - mulai dari tanda vital hingga diagnosis - dideskripsikan oleh konsep. Memahami cara membuat dan mengelola konsep sangat penting untuk membangun formulir yang efektif dan menjamin kualitas data. Banyak konsep di server ini berasal dari CIEL, kamus berisi konsep klinis siap pakai untuk OpenMRS.",
+              "km": "វចនានុក្រមបញ្ញត្តិគឺជាស្នូលនៃ OpenMRS។ វាបម្រើជាឃ្លាំងកណ្ដាលសម្រាប់វាក្យសព្ទវេជ្ជសាស្ត្រ និងរដ្ឋបាលទាំងអស់ដែលប្រើនៅទូទាំងប្រព័ន្ធ។ ទិន្នន័យគ្លីនិកដែលកត់ត្រានៅក្នុង OpenMRS - ចាប់ពីសញ្ញាជីវិតរហូតដល់រោគវិនិច្ឆ័យ - ត្រូវបានពិពណ៌នាដោយបញ្ញត្តិ។ ការយល់ដឹងពីរបៀបបង្កើត និងគ្រប់គ្រងបញ្ញត្តិ គឺចាំបាច់សម្រាប់ការបង្កើតទម្រង់ប្រកបដោយប្រសិទ្ធភាព និងធានាគុណភាពទិន្នន័យ។ បញ្ញត្តិជាច្រើននៅលើម៉ាស៊ីនមេនេះមកពី CIEL ដែលជាវចនានុក្រមនៃបញ្ញត្តិគ្លីនិកដែលមានស្រាប់សម្រាប់ OpenMRS។"
             }
           },
           {
@@ -1693,19 +1693,19 @@
           {
             "type": "paragraph",
             "content": {
-              "en": "A set doesn't group observations, and adding one to a form doesn't display its members together. To keep related questions together in a form, put them in the same section, or use an obs group when their answers must be stored as one unit. To create a concept set, make a concept with the ConvSet class and the N/A datatype, check Is Set, and add the member concepts.",
-              "fr": "Un ensemble ne regroupe pas les observations, et l'ajouter à un formulaire n'affiche pas ses membres ensemble. Pour rapprocher des questions dans un formulaire, placez-les dans la même section, ou utilisez un groupe d'observations (« obs group ») lorsque leurs réponses doivent être enregistrées comme un tout. Pour créer un ensemble de concepts, créez un concept de classe ConvSet et de type de données N/A, cochez « Is Set » et ajoutez les concepts membres.",
-              "es": "Un grupo no agrupa observaciones, y agregarlo a un formulario no muestra sus miembros juntos. Para mantener juntas las preguntas relacionadas en un formulario, colóquelas en la misma sección, o use un grupo de observaciones (obs group) cuando sus respuestas deban almacenarse como una unidad. Para crear un grupo de conceptos, cree un concepto con la clase ConvSet y el tipo de dato N/A, marque la casilla «Es un grupo?» y agregue los conceptos miembros.",
-              "pt": "Um conjunto não agrupa observações, e adicioná-lo a um formulário não mostra os seus membros juntos. Para manter juntas perguntas relacionadas num formulário, coloque-as na mesma secção, ou use um grupo de observações (obs group) quando as respostas têm de ser guardadas como uma unidade. Para criar um conjunto de conceitos, crie um conceito com a classe ConvSet e o tipo de dado N/A, marque «É um conjunto?» e adicione os conceitos membros.",
-              "it": "Un insieme non raggruppa le osservazioni, e aggiungerne uno a un modulo non ne mostra i membri insieme. Per tenere insieme domande correlate in un modulo, mettile nella stessa sezione, oppure usa un gruppo di osservazioni (obs group) quando le loro risposte devono essere memorizzate come un'unica unità. Per creare un insieme di concetti, crea un concetto con la classe ConvSet e il tipo di dato N/A, seleziona «E' impostato?» e aggiungi i concetti membri.",
-              "ro": "Un set nu grupează observațiile, iar adăugarea lui într-un formular nu afișează membrii împreună. Ca să păstrezi împreună întrebările înrudite într-un formular, pune-le în aceeași secțiune sau folosește un grup de observații (obs group) când răspunsurile lor trebuie stocate ca un tot. Ca să creezi un set de concepte, creează un concept cu clasa ConvSet și tipul de date N/A, bifează „Is Set” și adaugă conceptele membre.",
-              "zh": "概念集不会将观察归为一组，将概念集添加到表单中也不会把其成员显示在一起。要在表单中将相关问题放在一起，请将它们放在同一个分部中；如果它们的答案必须作为一个整体存储，请使用观察组（obs group）。要创建概念集，请创建一个类为 ConvSet、数据类型为 N/A 的概念，勾选“Is Set”（是集合），然后添加成员概念。",
-              "vi": "Tập hợp không nhóm các quan sát, và việc thêm một tập hợp vào biểu mẫu không hiển thị các thành viên của nó cạnh nhau. Để giữ các câu hỏi liên quan ở cạnh nhau trong biểu mẫu, hãy đặt chúng trong cùng một phần, hoặc dùng nhóm quan sát (obs group) khi câu trả lời của chúng phải được lưu thành một khối. Để tạo tập hợp khái niệm, hãy tạo một khái niệm với phân lớp ConvSet và kiểu dữ liệu N/A, chọn Is Set (Là tập hợp) và thêm các khái niệm thành viên.",
-              "ka": "ნაკრები დაკვირვებებს არ აჯგუფებს და ფორმაში მისი დამატება მის წევრებს ერთად არ აჩვენებს. ფორმაში დაკავშირებული კითხვები რომ ერთად იყოს, მოათავსეთ ისინი ერთ სექციაში, ან გამოიყენეთ დაკვირვებების ჯგუფი (obs group), როცა მათი პასუხები ერთ მთლიანობად უნდა შეინახოს. ცნებების ნაკრების შესაქმნელად შექმენით ცნება კლასით ConvSet და მონაცემთა ტიპით N/A, მონიშნეთ „Is Set“ და დაამატეთ წევრი ცნებები.",
-              "ar": "لا تجمع المجموعة الملاحظات، وإضافتها إلى نموذج لا تعرض أعضاءها معًا. ولإبقاء الأسئلة المترابطة معًا في نموذج، ضعها في القسم نفسه، أو استخدم مجموعة ملاحظات (obs group) عندما يجب تخزين إجاباتها كوحدة واحدة. ولإنشاء مجموعة مفاهيم، أنشئ مفهومًا بالفئة ConvSet ونوع البيانات N/A، وحدّد «هل هو مجموعة» (Is Set)، وأضف المفاهيم الأعضاء.",
-              "he": "קבוצה אינה מקבצת תצפיות, והוספה שלה לטופס אינה מציגה את החברים בה יחד. כדי לשמור שאלות קשורות יחד בטופס, שמים אותן באותו מקטע, או משתמשים בקבוצת תצפיות (obs group) כשהתשובות צריכות להישמר כיחידה אחת. כדי ליצור קבוצת מושגים, יוצרים מושג עם הסיווג ConvSet וסוג הנתונים N/A, מסמנים את Is Set ומוסיפים את מושגי החברים.",
-              "id": "Set tidak mengelompokkan observasi, dan menambahkan set ke formulir tidak menampilkan anggotanya bersama-sama. Untuk menyatukan pertanyaan-pertanyaan yang terkait dalam formulir, letakkan pertanyaan itu di bagian yang sama, atau gunakan grup obs jika jawabannya harus disimpan sebagai satu kesatuan. Untuk membuat set konsep, buat konsep dengan kelas ConvSet dan tipe data N/A, centang “Is Set” (merupakan set), lalu tambahkan konsep-konsep anggotanya.",
-              "km": "សំណុំមួយមិនដាក់ការសង្កេតជាក្រុមទេ ហើយការបន្ថែមសំណុំមួយទៅក្នុងទម្រង់ មិនបង្ហាញសមាជិករបស់វាជាមួយគ្នាទេ។ ដើម្បីរក្សាសំណួរពាក់ព័ន្ធនៅជាមួយគ្នាក្នុងទម្រង់ សូមដាក់ពួកវានៅក្នុងផ្នែកតែមួយ ឬប្រើក្រុម obs (obs group) នៅពេលចម្លើយរបស់ពួកវាត្រូវរក្សាទុកជាឯកតាតែមួយ។ ដើម្បីបង្កើតសំណុំបញ្ញត្តិ សូមបង្កើតបញ្ញត្តិមួយដែលមានប្រភេទបញ្ញត្តិ ConvSet និងប្រភេទទិន្នន័យ N/A ធីក «វាត្រូវបានតំឡើង?» ហើយបន្ថែមបញ្ញត្តិសមាជិក។"
+              "en": "A set doesn't group observations, and adding one to a form doesn't display its members together. To keep related questions together in a form, put them in the same section, or use an obs group when their answers must be stored as one unit. To create a concept set, make a concept with the ConvSet class and the N/A datatype, check Is Set, and add the member concepts. For a lab panel, CIEL uses the class LabSet instead of ConvSet.",
+              "fr": "Un ensemble ne regroupe pas les observations, et l'ajouter à un formulaire n'affiche pas ses membres ensemble. Pour rapprocher des questions dans un formulaire, placez-les dans la même section, ou utilisez un groupe d'observations (« obs group ») lorsque leurs réponses doivent être enregistrées comme un tout. Pour créer un ensemble de concepts, créez un concept de classe ConvSet et de type de données N/A, cochez « Is Set » et ajoutez les concepts membres. Pour un bilan de laboratoire, CIEL utilise la classe LabSet au lieu de ConvSet.",
+              "es": "Un grupo no agrupa observaciones, y agregarlo a un formulario no muestra sus miembros juntos. Para mantener juntas las preguntas relacionadas en un formulario, colóquelas en la misma sección, o use un grupo de observaciones (obs group) cuando sus respuestas deban almacenarse como una unidad. Para crear un grupo de conceptos, cree un concepto con la clase ConvSet y el tipo de dato N/A, marque la casilla «Es un grupo?» y agregue los conceptos miembros. Para un panel de laboratorio, CIEL usa la clase LabSet en lugar de ConvSet.",
+              "pt": "Um conjunto não agrupa observações, e adicioná-lo a um formulário não mostra os seus membros juntos. Para manter juntas perguntas relacionadas num formulário, coloque-as na mesma secção, ou use um grupo de observações (obs group) quando as respostas têm de ser guardadas como uma unidade. Para criar um conjunto de conceitos, crie um conceito com a classe ConvSet e o tipo de dado N/A, marque «É um conjunto?» e adicione os conceitos membros. Para um painel laboratorial, o CIEL usa a classe LabSet em vez de ConvSet.",
+              "it": "Un insieme non raggruppa le osservazioni, e aggiungerne uno a un modulo non ne mostra i membri insieme. Per tenere insieme domande correlate in un modulo, mettile nella stessa sezione, oppure usa un gruppo di osservazioni (obs group) quando le loro risposte devono essere memorizzate come un'unica unità. Per creare un insieme di concetti, crea un concetto con la classe ConvSet e il tipo di dato N/A, seleziona «E' impostato?» e aggiungi i concetti membri. Per un pannello di laboratorio, CIEL usa la classe LabSet invece di ConvSet.",
+              "ro": "Un set nu grupează observațiile, iar adăugarea lui într-un formular nu afișează membrii împreună. Ca să păstrezi împreună întrebările înrudite într-un formular, pune-le în aceeași secțiune sau folosește un grup de observații (obs group) când răspunsurile lor trebuie stocate ca un tot. Ca să creezi un set de concepte, creează un concept cu clasa ConvSet și tipul de date N/A, bifează „Is Set” și adaugă conceptele membre. Pentru un panel de laborator, CIEL folosește clasa LabSet în loc de ConvSet.",
+              "zh": "概念集不会将观察归为一组，将概念集添加到表单中也不会把其成员显示在一起。要在表单中将相关问题放在一起，请将它们放在同一个分部中；如果它们的答案必须作为一个整体存储，请使用观察组（obs group）。要创建概念集，请创建一个类为 ConvSet、数据类型为 N/A 的概念，勾选“Is Set”（是集合），然后添加成员概念。对于检验组合，CIEL 使用 LabSet 类，而不是 ConvSet。",
+              "vi": "Tập hợp không nhóm các quan sát, và việc thêm một tập hợp vào biểu mẫu không hiển thị các thành viên của nó cạnh nhau. Để giữ các câu hỏi liên quan ở cạnh nhau trong biểu mẫu, hãy đặt chúng trong cùng một phần, hoặc dùng nhóm quan sát (obs group) khi câu trả lời của chúng phải được lưu thành một khối. Để tạo tập hợp khái niệm, hãy tạo một khái niệm với phân lớp ConvSet và kiểu dữ liệu N/A, chọn Is Set (Là tập hợp) và thêm các khái niệm thành viên. Với một bộ xét nghiệm, CIEL dùng phân lớp LabSet thay cho ConvSet.",
+              "ka": "ნაკრები დაკვირვებებს არ აჯგუფებს და ფორმაში მისი დამატება მის წევრებს ერთად არ აჩვენებს. ფორმაში დაკავშირებული კითხვები რომ ერთად იყოს, მოათავსეთ ისინი ერთ სექციაში, ან გამოიყენეთ დაკვირვებების ჯგუფი (obs group), როცა მათი პასუხები ერთ მთლიანობად უნდა შეინახოს. ცნებების ნაკრების შესაქმნელად შექმენით ცნება კლასით ConvSet და მონაცემთა ტიპით N/A, მონიშნეთ „Is Set“ და დაამატეთ წევრი ცნებები. ლაბორატორიული პანელისთვის CIEL კლას ConvSet-ის ნაცვლად იყენებს კლასს LabSet.",
+              "ar": "لا تجمع المجموعة الملاحظات، وإضافتها إلى نموذج لا تعرض أعضاءها معًا. ولإبقاء الأسئلة المترابطة معًا في نموذج، ضعها في القسم نفسه، أو استخدم مجموعة ملاحظات (obs group) عندما يجب تخزين إجاباتها كوحدة واحدة. ولإنشاء مجموعة مفاهيم، أنشئ مفهومًا بالفئة ConvSet ونوع البيانات N/A، وحدّد «هل هو مجموعة» (Is Set)، وأضف المفاهيم الأعضاء. أما لوحة الفحوص المخبرية، فيستخدم لها CIEL الفئة LabSet بدلًا من ConvSet.",
+              "he": "קבוצה אינה מקבצת תצפיות, והוספה שלה לטופס אינה מציגה את החברים בה יחד. כדי לשמור שאלות קשורות יחד בטופס, שמים אותן באותו מקטע, או משתמשים בקבוצת תצפיות (obs group) כשהתשובות צריכות להישמר כיחידה אחת. כדי ליצור קבוצת מושגים, יוצרים מושג עם הסיווג ConvSet וסוג הנתונים N/A, מסמנים את Is Set ומוסיפים את מושגי החברים. לפאנל מעבדה CIEL משתמשת בסיווג LabSet במקום ConvSet.",
+              "id": "Set tidak mengelompokkan observasi, dan menambahkan set ke formulir tidak menampilkan anggotanya bersama-sama. Untuk menyatukan pertanyaan-pertanyaan yang terkait dalam formulir, letakkan pertanyaan itu di bagian yang sama, atau gunakan grup obs jika jawabannya harus disimpan sebagai satu kesatuan. Untuk membuat set konsep, buat konsep dengan kelas ConvSet dan tipe data N/A, centang “Is Set” (merupakan set), lalu tambahkan konsep-konsep anggotanya. Untuk panel laboratorium, CIEL menggunakan kelas LabSet, bukan ConvSet.",
+              "km": "សំណុំមួយមិនដាក់ការសង្កេតជាក្រុមទេ ហើយការបន្ថែមសំណុំមួយទៅក្នុងទម្រង់ មិនបង្ហាញសមាជិករបស់វាជាមួយគ្នាទេ។ ដើម្បីរក្សាសំណួរពាក់ព័ន្ធនៅជាមួយគ្នាក្នុងទម្រង់ សូមដាក់ពួកវានៅក្នុងផ្នែកតែមួយ ឬប្រើក្រុម obs (obs group) នៅពេលចម្លើយរបស់ពួកវាត្រូវរក្សាទុកជាឯកតាតែមួយ។ ដើម្បីបង្កើតសំណុំបញ្ញត្តិ សូមបង្កើតបញ្ញត្តិមួយដែលមានប្រភេទបញ្ញត្តិ ConvSet និងប្រភេទទិន្នន័យ N/A ធីក «វាត្រូវបានតំឡើង?» ហើយបន្ថែមបញ្ញត្តិសមាជិក។ សម្រាប់កញ្ចប់តេស្តមន្ទីរពិសោធន៍ CIEL ប្រើប្រភេទបញ្ញត្តិ LabSet ជំនួស ConvSet។"
             }
           },
           {
@@ -2149,19 +2149,19 @@
               "type": "MULTIPLE_CHOICE",
               "content": {
                 "question": {
-                  "en": "What do you do to create a concept set? Select all that apply.",
-                  "fr": "Que faites-vous pour créer un ensemble de concepts ? Sélectionnez toutes les bonnes réponses.",
-                  "es": "¿Qué hace para crear un grupo de conceptos? Seleccione todo lo que corresponda.",
-                  "pt": "O que faz para criar um conjunto de conceitos? Selecione tudo o que se aplica.",
-                  "it": "Che cosa fai per creare un insieme di concetti? Seleziona tutte le risposte corrette.",
-                  "ro": "Ce faci ca să creezi un set de concepte? Selectează toate variantele corecte.",
-                  "zh": "创建概念集时需要做什么？请选择所有正确的选项。",
-                  "vi": "Bạn làm gì để tạo một tập hợp khái niệm? Chọn tất cả đáp án phù hợp.",
-                  "ka": "რას აკეთებთ ცნებების ნაკრების შესაქმნელად? აირჩიეთ ყველა შესაბამისი პასუხი.",
-                  "ar": "ماذا تفعل لإنشاء مجموعة مفاهيم؟ اختر كل ما ينطبق.",
-                  "he": "מה עושים כדי ליצור קבוצת מושגים? יש לבחור את כל התשובות המתאימות.",
-                  "id": "Apa yang Anda lakukan untuk membuat set konsep? Pilih semua yang sesuai.",
-                  "km": "តើអ្នកធ្វើអ្វីខ្លះដើម្បីបង្កើតសំណុំបញ្ញត្តិ? ជ្រើសរើសចម្លើយត្រឹមត្រូវទាំងអស់។"
+                  "en": "What do you do to create a concept set such as Blood Pressure? Select all that apply.",
+                  "fr": "Que faites-vous pour créer un ensemble de concepts comme Pression artérielle ? Sélectionnez toutes les bonnes réponses.",
+                  "es": "¿Qué hace para crear un grupo de conceptos como Presión arterial? Seleccione todo lo que corresponda.",
+                  "pt": "O que faz para criar um conjunto de conceitos como Tensão arterial? Selecione tudo o que se aplica.",
+                  "it": "Che cosa fai per creare un insieme di concetti come Pressione arteriosa? Seleziona tutte le risposte corrette.",
+                  "ro": "Ce faci ca să creezi un set de concepte precum Tensiune arterială? Selectează toate variantele corecte.",
+                  "zh": "创建“血压”这样的概念集时需要做什么？请选择所有正确的选项。",
+                  "vi": "Bạn làm gì để tạo một tập hợp khái niệm như Huyết áp? Chọn tất cả đáp án phù hợp.",
+                  "ka": "რას აკეთებთ ისეთი ცნებების ნაკრების შესაქმნელად, როგორიცაა „არტერიული წნევა“? აირჩიეთ ყველა შესაბამისი პასუხი.",
+                  "ar": "ماذا تفعل لإنشاء مجموعة مفاهيم مثل «ضغط الدم»؟ اختر كل ما ينطبق.",
+                  "he": "מה עושים כדי ליצור קבוצת מושגים כמו לחץ דם? יש לבחור את כל התשובות המתאימות.",
+                  "id": "Apa yang Anda lakukan untuk membuat set konsep seperti Tekanan Darah? Pilih semua yang sesuai.",
+                  "km": "តើអ្នកធ្វើអ្វីខ្លះដើម្បីបង្កើតសំណុំបញ្ញត្តិដូចជា សម្ពាធឈាម? ជ្រើសរើសចម្លើយត្រឹមត្រូវទាំងអស់។"
                 },
                 "options": [
                   {
@@ -3622,169 +3622,6 @@
       }
     },
     {
-      "uuid": "00f509d4-08aa-4f77-9184-44096413cc93",
-      "required": true,
-      "exercise": {
-        "uuid": "6d906f13-adfb-4996-9a28-1a4da9c90295",
-        "name": {
-          "en": "Model a Concept on CIEL 21",
-          "fr": "Créer un concept sur le modèle de CIEL 21",
-          "es": "Modelar un concepto según CIEL 21",
-          "pt": "Modelar um conceito com base no CIEL 21",
-          "it": "Modellare un concetto su CIEL 21",
-          "ro": "Modelează un concept după CIEL 21",
-          "zh": "以 CIEL 21 为模型创建概念",
-          "vi": "Tạo khái niệm theo mẫu CIEL 21",
-          "ka": "ცნების შექმნა CIEL 21-ის ნიმუშით",
-          "ar": "تصميم مفهوم على غرار CIEL 21",
-          "he": "בניית מושג על פי CIEL 21",
-          "id": "Memodelkan Konsep berdasarkan CIEL 21",
-          "km": "បង្កើតបញ្ញត្តិតាមគំរូ CIEL 21"
-        },
-        "exerciseType": "CONCEPT_CREATION",
-        "content": {
-          "instructions": {
-            "en": "Open Haemoglobin (CIEL 21) in the Concept Dictionary and review its names, class, datatype, ranges, and mappings. In a real implementation you would use this concept as it is. Here, create your own practice copy named Hemoglobin, with only the names listed below. Give it the same class (Test), datatype (Numeric), units, Allow Decimal setting, and values in the Absolute, Critical, and Normal fields as CIEL 21 (not its Reference Ranges table), and leave empty the range and precision fields that CIEL leaves empty. Then copy two of its mappings with the relationships CIEL uses: CIEL 21 as SAME-AS, and LOINC 718-7 as BROADER-THAN, because CIEL's concept is broader than that LOINC code. Choose each code from the list that appears as you type it; CIEL 21 is \"21 - null [CIEL]\", further down that list. After you save, check that the concept shows both mappings.",
-            "fr": "Ouvrez Hémoglobine (CIEL 21) dans le dictionnaire de concepts et examinez ses noms, sa classe, son type de données, ses plages et ses correspondances. Sur un vrai site, vous utiliseriez ce concept tel quel. Ici, créez votre propre copie d'exercice, nommée Hémoglobine, avec uniquement les noms indiqués ci-dessous. Donnez-lui la même classe (Test), le même type de données (Numeric), la même unité, le même réglage « Allow Decimal » et les mêmes valeurs dans les champs Absolute, Critical et Normal que CIEL 21 (pas son tableau Reference Ranges), et laissez vides les champs de plage et de précision que CIEL laisse vides. Copiez ensuite deux de ses correspondances avec les relations utilisées par CIEL : CIEL 21 en SAME-AS, et LOINC 718-7 en BROADER-THAN, car le concept CIEL est plus général que ce code LOINC. Choisissez chaque code dans la liste qui apparaît pendant la saisie ; CIEL 21 est « 21 - null [CIEL] », plus bas dans cette liste. Après l'enregistrement, vérifiez que le concept affiche les deux correspondances.",
-            "es": "Abra Medición de concentración de hemoglobina total (CIEL 21) en el diccionario de conceptos y revise sus nombres, clase, tipo de dato, rangos y equivalencias. En una implementación real usaría este concepto tal como está. Aquí, cree su propia copia de práctica llamada Hemoglobina, solo con los nombres indicados abajo. Dele la misma clase (Test), el mismo tipo de dato (Numeric), las mismas unidades, la misma opción de Allow Decimal? y los mismos valores en los campos Máxima/Mínima Absoluta, Crítica y Normal que CIEL 21 (no los de su tabla Reference Ranges), y deje vacíos los campos de rango y de precisión que CIEL deja vacíos. Luego copie dos de sus equivalencias con las relaciones que usa CIEL: CIEL 21 como SAME-AS, y LOINC 718-7 como BROADER-THAN, porque el concepto de CIEL es más amplio que ese código LOINC. Si una búsqueda no encuentra nada, agregue «en» a Locales competentes en Mi Perfil, como se describe en la lección Primeros pasos con los conceptos. Elija cada código en la lista que aparece mientras lo escribe; CIEL 21 es «21 - null [CIEL]», más abajo en esa lista. Después de guardar, compruebe que el concepto muestra las dos equivalencias.",
-            "pt": "Abra Haemoglobin (CIEL 21) no dicionário de conceitos e reveja os seus nomes, a classe, o tipo de dado, os intervalos e os mapeamentos. Numa implementação real, usaria este conceito tal como está. Aqui, crie a sua própria cópia de prática com o nome Hemoglobina, apenas com os nomes indicados abaixo. Dê-lhe a mesma classe (Test), o mesmo tipo de dado (Numeric), as mesmas unidades, a mesma definição em Allow Decimal? e os mesmos valores nos campos Absoluto, Critico e Normal que o CIEL 21 (não os da sua tabela Reference Ranges), e deixe vazios os campos de intervalo e de precisão que o CIEL deixa vazios. Depois, copie dois dos seus mapeamentos com as relações que o CIEL usa: CIEL 21 como SAME-AS e LOINC 718-7 como BROADER-THAN, porque o conceito do CIEL é mais geral do que esse código LOINC. Se uma pesquisa não encontrar nada, adicione en a Linguas Proficientes em Meu Perfil, como descreve a lição Primeiros passos com conceitos. Escolha cada código na lista que aparece enquanto o escreve; CIEL 21 é «21 - null [CIEL]», mais abaixo nessa lista. Depois de guardar, verifique se o conceito mostra os dois mapeamentos.",
-            "it": "Apri Haemoglobin (CIEL 21) nel dizionario dei concetti ed esaminane i nomi, la classe, il tipo di dato, gli intervalli e le mappature. In un'implementazione reale useresti questo concetto così com'è. Qui crea una tua copia di esercitazione chiamata Emoglobina, con solo i nomi elencati sotto. Dalle la stessa classe (Test), lo stesso tipo di dato (Numeric), la stessa unità di misura, la stessa impostazione di «Allow Decimal?» e gli stessi valori di CIEL 21 nei campi «Assoluto», «Critico» e «Normale» (non la sua tabella Reference Ranges), e lascia vuoti i campi di intervallo e di precisione che CIEL lascia vuoti. Poi copia due delle sue mappature con le relazioni usate da CIEL: CIEL 21 come SAME-AS e LOINC 718-7 come BROADER-THAN, perché il concetto di CIEL è più ampio di quel codice LOINC. Se una ricerca non trova nulla, aggiungi en a «Proficient Locales» in «Il mio Profilo», come descritto nella lezione Primi passi con i concetti. Scegli ogni codice dall'elenco che compare mentre lo digiti; CIEL 21 è «21 - null [CIEL]», più in basso nell'elenco. Dopo aver salvato, controlla che il concetto mostri entrambe le mappature.",
-            "ro": "Deschide Haemoglobin (CIEL 21) în dicționarul de concepte și examinează-i numele, clasa, tipul de date, intervalele și mapările. Într-o implementare reală ai folosi acest concept așa cum este. Aici creează-ți propria copie de exercițiu, numită Hemoglobină, doar cu numele de mai jos. Dă-i aceeași clasă (Test), același tip de date (Numeric), aceeași unitate de măsură, aceeași setare „Allow Decimal?” și aceleași valori în câmpurile Absolute, Critical și Normal ca CIEL 21 (nu cele din tabelul lui „Reference Ranges”) și lasă goale câmpurile de interval și de precizie pe care CIEL le lasă goale. Apoi copiază două dintre mapările lui, cu relațiile folosite de CIEL: CIEL 21 ca SAME-AS și LOINC 718-7 ca BROADER-THAN, pentru că conceptul CIEL este mai general decât acel cod LOINC. Dacă o căutare nu găsește nimic, adaugă en la „Proficient Locales” în „My Profile”, așa cum descrie lecția Primii pași cu conceptele. Alege fiecare cod din lista care apare în timp ce îl scrii; CIEL 21 este „21 - null [CIEL]”, mai jos în listă. După salvare, verifică dacă apar ambele mapări la concept.",
-            "zh": "在概念字典中打开 Haemoglobin（CIEL 21），查看其名称、类、数据类型、范围和映射。在实际实施中，您会直接使用这个概念。这里请创建您自己的练习用副本，命名为“血红蛋白”，并且只添加下面列出的名称。为它设置与 CIEL 21 相同的类（Test）、数据类型（Numeric）、单位、“Allow Decimal?”设置，以及“Absolute”、“Critical”和“Normal”各高/低字段中的值（不是其 Reference Ranges 表），并将 CIEL 留空的范围和精度字段留空。然后按照 CIEL 使用的关系复制其中两个映射：CIEL 21 使用 SAME-AS，LOINC 718-7 使用 BROADER-THAN，因为 CIEL 的这个概念比该 LOINC 代码更宽泛。如果搜索找不到结果，请按“概念入门”课时中的说明，在“My Profile”（我的个人资料）的“Proficient Locales”（熟练使用的语言区域）中添加 en。请从输入代码时出现的列表中选择每个代码；CIEL 21 显示为“21 - null [CIEL]”，在列表靠下的位置。保存后，请检查概念是否显示两个映射。",
-            "vi": "Mở Haemoglobin (CIEL 21) trong Từ điển khái niệm và xem các tên, phân lớp, kiểu dữ liệu, khoảng giá trị và ánh xạ của nó. Trong thực tế triển khai, bạn sẽ dùng nguyên khái niệm này. Ở đây, hãy tạo bản sao thực hành của riêng bạn với tên Huyết sắc tố, chỉ với các tên được liệt kê dưới đây. Đặt cho nó cùng phân lớp (Test), kiểu dữ liệu (Numeric), đơn vị, thiết lập Allow Decimal và các giá trị trong các trường Absolute, Critical và Normal như CIEL 21 (không lấy bảng Reference Ranges của nó), và để trống các trường khoảng giá trị và độ chính xác mà CIEL để trống. Sau đó sao chép hai ánh xạ của nó với các quan hệ mà CIEL dùng: CIEL 21 với SAME-AS, và LOINC 718-7 với BROADER-THAN, vì khái niệm của CIEL khái quát hơn mã LOINC đó. Nếu tìm kiếm không thấy kết quả, hãy thêm en vào Proficient Locales trong My Profile, như bài học Làm quen với khái niệm đã mô tả. Hãy chọn từng mã trong danh sách hiện ra khi bạn gõ; CIEL 21 là “21 - null [CIEL]”, nằm ở phía dưới danh sách. Sau khi lưu, hãy kiểm tra xem khái niệm có hiển thị cả hai ánh xạ không.",
-            "ka": "გახსენით Haemoglobin (CIEL 21) ცნებების ლექსიკონში და გადახედეთ მის სახელებს, კლასს, მონაცემთა ტიპს, დიაპაზონებსა და ასახვებს. რეალურ დანერგვაში ამ ცნებას ისე გამოიყენებდით, როგორც არის. აქ კი შექმენით საკუთარი სავარჯიშო ასლი სახელით „ჰემოგლობინი“, მხოლოდ ქვემოთ ჩამოთვლილი სახელებით. მიეცით მას იგივე კლასი (Test), მონაცემთა ტიპი (Numeric), ერთეულები, პარამეტრი „Allow Decimal“ და მნიშვნელობები ველებში Absolute, Critical და Normal, რაც CIEL 21-ს აქვს (და არა მისი ცხრილი Reference Ranges), ხოლო დიაპაზონისა და სიზუსტის ის ველები, რომლებიც CIEL-ს ცარიელი აქვს, ცარიელი დატოვეთ. შემდეგ დააკოპირეთ მისი ორი ასახვა იმ მიმართებებით, რომლებსაც CIEL იყენებს: CIEL 21 როგორც SAME-AS და LOINC 718-7 როგორც BROADER-THAN, რადგან CIEL-ის ცნება ამ LOINC კოდზე უფრო ფართოა. თუ ძებნა ვერაფერს პოულობს, დაამატეთ en ველში „Proficient Locales“ გვერდზე „My Profile“, როგორც აღწერილია გაკვეთილში „ცნებებთან მუშაობის დაწყება“. თითოეული კოდი აირჩიეთ სიიდან, რომელიც აკრეფისას ჩნდება; CIEL 21 არის „21 - null [CIEL]“, სიის ქვემოთა ნაწილში. შენახვის შემდეგ შეამოწმეთ, რომ ცნებას ორივე ასახვა აქვს.",
-            "ar": "افتح Haemoglobin (CIEL 21) في قاموس المفاهيم وراجع أسماءه وفئته ونوع بياناته ونطاقاته وروابطه. في نظام فعلي، كنت ستستخدم هذا المفهوم كما هو. أما هنا، فأنشئ نسختك التدريبية باسم «الهيموغلوبين»، مع الأسماء المدرجة أدناه فقط. امنحها الفئة نفسها (Test)، ونوع البيانات نفسه (Numeric)، ووحدة القياس نفسها، وإعداد «السماح بالأعداد العشرية» (Allow Decimal?‎) نفسه، والقيم نفسها في حقول Absolute وCritical وNormal كما في CIEL 21 (لا في جدول Reference Ranges الخاص به)، واترك فارغةً حقولَ النطاقات والدقة التي يتركها CIEL فارغة. ثم انسخ اثنين من روابطه بالعلاقات التي يستخدمها CIEL: CIEL 21 بالعلاقة SAME-AS، وLOINC 718-7 بالعلاقة BROADER-THAN، لأن مفهوم CIEL أعم من رمز LOINC هذا. إذا لم يعثر البحث على شيء، فأضف en إلى «اللغات المتقنة» (Proficient Locales) في «ملفي الشخصي» (My Profile)، كما يشرح درس «البدء بالمفاهيم». اختر كل رمز من القائمة التي تظهر أثناء كتابته؛ ويظهر CIEL 21 بالصيغة ‎21 - null [CIEL]‎ في موضع أدنى من القائمة. بعد الحفظ، تأكد من أن المفهوم يعرض الربطين كليهما.",
-            "he": "יש לפתוח את Haemoglobin (CIEL 21) במילון המושגים ולעיין בשמות, בסיווג, בסוג הנתונים, בטווחים ובמיפויים שלו. בהטמעה אמיתית משתמשים במושג הזה כמו שהוא. כאן יוצרים עותק משלך לתרגול בשם המוגלובין, רק עם השמות שמפורטים למטה. יש לתת לו את אותו סיווג (Test), אותו סוג נתונים (Numeric), אותן יחידות מידה, אותה הגדרה של Allow Decimal ואותם ערכים בשדות Absolute, Critical ו־Normal כמו ב־CIEL 21 (לא בטבלת Reference Ranges שלו), ולהשאיר ריקים את שדות הטווח והדיוק ש־CIEL משאירה ריקים. אחר כך יש להעתיק שניים מהמיפויים שלו עם הקשרים ש־CIEL משתמשת בהם: CIEL 21 כ־SAME-AS, ו־LOINC 718-7 כ־BROADER-THAN, כי המושג של CIEL רחב יותר מקוד ה־LOINC הזה. אם החיפוש לא מוצא כלום, יש להוסיף en בשדה Proficient Locales שב־My Profile, כפי שמתואר בשיעור תחילת העבודה עם מושגים. יש לבחור כל קוד מהרשימה שמופיעה בזמן ההקלדה; CIEL 21 מופיע כ־‎21 - null [CIEL]‎, בהמשך הרשימה. אחרי השמירה, יש לבדוק שהמושג מציג את שני המיפויים.",
-            "id": "Buka Haemoglobin (CIEL 21) di Kamus Konsep dan tinjau nama, kelas, tipe data, rentang, dan pemetaannya. Dalam implementasi nyata, Anda akan menggunakan konsep ini apa adanya. Di sini, buat salinan latihan Anda sendiri yang bernama Hemoglobin, hanya dengan nama-nama yang tercantum di bawah ini. Beri salinan itu kelas (Test), tipe data (Numeric), satuan, pengaturan “Allow Decimal?”, dan nilai di bidang Absolute, Critical, dan Normal yang sama dengan CIEL 21 (bukan tabel “Reference Ranges”-nya), dan biarkan kosong bidang rentang dan presisi yang dibiarkan kosong oleh CIEL. Kemudian salin dua pemetaannya dengan hubungan yang digunakan CIEL: CIEL 21 sebagai SAME-AS, dan LOINC 718-7 sebagai BROADER-THAN, karena konsep CIEL lebih luas daripada kode LOINC tersebut. Jika pencarian tidak menemukan apa pun, tambahkan en ke “Proficient Locales” di “My Profile”, seperti yang dijelaskan dalam pelajaran Memulai dengan Konsep. Pilih setiap kode dari daftar yang muncul saat Anda mengetiknya; CIEL 21 adalah “21 - null [CIEL]”, lebih jauh ke bawah di daftar itu. Setelah menyimpan, pastikan konsep menampilkan kedua pemetaan.",
-            "km": "បើក Haemoglobin (CIEL 21) នៅក្នុងវចនានុក្រមបញ្ញត្តិ ហើយពិនិត្យឈ្មោះ ប្រភេទបញ្ញត្តិ ប្រភេទទិន្នន័យ ជួរតម្លៃ និងផែនទីរបស់វា។ នៅក្នុងការដាក់ឱ្យប្រើប្រាស់ពិតប្រាកដ អ្នកនឹងប្រើបញ្ញត្តិនេះដូចដែលវាមាន។ នៅទីនេះ សូមបង្កើតច្បាប់ចម្លងសម្រាប់ហាត់រៀនផ្ទាល់ខ្លួនរបស់អ្នក ដែលមានឈ្មោះ អេម៉ូក្លូប៊ីន ដោយមានតែឈ្មោះដែលរាយខាងក្រោមប៉ុណ្ណោះ។ ផ្ដល់ឱ្យវានូវប្រភេទបញ្ញត្តិ (Test) ប្រភេទទិន្នន័យ (Numeric) ឯកតា ការកំណត់ Allow Decimal និងតម្លៃនៅក្នុងវាល «ពិតជាខ្ពស់»/«ពិតជាទាប» «កំហុសច្រើន»/«កំហុសតិច» និង «កំរិតខ្ពស់បំផុត»/«កំរិតទាបបំផុត» ដូចគ្នានឹង CIEL 21 (មិនមែនតារាង Reference Ranges របស់វាទេ) ហើយទុកវាលជួរតម្លៃ និងភាពជាក់លាក់ដែល CIEL ទុកទទេ ឱ្យនៅទទេដែរ។ បន្ទាប់មក ចម្លងផែនទីពីររបស់វា ជាមួយទំនាក់ទំនងដែល CIEL ប្រើ៖ CIEL 21 ជា SAME-AS និង LOINC 718-7 ជា BROADER-THAN ព្រោះបញ្ញត្តិរបស់ CIEL ទូលំទូលាយជាងកូដ LOINC នោះ។ ប្រសិនបើការស្វែងរករកមិនឃើញអ្វីសោះ សូមបន្ថែម en ទៅក្នុង «ទីតាំងត្រឹមត្រូវ» នៅក្នុង «ពត៍មានអ្នកប្រើ» ដូចដែលមេរៀន «ការចាប់ផ្ដើមជាមួយបញ្ញត្តិ» ពិពណ៌នា។ សូមជ្រើសរើសកូដនីមួយៗពីបញ្ជីដែលបង្ហាញឡើងពេលអ្នកវាយ។ CIEL 21 គឺ «21 - null [CIEL]» ដែលនៅខាងក្រោមបន្តិចក្នុងបញ្ជីនោះ។ បន្ទាប់ពីរក្សាទុក សូមពិនិត្យថាបញ្ញត្តិបង្ហាញផែនទីទាំងពីរ។"
-          },
-          "requirements": {
-            "name": {
-              "primary": {
-                "en": "Hemoglobin",
-                "fr": "Hémoglobine",
-                "es": "Hemoglobina",
-                "pt": "Hemoglobina",
-                "it": "Emoglobina",
-                "ro": "Hemoglobină",
-                "zh": "血红蛋白",
-                "vi": "Huyết sắc tố",
-                "ka": "ჰემოგლობინი",
-                "ar": "الهيموغلوبين",
-                "he": "המוגלובין",
-                "id": "Hemoglobin",
-                "km": "អេម៉ូក្លូប៊ីន"
-              },
-              "synonyms": [
-                {
-                  "en": "Hb",
-                  "fr": "Hb",
-                  "es": "Hb",
-                  "pt": "Hb",
-                  "it": "Hb",
-                  "ro": "Hb",
-                  "zh": "Hb",
-                  "vi": "Hb",
-                  "ka": "Hb",
-                  "ar": "Hb",
-                  "he": "Hb",
-                  "id": "Hb",
-                  "km": "Hb"
-                },
-                {
-                  "en": "Haemoglobin",
-                  "fr": "Taux d'hémoglobine",
-                  "es": "Concentración de hemoglobina",
-                  "pt": "Concentração de hemoglobina",
-                  "it": "Tasso di emoglobina",
-                  "ro": "Concentrația hemoglobinei",
-                  "zh": "血色素",
-                  "vi": "Hemoglobin",
-                  "ka": "ჰემოგლობინის დონე",
-                  "ar": "خضاب الدم",
-                  "he": "רמת המוגלובין",
-                  "id": "Kadar hemoglobin",
-                  "km": "កម្រិតអេម៉ូក្លូប៊ីន"
-                }
-              ]
-            },
-            "description": {
-              "en": "Concentration of hemoglobin in blood, measured in g/dL. Used to assess anemia and oxygen-carrying capacity.",
-              "fr": "Concentration d'hémoglobine dans le sang, mesurée en g/dL. Sert à évaluer l'anémie et la capacité de transport de l'oxygène.",
-              "es": "Concentración de hemoglobina en sangre, medida en g/dL. Se usa para evaluar la anemia y la capacidad de transporte de oxígeno.",
-              "pt": "Concentração de hemoglobina no sangue, medida em g/dL. Usada para avaliar a anemia e a capacidade de transporte de oxigénio.",
-              "it": "Concentrazione di emoglobina nel sangue, misurata in g/dL. Usata per valutare l'anemia e la capacità di trasporto dell'ossigeno.",
-              "ro": "Concentrația hemoglobinei în sânge, măsurată în g/dL. Se folosește pentru evaluarea anemiei și a capacității de transport al oxigenului.",
-              "zh": "血液中血红蛋白的浓度，以 g/dL 为单位测量。用于评估贫血和携氧能力。",
-              "vi": "Nồng độ huyết sắc tố trong máu, đo bằng g/dL. Dùng để đánh giá thiếu máu và khả năng vận chuyển oxy.",
-              "ka": "ჰემოგლობინის კონცენტრაცია სისხლში, გაზომილი გ/დლ-ში. გამოიყენება ანემიისა და სისხლის ჟანგბადის გადატანის უნარის შესაფასებლად.",
-              "ar": "تركيز الهيموغلوبين في الدم، مقيسًا بوحدة g/dL. يُستخدم لتقييم فقر الدم والقدرة على نقل الأكسجين.",
-              "he": "ריכוז ההמוגלובין בדם, נמדד ב־g/dL. משמש להערכת אנמיה ויכולת נשיאת החמצן.",
-              "id": "Konsentrasi hemoglobin dalam darah, diukur dalam g/dL. Digunakan untuk menilai anemia dan kapasitas pengangkutan oksigen.",
-              "km": "កំហាប់អេម៉ូក្លូប៊ីនក្នុងឈាម ដែលវាស់ជា g/dL។ ប្រើសម្រាប់វាយតម្លៃភាពស្លេកស្លាំង និងសមត្ថភាពដឹកអុកស៊ីសែន។"
-            },
-            "class": "Test",
-            "datatype": "Numeric",
-            "numericProperties": {
-              "units": "g/dL",
-              "allowDecimal": true,
-              "lowAbsolute": 0,
-              "lowCritical": 7,
-              "hiNormal": 17.8,
-              "lowNormal": 10.4
-            },
-            "mappings": [
-              {
-                "relationship": "BROADER-THAN",
-                "source": "LOINC",
-                "code": "718-7"
-              },
-              {
-                "relationship": "SAME-AS",
-                "source": "CIEL",
-                "code": "21"
-              }
-            ]
-          },
-          "hint": {
-            "en": "Open Haemoglobin in a second browser tab, so that you can compare the two concepts field by field.",
-            "fr": "Ouvrez Hémoglobine dans un deuxième onglet du navigateur pour comparer les deux concepts champ par champ.",
-            "es": "Abra Medición de concentración de hemoglobina total en una segunda pestaña del navegador para comparar los dos conceptos campo por campo.",
-            "pt": "Abra Haemoglobin num segundo separador do navegador, para comparar os dois conceitos campo a campo.",
-            "it": "Apri Haemoglobin in una seconda scheda del browser, così puoi confrontare i due concetti campo per campo.",
-            "ro": "Deschide Haemoglobin într-o a doua filă a browserului, ca să poți compara cele două concepte câmp cu câmp.",
-            "zh": "请在浏览器的另一个标签页中打开 Haemoglobin，以便逐个字段比较这两个概念。",
-            "vi": "Mở Haemoglobin trong một thẻ trình duyệt thứ hai để bạn có thể so sánh hai khái niệm theo từng trường.",
-            "ka": "გახსენით Haemoglobin ბრაუზერის მეორე ჩანართში, რომ ორი ცნება ველ-ველ შეადაროთ.",
-            "ar": "افتح Haemoglobin في علامة تبويب ثانية في المتصفح، لتتمكن من مقارنة المفهومين حقلًا بحقل.",
-            "he": "כדאי לפתוח את Haemoglobin בכרטיסייה שנייה בדפדפן, כדי להשוות בין שני המושגים שדה אחרי שדה.",
-            "id": "Buka Haemoglobin di tab browser kedua, sehingga Anda dapat membandingkan kedua konsep bidang demi bidang.",
-            "km": "បើក Haemoglobin នៅក្នុងផ្ទាំងទីពីរនៃកម្មវិធីរុករក ដើម្បីឱ្យអ្នកអាចប្រៀបធៀបបញ្ញត្តិទាំងពីរពីវាលមួយទៅវាលមួយ។"
-          }
-        },
-        "validation": {},
-        "feedback": {
-          "correct": {
-            "en": "Excellent! Your practice copy matches CIEL 21: the same class, datatype, units, ranges, and the mappings you copied. In a real implementation you would skip this work and use CIEL 21 directly; it also carries mappings to SNOMED CT and other sources, maintained by CIEL. Create your own concept only when CIEL has nothing suitable, and add mappings to it as you did here.",
-            "fr": "Excellent ! Votre copie d'exercice correspond à CIEL 21 : même classe, même type de données, même unité, mêmes plages et les correspondances que vous avez copiées. Sur un vrai site, vous vous épargneriez ce travail en utilisant directement CIEL 21, qui comporte aussi des correspondances vers SNOMED CT et d'autres sources, tenues à jour par CIEL. Ne créez votre propre concept que si CIEL n'a rien de convenable, et ajoutez-lui des correspondances comme vous venez de le faire.",
-            "es": "¡Excelente! Su copia de práctica coincide con CIEL 21: la misma clase, el mismo tipo de dato, las mismas unidades, los mismos rangos y las equivalencias que copió. En una implementación real se ahorraría este trabajo y usaría CIEL 21 directamente; ese concepto también tiene equivalencias con SNOMED CT y otras fuentes, que CIEL mantiene. Cree su propio concepto solo cuando CIEL no tenga nada adecuado, y agréguele equivalencias como hizo aquí.",
-            "pt": "Excelente! A sua cópia de prática corresponde ao CIEL 21: a mesma classe, o mesmo tipo de dado, as mesmas unidades, os mesmos intervalos e os mapeamentos que copiou. Numa implementação real, dispensaria este trabalho e usaria diretamente o CIEL 21, que também tem mapeamentos para SNOMED CT e outras fontes, mantidos pelo CIEL. Crie o seu próprio conceito apenas quando o CIEL não tiver nada adequado e adicione-lhe mapeamentos, como fez aqui.",
-            "it": "Eccellente! La tua copia di esercitazione corrisponde a CIEL 21: stessa classe, stesso tipo di dato, stessa unità di misura, stessi intervalli e le mappature che hai copiato. In un'implementazione reale salteresti questo lavoro e useresti direttamente CIEL 21, che ha anche mappature verso SNOMED CT e altre sorgenti, mantenute da CIEL. Crea un tuo concetto solo quando CIEL non ha nulla di adatto, e aggiungigli mappature come hai fatto qui.",
-            "ro": "Excelent! Copia ta de exercițiu corespunde cu CIEL 21: aceeași clasă, același tip de date, aceeași unitate de măsură, aceleași intervale și mapările pe care le-ai copiat. Într-o implementare reală ai sări peste această muncă și ai folosi direct CIEL 21; el are și mapări la SNOMED CT și la alte surse, întreținute de CIEL. Creează-ți propriul concept doar când CIEL nu are nimic potrivit și adaugă-i mapări, așa cum ai făcut aici.",
-            "zh": "非常好！您的练习用副本与 CIEL 21 一致：类、数据类型、单位、范围以及您复制的映射都相同。在实际实施中，您可以省去这些工作，直接使用 CIEL 21；它还带有由 CIEL 维护的、到 SNOMED CT 和其他来源的映射。只有在 CIEL 没有合适的概念时，才创建自己的概念，并像这里一样为其添加映射。",
-            "vi": "Xuất sắc! Bản sao thực hành của bạn khớp với CIEL 21: cùng phân lớp, kiểu dữ liệu, đơn vị, khoảng giá trị và các ánh xạ bạn đã sao chép. Trong thực tế triển khai, bạn sẽ bỏ qua công việc này và dùng trực tiếp CIEL 21; khái niệm này còn có ánh xạ tới SNOMED CT và các nguồn khác, do CIEL duy trì. Chỉ tạo khái niệm riêng khi CIEL không có khái niệm phù hợp, và thêm ánh xạ cho nó như bạn đã làm ở đây.",
-            "ka": "შესანიშნავია! თქვენი სავარჯიშო ასლი შეესაბამება CIEL 21-ს: იგივე კლასი, მონაცემთა ტიპი, ერთეულები, დიაპაზონები და ასახვები, რომლებიც დააკოპირეთ. რეალურ დანერგვაში ამ სამუშაოს გამოტოვებდით და CIEL 21-ს პირდაპირ გამოიყენებდით; მას ასევე აქვს ასახვები SNOMED CT-სა და სხვა წყაროებზე, რომლებსაც CIEL განაახლებს. საკუთარი ცნება შექმენით მხოლოდ მაშინ, როცა CIEL-ს შესაფერისი არაფერი აქვს, და დაუმატეთ მას ასახვები, როგორც აქ გააკეთეთ.",
-            "ar": "ممتاز! نسختك التدريبية مطابقة لـ CIEL 21: الفئة نفسها ونوع البيانات نفسه ووحدة القياس نفسها والنطاقات نفسها، والروابط التي نسختها. في نظام فعلي، كنت ستتخطى هذا العمل وتستخدم CIEL 21 مباشرةً؛ فهو يحمل أيضًا روابط إلى SNOMED CT ومصادر أخرى يصونها CIEL. لا تُنشئ مفهومك الخاص إلا عندما لا يتوفر في CIEL ما يناسب، وأضف إليه روابط كما فعلت هنا.",
-            "he": "מצוין! העותק שלך לתרגול תואם ל־CIEL 21: אותו סיווג, אותו סוג נתונים, אותן יחידות מידה, אותם טווחים והמיפויים שהעתקת. בהטמעה אמיתית מוותרים על העבודה הזאת ומשתמשים ישירות ב־CIEL 21; יש לו גם מיפויים ל־SNOMED CT ולמקורות אחרים, ש־CIEL מתחזקת. יוצרים מושג משלך רק כשאין ב־CIEL מושג מתאים, ומוסיפים לו מיפויים כמו שעשית כאן.",
-            "id": "Bagus sekali! Salinan latihan Anda sesuai dengan CIEL 21: kelas, tipe data, satuan, dan rentang yang sama, serta pemetaan yang Anda salin. Dalam implementasi nyata, Anda tidak perlu melakukan pekerjaan ini dan langsung menggunakan CIEL 21; konsep itu juga memiliki pemetaan ke SNOMED CT dan sumber lain, yang dipelihara oleh CIEL. Buat konsep Anda sendiri hanya jika CIEL tidak memiliki konsep yang sesuai, dan tambahkan pemetaan ke konsep itu seperti yang Anda lakukan di sini.",
-            "km": "ល្អណាស់! ច្បាប់ចម្លងសម្រាប់ហាត់រៀនរបស់អ្នកត្រូវនឹង CIEL 21៖ ប្រភេទបញ្ញត្តិ ប្រភេទទិន្នន័យ ឯកតា និងជួរតម្លៃដូចគ្នា ព្រមទាំងផែនទីដែលអ្នកបានចម្លង។ នៅក្នុងការដាក់ឱ្យប្រើប្រាស់ពិតប្រាកដ អ្នកនឹងរំលងការងារនេះ ហើយប្រើ CIEL 21 ដោយផ្ទាល់។ វាក៏មានផែនទីទៅ SNOMED CT និងប្រភពផ្សេងទៀត ដែល CIEL ថែទាំ។ បង្កើតបញ្ញត្តិផ្ទាល់ខ្លួនតែនៅពេលដែល CIEL គ្មានអ្វីសមស្របប៉ុណ្ណោះ ហើយបន្ថែមផែនទីទៅវា ដូចដែលអ្នកបានធ្វើនៅទីនេះ។"
-          }
-        },
-        "allowRetry": true,
-        "estimatedMinutes": 10
-      }
-    },
-    {
       "uuid": "64af2986-c0e3-4b60-a2d2-deeb6dcf3b97",
       "required": true,
       "exercise": {
@@ -3970,6 +3807,169 @@
         },
         "allowRetry": true,
         "estimatedMinutes": 2
+      }
+    },
+    {
+      "uuid": "00f509d4-08aa-4f77-9184-44096413cc93",
+      "required": true,
+      "exercise": {
+        "uuid": "6d906f13-adfb-4996-9a28-1a4da9c90295",
+        "name": {
+          "en": "Model a Concept on CIEL 21",
+          "fr": "Créer un concept sur le modèle de CIEL 21",
+          "es": "Modelar un concepto según CIEL 21",
+          "pt": "Modelar um conceito com base no CIEL 21",
+          "it": "Modellare un concetto su CIEL 21",
+          "ro": "Modelează un concept după CIEL 21",
+          "zh": "以 CIEL 21 为模型创建概念",
+          "vi": "Tạo khái niệm theo mẫu CIEL 21",
+          "ka": "ცნების შექმნა CIEL 21-ის ნიმუშით",
+          "ar": "تصميم مفهوم على غرار CIEL 21",
+          "he": "בניית מושג על פי CIEL 21",
+          "id": "Memodelkan Konsep berdasarkan CIEL 21",
+          "km": "បង្កើតបញ្ញត្តិតាមគំរូ CIEL 21"
+        },
+        "exerciseType": "CONCEPT_CREATION",
+        "content": {
+          "instructions": {
+            "en": "Open Haemoglobin (CIEL 21) in the Concept Dictionary and review its names, class, datatype, ranges, and mappings. If the search also lists copies with a username after the name, choose the concept without one: the copies are students' practice concepts. In a real implementation you would use this concept as it is. Here, create your own practice copy named Hemoglobin, with only the names listed below. Give it the same class (Test), datatype (Numeric), units, Allow Decimal setting, and values in the Absolute, Critical, and Normal fields as CIEL 21 (not its Reference Ranges table), and leave empty the range and precision fields that CIEL leaves empty. Then copy two of its mappings with the relationships CIEL uses: CIEL 21 as SAME-AS, and LOINC 718-7 as BROADER-THAN, because CIEL's concept is broader than that LOINC code. Choose each code from the list that appears as you type it; CIEL 21 is \"21 - null [CIEL]\", further down that list. After you save, check that the concept shows both mappings.",
+            "fr": "Ouvrez Hémoglobine (CIEL 21) dans le dictionnaire de concepts et examinez ses noms, sa classe, son type de données, ses plages et ses correspondances. Si la recherche affiche aussi des copies dont le nom est suivi d'un nom d'utilisateur, choisissez le concept qui n'en a pas : ces copies sont des concepts d'exercice d'étudiants. Sur un vrai site, vous utiliseriez ce concept tel quel. Ici, créez votre propre copie d'exercice, nommée Hémoglobine, avec uniquement les noms indiqués ci-dessous. Donnez-lui la même classe (Test), le même type de données (Numeric), la même unité, le même réglage « Allow Decimal » et les mêmes valeurs dans les champs Absolute, Critical et Normal que CIEL 21 (pas son tableau Reference Ranges), et laissez vides les champs de plage et de précision que CIEL laisse vides. Copiez ensuite deux de ses correspondances avec les relations utilisées par CIEL : CIEL 21 en SAME-AS, et LOINC 718-7 en BROADER-THAN, car le concept CIEL est plus général que ce code LOINC. Choisissez chaque code dans la liste qui apparaît pendant la saisie ; CIEL 21 est « 21 - null [CIEL] », plus bas dans cette liste. Après l'enregistrement, vérifiez que le concept affiche les deux correspondances.",
+            "es": "Abra Medición de concentración de hemoglobina total (CIEL 21) en el diccionario de conceptos y revise sus nombres, clase, tipo de dato, rangos y equivalencias. Si la búsqueda también muestra copias con un nombre de usuario después del nombre, elija el concepto que no lo tiene: esas copias son conceptos de práctica de estudiantes. En una implementación real usaría este concepto tal como está. Aquí, cree su propia copia de práctica llamada Hemoglobina, solo con los nombres indicados abajo. Dele la misma clase (Test), el mismo tipo de dato (Numeric), las mismas unidades, la misma opción de Allow Decimal? y los mismos valores en los campos Máxima/Mínima Absoluta, Crítica y Normal que CIEL 21 (no los de su tabla Reference Ranges), y deje vacíos los campos de rango y de precisión que CIEL deja vacíos. Luego copie dos de sus equivalencias con las relaciones que usa CIEL: CIEL 21 como SAME-AS, y LOINC 718-7 como BROADER-THAN, porque el concepto de CIEL es más amplio que ese código LOINC. Si una búsqueda no encuentra nada, agregue «en» a Locales competentes en Mi Perfil, como se describe en la lección Primeros pasos con los conceptos. Elija cada código en la lista que aparece mientras lo escribe; CIEL 21 es «21 - null [CIEL]», más abajo en esa lista. Después de guardar, compruebe que el concepto muestra las dos equivalencias.",
+            "pt": "Abra Haemoglobin (CIEL 21) no dicionário de conceitos e reveja os seus nomes, a classe, o tipo de dado, os intervalos e os mapeamentos. Se a pesquisa também mostrar cópias com um nome de utilizador a seguir ao nome, escolha o conceito que não o tem: essas cópias são conceitos de prática de estudantes. Numa implementação real, usaria este conceito tal como está. Aqui, crie a sua própria cópia de prática com o nome Hemoglobina, apenas com os nomes indicados abaixo. Dê-lhe a mesma classe (Test), o mesmo tipo de dado (Numeric), as mesmas unidades, a mesma definição em Allow Decimal? e os mesmos valores nos campos Absoluto, Critico e Normal que o CIEL 21 (não os da sua tabela Reference Ranges), e deixe vazios os campos de intervalo e de precisão que o CIEL deixa vazios. Depois, copie dois dos seus mapeamentos com as relações que o CIEL usa: CIEL 21 como SAME-AS e LOINC 718-7 como BROADER-THAN, porque o conceito do CIEL é mais geral do que esse código LOINC. Se uma pesquisa não encontrar nada, adicione en a Linguas Proficientes em Meu Perfil, como descreve a lição Primeiros passos com conceitos. Escolha cada código na lista que aparece enquanto o escreve; CIEL 21 é «21 - null [CIEL]», mais abaixo nessa lista. Depois de guardar, verifique se o conceito mostra os dois mapeamentos.",
+            "it": "Apri Haemoglobin (CIEL 21) nel dizionario dei concetti ed esaminane i nomi, la classe, il tipo di dato, gli intervalli e le mappature. Se la ricerca mostra anche copie con un nome utente dopo il nome, scegli il concetto che non ce l'ha: quelle copie sono concetti di esercitazione di studenti. In un'implementazione reale useresti questo concetto così com'è. Qui crea una tua copia di esercitazione chiamata Emoglobina, con solo i nomi elencati sotto. Dalle la stessa classe (Test), lo stesso tipo di dato (Numeric), la stessa unità di misura, la stessa impostazione di «Allow Decimal?» e gli stessi valori di CIEL 21 nei campi «Assoluto», «Critico» e «Normale» (non la sua tabella Reference Ranges), e lascia vuoti i campi di intervallo e di precisione che CIEL lascia vuoti. Poi copia due delle sue mappature con le relazioni usate da CIEL: CIEL 21 come SAME-AS e LOINC 718-7 come BROADER-THAN, perché il concetto di CIEL è più ampio di quel codice LOINC. Se una ricerca non trova nulla, aggiungi en a «Proficient Locales» in «Il mio Profilo», come descritto nella lezione Primi passi con i concetti. Scegli ogni codice dall'elenco che compare mentre lo digiti; CIEL 21 è «21 - null [CIEL]», più in basso nell'elenco. Dopo aver salvato, controlla che il concetto mostri entrambe le mappature.",
+            "ro": "Deschide Haemoglobin (CIEL 21) în dicționarul de concepte și examinează-i numele, clasa, tipul de date, intervalele și mapările. Dacă la căutare apar și copii cu un nume de utilizator după nume, alege conceptul fără nume de utilizator: copiile sunt concepte de exercițiu ale cursanților. Într-o implementare reală ai folosi acest concept așa cum este. Aici creează-ți propria copie de exercițiu, numită Hemoglobină, doar cu numele de mai jos. Dă-i aceeași clasă (Test), același tip de date (Numeric), aceeași unitate de măsură, aceeași setare „Allow Decimal?” și aceleași valori în câmpurile Absolute, Critical și Normal ca CIEL 21 (nu cele din tabelul lui „Reference Ranges”) și lasă goale câmpurile de interval și de precizie pe care CIEL le lasă goale. Apoi copiază două dintre mapările lui, cu relațiile folosite de CIEL: CIEL 21 ca SAME-AS și LOINC 718-7 ca BROADER-THAN, pentru că conceptul CIEL este mai general decât acel cod LOINC. Dacă o căutare nu găsește nimic, adaugă en la „Proficient Locales” în „My Profile”, așa cum descrie lecția Primii pași cu conceptele. Alege fiecare cod din lista care apare în timp ce îl scrii; CIEL 21 este „21 - null [CIEL]”, mai jos în listă. După salvare, verifică dacă apar ambele mapări la concept.",
+            "zh": "在概念字典中打开 Haemoglobin（CIEL 21），查看其名称、类、数据类型、范围和映射。如果搜索结果中还列出了名称后带有用户名的副本，请选择不带用户名的概念：那些副本是学员的练习概念。在实际实施中，您会直接使用这个概念。这里请创建您自己的练习用副本，命名为“血红蛋白”，并且只添加下面列出的名称。为它设置与 CIEL 21 相同的类（Test）、数据类型（Numeric）、单位、“Allow Decimal?”设置，以及“Absolute”、“Critical”和“Normal”各高/低字段中的值（不是其 Reference Ranges 表），并将 CIEL 留空的范围和精度字段留空。然后按照 CIEL 使用的关系复制其中两个映射：CIEL 21 使用 SAME-AS，LOINC 718-7 使用 BROADER-THAN，因为 CIEL 的这个概念比该 LOINC 代码更宽泛。如果搜索找不到结果，请按“概念入门”课时中的说明，在“My Profile”（我的个人资料）的“Proficient Locales”（熟练使用的语言区域）中添加 en。请从输入代码时出现的列表中选择每个代码；CIEL 21 显示为“21 - null [CIEL]”，在列表靠下的位置。保存后，请检查概念是否显示两个映射。",
+            "vi": "Mở Haemoglobin (CIEL 21) trong Từ điển khái niệm và xem các tên, phân lớp, kiểu dữ liệu, khoảng giá trị và ánh xạ của nó. Nếu kết quả tìm kiếm còn có các bản sao có tên đăng nhập ở sau tên, hãy chọn khái niệm không có tên đăng nhập: các bản sao đó là khái niệm thực hành của học viên. Trong thực tế triển khai, bạn sẽ dùng nguyên khái niệm này. Ở đây, hãy tạo bản sao thực hành của riêng bạn với tên Huyết sắc tố, chỉ với các tên được liệt kê dưới đây. Đặt cho nó cùng phân lớp (Test), kiểu dữ liệu (Numeric), đơn vị, thiết lập Allow Decimal và các giá trị trong các trường Absolute, Critical và Normal như CIEL 21 (không lấy bảng Reference Ranges của nó), và để trống các trường khoảng giá trị và độ chính xác mà CIEL để trống. Sau đó sao chép hai ánh xạ của nó với các quan hệ mà CIEL dùng: CIEL 21 với SAME-AS, và LOINC 718-7 với BROADER-THAN, vì khái niệm của CIEL khái quát hơn mã LOINC đó. Nếu tìm kiếm không thấy kết quả, hãy thêm en vào Proficient Locales trong My Profile, như bài học Làm quen với khái niệm đã mô tả. Hãy chọn từng mã trong danh sách hiện ra khi bạn gõ; CIEL 21 là “21 - null [CIEL]”, nằm ở phía dưới danh sách. Sau khi lưu, hãy kiểm tra xem khái niệm có hiển thị cả hai ánh xạ không.",
+            "ka": "გახსენით Haemoglobin (CIEL 21) ცნებების ლექსიკონში და გადახედეთ მის სახელებს, კლასს, მონაცემთა ტიპს, დიაპაზონებსა და ასახვებს. თუ ძებნა ისეთ ასლებსაც აჩვენებს, რომელთა სახელს მომხმარებლის სახელი მოსდევს, აირჩიეთ ცნება მის გარეშე: ეს ასლები სტუდენტების სავარჯიშო ცნებებია. რეალურ დანერგვაში ამ ცნებას ისე გამოიყენებდით, როგორც არის. აქ კი შექმენით საკუთარი სავარჯიშო ასლი სახელით „ჰემოგლობინი“, მხოლოდ ქვემოთ ჩამოთვლილი სახელებით. მიეცით მას იგივე კლასი (Test), მონაცემთა ტიპი (Numeric), ერთეულები, პარამეტრი „Allow Decimal“ და მნიშვნელობები ველებში Absolute, Critical და Normal, რაც CIEL 21-ს აქვს (და არა მისი ცხრილი Reference Ranges), ხოლო დიაპაზონისა და სიზუსტის ის ველები, რომლებიც CIEL-ს ცარიელი აქვს, ცარიელი დატოვეთ. შემდეგ დააკოპირეთ მისი ორი ასახვა იმ მიმართებებით, რომლებსაც CIEL იყენებს: CIEL 21 როგორც SAME-AS და LOINC 718-7 როგორც BROADER-THAN, რადგან CIEL-ის ცნება ამ LOINC კოდზე უფრო ფართოა. თუ ძებნა ვერაფერს პოულობს, დაამატეთ en ველში „Proficient Locales“ გვერდზე „My Profile“, როგორც აღწერილია გაკვეთილში „ცნებებთან მუშაობის დაწყება“. თითოეული კოდი აირჩიეთ სიიდან, რომელიც აკრეფისას ჩნდება; CIEL 21 არის „21 - null [CIEL]“, სიის ქვემოთა ნაწილში. შენახვის შემდეგ შეამოწმეთ, რომ ცნებას ორივე ასახვა აქვს.",
+            "ar": "افتح Haemoglobin (CIEL 21) في قاموس المفاهيم وراجع أسماءه وفئته ونوع بياناته ونطاقاته وروابطه. وإذا أظهر البحث أيضًا نسخًا يلي اسمَها اسمُ مستخدم، فاختر المفهوم الذي لا يليه اسم مستخدم: فتلك النسخ مفاهيم تدريبية للطلاب. في نظام فعلي، كنت ستستخدم هذا المفهوم كما هو. أما هنا، فأنشئ نسختك التدريبية باسم «الهيموغلوبين»، مع الأسماء المدرجة أدناه فقط. امنحها الفئة نفسها (Test)، ونوع البيانات نفسه (Numeric)، ووحدة القياس نفسها، وإعداد «السماح بالأعداد العشرية» (Allow Decimal?‎) نفسه، والقيم نفسها في حقول Absolute وCritical وNormal كما في CIEL 21 (لا في جدول Reference Ranges الخاص به)، واترك فارغةً حقولَ النطاقات والدقة التي يتركها CIEL فارغة. ثم انسخ اثنين من روابطه بالعلاقات التي يستخدمها CIEL: CIEL 21 بالعلاقة SAME-AS، وLOINC 718-7 بالعلاقة BROADER-THAN، لأن مفهوم CIEL أعم من رمز LOINC هذا. إذا لم يعثر البحث على شيء، فأضف en إلى «اللغات المتقنة» (Proficient Locales) في «ملفي الشخصي» (My Profile)، كما يشرح درس «البدء بالمفاهيم». اختر كل رمز من القائمة التي تظهر أثناء كتابته؛ ويظهر CIEL 21 بالصيغة ‎21 - null [CIEL]‎ في موضع أدنى من القائمة. بعد الحفظ، تأكد من أن المفهوم يعرض الربطين كليهما.",
+            "he": "יש לפתוח את Haemoglobin (CIEL 21) במילון המושגים ולעיין בשמות, בסיווג, בסוג הנתונים, בטווחים ובמיפויים שלו. אם החיפוש מציג גם עותקים עם שם משתמש אחרי השם, יש לבחור את המושג שאין אחריו שם משתמש: העותקים הם מושגי תרגול של סטודנטים. בהטמעה אמיתית משתמשים במושג הזה כמו שהוא. כאן יוצרים עותק משלך לתרגול בשם המוגלובין, רק עם השמות שמפורטים למטה. יש לתת לו את אותו סיווג (Test), אותו סוג נתונים (Numeric), אותן יחידות מידה, אותה הגדרה של Allow Decimal ואותם ערכים בשדות Absolute, Critical ו־Normal כמו ב־CIEL 21 (לא בטבלת Reference Ranges שלו), ולהשאיר ריקים את שדות הטווח והדיוק ש־CIEL משאירה ריקים. אחר כך יש להעתיק שניים מהמיפויים שלו עם הקשרים ש־CIEL משתמשת בהם: CIEL 21 כ־SAME-AS, ו־LOINC 718-7 כ־BROADER-THAN, כי המושג של CIEL רחב יותר מקוד ה־LOINC הזה. אם החיפוש לא מוצא כלום, יש להוסיף en בשדה Proficient Locales שב־My Profile, כפי שמתואר בשיעור תחילת העבודה עם מושגים. יש לבחור כל קוד מהרשימה שמופיעה בזמן ההקלדה; CIEL 21 מופיע כ־‎21 - null [CIEL]‎, בהמשך הרשימה. אחרי השמירה, יש לבדוק שהמושג מציג את שני המיפויים.",
+            "id": "Buka Haemoglobin (CIEL 21) di Kamus Konsep dan tinjau nama, kelas, tipe data, rentang, dan pemetaannya. Jika pencarian juga menampilkan salinan dengan nama pengguna setelah namanya, pilih konsep yang tidak memilikinya: salinan itu adalah konsep latihan siswa. Dalam implementasi nyata, Anda akan menggunakan konsep ini apa adanya. Di sini, buat salinan latihan Anda sendiri yang bernama Hemoglobin, hanya dengan nama-nama yang tercantum di bawah ini. Beri salinan itu kelas (Test), tipe data (Numeric), satuan, pengaturan “Allow Decimal?”, dan nilai di bidang Absolute, Critical, dan Normal yang sama dengan CIEL 21 (bukan tabel “Reference Ranges”-nya), dan biarkan kosong bidang rentang dan presisi yang dibiarkan kosong oleh CIEL. Kemudian salin dua pemetaannya dengan hubungan yang digunakan CIEL: CIEL 21 sebagai SAME-AS, dan LOINC 718-7 sebagai BROADER-THAN, karena konsep CIEL lebih luas daripada kode LOINC tersebut. Jika pencarian tidak menemukan apa pun, tambahkan en ke “Proficient Locales” di “My Profile”, seperti yang dijelaskan dalam pelajaran Memulai dengan Konsep. Pilih setiap kode dari daftar yang muncul saat Anda mengetiknya; CIEL 21 adalah “21 - null [CIEL]”, lebih jauh ke bawah di daftar itu. Setelah menyimpan, pastikan konsep menampilkan kedua pemetaan.",
+            "km": "បើក Haemoglobin (CIEL 21) នៅក្នុងវចនានុក្រមបញ្ញត្តិ ហើយពិនិត្យឈ្មោះ ប្រភេទបញ្ញត្តិ ប្រភេទទិន្នន័យ ជួរតម្លៃ និងផែនទីរបស់វា។ ប្រសិនបើការស្វែងរកបង្ហាញច្បាប់ចម្លងដែលមានឈ្មោះអ្នកប្រើប្រាស់នៅខាងក្រោយឈ្មោះផងដែរ សូមជ្រើសរើសបញ្ញត្តិដែលគ្មានឈ្មោះអ្នកប្រើប្រាស់៖ ច្បាប់ចម្លងទាំងនោះជាបញ្ញត្តិហាត់រៀនរបស់អ្នកសិក្សា។ នៅក្នុងការដាក់ឱ្យប្រើប្រាស់ពិតប្រាកដ អ្នកនឹងប្រើបញ្ញត្តិនេះដូចដែលវាមាន។ នៅទីនេះ សូមបង្កើតច្បាប់ចម្លងសម្រាប់ហាត់រៀនផ្ទាល់ខ្លួនរបស់អ្នក ដែលមានឈ្មោះ អេម៉ូក្លូប៊ីន ដោយមានតែឈ្មោះដែលរាយខាងក្រោមប៉ុណ្ណោះ។ ផ្ដល់ឱ្យវានូវប្រភេទបញ្ញត្តិ (Test) ប្រភេទទិន្នន័យ (Numeric) ឯកតា ការកំណត់ Allow Decimal និងតម្លៃនៅក្នុងវាល «ពិតជាខ្ពស់»/«ពិតជាទាប» «កំហុសច្រើន»/«កំហុសតិច» និង «កំរិតខ្ពស់បំផុត»/«កំរិតទាបបំផុត» ដូចគ្នានឹង CIEL 21 (មិនមែនតារាង Reference Ranges របស់វាទេ) ហើយទុកវាលជួរតម្លៃ និងភាពជាក់លាក់ដែល CIEL ទុកទទេ ឱ្យនៅទទេដែរ។ បន្ទាប់មក ចម្លងផែនទីពីររបស់វា ជាមួយទំនាក់ទំនងដែល CIEL ប្រើ៖ CIEL 21 ជា SAME-AS និង LOINC 718-7 ជា BROADER-THAN ព្រោះបញ្ញត្តិរបស់ CIEL ទូលំទូលាយជាងកូដ LOINC នោះ។ ប្រសិនបើការស្វែងរករកមិនឃើញអ្វីសោះ សូមបន្ថែម en ទៅក្នុង «ទីតាំងត្រឹមត្រូវ» នៅក្នុង «ពត៍មានអ្នកប្រើ» ដូចដែលមេរៀន «ការចាប់ផ្ដើមជាមួយបញ្ញត្តិ» ពិពណ៌នា។ សូមជ្រើសរើសកូដនីមួយៗពីបញ្ជីដែលបង្ហាញឡើងពេលអ្នកវាយ។ CIEL 21 គឺ «21 - null [CIEL]» ដែលនៅខាងក្រោមបន្តិចក្នុងបញ្ជីនោះ។ បន្ទាប់ពីរក្សាទុក សូមពិនិត្យថាបញ្ញត្តិបង្ហាញផែនទីទាំងពីរ។"
+          },
+          "requirements": {
+            "name": {
+              "primary": {
+                "en": "Hemoglobin",
+                "fr": "Hémoglobine",
+                "es": "Hemoglobina",
+                "pt": "Hemoglobina",
+                "it": "Emoglobina",
+                "ro": "Hemoglobină",
+                "zh": "血红蛋白",
+                "vi": "Huyết sắc tố",
+                "ka": "ჰემოგლობინი",
+                "ar": "الهيموغلوبين",
+                "he": "המוגלובין",
+                "id": "Hemoglobin",
+                "km": "អេម៉ូក្លូប៊ីន"
+              },
+              "synonyms": [
+                {
+                  "en": "Hb",
+                  "fr": "Hb",
+                  "es": "Hb",
+                  "pt": "Hb",
+                  "it": "Hb",
+                  "ro": "Hb",
+                  "zh": "Hb",
+                  "vi": "Hb",
+                  "ka": "Hb",
+                  "ar": "Hb",
+                  "he": "Hb",
+                  "id": "Hb",
+                  "km": "Hb"
+                },
+                {
+                  "en": "Haemoglobin",
+                  "fr": "Taux d'hémoglobine",
+                  "es": "Concentración de hemoglobina",
+                  "pt": "Concentração de hemoglobina",
+                  "it": "Tasso di emoglobina",
+                  "ro": "Concentrația hemoglobinei",
+                  "zh": "血色素",
+                  "vi": "Hemoglobin",
+                  "ka": "ჰემოგლობინის დონე",
+                  "ar": "خضاب الدم",
+                  "he": "רמת המוגלובין",
+                  "id": "Kadar hemoglobin",
+                  "km": "កម្រិតអេម៉ូក្លូប៊ីន"
+                }
+              ]
+            },
+            "description": {
+              "en": "Concentration of hemoglobin in blood, measured in g/dL. Used to assess anemia and oxygen-carrying capacity.",
+              "fr": "Concentration d'hémoglobine dans le sang, mesurée en g/dL. Sert à évaluer l'anémie et la capacité de transport de l'oxygène.",
+              "es": "Concentración de hemoglobina en sangre, medida en g/dL. Se usa para evaluar la anemia y la capacidad de transporte de oxígeno.",
+              "pt": "Concentração de hemoglobina no sangue, medida em g/dL. Usada para avaliar a anemia e a capacidade de transporte de oxigénio.",
+              "it": "Concentrazione di emoglobina nel sangue, misurata in g/dL. Usata per valutare l'anemia e la capacità di trasporto dell'ossigeno.",
+              "ro": "Concentrația hemoglobinei în sânge, măsurată în g/dL. Se folosește pentru evaluarea anemiei și a capacității de transport al oxigenului.",
+              "zh": "血液中血红蛋白的浓度，以 g/dL 为单位测量。用于评估贫血和携氧能力。",
+              "vi": "Nồng độ huyết sắc tố trong máu, đo bằng g/dL. Dùng để đánh giá thiếu máu và khả năng vận chuyển oxy.",
+              "ka": "ჰემოგლობინის კონცენტრაცია სისხლში, გაზომილი გ/დლ-ში. გამოიყენება ანემიისა და სისხლის ჟანგბადის გადატანის უნარის შესაფასებლად.",
+              "ar": "تركيز الهيموغلوبين في الدم، مقيسًا بوحدة g/dL. يُستخدم لتقييم فقر الدم والقدرة على نقل الأكسجين.",
+              "he": "ריכוז ההמוגלובין בדם, נמדד ב־g/dL. משמש להערכת אנמיה ויכולת נשיאת החמצן.",
+              "id": "Konsentrasi hemoglobin dalam darah, diukur dalam g/dL. Digunakan untuk menilai anemia dan kapasitas pengangkutan oksigen.",
+              "km": "កំហាប់អេម៉ូក្លូប៊ីនក្នុងឈាម ដែលវាស់ជា g/dL។ ប្រើសម្រាប់វាយតម្លៃភាពស្លេកស្លាំង និងសមត្ថភាពដឹកអុកស៊ីសែន។"
+            },
+            "class": "Test",
+            "datatype": "Numeric",
+            "numericProperties": {
+              "units": "g/dL",
+              "allowDecimal": true,
+              "lowAbsolute": 0,
+              "lowCritical": 7,
+              "hiNormal": 17.8,
+              "lowNormal": 10.4
+            },
+            "mappings": [
+              {
+                "relationship": "BROADER-THAN",
+                "source": "LOINC",
+                "code": "718-7"
+              },
+              {
+                "relationship": "SAME-AS",
+                "source": "CIEL",
+                "code": "21"
+              }
+            ]
+          },
+          "hint": {
+            "en": "Open Haemoglobin in a second browser tab, so that you can compare the two concepts field by field.",
+            "fr": "Ouvrez Hémoglobine dans un deuxième onglet du navigateur pour comparer les deux concepts champ par champ.",
+            "es": "Abra Medición de concentración de hemoglobina total en una segunda pestaña del navegador para comparar los dos conceptos campo por campo.",
+            "pt": "Abra Haemoglobin num segundo separador do navegador, para comparar os dois conceitos campo a campo.",
+            "it": "Apri Haemoglobin in una seconda scheda del browser, così puoi confrontare i due concetti campo per campo.",
+            "ro": "Deschide Haemoglobin într-o a doua filă a browserului, ca să poți compara cele două concepte câmp cu câmp.",
+            "zh": "请在浏览器的另一个标签页中打开 Haemoglobin，以便逐个字段比较这两个概念。",
+            "vi": "Mở Haemoglobin trong một thẻ trình duyệt thứ hai để bạn có thể so sánh hai khái niệm theo từng trường.",
+            "ka": "გახსენით Haemoglobin ბრაუზერის მეორე ჩანართში, რომ ორი ცნება ველ-ველ შეადაროთ.",
+            "ar": "افتح Haemoglobin في علامة تبويب ثانية في المتصفح، لتتمكن من مقارنة المفهومين حقلًا بحقل.",
+            "he": "כדאי לפתוח את Haemoglobin בכרטיסייה שנייה בדפדפן, כדי להשוות בין שני המושגים שדה אחרי שדה.",
+            "id": "Buka Haemoglobin di tab browser kedua, sehingga Anda dapat membandingkan kedua konsep bidang demi bidang.",
+            "km": "បើក Haemoglobin នៅក្នុងផ្ទាំងទីពីរនៃកម្មវិធីរុករក ដើម្បីឱ្យអ្នកអាចប្រៀបធៀបបញ្ញត្តិទាំងពីរពីវាលមួយទៅវាលមួយ។"
+          }
+        },
+        "validation": {},
+        "feedback": {
+          "correct": {
+            "en": "Excellent! Your practice copy matches CIEL 21: the same class, datatype, units, ranges, and the mappings you copied. In a real implementation you would skip this work and use CIEL 21 directly; it also carries mappings to SNOMED CT and other sources, maintained by CIEL. Create your own concept only when CIEL has nothing suitable, and add mappings to it as you did here.",
+            "fr": "Excellent ! Votre copie d'exercice correspond à CIEL 21 : même classe, même type de données, même unité, mêmes plages et les correspondances que vous avez copiées. Sur un vrai site, vous vous épargneriez ce travail en utilisant directement CIEL 21, qui comporte aussi des correspondances vers SNOMED CT et d'autres sources, tenues à jour par CIEL. Ne créez votre propre concept que si CIEL n'a rien de convenable, et ajoutez-lui des correspondances comme vous venez de le faire.",
+            "es": "¡Excelente! Su copia de práctica coincide con CIEL 21: la misma clase, el mismo tipo de dato, las mismas unidades, los mismos rangos y las equivalencias que copió. En una implementación real se ahorraría este trabajo y usaría CIEL 21 directamente; ese concepto también tiene equivalencias con SNOMED CT y otras fuentes, que CIEL mantiene. Cree su propio concepto solo cuando CIEL no tenga nada adecuado, y agréguele equivalencias como hizo aquí.",
+            "pt": "Excelente! A sua cópia de prática corresponde ao CIEL 21: a mesma classe, o mesmo tipo de dado, as mesmas unidades, os mesmos intervalos e os mapeamentos que copiou. Numa implementação real, dispensaria este trabalho e usaria diretamente o CIEL 21, que também tem mapeamentos para SNOMED CT e outras fontes, mantidos pelo CIEL. Crie o seu próprio conceito apenas quando o CIEL não tiver nada adequado e adicione-lhe mapeamentos, como fez aqui.",
+            "it": "Eccellente! La tua copia di esercitazione corrisponde a CIEL 21: stessa classe, stesso tipo di dato, stessa unità di misura, stessi intervalli e le mappature che hai copiato. In un'implementazione reale salteresti questo lavoro e useresti direttamente CIEL 21, che ha anche mappature verso SNOMED CT e altre sorgenti, mantenute da CIEL. Crea un tuo concetto solo quando CIEL non ha nulla di adatto, e aggiungigli mappature come hai fatto qui.",
+            "ro": "Excelent! Copia ta de exercițiu corespunde cu CIEL 21: aceeași clasă, același tip de date, aceeași unitate de măsură, aceleași intervale și mapările pe care le-ai copiat. Într-o implementare reală ai sări peste această muncă și ai folosi direct CIEL 21; el are și mapări la SNOMED CT și la alte surse, întreținute de CIEL. Creează-ți propriul concept doar când CIEL nu are nimic potrivit și adaugă-i mapări, așa cum ai făcut aici.",
+            "zh": "非常好！您的练习用副本与 CIEL 21 一致：类、数据类型、单位、范围以及您复制的映射都相同。在实际实施中，您可以省去这些工作，直接使用 CIEL 21；它还带有由 CIEL 维护的、到 SNOMED CT 和其他来源的映射。只有在 CIEL 没有合适的概念时，才创建自己的概念，并像这里一样为其添加映射。",
+            "vi": "Xuất sắc! Bản sao thực hành của bạn khớp với CIEL 21: cùng phân lớp, kiểu dữ liệu, đơn vị, khoảng giá trị và các ánh xạ bạn đã sao chép. Trong thực tế triển khai, bạn sẽ bỏ qua công việc này và dùng trực tiếp CIEL 21; khái niệm này còn có ánh xạ tới SNOMED CT và các nguồn khác, do CIEL duy trì. Chỉ tạo khái niệm riêng khi CIEL không có khái niệm phù hợp, và thêm ánh xạ cho nó như bạn đã làm ở đây.",
+            "ka": "შესანიშნავია! თქვენი სავარჯიშო ასლი შეესაბამება CIEL 21-ს: იგივე კლასი, მონაცემთა ტიპი, ერთეულები, დიაპაზონები და ასახვები, რომლებიც დააკოპირეთ. რეალურ დანერგვაში ამ სამუშაოს გამოტოვებდით და CIEL 21-ს პირდაპირ გამოიყენებდით; მას ასევე აქვს ასახვები SNOMED CT-სა და სხვა წყაროებზე, რომლებსაც CIEL განაახლებს. საკუთარი ცნება შექმენით მხოლოდ მაშინ, როცა CIEL-ს შესაფერისი არაფერი აქვს, და დაუმატეთ მას ასახვები, როგორც აქ გააკეთეთ.",
+            "ar": "ممتاز! نسختك التدريبية مطابقة لـ CIEL 21: الفئة نفسها ونوع البيانات نفسه ووحدة القياس نفسها والنطاقات نفسها، والروابط التي نسختها. في نظام فعلي، كنت ستتخطى هذا العمل وتستخدم CIEL 21 مباشرةً؛ فهو يحمل أيضًا روابط إلى SNOMED CT ومصادر أخرى يصونها CIEL. لا تُنشئ مفهومك الخاص إلا عندما لا يتوفر في CIEL ما يناسب، وأضف إليه روابط كما فعلت هنا.",
+            "he": "מצוין! העותק שלך לתרגול תואם ל־CIEL 21: אותו סיווג, אותו סוג נתונים, אותן יחידות מידה, אותם טווחים והמיפויים שהעתקת. בהטמעה אמיתית מוותרים על העבודה הזאת ומשתמשים ישירות ב־CIEL 21; יש לו גם מיפויים ל־SNOMED CT ולמקורות אחרים, ש־CIEL מתחזקת. יוצרים מושג משלך רק כשאין ב־CIEL מושג מתאים, ומוסיפים לו מיפויים כמו שעשית כאן.",
+            "id": "Bagus sekali! Salinan latihan Anda sesuai dengan CIEL 21: kelas, tipe data, satuan, dan rentang yang sama, serta pemetaan yang Anda salin. Dalam implementasi nyata, Anda tidak perlu melakukan pekerjaan ini dan langsung menggunakan CIEL 21; konsep itu juga memiliki pemetaan ke SNOMED CT dan sumber lain, yang dipelihara oleh CIEL. Buat konsep Anda sendiri hanya jika CIEL tidak memiliki konsep yang sesuai, dan tambahkan pemetaan ke konsep itu seperti yang Anda lakukan di sini.",
+            "km": "ល្អណាស់! ច្បាប់ចម្លងសម្រាប់ហាត់រៀនរបស់អ្នកត្រូវនឹង CIEL 21៖ ប្រភេទបញ្ញត្តិ ប្រភេទទិន្នន័យ ឯកតា និងជួរតម្លៃដូចគ្នា ព្រមទាំងផែនទីដែលអ្នកបានចម្លង។ នៅក្នុងការដាក់ឱ្យប្រើប្រាស់ពិតប្រាកដ អ្នកនឹងរំលងការងារនេះ ហើយប្រើ CIEL 21 ដោយផ្ទាល់។ វាក៏មានផែនទីទៅ SNOMED CT និងប្រភពផ្សេងទៀត ដែល CIEL ថែទាំ។ បង្កើតបញ្ញត្តិផ្ទាល់ខ្លួនតែនៅពេលដែល CIEL គ្មានអ្វីសមស្របប៉ុណ្ណោះ ហើយបន្ថែមផែនទីទៅវា ដូចដែលអ្នកបានធ្វើនៅទីនេះ។"
+          }
+        },
+        "allowRetry": true,
+        "estimatedMinutes": 10
       }
     }
   ],
