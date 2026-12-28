@@ -11,6 +11,7 @@ package org.openmrs.module.training.api.impl;
 
 import static org.openmrs.module.training.api.util.TrainingJsonUtil.getLocalizedText;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.Normalizer;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.Concept;
@@ -65,6 +67,8 @@ final class ExerciseResponseEvaluator {
 	private static final String MIN_DEFAULT = "0";
 	
 	private static final String MAX_DEFAULT = "*";
+	
+	private static final Pattern DECIMAL = Pattern.compile("-?\\d+(\\.\\d+)?");
 	
 	private ExerciseResponseEvaluator() {
 	}
@@ -1110,12 +1114,20 @@ final class ExerciseResponseEvaluator {
 			String required = requiredOptions.path(option).asText();
 			if (actual.isEmpty()) {
 				result.addError(messageKey + "Missing", required, questionId);
-			} else if (!required.equals(actual)) {
+			} else if (!isSameOption(required, actual)) {
 				result.addError(messageKey + "Mismatch", actual, required, questionId);
 			}
 		} else if (!actual.isEmpty() && !actual.equals(defaultValue)) {
 			result.addError(messageKey + "ShouldBeEmpty", actual, questionId);
 		}
+	}
+	
+	/**
+	 * Limits are numbers written as text, so 35.0 is the same as 35.
+	 */
+	private static boolean isSameOption(String required, String actual) {
+		return required.equals(actual) || (DECIMAL.matcher(required).matches() && DECIMAL.matcher(actual).matches()
+		        && new BigDecimal(required).compareTo(new BigDecimal(actual)) == 0);
 	}
 	
 	private static void validateQuestionOptionsEmpty(EvaluationResult result, JsonNode actualOptions, String questionId) {

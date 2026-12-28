@@ -550,6 +550,20 @@ public class ExerciseResponseEvaluatorTest extends BaseModuleContextSensitiveTes
 	}
 	
 	@Test
+	public void validateQuestionOptions_shouldCompareLimitsAsNumbers() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		EvaluationResult result = new EvaluationResult();
+		
+		ExerciseResponseEvaluator.validateQuestionOptions(result,
+		    mapper.readTree("{\"questionOptions\":{\"min\":\"35.0\",\"max\":\"*\"}}"),
+		    mapper.readTree("{\"min\":\"35\",\"max\":\"43\"}"), "temperature");
+		
+		assertEquals(
+		    Collections.singletonList("The task asks for the max 43 for the question \"temperature\", but yours has *."),
+		    messages(result));
+	}
+	
+	@Test
 	public void validateQuestionOptions_shouldSayWhichRequiredOptionsTheQuestionHasNot() throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Concept weight = Context.getConceptService().getConcept(5089);
