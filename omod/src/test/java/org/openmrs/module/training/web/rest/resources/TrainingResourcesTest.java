@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.openmrs.api.context.Context;
@@ -27,6 +29,12 @@ public class TrainingResourcesTest extends BaseTrainingResourceTest {
 	private static final String COURSE = "course/c0000000-0000-0000-0000-000000000001";
 	
 	private static final String ENROLLMENT = "enrollment/n0000000-0000-0000-0000-000000000005";
+	
+	/** What has a version: each path to post to, and a new item for it. */
+	private static final String[] ITEMS = { "course", "{\"names\": {\"en\": \"Course\"}}", "lesson",
+	        "{\"names\": {\"en\": \"Lesson\"}, \"content\": [{\"type\": \"paragraph\", \"content\": {\"en\": \"Text\"}}]}",
+	        "exercise", "{\"names\": {\"en\": \"Exercise\"}, \"exerciseType\": \"TRUE_FALSE\","
+	                + " \"content\": {\"statement\": {\"en\": \"True\"}}, \"validation\": {\"correctAnswer\": true}}" };
 	
 	/** A path to post to, and a property that names another object. */
 	private static final String[][] REFERENCES = { { "course", "creator" }, { COURSE, "creator" },
@@ -47,13 +55,42 @@ public class TrainingResourcesTest extends BaseTrainingResourceTest {
 	}
 	
 	@Test
+	public void update_shouldRecordWhoChangedOnlyTheNameAndWhen() throws Exception {
+		for (int i = 0; i < ITEMS.length; i += 2) {
+			String path = ITEMS[i] + "/" + post(ITEMS[i], ITEMS[i + 1]).get("uuid");
+			Context.flushSession();
+			
+			post(path, "{\"names\": {\"en\": \"Changed\"}}");
+			Context.flushSession();
+			Context.clearSession();
+			
+			SimpleObject changed = get(path + "?v=custom:(dateChanged,changedBy:(uuid,person:(display)))");
+			assertEquals(Context.getAuthenticatedUser().getUuid(), ((Map<?, ?>) changed.get("changedBy")).get("uuid"), path);
+			assertNotNull(changed.get("dateChanged"), path);
+		}
+	}
+	
+	@Test
+	public void update_shouldKeepTheVersionInStepWithTheDatabaseInSavesWithinASecond() throws Exception {
+		for (int i = 0; i < ITEMS.length; i += 2) {
+			String path = ITEMS[i] + "/" + post(ITEMS[i], ITEMS[i + 1]).get("uuid");
+			Context.flushSession();
+			for (int save = 0; save < 4; save++) {
+				Context.clearSession();
+				post(path, "{\"names\": {\"en\": \"Save " + save + "\"}}");
+				Context.flushSession();
+				Object version = get(path).get("version");
+				Context.clearSession();
+				
+				assertEquals(get(path).get("version"), version, path);
+			}
+		}
+	}
+	
+	@Test
 	public void update_shouldRefuseAVersionThatSomeoneChangedSince() throws Exception {
-		String[] items = { "course", "{\"names\": {\"en\": \"Course\"}}", "lesson",
-		        "{\"names\": {\"en\": \"Lesson\"}, \"content\": [{\"type\": \"paragraph\", \"content\": {\"en\": \"Text\"}}]}",
-		        "exercise", "{\"names\": {\"en\": \"Exercise\"}, \"exerciseType\": \"TRUE_FALSE\","
-		                + " \"content\": {\"statement\": {\"en\": \"True\"}}, \"validation\": {\"correctAnswer\": true}}" };
-		for (int i = 0; i < items.length; i += 2) {
-			String path = items[i] + "/" + post(items[i], items[i + 1]).get("uuid");
+		for (int i = 0; i < ITEMS.length; i += 2) {
+			String path = ITEMS[i] + "/" + post(ITEMS[i], ITEMS[i + 1]).get("uuid");
 			// Outside a test, a save commits before the response is made.
 			Context.flushSession();
 			Object read = get(path).get("version");

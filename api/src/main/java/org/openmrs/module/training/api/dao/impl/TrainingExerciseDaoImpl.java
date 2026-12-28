@@ -93,7 +93,7 @@ public class TrainingExerciseDaoImpl implements TrainingExerciseDao {
 		boolean isNew = exercise.getId() == null;
 		getSession().saveOrUpdate(exercise);
 		if (!isNew) {
-			RowLocks.raiseVersion(getSession(), exercise);
+			RowLocks.recordChange(getSession(), exercise);
 		}
 		return exercise;
 	}

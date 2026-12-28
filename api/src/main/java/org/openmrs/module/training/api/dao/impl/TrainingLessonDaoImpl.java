@@ -68,7 +68,7 @@ public class TrainingLessonDaoImpl implements TrainingLessonDao {
 		boolean isNew = lesson.getId() == null;
 		getSession().saveOrUpdate(lesson);
 		if (!isNew) {
-			RowLocks.raiseVersion(getSession(), lesson);
+			RowLocks.recordChange(getSession(), lesson);
 		}
 		return lesson;
 	}

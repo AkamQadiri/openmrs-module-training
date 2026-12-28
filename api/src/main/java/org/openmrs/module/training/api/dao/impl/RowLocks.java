@@ -9,15 +9,19 @@
  */
 package org.openmrs.module.training.api.dao.impl;
 
+import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.time.DateUtils;
 import org.hibernate.FlushMode;
 import org.hibernate.LockMode;
 import org.hibernate.LockOptions;
+import org.openmrs.Auditable;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.db.hibernate.DbSession;
@@ -58,13 +62,18 @@ final class RowLocks {
 	}
 	
 	/**
-	 * Raises the version of a course, lesson or exercise, and locks its row. Hibernate raises it by
-	 * itself only when the row changes, which leaves out a change to its names or descriptions alone.
+	 * Raises the version of a course, lesson or exercise, records who changed it and when, and locks
+	 * its row. Hibernate and core do so by themselves only when the row changes, which leaves out a
+	 * change to its names or descriptions alone.
 	 * 
 	 * @throws org.hibernate.StaleStateException if another transaction saved it since it was read
 	 */
-	static void raiseVersion(DbSession session, Object item) {
+	static void recordChange(DbSession session, Auditable item) {
 		session.buildLockRequest(new LockOptions(LockMode.PESSIMISTIC_FORCE_INCREMENT)).lock(item);
+		item.setChangedBy(Context.getAuthenticatedUser());
+		// OpenMRS stores whole seconds. With a part of one, a second save within the second would raise the version of
+		// the item but not of its row.
+		item.setDateChanged(DateUtils.truncate(new Date(), Calendar.SECOND));
 	}
 	
 	static void lockCourseEnrollments(DbSession session, List<Integer> enrollmentIds) {

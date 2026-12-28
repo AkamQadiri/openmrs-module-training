@@ -10,6 +10,7 @@
 package org.openmrs.module.training.api.dao.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -18,6 +19,7 @@ import org.hibernate.FlushMode;
 import org.hibernate.Query;
 import org.hibernate.type.StandardBasicTypes;
 import org.openmrs.User;
+import org.openmrs.api.context.Context;
 import org.openmrs.api.db.hibernate.DbSession;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.training.api.dao.TrainingCourseDao;
@@ -142,15 +144,16 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 	}
 	
 	/**
-	 * Raises their versions too, so that a save of one made from before is refused.
+	 * Raises their versions and records the change too, so that a save of one made from before is
+	 * refused, and says who changed it.
 	 */
 	@Override
 	public void supersedeEarlierRevisions(Course course) {
 		getSession()
-		        .createQuery("update versioned Course set superseded = true"
+		        .createQuery("update versioned Course set superseded = true, changedBy = :user, dateChanged = :now"
 		                + " where seriesUuid = :series and revision < :revision and superseded = false")
 		        .setParameter("series", course.getSeriesUuid()).setParameter("revision", course.getRevision())
-		        .executeUpdate();
+		        .setParameter("user", Context.getAuthenticatedUser()).setParameter("now", new Date()).executeUpdate();
 	}
 	
 	@Override
@@ -161,7 +164,7 @@ public class TrainingCourseDaoImpl implements TrainingCourseDao {
 		        .createSQLQuery("select pass_mark from training_course where course_id = :id")
 		        .addScalar("pass_mark", StandardBasicTypes.INTEGER).setParameter("id", course.getId())
 		        .setHibernateFlushMode(FlushMode.MANUAL).uniqueResult();
-		RowLocks.raiseVersion(session, course);
+		RowLocks.recordChange(session, course);
 		flushAndRefresh(session, course);
 		return savedPassMark;
 	}

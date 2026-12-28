@@ -96,6 +96,13 @@ public class TrainingCourseRevisionTest extends BaseModuleContextSensitiveTest {
 	}
 	
 	@Test
+	public void saveCourse_shouldRecordWhoReplacedTheEarlierRevision() {
+		publish(service.createRevision(course));
+		
+		assertEquals(Context.getAuthenticatedUser(), reload(course).getChangedBy());
+	}
+	
+	@Test
 	public void saveCourse_shouldKeepTheEarlierRevisionOpenWhileThePublishedOneIsRetired() {
 		Course revision = service.createRevision(course);
 		revision.setRetired(true);
