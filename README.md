@@ -54,6 +54,30 @@ Alternatively, copy the `.omod` to `~/.OpenMRS/modules/` and restart OpenMRS.
 
 Run training on its own OpenMRS server, not on the one that holds patient records. The practical exercises have students create real concepts, forms and patients, students need privileges such as Manage Concepts, Manage Forms and Edit Patients to do them and can read every patient's record, and bulk-created student accounts share the server with everyone else. A copy of the production configuration, such as its concept dictionary and forms, makes the exercises match what the students will use.
 
+## Courses
+
+The module installs without courses. The `courses` folder has three, each in 13 languages, best taken in this order:
+
+- `introduction-to-openmrs`: Introduction to OpenMRS
+- `concept-dictionary-management`: Concept Dictionary Management
+- `form-design-and-development`: Form Design and Development
+
+Their practical exercises are written for the O3 reference application and use its CIEL concepts, visit types and encounter types.
+
+To add a course to a server:
+
+1. Download its ZIP file from a [release](../../releases)
+2. In the O3 training app, choose **Import course** in the course catalog and pick the file. This needs the Manage Training Courses privilege, which the Training: Instructor role has
+3. Publish the course, which is imported as an unpublished draft: choose **Edit course**, turn on **Status** and choose **Save details**
+
+To make the ZIP file of a course from a clone of the repository instead:
+
+```bash
+git archive --output=introduction-to-openmrs.zip HEAD:courses/introduction-to-openmrs
+```
+
+To replace a course on the server with a newer version, retire the old course first, so that the new one keeps its name, then import the new ZIP file as a copy, which the app offers, and publish it. Students of the old course keep their progress and can finish it.
+
 ## Code Formatting
 
 Every build formats the code with the OpenMRS formatter and adds missing license headers, using the configuration from the OpenMRS module parent POM. When the `CI` environment variable is set, the build checks formatting instead and fails on unformatted code.
@@ -153,20 +177,19 @@ A manager can export a course from its page and import one from the course catal
 
 ## Development Scripts
 
-`scripts/dev` holds sample courses and scripts for development servers.
+`scripts/dev` holds test courses and scripts for development servers.
 
-- `courses/*`: Three full courses, each a folder with the `course.json` and media of an unpacked archive: an introduction to OpenMRS, concept dictionary management, and form design
 - `test-courses/*.json`: Five small courses that together use every exercise type and every lesson block but audio and file. Their image and video link to other sites, so they show only where the server's Content Security Policy allows those sites
 - `import-courses.sh`: Imports course files and folders and publishes each course
 - `truncate-user-data.sql`: Deletes enrollments, progress, attempts, feedback and completion records
 - `truncate.sql`: Deletes all of the module's data
 - `uninstall.sql`: Drops the module's tables and removes its roles, privileges, global properties and Liquibase history; the media files in the application data directory are left for you to delete
 
-To load the sample courses into a running server:
+To load the courses and test courses into a running server:
 
 ```bash
 OPENMRS_URL=http://localhost:8080/openmrs OPENMRS_USER=admin OPENMRS_PASSWORD=... \
-  scripts/dev/import-courses.sh scripts/dev/courses/* scripts/dev/test-courses/*.json
+  scripts/dev/import-courses.sh courses/* scripts/dev/test-courses/*.json
 ```
 
 The SQL scripts are for development servers and work only with MySQL. Run them with, for example, `mysql -u openmrs -p openmrs < scripts/dev/truncate.sql`.

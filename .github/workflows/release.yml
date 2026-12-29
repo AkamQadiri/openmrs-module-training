@@ -32,3 +32,25 @@ jobs:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
       BOT_PAT: ${{ secrets.OMRS_BOT_GH_TOKEN }}
+
+  attach-courses:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Attach a ZIP file of each course to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The release workflow does not output its tag, which is the latest on the branch.
+          tag=$(git describe --tags --abbrev=0)
+          for course in $(git ls-tree --name-only "$tag:courses"); do
+            git archive --output="$RUNNER_TEMP/$course.zip" "$tag:courses/$course"
+          done
+          gh release upload "$tag" "$RUNNER_TEMP"/*.zip --clobber
