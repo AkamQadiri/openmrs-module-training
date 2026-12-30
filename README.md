@@ -2,6 +2,10 @@
 
 An OpenMRS module for building and running training courses with lessons and practical exercises, progress tracking, and automated assessment.
 
+![A practical exercise, in which the student registers a patient and records a visit](docs/images/clinic-task.png)
+
+The module is the backend. Students and training managers use it through the [OpenMRS Training App](https://github.com/AkamQadiri/openmrs-esm-training-app), whose README shows the other screens.
+
 ## Features
 
 - **Course Management**: Create, publish, duplicate, retire and purge training courses, with an optional pass mark, learning objectives, audience and categories
